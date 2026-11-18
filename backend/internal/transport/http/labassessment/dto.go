@@ -1,8 +1,10 @@
 package labassessment
 
 import (
-	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
+	"reflect"
 	"time"
+
+	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 )
 
 type LabAssignmentResponse struct {
@@ -74,12 +76,13 @@ type LabAttemptResponse struct {
 	Result      *LabResultResponse `json:"result" extensions:"x-nullable"`
 }
 type LabCheckpointResponse struct {
-	ID      string             `json:"id"`
-	Paper   LabPaperResponse   `json:"paper"`
-	Maximum float64            `json:"maximum"`
-	Passed  bool               `json:"passed"`
-	Answers map[string]string  `json:"answers"`
-	Result  *LabResultResponse `json:"result" extensions:"x-nullable"`
+	ResultPaper *LabPaperResponse  `json:"resultPaper,omitempty"`
+	ID          string             `json:"id"`
+	Paper       LabPaperResponse   `json:"paper"`
+	Maximum     float64            `json:"maximum"`
+	Passed      bool               `json:"passed"`
+	Answers     map[string]string  `json:"answers"`
+	Result      *LabResultResponse `json:"result" extensions:"x-nullable"`
 }
 type LabCorrectionResponse struct {
 	Score  float64   `json:"score"`
@@ -217,7 +220,17 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 			saved, exists := t.Checkpoints[key]
 			v := LabCheckpointResponse{ID: key, Paper: paperView(p.Paper), Maximum: p.Maximum, Passed: saved.Passed, Answers: map[string]string{}}
 			if exists {
-				v.Answers = saved.Answers
+				gradedPaper := paperView(saved.GradedPaper(p.Paper, index))
+				if saved.Passed || reflect.DeepEqual(gradedPaper, v.Paper) {
+					v.Paper = gradedPaper
+					for _, field := range gradedPaper.Fields {
+						if answer, ok := saved.Answers[field.ID]; ok {
+							v.Answers[field.ID] = answer
+						}
+					}
+				} else {
+					v.ResultPaper = &gradedPaper
+				}
 				r := resultView(saved.Result, true)
 				v.Result = &r
 			}

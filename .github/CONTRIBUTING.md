@@ -29,6 +29,8 @@ Use `pnpm dev`, `pnpm dev:web`, or `pnpm dev:api` for local development.
 
 Use the example configuration files for local development. Do not commit local secrets or production credentials.
 
+The `CodeQL` workflow checks whether GitHub code scanning is enabled. When available, it uploads CodeQL results to GitHub. When GitHub reports that scanning is disabled, Semgrep Community Edition scans the checkout and saves a `semgrep-sarif` Actions artifact. The job summary shows the finding count. Enabling GitHub Code Security in repository settings selects CodeQL on the next run. Use **Run workflow** to verify a configuration change.
+
 ## Pull Request Guidelines
 
 - Explain the problem and the approach.

@@ -9,11 +9,37 @@ on:
       - "main"
   schedule:
     - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions: {}
 
 jobs:
+  availability:
+    name: Check code scanning availability
+    runs-on: ubuntu-24.04
+    permissions:
+      security-events: read
+    outputs:
+      enabled: ${{ steps.check.outputs.result }}
+    steps:
+      - id: check
+        uses: actions/github-script@v8
+        with:
+          script: |
+            try {
+              await github.request('GET /repos/{owner}/{repo}/code-scanning/analyses', { ...context.repo, per_page: 1 });
+              return true;
+            } catch (error) {
+              if (error.status !== 403 || !/code scanning is not enabled|(?:code security|advanced security).*(?:not|must be) enabled/i.test(error.message)) throw error;
+              core.notice('GitHub code scanning is unavailable. Semgrep will scan the checkout and save a SARIF report.');
+              return false;
+            }
+
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
+    needs: availability
+    if: needs.availability.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
     permissions:
       security-events: write
       packages: read
@@ -43,3 +69,26 @@ jobs:
       uses: github/codeql-action/analyze@v4
       with:
         category: "/language:${{matrix.language}}"
+
+  semgrep:
+    name: Semgrep community scan
+    needs: availability
+    if: needs.availability.outputs.enabled == 'false'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan source and workflows
+        run: |
+          pipx run --spec 'semgrep==1.186.0' semgrep scan --metrics=off --disable-version-check \
+            --config p/default --config p/github-actions --sarif --output "$RUNNER_TEMP/semgrep.sarif" .
+          count=$(jq '[.runs[].results[]] | length' "$RUNNER_TEMP/semgrep.sarif")
+          echo "Semgrep reported $count findings. Download the semgrep-sarif artifact to review them." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sarif
+          path: ${{ runner.temp }}/semgrep.sarif
+          if-no-files-found: error

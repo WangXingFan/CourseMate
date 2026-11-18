@@ -1323,6 +1323,7 @@
     "independent": "独立验收",
     "concepts": "规律判断",
     "operationTitle": "操作检查点 · 5 分",
+    "previousCheckpoint": "上次提交的题目与评分",
     "operationHint": "在本页工作台按题目调整参数，点击图形读取横纵坐标，再填写 O1、O2。一个检查点的全部条件通过才获得该点分数；可反复核对，重复通过不累加。不必完成所有练习才能进入正式验收。",
     "passed": "已通过",
     "notPassed": "未通过",

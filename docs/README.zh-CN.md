@@ -300,7 +300,7 @@ docker compose -f docker-compose.full.yml up -d
 | PostgreSQL 数据 | `/var/lib/postgresql/data`，仅全量安装 |
 | Redis 数据 | `/data`，仅全量安装 |
 
-默认应用镜像为 `ghcr.io/wangxingfan/coursemate:latest`。Compose 文件只引用镜像，不定义构建步骤。测试本地构建时先在仓库根目录生成镜像，再通过 `COURSEMATE_IMAGE` 选择它：
+默认应用镜像为 `ghcr.io/wangxingfan/coursemate:latest`。当前 `main` 提交通过推送 CI 后，镜像仓库才更新 `latest` 和 `main`。要固定构建版本，可将 `COURSEMATE_IMAGE` 设为 `ghcr.io/wangxingfan/coursemate:sha-<完整提交 SHA>`。Compose 文件只引用镜像，不定义构建步骤。测试本地构建时先在仓库根目录生成镜像，再通过 `COURSEMATE_IMAGE` 选择它：
 
 ```bash
 docker build -t coursemate:local .

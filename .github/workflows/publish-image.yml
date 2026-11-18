@@ -1,0 +1,120 @@
+name: Publish multi-architecture image
+
+on:
+  workflow_call:
+    inputs:
+      registry:
+        required: true
+        type: string
+    secrets:
+      dockerhub_username:
+        required: false
+      dockerhub_token:
+        required: false
+
+env:
+  IMAGE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  IMAGE_NAME: ${{ inputs.registry == 'ghcr.io' && format('ghcr.io/{0}', github.repository) || format('docker.io/{0}/{1}', secrets.dockerhub_username || github.repository_owner, github.event.repository.name) }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.arch }})
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IMAGE_SHA }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - run: echo "IMAGE=${IMAGE_NAME,,}" >> "$GITHUB_ENV"
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: type=raw,value=sha-${{ env.IMAGE_SHA }}-${{ matrix.arch }}
+          labels: org.opencontainers.image.revision=${{ env.IMAGE_SHA }}
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ inputs.registry }}
+          username: ${{ inputs.registry == 'ghcr.io' && github.actor || secrets.dockerhub_username }}
+          password: ${{ inputs.registry == 'ghcr.io' && github.token || secrets.dockerhub_token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_COMMIT=${{ env.IMAGE_SHA }}
+          cache-from: type=gha,scope=${{ inputs.registry }}-${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ inputs.registry }}-${{ matrix.arch }},mode=max
+
+  merge:
+    name: Publish manifest
+    needs: build
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: image-manifest-${{ inputs.registry }}-${{ github.ref }}
+      queue: max
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - run: echo "IMAGE=${IMAGE_NAME,,}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ inputs.registry }}
+          username: ${{ inputs.registry == 'ghcr.io' && github.actor || secrets.dockerhub_username }}
+          password: ${{ inputs.registry == 'ghcr.io' && github.token || secrets.dockerhub_token }}
+      - id: preview
+        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name != 'main'
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: type=ref,event=branch
+      - name: Publish tags for this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_TAG: ${{ steps.preview.outputs.version }}
+        run: |
+          set -euo pipefail
+          revision="$IMAGE:sha-$IMAGE_SHA"
+          docker buildx imagetools create -t "$revision" "$revision-amd64" "$revision-arm64"
+          docker buildx imagetools inspect "$revision"
+
+          aliases=()
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              conclusion=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+                -f branch=main -f event=push -f head_sha="$IMAGE_SHA" -F per_page=1 --jq '.workflow_runs[0].conclusion // "pending"')
+              if [[ "$conclusion" != success ]]; then
+                echo "Published $revision. Main push CI has status $conclusion for this commit." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+            if [[ "$head" == "$IMAGE_SHA" ]]; then aliases=(main latest); fi
+          elif [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v*.*.* ]]; then
+            aliases=("$GITHUB_REF_NAME")
+          elif [[ -n "$PREVIEW_TAG" ]]; then
+            case "$PREVIEW_TAG" in
+              main|latest|main-amd64|main-arm64|latest-amd64|latest-arm64|sha-*|v*.*.*) aliases=("branch-$PREVIEW_TAG") ;;
+              *) aliases=("$PREVIEW_TAG") ;;
+            esac
+          fi
+          for alias in "${aliases[@]}"; do
+            for arch in amd64 arm64; do
+              docker buildx imagetools create -t "$IMAGE:$alias-$arch" "$revision-$arch"
+            done
+            docker buildx imagetools create -t "$IMAGE:$alias" "$revision"
+          done

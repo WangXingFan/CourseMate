@@ -4727,6 +4727,8 @@ definitions:
         allOf:
         - $ref: '#/definitions/LabResultResponse'
         x-nullable: true
+      resultPaper:
+        $ref: '#/definitions/LabPaperResponse'
     required:
     - answers
     - id

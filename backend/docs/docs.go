@@ -23631,6 +23631,9 @@ const docTemplate = `{
                         }
                     ],
                     "x-nullable": true
+                },
+                "resultPaper": {
+                    "$ref": "#/definitions/LabPaperResponse"
                 }
             }
         },

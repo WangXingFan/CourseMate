@@ -304,7 +304,7 @@ The default compose files persist application data:
 | PostgreSQL data | `/var/lib/postgresql/data`, full installation only |
 | Redis data | `/data`, full installation only |
 
-The default application image is `ghcr.io/wangxingfan/coursemate:latest`. Compose files reference an image and do not define a build step. Build a local image from the repository root first, then select it with `COURSEMATE_IMAGE`:
+The default application image is `ghcr.io/wangxingfan/coursemate:latest`. The registry updates `latest` and `main` after push CI passes for the current `main` commit. To pin a build, set `COURSEMATE_IMAGE` to `ghcr.io/wangxingfan/coursemate:sha-<full-commit-sha>`. Compose files reference an image and do not define a build step. Build a local image from the repository root first, then select it with `COURSEMATE_IMAGE`:
 
 ```bash
 docker build -t coursemate:local .

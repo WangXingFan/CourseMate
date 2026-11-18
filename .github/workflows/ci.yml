@@ -33,6 +33,7 @@ jobs:
       pull-requests: read
     outputs:
       api: ${{ steps.filter.outputs.api }}
+      contract: ${{ steps.filter.outputs.contract }}
       web: ${{ steps.filter.outputs.web }}
       desktop: ${{ steps.filter.outputs.desktop }}
       python: ${{ steps.filter.outputs.python }}
@@ -58,6 +59,14 @@ jobs:
               - *shared
               - backend/**
               - content/signals/**
+            contract:
+              - *shared
+              - backend/**/!(*_test).go
+              - backend/.swaggo
+              - backend/go.mod
+              - backend/go.sum
+              - backend/docs/**
+              - packages/api-contract/**
             web:
               - *shared
               - apps/web/**
@@ -136,10 +145,10 @@ jobs:
         # Go's test cache (persisted by setup-go) skips packages whose inputs did not change.
         run: go test ./...
 
-  web:
-    name: Web
+  contract:
+    name: API contract
     needs: changes
-    if: needs.changes.outputs.web == 'true'
+    if: needs.changes.outputs.contract == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -154,6 +163,23 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
+      - run: pnpm --filter @deeix/api-contract install --frozen-lockfile
+      - run: pnpm api:check
+
+  web:
+    name: Web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Course content generation consistency
@@ -161,8 +187,8 @@ jobs:
           node scripts/generate-signals-content.mjs
           git diff --exit-code -- content/signals backend/internal/domain/learning/content backend/internal/domain/knowledgebase/content
           node scripts/sync-learning-bank.mjs --check
-      - name: Check (lint, types, architecture, API contract)
-        run: pnpm turbo run check --filter=@deeix/web --filter=./packages/*
+      - name: Check (lint, types, architecture)
+        run: pnpm --filter @deeix/core --filter @deeix/web run check
       - name: Test
         run: pnpm turbo run test --filter=@deeix/web --filter=./packages/*
       - name: Cache Next.js build

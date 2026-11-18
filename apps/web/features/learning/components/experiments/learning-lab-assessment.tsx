@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { LessonShell } from "@/features/learning/components/shared/lesson-shell";
-import { LabAssessmentForm, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
+import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
@@ -58,7 +58,10 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
           {active && !["L1-2", "L1-3", "L1-4"].includes(taskID) && <LabAssessmentWorkbench taskID={taskID} />}
           {task.checkpoints.map((point) => <details key={point.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-sm">{point.id} · {t("points", { value: point.maximum })} · {t(point.passed ? "passed" : "notPassed")}</summary><div className="mt-5 space-y-5">
             <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint pending={model.pending} disabled={!active || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)} />
-            {point.result && <LabAssessmentResult paper={point.paper} result={point.result} conditionsOnly />}
+            {point.result && <div className="space-y-3">
+              {point.resultPaper && <><h4 className="text-base font-medium">{t("previousCheckpoint")}</h4><LabAssessmentPaper paper={point.resultPaper} /></>}
+              <LabAssessmentResult paper={point.resultPaper ?? point.paper} result={point.result} conditionsOnly />
+            </div>}
           </div></details>)}
         </div>
         <section className="space-y-5 border-t border-border pt-6"><h3 className="font-display text-xl font-normal">{t("formalTitle")}</h3>

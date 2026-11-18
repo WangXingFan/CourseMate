@@ -63,6 +63,7 @@ type Checkpoint struct {
 type CheckpointResult struct {
 	Passed  bool
 	At      time.Time
+	Paper   *Paper `json:",omitempty"`
 	Answers map[string]string
 	Result  Result
 }

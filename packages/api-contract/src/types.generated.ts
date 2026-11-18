@@ -2053,6 +2053,7 @@ export interface LabCheckpointResponse {
   paper: LabPaperResponse;
   passed: boolean;
   result?: LabResultResponse | null;
+  resultPaper?: LabPaperResponse;
 }
 
 export interface LabCorrectionRequest {

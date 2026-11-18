@@ -210,6 +210,10 @@ func TestAssessmentLifecycle(t *testing.T) {
 	if state.Task("L1-1").Attempts[0].Result.Score != 20 || len(state.Task("L1-1").Corrections) != 1 {
 		t.Fatal("lost original evidence")
 	}
+	stored := state.Task("L1-1").Checkpoints["O1"].Paper
+	if stored == nil || stored.Prompt != domain.Checkpoints("L1-1")[0].Paper.Prompt {
+		t.Fatal("missing graded checkpoint paper after reload")
+	}
 }
 func TestClosureExplanationAndDeadline(t *testing.T) {
 	s, db := setup(t)

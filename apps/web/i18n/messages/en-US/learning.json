@@ -1323,6 +1323,7 @@
     "independent": "Independent",
     "concepts": "Concepts",
     "operationTitle": "Operation checkpoints · 5 points",
+    "previousCheckpoint": "Previous submission and grading",
     "operationHint": "Adjust the parameters in the workspace on this page, click the plot to read both coordinates, then complete O1 and O2. All conditions must pass to earn a checkpoint. Unlimited retries; no duplicate credit. You can start the formal assessment before completing practice.",
     "passed": "Passed",
     "notPassed": "Not passed",

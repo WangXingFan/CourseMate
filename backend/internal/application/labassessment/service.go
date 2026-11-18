@@ -312,7 +312,7 @@ func (s *Service) Checkpoint(ctx context.Context, actor uint, id, task, key stri
 			passed = passed && f.Correct
 		}
 		if !t.Checkpoints[key].Passed {
-			t.Checkpoints[key] = domain.CheckpointResult{Passed: passed, At: s.now().UTC(), Answers: answers, Result: result}
+			t.Checkpoints[key] = domain.CheckpointResult{Passed: passed, At: s.now().UTC(), Paper: &point.Paper, Answers: answers, Result: result}
 		}
 		return nil
 	})

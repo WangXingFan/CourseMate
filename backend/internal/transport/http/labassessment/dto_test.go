@@ -63,3 +63,42 @@ func TestBlackBoxPublicObservationsDoNotLeakScoring(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckpointUpgradeSeparatesHistoryFromRetry(t *testing.T) {
+	assignment := domain.Assignment{CourseID: "L1", Open: true}
+	state := domain.State{}
+	task := state.Task("L1-2")
+	legacy := domain.CheckpointResult{
+		Answers: map[string]string{"alpha": "1", "beta": "1", "difference": "0"},
+		Result: domain.Result{Fields: []domain.FieldResult{
+			{ID: "alpha", Submitted: "1", Correct: true}, {ID: "beta", Submitted: "1", Correct: true}, {ID: "difference", Submitted: "0", Expected: "1"},
+		}},
+	}
+	task.Checkpoints["O1"] = legacy
+	point := assessmentView(assignment, state, false).Tasks[1].Checkpoints[0]
+	if len(point.Answers) != 0 || point.Paper.Fields[0].ID != "outputHeight" || point.ResultPaper == nil || point.ResultPaper.Fields[0].Label != "系数 α" || point.Result.Fields[2].Expected != "1" {
+		t.Fatalf("retry and recorded result must use their own papers: %+v", point)
+	}
+	current := domain.Checkpoints(task.TaskID)[0].Paper
+	point.Answers["outputHeight"] = "4"
+	point.Answers["scaling"] = current.Fields[1].Answer
+	if score, err := domain.Grade(current, point.Answers); err != nil || score.Score != point.Maximum {
+		t.Fatalf("retry with current answers: score=%v err=%v", score, err)
+	}
+	legacy.Passed = true
+	legacy.Answers["difference"] = "1"
+	legacy.Result.Fields[2].Submitted = "1"
+	legacy.Result.Fields[2].Correct = true
+	task.Checkpoints["O1"] = legacy
+	row := assessmentView(assignment, state, true).Tasks[1]
+	point = row.Checkpoints[0]
+	if row.Operations != 2 || !point.Passed || point.Answers["difference"] != "1" || point.Paper.Title != "系统性质检验" || point.ResultPaper != nil {
+		t.Fatalf("expected original credit, paper and answers: %+v", point)
+	}
+	current.Prompt = "Recorded prompt with the same field IDs"
+	task.Checkpoints["O1"] = domain.CheckpointResult{Paper: &current, Result: domain.Result{}}
+	point = assessmentView(assignment, state, false).Tasks[1].Checkpoints[0]
+	if point.ResultPaper == nil || point.ResultPaper.Prompt != current.Prompt || point.Paper.Prompt == current.Prompt {
+		t.Fatal("saved paper must take precedence over matching field IDs")
+	}
+}

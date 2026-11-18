@@ -2,7 +2,7 @@ name: API contract
 
 # Manual maintenance job: regenerate backend Swagger and the TypeScript API
 # contract from the Go handler annotations and publish them on a dedicated
-# side branch. The Web CI job verifies freshness with `generate.mjs --check`,
+# side branch. The API contract CI job verifies freshness with `pnpm api:check`,
 # which needs a Go toolchain, so this keeps the generated files authoritative
 # without requiring a local Go install. Merge the side branch into the working
 # branch together with the handler changes so a single push stays green.
