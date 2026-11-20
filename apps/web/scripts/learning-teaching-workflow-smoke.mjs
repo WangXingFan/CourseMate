@@ -162,7 +162,7 @@ try {
   await teacher.getByRole("button", { name: /信号与系统 · 一班/ }).click();
   await teacher.locator("[data-classroom-overview]").getByRole("link", { name: "实验管理", exact: true }).click();
   const labClass = teacher.locator("[data-teacher-experiments] select").first();
-  await labClass.waitFor();
+  await labClass.locator('option[value="class"]').waitFor({ state: "attached" });
   assert.equal(await labClass.inputValue(), "class", "lab management lost the selected classroom");
   await teacher.goto(`${base}/classrooms`);
   await teacher.getByRole("button", { name: /信号与系统 · 一班/ }).click();
