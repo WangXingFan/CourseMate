@@ -9,6 +9,8 @@ type Classroom struct {
 	TeacherName  string
 	Name         string
 	Description  string
+	AcademicTerm string
+	CourseName   string
 	Lab1Open     bool
 	Lab2Open     bool
 	Lab3Open     bool

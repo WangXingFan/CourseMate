@@ -63,7 +63,7 @@ func (h *Handler) CreateClassroom(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	item, err := h.service.Create(c.Request.Context(), middleware.MustUserID(c), req.Name, req.Description)
+	item, err := h.service.Create(c.Request.Context(), middleware.MustUserID(c), req.Name, req.Description, req.AcademicTerm, req.CourseName)
 	if err != nil {
 		h.writeError(c, err)
 		return
@@ -73,7 +73,7 @@ func (h *Handler) CreateClassroom(c *gin.Context) {
 
 // UpdateClassroom godoc
 // @Summary 更新班级
-// @Description 教师更新自己创建的班级名称或说明。
+// @Description 教师更新自己创建的班级名称、说明、学期或课程。
 // @Tags classrooms
 // @Accept json
 // @Produce json
@@ -96,7 +96,7 @@ func (h *Handler) UpdateClassroom(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	if err := h.service.Update(c.Request.Context(), middleware.MustUserID(c), classroomID, req.Name, req.Description); err != nil {
+	if err := h.service.Update(c.Request.Context(), middleware.MustUserID(c), classroomID, req.Name, req.Description, req.AcademicTerm, req.CourseName); err != nil {
 		h.writeError(c, err)
 		return
 	}
@@ -267,6 +267,8 @@ func toClassroomResponse(item domainclassroom.Classroom) ClassroomResponse {
 		ID:           item.PublicID,
 		Name:         item.Name,
 		Description:  item.Description,
+		AcademicTerm: item.AcademicTerm,
+		CourseName:   item.CourseName,
 		TeacherName:  item.TeacherName,
 		StudentCount: item.StudentCount,
 		Experiments:  map[string]bool{"L1": item.Lab1Open, "L2": item.Lab2Open, "L3": item.Lab3Open},

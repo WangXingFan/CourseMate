@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CenteredEmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import type { ClassroomDTO } from "@/shared/api/classroom-types";
@@ -16,10 +17,16 @@ type ClassroomSidebarProps = {
   total: number;
   loading: boolean;
   query: string;
+  academicTerm: string | null;
+  courseName: string | null;
+  terms: string[];
+  courses: string[];
   selectedID: string;
   mobileView: "list" | "detail";
   canManage: boolean;
   onQueryChange: (value: string) => void;
+  onTermChange: (value: string | null) => void;
+  onCourseChange: (value: string | null) => void;
   onSelect: (id: string) => void;
   onCreate: () => void;
   onRefresh: () => void;
@@ -30,10 +37,16 @@ export function ClassroomSidebar({
   total,
   loading,
   query,
+  academicTerm,
+  courseName,
+  terms,
+  courses,
   selectedID,
   mobileView,
   canManage,
   onQueryChange,
+  onTermChange,
+  onCourseChange,
   onSelect,
   onCreate,
   onRefresh,
@@ -43,7 +56,7 @@ export function ClassroomSidebar({
   return (
     <aside
       className={cn(
-        "h-full min-h-0 min-w-0 shrink-0 flex-col overflow-hidden border-border/45 bg-transparent md:flex md:w-72 md:border-r lg:w-80",
+        "h-full min-h-0 w-full min-w-0 shrink-0 flex-col overflow-hidden border-border/45 bg-transparent md:flex md:w-72 md:border-r lg:w-80",
         mobileView === "list" ? "flex" : "hidden",
       )}
     >
@@ -80,7 +93,27 @@ export function ClassroomSidebar({
             ) : null}
           </div>
 
-          <div className="px-2 py-2">
+          <div className="space-y-3 px-2 py-2">
+            <div className="space-y-1">
+              <label htmlFor="classroom-term-filter" className="text-xs text-muted-foreground">{t("filters.academicTerm")}</label>
+              <Select value={academicTerm === null ? "all" : `term:${academicTerm}`} onValueChange={(value) => onTermChange(value === "all" ? null : value.slice(5))}>
+                <SelectTrigger id="classroom-term-filter"><SelectValue>{academicTerm === null ? t("filters.allTerms") : academicTerm || t("filters.unsetTerm")}</SelectValue></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t("filters.allTerms")}</SelectItem>
+                  {terms.map((term) => <SelectItem key={term} value={`term:${term}`}>{term || t("filters.unsetTerm")}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="classroom-course-filter" className="text-xs text-muted-foreground">{t("filters.courseName")}</label>
+              <Select value={courseName === null ? "all" : `course:${courseName}`} onValueChange={(value) => onCourseChange(value === "all" ? null : value.slice(7))}>
+                <SelectTrigger id="classroom-course-filter"><SelectValue>{courseName === null ? t("filters.allCourses") : courseName || t("filters.unsetCourse")}</SelectValue></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t("filters.allCourses")}</SelectItem>
+                  {courses.map((course) => <SelectItem key={course} value={`course:${course}`}>{course || t("filters.unsetCourse")}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -127,7 +160,7 @@ export function ClassroomSidebar({
                       </span>
                     </div>
                     <p className="mt-1 truncate pl-8 text-xs text-muted-foreground">
-                      {item.description || t("studentCount", { count: item.studentCount })}
+                      {item.courseName || item.description || t("studentCount", { count: item.studentCount })}
                     </p>
                   </button>
                 );
@@ -137,7 +170,7 @@ export function ClassroomSidebar({
         ) : (
           <CenteredEmptyState
             className="pointer-events-none flex-1 px-4 pb-6"
-            title={query.trim() ? t("searchEmpty") : t("empty")}
+            title={query.trim() || academicTerm !== null || courseName !== null ? t("searchEmpty") : t("empty")}
           />
         )}
       </div>

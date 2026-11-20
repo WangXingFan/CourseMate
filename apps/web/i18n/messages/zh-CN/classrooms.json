@@ -4,6 +4,14 @@
   "create": "新建班级",
   "refresh": "刷新",
   "searchPlaceholder": "搜索班级",
+  "filters": {
+    "academicTerm": "学期",
+    "courseName": "课程",
+    "allTerms": "全部学期",
+    "allCourses": "全部课程",
+    "unsetTerm": "未设置学期",
+    "unsetCourse": "未设置课程"
+  },
   "empty": "暂无班级",
   "emptyDescription": "创建班级后，可按用户名把学生加入班级。",
   "emptyDescriptionReadOnly": "教师创建班级后会显示在这里。",
@@ -67,9 +75,10 @@
     "description": "每名学生只能加入一个班级。",
     "name": "班级名称",
     "namePlaceholder": "例如：2026 级一班",
+    "coursePlaceholder": "输入或选择课程名称",
     "descriptionLabel": "说明",
     "descriptionPlaceholder": "可选，例如：计算机基础课程行政班",
-    "invalid": "请检查班级名称和说明长度。",
+    "invalid": "请填写班级名称，并检查学期、课程名称和说明的长度。",
     "save": "保存",
     "saving": "保存中",
     "cancel": "取消"

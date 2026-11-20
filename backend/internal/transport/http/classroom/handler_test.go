@@ -84,8 +84,22 @@ func (r *handlerTestRepository) find(publicID string, teacherID uint) (*domaincl
 	return nil, repository.ErrNotFound
 }
 
-func (r *handlerTestRepository) UpdateClassroom(context.Context, string, uint, string, string) error {
-	return nil
+func (r *handlerTestRepository) UpdateClassroom(_ context.Context, publicID string, teacherID uint, name, description string, academicTerm, courseName *string) error {
+	for i := range r.classrooms {
+		item := &r.classrooms[i]
+		if item.PublicID == publicID && item.TeacherID == teacherID {
+			item.Name = name
+			item.Description = description
+			if academicTerm != nil {
+				item.AcademicTerm = *academicTerm
+			}
+			if courseName != nil {
+				item.CourseName = *courseName
+			}
+			return nil
+		}
+	}
+	return repository.ErrNotFound
 }
 
 func (r *handlerTestRepository) DeleteClassroom(context.Context, string, uint) error {
@@ -287,7 +301,7 @@ func TestListClassroomsSerializesClassroomView(t *testing.T) {
 
 func TestCreateClassroomNormalizesRequest(t *testing.T) {
 	router, repo := newClassroomHandlerTest(t)
-	recorder := performClassroomRequest(router, http.MethodPost, "/api/v1/classrooms", `{"name":"  Algebra 1  ","description":"  Monday cohort  "}`, 0)
+	recorder := performClassroomRequest(router, http.MethodPost, "/api/v1/classrooms", `{"name":"  Algebra 1  ","description":"  Monday cohort  ","academicTerm":" 2026-2027-1 ","courseName":" Algebra "}`, 0)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
 	}
@@ -296,6 +310,54 @@ func TestCreateClassroomNormalizesRequest(t *testing.T) {
 	}
 	if repo.createInput.PublicID == "" || repo.createInput.TeacherID != 1 {
 		t.Fatalf("create identity = %q/%d", repo.createInput.PublicID, repo.createInput.TeacherID)
+	}
+	var payload struct {
+		Data ClassroomDataResponse `json:"data"`
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Data.Classroom.AcademicTerm != "2026-2027-1" || payload.Data.Classroom.CourseName != "Algebra" {
+		t.Fatalf("course details = %#v", payload.Data.Classroom)
+	}
+}
+
+func TestUpdateClassroomCourseDetailsAndLegacyRequests(t *testing.T) {
+	router, repo := newClassroomHandlerTest(t)
+	for _, body := range []string{
+		`{"name":"Class","academicTerm":" 2026-2027-2 ","courseName":" Signals "}`,
+		`{"name":"Renamed"}`,
+	} {
+		recorder := performClassroomRequest(router, http.MethodPatch, "/api/v1/classrooms/class_one", body, 0)
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
+		}
+		if repo.classrooms[0].AcademicTerm != "2026-2027-2" || repo.classrooms[0].CourseName != "Signals" {
+			t.Fatalf("course details = %#v", repo.classrooms[0])
+		}
+	}
+	recorder := performClassroomRequest(router, http.MethodPatch, "/api/v1/classrooms/class_one", `{"name":"Class","academicTerm":"","courseName":""}`, 0)
+	if recorder.Code != http.StatusOK || repo.classrooms[0].AcademicTerm != "" || repo.classrooms[0].CourseName != "" {
+		t.Fatalf("clear course details status = %d, classroom = %#v", recorder.Code, repo.classrooms[0])
+	}
+	for _, field := range []struct {
+		name   string
+		length int
+	}{{"academicTerm", 65}, {"courseName", 121}} {
+		body, err := json.Marshal(map[string]string{"name": "Class", field.name: strings.Repeat("课", field.length)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, method := range []string{http.MethodPost, http.MethodPatch} {
+			path := "/api/v1/classrooms"
+			if method == http.MethodPatch {
+				path += "/class_one"
+			}
+			response := performClassroomRequest(router, method, path, string(body), 0)
+			if response.Code != http.StatusBadRequest {
+				t.Fatalf("%s %s status = %d", method, field.name, response.Code)
+			}
+		}
 	}
 }
 

@@ -7,6 +7,8 @@ type ClassroomResponse struct {
 	ID           string          `json:"id"`
 	Name         string          `json:"name"`
 	Description  string          `json:"description"`
+	AcademicTerm string          `json:"academicTerm"`
+	CourseName   string          `json:"courseName"`
 	TeacherName  string          `json:"teacherName"`
 	StudentCount int64           `json:"studentCount"`
 	Experiments  map[string]bool `json:"experiments"`
@@ -25,14 +27,18 @@ type ClassroomDataResponse struct {
 
 // CreateClassroomRequest 是创建班级的请求。
 type CreateClassroomRequest struct {
-	Name        string `json:"name" binding:"required" example:"2026 级一班"`
-	Description string `json:"description" example:"计算机基础课程行政班"`
+	Name         string `json:"name" binding:"required" example:"2026 级一班"`
+	Description  string `json:"description" example:"计算机基础课程行政班"`
+	AcademicTerm string `json:"academicTerm,omitempty" binding:"max=64" example:"2026-2027-1"`
+	CourseName   string `json:"courseName,omitempty" binding:"max=120" example:"信号与系统"`
 }
 
 // UpdateClassroomRequest 是更新班级信息的请求。
 type UpdateClassroomRequest struct {
-	Name        string `json:"name" binding:"required" example:"2026 级二班"`
-	Description string `json:"description" example:"计算机基础课程行政班"`
+	Name         string  `json:"name" binding:"required" example:"2026 级二班"`
+	Description  string  `json:"description" example:"计算机基础课程行政班"`
+	AcademicTerm *string `json:"academicTerm,omitempty" binding:"omitempty,max=64" example:"2026-2027-1"`
+	CourseName   *string `json:"courseName,omitempty" binding:"omitempty,max=120" example:"信号与系统"`
 }
 
 // AddStudentRequest 通过登录用户名把学生账号加入班级。

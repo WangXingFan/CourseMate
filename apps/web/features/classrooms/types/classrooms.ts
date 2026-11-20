@@ -2,6 +2,8 @@ export type ClassroomDraft = {
   id?: string;
   name: string;
   description: string;
+  academicTerm: string;
+  courseName: string;
 };
 
 export type ClassroomMobileView = "list" | "detail";

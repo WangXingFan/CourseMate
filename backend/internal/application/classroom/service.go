@@ -76,7 +76,23 @@ func details(name, description string) (string, string, error) {
 	return name, description, nil
 }
 
-func (s *Service) Create(ctx context.Context, actor uint, name, description string) (*domain.Classroom, error) {
+func courseDetails(academicTerm, courseName *string) error {
+	for _, field := range []struct {
+		value *string
+		limit int
+	}{{academicTerm, 64}, {courseName, 120}} {
+		if field.value == nil {
+			continue
+		}
+		*field.value = strings.TrimSpace(*field.value)
+		if utf8.RuneCountInString(*field.value) > field.limit {
+			return ErrInvalid
+		}
+	}
+	return nil
+}
+
+func (s *Service) Create(ctx context.Context, actor uint, name, description, academicTerm, courseName string) (*domain.Classroom, error) {
 	if err := s.teacher(ctx, actor); err != nil {
 		return nil, err
 	}
@@ -84,11 +100,16 @@ func (s *Service) Create(ctx context.Context, actor uint, name, description stri
 	if err != nil {
 		return nil, err
 	}
+	if err := courseDetails(&academicTerm, &courseName); err != nil {
+		return nil, err
+	}
 	return s.repo.CreateClassroom(ctx, domain.Classroom{
-		PublicID:    strings.ReplaceAll(uuid.NewString(), "-", ""),
-		TeacherID:   actor,
-		Name:        name,
-		Description: description,
+		PublicID:     strings.ReplaceAll(uuid.NewString(), "-", ""),
+		TeacherID:    actor,
+		Name:         name,
+		Description:  description,
+		AcademicTerm: academicTerm,
+		CourseName:   courseName,
 	})
 }
 
@@ -123,7 +144,7 @@ func (s *Service) readable(ctx context.Context, actor uint, publicID string) (*d
 	return item, err
 }
 
-func (s *Service) Update(ctx context.Context, actor uint, publicID, name, description string) error {
+func (s *Service) Update(ctx context.Context, actor uint, publicID, name, description string, academicTerm, courseName *string) error {
 	if _, err := s.owned(ctx, actor, publicID); err != nil {
 		return err
 	}
@@ -131,7 +152,10 @@ func (s *Service) Update(ctx context.Context, actor uint, publicID, name, descri
 	if err != nil {
 		return err
 	}
-	return mapError(s.repo.UpdateClassroom(ctx, strings.TrimSpace(publicID), actor, name, description))
+	if err := courseDetails(academicTerm, courseName); err != nil {
+		return err
+	}
+	return mapError(s.repo.UpdateClassroom(ctx, strings.TrimSpace(publicID), actor, name, description, academicTerm, courseName))
 }
 
 func (s *Service) Delete(ctx context.Context, actor uint, publicID string) error {

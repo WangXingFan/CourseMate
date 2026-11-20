@@ -5,6 +5,7 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import type { ClassroomDraft, ClassroomMobileView } from "@/features/classrooms/types/classrooms";
+import { academicTermOptions, classroomCourses, currentAcademicTerm, filterClassrooms } from "@/features/classrooms/model/classroom-filters";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import {
   addClassroomStudent,
@@ -34,6 +35,8 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
   const [loading, setLoading] = React.useState(true);
   const [selectedID, setSelectedID] = React.useState("");
   const [query, setQuery] = React.useState("");
+  const [academicTerm, setAcademicTerm] = React.useState<string | null>(null);
+  const [courseName, setCourseName] = React.useState<string | null>(null);
   const [mobileView, setMobileView] = React.useState<ClassroomMobileView>("list");
   const [students, setStudents] = React.useState<ClassroomStudentDTO[]>([]);
   const [studentsLoading, setStudentsLoading] = React.useState(false);
@@ -53,18 +56,14 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
   const [credentials, setCredentials] = React.useState<StudentCredentialDTO[]>([]);
   const [reloadVersion, setReloadVersion] = React.useState(0);
 
-  const selected = React.useMemo(
-    () => items.find((item) => item.id === selectedID) ?? null,
-    [items, selectedID],
+  const terms = React.useMemo(
+    () => [...new Set(items.map((item) => item.academicTerm ?? ""))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
+    [items],
   );
-
-  const visibleItems = React.useMemo(() => {
-    const keyword = query.trim().toLowerCase();
-    if (!keyword) return items;
-    return items.filter((item) =>
-      [item.name, item.description, item.teacherName].some((value) => value.toLowerCase().includes(keyword)),
-    );
-  }, [items, query]);
+  const courses = React.useMemo(() => classroomCourses(items, academicTerm), [items, academicTerm]);
+  const visibleItems = React.useMemo(() => filterClassrooms(items, academicTerm, courseName, query), [items, academicTerm, courseName, query]);
+  const selected = visibleItems.find((item) => item.id === selectedID) ?? visibleItems[0] ?? null;
+  const activeID = selected?.id ?? "";
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -93,8 +92,9 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
   }, [accessToken, reloadVersion, resolveErrorMessage, selectionKey, t]);
 
   React.useEffect(() => {
-    if (!selectedID) {
-      setStudents([]);
+    setStudents([]);
+    if (!activeID) {
+      setStudentsLoading(false);
       return;
     }
     const controller = new AbortController();
@@ -102,7 +102,7 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
     setStudentsLoading(true);
     void (async () => {
       try {
-        const data = await listClassroomStudents(accessToken, selectedID, controller.signal);
+        const data = await listClassroomStudents(accessToken, activeID, controller.signal);
         if (!cancelled) setStudents(data.students ?? []);
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
@@ -115,19 +115,19 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
       cancelled = true;
       controller.abort();
     };
-  }, [accessToken, reloadVersion, resolveErrorMessage, selectedID, t]);
+  }, [accessToken, activeID, reloadVersion, resolveErrorMessage, t]);
 
   const refresh = React.useCallback(() => {
     setReloadVersion((current) => current + 1);
   }, []);
 
   const openCreate = React.useCallback(() => {
-    setDraft({ name: "", description: "" });
-  }, []);
+    setDraft({ name: "", description: "", academicTerm: academicTerm ?? currentAcademicTerm(), courseName: courseName ?? "" });
+  }, [academicTerm, courseName]);
 
   const openEdit = React.useCallback((item: ClassroomDTO) => {
     setSelectedID(item.id);
-    setDraft({ id: item.id, name: item.name, description: item.description });
+    setDraft({ id: item.id, name: item.name, description: item.description, academicTerm: item.academicTerm ?? "", courseName: item.courseName ?? "" });
   }, []);
 
   const closeEditor = React.useCallback(() => {
@@ -138,21 +138,26 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
     if (!draft || saving) return;
     const name = draft.name.trim();
     const description = draft.description.trim();
-    if (!name || name.length > CLASSROOM_NAME_MAX_LENGTH || description.length > CLASSROOM_DESCRIPTION_MAX_LENGTH) {
+    const nextTerm = draft.academicTerm.trim();
+    const nextCourse = draft.courseName.trim();
+    if (!name || name.length > CLASSROOM_NAME_MAX_LENGTH || description.length > CLASSROOM_DESCRIPTION_MAX_LENGTH || nextTerm.length > 64 || nextCourse.length > 120) {
       toast.error(t("editor.invalid"));
       return;
     }
     setSaving(true);
     try {
       if (draft.id) {
-        await updateClassroom(accessToken, draft.id, { name, description });
+        await updateClassroom(accessToken, draft.id, { name, description, academicTerm: nextTerm, courseName: nextCourse });
         toast.success(t("toast.updated"));
       } else {
-        const data = await createClassroom(accessToken, { name, description });
+        const data = await createClassroom(accessToken, { name, description, academicTerm: nextTerm, courseName: nextCourse });
         setSelectedID(data.classroom.id);
         setMobileView("detail");
         toast.success(t("toast.created"));
       }
+      setAcademicTerm(nextTerm);
+      setCourseName(nextCourse || null);
+      setQuery("");
       setDraft(null);
       refresh();
     } catch (error) {
@@ -291,7 +296,13 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
       loading,
       query,
       changeQuery: setQuery,
-      selectedID,
+      academicTerm,
+      courseName,
+      terms,
+      courses,
+      changeTerm: (value: string | null) => { setAcademicTerm(value); setCourseName(null); },
+      changeCourse: setCourseName,
+      selectedID: activeID,
       select: selectClassroom,
       create: openCreate,
       refresh,
@@ -312,6 +323,8 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
     },
     editor: {
       draft,
+      terms: draft ? academicTermOptions(items) : [],
+      courses: draft ? classroomCourses(items, draft.academicTerm).filter(Boolean) : [],
       saving,
       change: setDraft,
       close: closeEditor,

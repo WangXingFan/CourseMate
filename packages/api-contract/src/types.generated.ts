@@ -619,6 +619,8 @@ export interface ClassroomMutationResponse {
 }
 
 export interface ClassroomResponse {
+  academicTerm: string;
+  courseName: string;
   createdAt: string;
   description: string;
   experiments: Record<string, boolean>;
@@ -1032,6 +1034,16 @@ export interface CopyQuizRequest {
 }
 
 export interface CreateClassroomRequest {
+  /**
+   * @maxLength 64
+   * @example "2026-2027-1"
+   */
+  academicTerm?: string;
+  /**
+   * @maxLength 120
+   * @example "信号与系统"
+   */
+  courseName?: string;
   /** @example "计算机基础课程行政班" */
   description: string;
   /** @example "2026 级一班" */
@@ -4155,6 +4167,16 @@ export interface UicomponentErrorDoc {
 }
 
 export interface UpdateClassroomRequest {
+  /**
+   * @maxLength 64
+   * @example "2026-2027-1"
+   */
+  academicTerm?: string;
+  /**
+   * @maxLength 120
+   * @example "信号与系统"
+   */
+  courseName?: string;
   /** @example "计算机基础课程行政班" */
   description: string;
   /** @example "2026 级二班" */
@@ -7617,7 +7639,7 @@ export namespace Classrooms {
   }
 
   /**
-   * @description 教师更新自己创建的班级名称或说明。
+   * @description 教师更新自己创建的班级名称、说明、学期或课程。
    * @tags classrooms
    * @name ClassroomsPartialUpdate
    * @summary 更新班级

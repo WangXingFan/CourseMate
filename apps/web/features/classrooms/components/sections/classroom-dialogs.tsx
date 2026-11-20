@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner, SpinnerLabel } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { ClassroomDraft } from "@/features/classrooms/types/classrooms";
@@ -29,12 +30,16 @@ import type { ClassroomDTO } from "@/shared/api/classroom-types";
 
 export function ClassroomEditorDialog({
   draft,
+  terms,
+  courses,
   saving,
   onDraftChange,
   onClose,
   onSave,
 }: {
   draft: ClassroomDraft | null;
+  terms: string[];
+  courses: string[];
   saving: boolean;
   onDraftChange: (draft: ClassroomDraft) => void;
   onClose: () => void;
@@ -57,6 +62,39 @@ export function ClassroomEditorDialog({
             }}
           >
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-2">
+              <div className="space-y-1">
+                <label className="text-xs font-normal text-muted-foreground" htmlFor="classroom-academic-term">
+                  {t("filters.academicTerm")}
+                </label>
+                <Select
+                  value={`term:${draft?.academicTerm ?? ""}`}
+                  disabled={saving}
+                  onValueChange={(value) => draft && onDraftChange({ ...draft, academicTerm: value.slice(5) })}
+                >
+                  <SelectTrigger id="classroom-academic-term"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="term:">{t("filters.unsetTerm")}</SelectItem>
+                    {terms.map((term) => <SelectItem key={term} value={`term:${term}`}>{term}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-normal text-muted-foreground" htmlFor="classroom-course-name">
+                  {t("filters.courseName")}
+                </label>
+                <Input
+                  id="classroom-course-name"
+                  list="classroom-course-options"
+                  maxLength={120}
+                  value={draft?.courseName ?? ""}
+                  placeholder={t("editor.coursePlaceholder")}
+                  disabled={saving}
+                  onChange={(event) => draft && onDraftChange({ ...draft, courseName: event.target.value })}
+                />
+                <datalist id="classroom-course-options">
+                  {courses.map((course) => <option key={course} value={course} />)}
+                </datalist>
+              </div>
               <div className="space-y-1">
                 <label className="text-xs font-normal text-muted-foreground" htmlFor="classroom-name">
                   {t("editor.name")}

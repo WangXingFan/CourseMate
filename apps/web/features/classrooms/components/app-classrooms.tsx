@@ -31,10 +31,16 @@ export function AppClassrooms({
         total={list.total}
         loading={list.loading}
         query={list.query}
+        academicTerm={list.academicTerm}
+        courseName={list.courseName}
+        terms={list.terms}
+        courses={list.courses}
         selectedID={list.selectedID}
         mobileView={detail.mobileView}
         canManage={canManage}
         onQueryChange={list.changeQuery}
+        onTermChange={list.changeTerm}
+        onCourseChange={list.changeCourse}
         onSelect={list.select}
         onCreate={list.create}
         onRefresh={list.refresh}
@@ -59,6 +65,8 @@ export function AppClassrooms({
 
       <ClassroomEditorDialog
         draft={editor.draft}
+        terms={editor.terms}
+        courses={editor.courses}
         saving={editor.saving}
         onDraftChange={editor.change}
         onClose={editor.close}

@@ -123,6 +123,8 @@ export function ClassroomDetail({
           </header>
 
           <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-sm text-muted-foreground md:px-8">
+            {selected.academicTerm ? <span>{selected.academicTerm}</span> : null}
+            {selected.courseName ? <span>{selected.courseName}</span> : null}
             <span>{t("teacher")}: {selected.teacherName || "-"}</span>
             <span>{t("studentCount", { count: selected.studentCount })}</span>
             <span>{t("createdAt", { date: formatDate(selected.createdAt, locale) })}</span>

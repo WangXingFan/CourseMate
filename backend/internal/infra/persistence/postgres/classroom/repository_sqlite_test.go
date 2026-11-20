@@ -49,7 +49,10 @@ func TestClassroomRepositoryLifecycleAndGlobalStudentMembership(t *testing.T) {
 	}
 	repo := NewRepo(db)
 	ctx := context.Background()
-	first, err := repo.CreateClassroom(ctx, domainClassroom("class_one", users[0].ID, "Class One"))
+	input := domainClassroom("class_one", users[0].ID, "Class One")
+	input.AcademicTerm = "2026-2027-1"
+	input.CourseName = "Signals"
+	first, err := repo.CreateClassroom(ctx, input)
 	if err != nil {
 		t.Fatalf("CreateClassroom(first) error = %v", err)
 	}
@@ -59,6 +62,41 @@ func TestClassroomRepositoryLifecycleAndGlobalStudentMembership(t *testing.T) {
 	}
 	if first.TeacherName != "Teacher One" {
 		t.Fatalf("teacher name = %q, want display name", first.TeacherName)
+	}
+	if first.AcademicTerm != input.AcademicTerm || first.CourseName != input.CourseName || second.AcademicTerm != "" || second.CourseName != "" {
+		t.Fatalf("course details = %#v, legacy = %#v", first, second)
+	}
+	profile := domainmodel.ExportProfile{AcademicTerm: "2025-2026-2", CourseName: "Algebra", CourseCode: "MATH101", College: "Engineering", TeachingLocation: "Room 1", TeacherName: "Teacher One"}
+	if err := repo.SaveExportProfile(ctx, first.ID, users[0].ID, profile); err != nil {
+		t.Fatal(err)
+	}
+	listed, err := repo.ListClassrooms(ctx, users[0].ID, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range listed {
+		if item.ID == first.ID && (item.AcademicTerm != profile.AcademicTerm || item.CourseName != profile.CourseName) {
+			t.Fatalf("saved export profile missing from list: %#v", item)
+		}
+	}
+	if err := repo.UpdateClassroom(ctx, first.PublicID, users[0].ID, first.Name, "Renamed description", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := repo.GetExportProfile(ctx, first.ID)
+	if err != nil || saved != profile {
+		t.Fatalf("legacy update changed profile: %#v, %v", saved, err)
+	}
+	term, course := "2026-2027-2", "Signals"
+	if err := repo.UpdateClassroom(ctx, first.PublicID, users[1].ID, first.Name, "", &term, &course); !errors.Is(err, repository.ErrNotFound) {
+		t.Fatalf("cross-teacher update = %v", err)
+	}
+	if err := repo.UpdateClassroom(ctx, first.PublicID, users[0].ID, first.Name, "", &term, &course); err != nil {
+		t.Fatal(err)
+	}
+	profile.AcademicTerm, profile.CourseName = term, course
+	saved, err = repo.GetExportProfile(ctx, first.ID)
+	if err != nil || saved != profile {
+		t.Fatalf("course update lost archive fields: %#v, %v", saved, err)
 	}
 	if _, err = repo.GetOwnedClassroom(ctx, first.PublicID, users[1].ID); !errors.Is(err, repository.ErrNotFound) {
 		t.Fatalf("cross-teacher GetOwnedClassroom() error = %v, want ErrNotFound", err)

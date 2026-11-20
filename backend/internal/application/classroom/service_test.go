@@ -85,12 +85,18 @@ func (f *fakeClassroomRepository) findClassroom(publicID string, teacherID uint)
 	return nil, repository.ErrNotFound
 }
 
-func (f *fakeClassroomRepository) UpdateClassroom(_ context.Context, publicID string, teacherID uint, name, description string) error {
+func (f *fakeClassroomRepository) UpdateClassroom(_ context.Context, publicID string, teacherID uint, name, description string, academicTerm, courseName *string) error {
 	for index := range f.classrooms {
 		item := &f.classrooms[index]
 		if item.PublicID == publicID && item.TeacherID == teacherID {
 			item.Name = name
 			item.Description = description
+			if academicTerm != nil {
+				item.AcademicTerm = *academicTerm
+			}
+			if courseName != nil {
+				item.CourseName = *courseName
+			}
 			return nil
 		}
 	}
@@ -289,7 +295,7 @@ func TestListClassroomsRespectsRoleAndOwnership(t *testing.T) {
 	if err != nil || len(items) != 0 {
 		t.Fatalf("student List() = %#v, %v, want empty list", items, err)
 	}
-	if err = service.Update(ctx, 2, "class_one", "Changed", ""); !errors.Is(err, ErrNotFound) {
+	if err = service.Update(ctx, 2, "class_one", "Changed", "", nil, nil); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross-teacher Update() error = %v, want ErrNotFound", err)
 	}
 }
@@ -298,18 +304,21 @@ func TestCreateRequiresTeacherAndTrimsDetails(t *testing.T) {
 	service, _ := newClassroomTestService()
 	ctx := context.Background()
 
-	if _, err := service.Create(ctx, 3, "Admin class", ""); !errors.Is(err, ErrForbidden) {
+	if _, err := service.Create(ctx, 3, "Admin class", "", "", ""); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("admin Create() error = %v, want ErrForbidden", err)
 	}
-	if _, err := service.Create(ctx, 4, "Student class", ""); !errors.Is(err, ErrForbidden) {
+	if _, err := service.Create(ctx, 4, "Student class", "", "", ""); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("student Create() error = %v, want ErrForbidden", err)
 	}
-	item, err := service.Create(ctx, 1, "  Algebra 1  ", "  Monday cohort  ")
+	item, err := service.Create(ctx, 1, "  Algebra 1  ", "  Monday cohort  ", " 2026-2027-1 ", " Algebra ")
 	if err != nil {
 		t.Fatalf("teacher Create() error = %v", err)
 	}
 	if item.Name != "Algebra 1" || item.Description != "Monday cohort" || item.TeacherID != 1 || item.PublicID == "" {
 		t.Fatalf("created classroom = %#v, want normalized teacher-owned classroom", item)
+	}
+	if item.AcademicTerm != "2026-2027-1" || item.CourseName != "Algebra" {
+		t.Fatalf("course details = %#v", item)
 	}
 }
 
@@ -322,7 +331,7 @@ func TestAdminCanReadButCannotManage(t *testing.T) {
 	if err != nil || len(students) != 1 {
 		t.Fatalf("admin Students() = %#v, %v, want roster", students, err)
 	}
-	if err = service.Update(ctx, 3, "class_one", "Changed", ""); !errors.Is(err, ErrForbidden) {
+	if err = service.Update(ctx, 3, "class_one", "Changed", "", nil, nil); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("admin Update() error = %v, want ErrForbidden", err)
 	}
 	if err = service.Delete(ctx, 3, "class_one"); !errors.Is(err, ErrForbidden) {

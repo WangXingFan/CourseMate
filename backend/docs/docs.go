@@ -7827,7 +7827,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "教师更新自己创建的班级名称或说明。",
+                "description": "教师更新自己创建的班级名称、说明、学期或课程。",
                 "consumes": [
                     "application/json"
                 ],
@@ -18977,6 +18977,8 @@ const docTemplate = `{
         "ClassroomResponse": {
             "type": "object",
             "required": [
+                "academicTerm",
+                "courseName",
                 "createdAt",
                 "description",
                 "experiments",
@@ -18986,6 +18988,12 @@ const docTemplate = `{
                 "teacherName"
             ],
             "properties": {
+                "academicTerm": {
+                    "type": "string"
+                },
+                "courseName": {
+                    "type": "string"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -20426,6 +20434,16 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "academicTerm": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "example": "2026-2027-1"
+                },
+                "courseName": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "信号与系统"
+                },
                 "description": {
                     "type": "string",
                     "example": "计算机基础课程行政班"
@@ -30510,6 +30528,16 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "academicTerm": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "example": "2026-2027-1"
+                },
+                "courseName": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "example": "信号与系统"
+                },
                 "description": {
                     "type": "string",
                     "example": "计算机基础课程行政班"

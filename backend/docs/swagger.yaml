@@ -1484,6 +1484,10 @@ definitions:
     type: object
   ClassroomResponse:
     properties:
+      academicTerm:
+        type: string
+      courseName:
+        type: string
       createdAt:
         type: string
       description:
@@ -1501,6 +1505,8 @@ definitions:
       teacherName:
         type: string
     required:
+    - academicTerm
+    - courseName
     - createdAt
     - description
     - experiments
@@ -2495,6 +2501,14 @@ definitions:
     type: object
   CreateClassroomRequest:
     properties:
+      academicTerm:
+        example: 2026-2027-1
+        maxLength: 64
+        type: string
+      courseName:
+        example: 信号与系统
+        maxLength: 120
+        type: string
       description:
         example: 计算机基础课程行政班
         type: string
@@ -9544,6 +9558,14 @@ definitions:
     type: object
   UpdateClassroomRequest:
     properties:
+      academicTerm:
+        example: 2026-2027-1
+        maxLength: 64
+        type: string
+      courseName:
+        example: 信号与系统
+        maxLength: 120
+        type: string
       description:
         example: 计算机基础课程行政班
         type: string
@@ -15687,7 +15709,7 @@ paths:
     patch:
       consumes:
       - application/json
-      description: 教师更新自己创建的班级名称或说明。
+      description: 教师更新自己创建的班级名称、说明、学期或课程。
       parameters:
       - description: 班级公开 ID
         in: path

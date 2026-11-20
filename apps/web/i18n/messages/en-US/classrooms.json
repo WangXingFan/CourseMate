@@ -4,6 +4,14 @@
   "create": "New class",
   "refresh": "Refresh",
   "searchPlaceholder": "Search classes",
+  "filters": {
+    "academicTerm": "Semester",
+    "courseName": "Course",
+    "allTerms": "All semesters",
+    "allCourses": "All courses",
+    "unsetTerm": "Semester not set",
+    "unsetCourse": "Course not set"
+  },
   "empty": "No classes yet",
   "emptyDescription": "Create a class, then add students by username.",
   "emptyDescriptionReadOnly": "Classes created by teachers will appear here.",
@@ -67,9 +75,10 @@
     "description": "Each student can join one class.",
     "name": "Class name",
     "namePlaceholder": "e.g. 2026 Class 1",
+    "coursePlaceholder": "Enter or select a course name",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Optional, e.g. Introduction to Computer Science cohort",
-    "invalid": "Check the class name and description length.",
+    "invalid": "Enter a class name and check the semester, course name, and description lengths.",
     "save": "Save",
     "saving": "Saving",
     "cancel": "Cancel"

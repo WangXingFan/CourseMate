@@ -3,6 +3,7 @@ package classroom
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 
@@ -23,6 +24,22 @@ func NewRepo(db *gorm.DB) *Repo {
 	return &Repo{db: db}
 }
 
+type classroomRow struct {
+	domain.Classroom
+	ExportProfile string
+}
+
+func (row classroomRow) classroom() (domain.Classroom, error) {
+	var profile domain.ExportProfile
+	if err := json.Unmarshal([]byte(row.ExportProfile), &profile); err != nil {
+		return domain.Classroom{}, fmt.Errorf("classroom %d export profile: %w", row.ID, err)
+	}
+	item := row.Classroom
+	item.AcademicTerm = strings.TrimSpace(profile.AcademicTerm)
+	item.CourseName = strings.TrimSpace(profile.CourseName)
+	return item, nil
+}
+
 func (r *Repo) classroomQuery(ctx context.Context) *gorm.DB {
 	return r.db.WithContext(ctx).
 		Table("classrooms AS classrooms").
@@ -33,6 +50,7 @@ func (r *Repo) classroomQuery(ctx context.Context) *gorm.DB {
 			COALESCE(NULLIF(users.display_name, ''), users.username, '') AS teacher_name,
 			classrooms.name,
 			classrooms.description,
+			classrooms.export_profile,
 			classrooms.lab1_open, classrooms.lab2_open, classrooms.lab3_open,
 			(
 				SELECT COUNT(*)
@@ -56,9 +74,17 @@ func (r *Repo) ListClassrooms(ctx context.Context, actorID uint, ownedOnly bool)
 	if ownedOnly {
 		query = query.Where("classrooms.teacher_id = ?", actorID)
 	}
-	items := make([]domain.Classroom, 0)
-	if err := query.Order("classrooms.created_at DESC, classrooms.id DESC").Scan(&items).Error; err != nil {
+	var rows []classroomRow
+	if err := query.Order("classrooms.created_at DESC, classrooms.id DESC").Scan(&rows).Error; err != nil {
 		return nil, dberror.Translate(err)
+	}
+	items := make([]domain.Classroom, 0, len(rows))
+	for _, row := range rows {
+		item, err := row.classroom()
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, item)
 	}
 	return items, nil
 }
@@ -67,11 +93,16 @@ func (r *Repo) CreateClassroom(ctx context.Context, input domain.Classroom) (*do
 	if input.PublicID == "" || input.TeacherID == 0 || strings.TrimSpace(input.Name) == "" {
 		return nil, repository.ErrInvalidInput
 	}
+	profile, err := json.Marshal(domain.ExportProfile{AcademicTerm: input.AcademicTerm, CourseName: input.CourseName})
+	if err != nil {
+		return nil, err
+	}
 	record := models.Classroom{
-		PublicID:    input.PublicID,
-		TeacherID:   input.TeacherID,
-		Name:        input.Name,
-		Description: input.Description,
+		PublicID:      input.PublicID,
+		TeacherID:     input.TeacherID,
+		Name:          input.Name,
+		Description:   input.Description,
+		ExportProfile: string(profile),
 	}
 	if err := r.db.WithContext(ctx).Create(&record).Error; err != nil {
 		return nil, dberror.Translate(err)
@@ -103,31 +134,51 @@ func (r *Repo) findClassroom(ctx context.Context, publicID string, teacherID *ui
 	if teacherID != nil {
 		query = query.Where("classrooms.teacher_id = ?", *teacherID)
 	}
-	var item domain.Classroom
-	if err := query.Limit(1).Scan(&item).Error; err != nil {
+	var row classroomRow
+	if err := query.Limit(1).Scan(&row).Error; err != nil {
 		return nil, dberror.Translate(err)
 	}
-	if item.ID == 0 {
+	if row.ID == 0 {
 		return nil, repository.ErrNotFound
+	}
+	item, err := row.classroom()
+	if err != nil {
+		return nil, err
 	}
 	return &item, nil
 }
 
-func (r *Repo) UpdateClassroom(ctx context.Context, publicID string, teacherID uint, name, description string) error {
+func (r *Repo) UpdateClassroom(ctx context.Context, publicID string, teacherID uint, name, description string, academicTerm, courseName *string) error {
 	if publicID == "" || teacherID == 0 {
 		return repository.ErrInvalidInput
 	}
-	result := r.db.WithContext(ctx).
-		Model(&models.Classroom{}).
-		Where("public_id = ? AND teacher_id = ?", publicID, teacherID).
-		Updates(map[string]any{"name": name, "description": description})
-	if result.Error != nil {
-		return dberror.Translate(result.Error)
-	}
-	if result.RowsAffected == 0 {
-		return repository.ErrNotFound
-	}
-	return nil
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var row models.Classroom
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("public_id = ? AND teacher_id = ?", publicID, teacherID).First(&row).Error; err != nil {
+			return err
+		}
+		updates := map[string]any{"name": name, "description": description}
+		if academicTerm != nil || courseName != nil {
+			var profile domain.ExportProfile
+			if err := json.Unmarshal([]byte(row.ExportProfile), &profile); err != nil {
+				return fmt.Errorf("classroom %d export profile: %w", row.ID, err)
+			}
+			if academicTerm != nil {
+				profile.AcademicTerm = *academicTerm
+			}
+			if courseName != nil {
+				profile.CourseName = *courseName
+			}
+			data, err := json.Marshal(profile)
+			if err != nil {
+				return err
+			}
+			updates["export_profile"] = string(data)
+		}
+		return tx.Model(&row).Updates(updates).Error
+	})
+	return dberror.Translate(err)
 }
 
 func (r *Repo) DeleteClassroom(ctx context.Context, publicID string, teacherID uint) error {
