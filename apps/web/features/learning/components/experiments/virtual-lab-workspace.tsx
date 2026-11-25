@@ -11,7 +11,9 @@ import { useLearningNativeLab } from "@/features/learning/hooks/use-learning-nat
 import { type LabRoute, parseLabRoute } from "@/features/learning/model/virtual-lab-native";
 import { NativeLabClosed } from "./native-lab-closed";
 import { NativeLabHelp, NativeLabOverview } from "./native-lab-overview";
-import { NativeLabRecords, NativeLabReport } from "./native-lab-records";
+import { NativeLabRecords } from "./native-lab-records";
+import { NativeLabReport } from "./native-lab-report";
+import type { LabReportOptions } from "@/features/learning/types/lab-report";
 import { NativeLabTask } from "./native-lab-task";
 import { NativeLabBlackBox } from "./native-lab-black-box";
 import { NativeLabResponseDiagnosis } from "./native-lab-response-diagnosis";
@@ -24,7 +26,7 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
   const { engine, snapshot, retry, reload, backup, access } = model;
   const allOpen = ["L1", "L2", "L3"].every((id) => access.courses?.[id]);
   const [route, setRoute] = useState<LabRoute>(() => parseLabRoute("", initialRoute));
-  const [printState, setPrintState] = useState<{ key: string; course: string } | null>(null);
+  const [printState, setPrintState] = useState<{ key: string; course: string; options: LabReportOptions } | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [importError, setImportError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -37,7 +39,7 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
     return () => window.removeEventListener("hashchange", navigate);
   }, [initialRoute]);
   const status = snapshot?.status ?? "loading";
-  const onPrint = (course: string) => { if (snapshot) setPrintState({ key: snapshot.nonce, course }); };
+  const onPrint = (course: string, options: LabReportOptions) => { if (snapshot) setPrintState({ key: snapshot.nonce, course, options }); };
   const links = [{ href: "#home", label: n("overview"), active: route.page === "home" }, ...(engine?.courses ?? []).filter((course) => access.courses?.[course.id]).map((course) => ({ href: `#course/${course.id}`, label: `${course.number} · ${course.short}`, active: ["course", "task"].includes(route.page) && route.id.startsWith(course.id) })), { href: "#records/L1", label: n("records"), active: route.page === "records" }, { href: "#help", label: n("help"), active: route.page === "help" }];
   return <main className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-background" data-native-lab>
     <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-7 md:py-7">
@@ -47,11 +49,11 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
       {snapshot?.localWarning && <p role="alert" className="mb-4 text-sm text-destructive">{t("localWarning")}</p>}
       {importError && <p role="alert" className="mb-4 text-sm text-destructive">{importError}</p>}
       {engine ? <><nav hidden={route.page === "task"} aria-label={n("navigation")} className="mb-7 flex flex-wrap gap-1 rounded-lg border border-border/60 bg-card p-1.5">{links.map((link) => <a key={link.href} href={link.href} aria-current={link.active ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm leading-5 transition-colors ${link.active ? "bg-accent font-medium text-primary shadow-[inset_2px_0_0_var(--primary)]" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}>{link.label}</a>)}</nav><div id="main" data-lab-route={`${route.page}/${route.id}`}>
-        {(["task", "course"].includes(route.page) && !access.courses?.[route.id.slice(0, 2)] || route.page === "home" && !Object.values(access.courses ?? {}).some(Boolean)) ? <NativeLabClosed loading={!access.courses} error={access.error} refresh={access.refresh} /> : route.page === "task" ? route.id === "L1-2" ? <NativeLabBlackBox key={snapshot?.nonce} engine={engine} /> : route.id === "L1-3" ? <NativeLabResponseDiagnosis key={snapshot?.nonce} engine={engine} /> : route.id === "L1-4" ? <NativeLabEcg key={snapshot?.nonce} engine={engine} /> : <NativeLabTask key={`${snapshot?.nonce}-${route.id}`} model={model} engine={engine} taskID={route.id} /> : route.page === "records" ? <NativeLabRecords key={snapshot?.nonce} openCourses={access.courses ?? {}} engine={engine} courseID={route.id} onPrint={onPrint} /> : route.page === "help" ? <NativeLabHelp /> : <NativeLabOverview engine={engine} openCourses={access.courses ?? {}} courseID={route.page === "course" ? route.id : undefined} />}
+        {(["task", "course"].includes(route.page) && !access.courses?.[route.id.slice(0, 2)] || route.page === "home" && !Object.values(access.courses ?? {}).some(Boolean)) ? <NativeLabClosed loading={!access.courses} error={access.error} refresh={access.refresh} /> : route.page === "task" ? route.id === "L1-2" ? <NativeLabBlackBox key={snapshot?.nonce} engine={engine} /> : route.id === "L1-3" ? <NativeLabResponseDiagnosis key={snapshot?.nonce} engine={engine} /> : route.id === "L1-4" ? <NativeLabEcg key={snapshot?.nonce} engine={engine} /> : <NativeLabTask key={`${snapshot?.nonce}-${route.id}`} model={model} engine={engine} taskID={route.id} /> : route.page === "records" ? <NativeLabRecords key={snapshot?.nonce} openCourses={access.courses ?? {}} engine={engine} courseID={route.id} onPrint={onPrint} classroom={model.classroom} /> : route.page === "help" ? <NativeLabHelp /> : <NativeLabOverview engine={engine} openCourses={access.courses ?? {}} courseID={route.page === "course" ? route.id : undefined} />}
       </div></> : status !== "invalid" && <div className="flex min-h-80 items-center justify-center text-sm text-muted-foreground">{status === "error" ? t("loadFailed") : <SpinnerLabel>{t("status.loading")}</SpinnerLabel>}</div>}
     </div>
     <input ref={fileInput} id="import-file" type="file" accept=".json,application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) setPendingFile(file); event.target.value = ""; }} />
     <AlertDialog open={!!pendingFile} onOpenChange={(open) => { if (!open) setPendingFile(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{n("import")}</AlertDialogTitle><AlertDialogDescription>{n("importWarning")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{n("cancel")}</AlertDialogCancel><AlertDialogAction onClick={() => { if (pendingFile && allOpen) void model.importFile(pendingFile).then(() => setImportError("")).catch((error: unknown) => setImportError(error instanceof Error ? error.message : n("actionFailed"))); }}>{n("confirm")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    {engine && printState && printState.key === snapshot?.nonce && <NativeLabReport engine={engine} courseID={printState.course} onClose={closeReport} />}
+    {engine && printState && printState.key === snapshot?.nonce && <NativeLabReport engine={engine} courseID={printState.course} options={printState.options} onClose={closeReport} />}
   </main>;
 }

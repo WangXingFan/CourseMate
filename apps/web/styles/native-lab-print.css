@@ -4,19 +4,37 @@
   html:has(body[data-lab-report="true"]) { background: white !important; color-scheme: light !important; }
   body[data-lab-report="true"] { height: auto !important; overflow: visible !important; background: white !important; color: #222 !important; }
   body[data-lab-report="true"] > :not(.native-lab-print) { display: none !important; }
-  body[data-lab-report="true"] > .native-lab-print { display: block !important; position: static; width: 100%; padding: 0; font: 11px/1.7 "Microsoft YaHei", sans-serif; --card: white; --foreground: #222; --muted-foreground: #555; --border: #ddd; }
+  body[data-lab-report="true"] > .native-lab-print { display: block !important; position: static; width: 100%; padding: 0; font: 10.5pt/1.65 "Microsoft YaHei", sans-serif; --card: white; --foreground: #222; --muted-foreground: #555; --border: #ddd; --font-mono: Consolas, monospace; }
   .native-lab-print h1 { font-size: 22px; margin: 0 0 12px; }
   .native-lab-print h2 { font-size: 17px; margin: 18px 0 10px; }
-  .native-lab-print h3 { font-size: 12px; margin: 12px 0 6px; }
+  .native-lab-print h3 { font-size: 11pt; margin: 12px 0 6px; }
+  .native-lab-print h1, .native-lab-print h2, .native-lab-print h3, .native-lab-print h4, .native-lab-print figcaption { break-after: avoid; }
   .native-lab-print p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 7px 0; }
-  .native-lab-print table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 9px; }
+  .native-lab-print table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 9.5pt; }
   .native-lab-print th, .native-lab-print td { border: 1px solid #ddd; padding: 6px; overflow-wrap: anywhere; }
   .native-lab-print tr, .native-lab-report-figure { break-inside: avoid; }
   .native-lab-print svg { max-width: 100%; height: auto; }
   .native-lab-print img { max-width: 100%; max-height: 190mm; width: auto; height: auto; object-fit: contain; }
-  .native-lab-print pre { max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font: 10px/1.6 Consolas, monospace; }
+  .native-lab-print pre { max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font: 9pt/1.6 Consolas, monospace; }
   .native-lab-print [data-python-result] pre { background: white !important; color: #222 !important; }
   .native-lab-print .overflow-x-auto { overflow: visible; }
-  .native-lab-report-task { break-before: page; }
-  .native-lab-report-task:first-of-type { break-before: auto; }
+  .native-lab-report-task { margin-top: 10mm; }
+  .native-lab-report-intro, .native-lab-report-appendix { break-before: page; }
+  .native-lab-report-figure-lead { break-inside: avoid; break-after: avoid; }
+  .native-lab-report-figure { margin: 12px 0 18px; }
+  .native-lab-report-figure svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .native-lab-report-reading { display: inline-block; margin-right: 1em; }
+  .native-lab-report-results { table-layout: fixed; }
+  .native-lab-report-results th:first-child { width: 45%; }
+  .native-lab-report-cover { box-sizing: border-box; min-height: 252mm; padding: 10mm 10mm 0; font-family: SimSun, "Songti SC", serif; color: black; }
+  .native-lab-report-cover .native-lab-cover-school { text-align: center; font-size: 22pt; line-height: 1.5; margin: 0; }
+  .native-lab-report-cover h1 { text-align: center; font-size: 28pt; font-weight: normal; margin: 0 0 20mm; }
+  .native-lab-cover-course { font-size: 20pt; font-weight: bold; line-height: 1.5; }
+  .native-lab-cover-course p { margin: 0; overflow-wrap: break-word; }
+  .native-lab-report-cover .native-lab-cover-date { font-size: 15pt; font-weight: bold; margin: 12mm 0 10mm; }
+  .native-lab-report-cover table { border: 3px double black; font-size: 15pt; text-align: center; table-layout: fixed; }
+  .native-lab-report-cover th, .native-lab-report-cover td { border: 1px solid black; padding: 3mm 1.5mm; height: 11mm; vertical-align: middle; line-height: 1.5; }
+  .native-lab-report-cover th { font-weight: bold; }
+  .native-lab-report-cover td { font-size: 13pt; }
+  .native-lab-print ol { padding-left: 1.5em; list-style: decimal; }
 }

@@ -27,6 +27,7 @@ test("all guided comparisons have valid setups, bilingual prompts and portable e
     assert.ok(message.explanation.how);
     assert.ok(message.explanation.takeaway);
   }
+  for (const key of ["affine", "square"]) assert.deepEqual(LAB_FLOWS["L1-2"].steps.find((step) => step.key === key).initial, { x1: "step", x2: "step", alpha: 1, beta: 1 });
   assert.deepEqual(Object.fromEntries(Object.entries(LAB_FLOWS).map(([id, flow]) => [id, flow.steps.length])), {
     "L1-1": 4, "L1-2": 5, "L1-3": 5, "L1-4": 5, "L2-1": 3, "L2-2": 4,
     "L2-3": 4, "L2-4": 5, "L3-1": 3, "L3-2": 5, "L3-3": 5, "L3-4": 3,

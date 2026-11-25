@@ -54,6 +54,7 @@ try {
     const accountId = Number(req.headers().authorization?.split("-").at(-1)) || actor;
     let data = {};
     if (url.pathname.endsWith("/learning/virtual-lab/access")) data = { courses: { L1: true, L2: true, L3: true } };
+    else if (url.pathname.endsWith("/student/quizzes")) data = { classroom: { id: "qa-class", name: "24机器人1班", teacherName: "测试教师" }, quizzes: [] };
     else if (url.pathname.endsWith("/learning/virtual-lab/guide")) {
       if (!["teacher", "admin", "superadmin"].includes(role)) { await route.fulfill({ status: 403, json: { errorMsg: "forbidden", data: null } }); return; }
       data = { html: guide };
@@ -723,6 +724,10 @@ try {
   await saved();
   await page.evaluate(() => { window.print = () => {}; });
   await frame().locator('[data-action="print"]').click();
+  await page.locator("#report-major").fill("机器人工程");
+  await page.locator("#report-location").fill("A301 实验室");
+  assert.equal(await page.locator("#report-classroom").inputValue(), "24机器人1班");
+  await page.getByRole("button", { name: "生成报告 / 打印 PDF", exact: true }).click();
   await page.locator("#print-report").waitFor({ state: "attached" });
   const report = await page.locator("#print-report").textContent();
   for (const id of ["L1-1", "L1-2", "L1-3", "L1-4"]) assert.ok(report.includes(id));
@@ -733,6 +738,8 @@ try {
   assert.ok(await page.locator('#print-report svg[data-chart="response-verification"]').count());
   assert.equal(await page.locator('#print-report svg[data-chart="difference"]').count(), 0, "New black-box reports use pulse plots");
   assert.equal(await page.locator("[data-python-report]").count(), 0, "Lab reports omit the retired Python section");
+  assert.ok(report.includes("广东东软学院") && report.includes("机器人工程") && report.includes("A301 实验室"));
+  assert.equal(await page.locator(".native-lab-report-appendix").count(), 0, "Full history is opt-in");
   await page.emulateMedia({ media: "print" });
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor), "rgb(255, 255, 255)", "Reports must print on white paper in either theme");
   await page.pdf({ path: join(artifacts, "account-report.pdf"), format: "A4", printBackground: true, preferCSSPageSize: true });
@@ -823,6 +830,10 @@ try {
   const legacyDownload=await legacyDownloadEvent;
   assert.equal(JSON.parse(await readFile(await legacyDownload.path(),"utf8")).legacyArchive.tasks["L3-3"].python.code,"print('historical')");
   await page.evaluate(()=>{window.print=()=>{};}); await frame().locator('[data-action="print"]').click();
+  await page.locator("#report-major").fill("机器人工程");
+  await page.locator("#report-location").fill("A301 实验室");
+  await page.locator("#report-appendix").check();
+  await page.getByRole("button", { name: "生成报告 / 打印 PDF", exact: true }).click();
   await page.locator('#print-report [data-legacy-lab]').first().waitFor({state:"attached"});
   assert.match(await page.locator('#print-report [data-legacy-lab]').first().textContent(),/旧版初始条件预测/);
   await page.emulateMedia({media:"print"});

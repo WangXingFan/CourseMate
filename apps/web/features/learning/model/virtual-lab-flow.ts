@@ -21,7 +21,7 @@ export const LAB_FLOWS: Record<string, LabFlow> = {
     { key: "pulse1", params: { mode: "impulse", delta: 0.2 }, controls: ["delta"], initial: { delta: 0.5 }, hiddenMetrics: ["脉冲高度"], predictedReadingKey: "height", observation: { reading: "height", tolerance: 0.05 } },
   ] },
   "L1-2": { steps: [
-    ...["affine", "square"].map((kind) => ({ key: kind, params: { kind, test: "linearity" }, controls: ["x1", "x2", "alpha", "beta"], hiddenMetrics: ["最大绝对差", "本组试验"], predictedReadingKey: "counterexample", observation: { reading: "counterexample", tolerance: 0 } })),
+    ...["affine", "square"].map((kind) => ({ key: kind, params: { kind, test: "linearity" }, controls: ["x1", "x2", "alpha", "beta"], initial: { x1: "step", x2: "step", alpha: 1, beta: 1 }, hiddenMetrics: ["最大绝对差", "本组试验"], predictedReadingKey: "counterexample", observation: { reading: "counterexample", tolerance: 0 } })),
     { key: "timescale", params: { kind: "timescale", test: "invariance" }, controls: ["x1", "delay"], hiddenMetrics: ["最大绝对差", "本组试验"], predictedReadingKey: "counterexample", observation: { reading: "counterexample", tolerance: 0 } },
     ...["delay", "integrator"].map((kind) => ({ key: kind, params: { kind, test: "invariance" }, controls: ["x1", "delay"], hiddenMetrics: ["最大绝对差", "本组试验"], predictedReadingKey: "counterexample", observation: { reading: "counterexample", tolerance: 0 } })),
   ] },

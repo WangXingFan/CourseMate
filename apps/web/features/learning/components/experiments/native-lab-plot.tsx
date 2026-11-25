@@ -6,12 +6,13 @@ import { plotGeometry, plotGroups } from "@/features/learning/model/virtual-lab-
 import type { LabPlot, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 
-export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, yRange, yTicks }: {
-  engine: VirtualLabEngine; plot: LabPlot; taskID: string; cursor?: number | null; onCursor?: (value: number) => void; yRange?: readonly [number, number]; yTicks?: readonly number[];
+export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, yRange, yTicks, printing = false }: {
+  engine: VirtualLabEngine; plot: LabPlot; taskID: string; cursor?: number | null; onCursor?: (value: number) => void; yRange?: readonly [number, number]; yTicks?: readonly number[]; printing?: boolean;
 }) {
   const t = useTranslations("learning.virtualLab.native");
   const clip = useId().replaceAll(":", "");
-  const mobile = useIsMobile();
+  const isMobile = useIsMobile();
+  const mobile = isMobile && !printing;
   const width = mobile ? 400 : 900, right = width - 23, ticks = mobile ? 4 : 6;
   const { height, x, y, low, high, columns } = plotGeometry(plot, width, yRange);
   const colors = engine.plot.colors;

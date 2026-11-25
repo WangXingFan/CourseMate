@@ -2,23 +2,26 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useLearningLabClassroom } from "./use-learning-lab-classroom";
 import { useLearningVirtualLab } from "@/features/learning/hooks/use-learning-virtual-lab";
 import { createVirtualLabEngine, type LabParameters, type VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 
 export function useLearningNativeLab() {
   const sync = useLearningVirtualLab();
+  const classroom = useLearningLabClassroom();
   const { snapshot, user, record, start, failRestore } = sync;
   const [runtime, setRuntime] = useState<{ key: string; engine: VirtualLabEngine } | null>(null);
   const [version, setVersion] = useState(0);
   const active = useRef<VirtualLabEngine | null>(null);
   const refreshView = useCallback(() => setVersion((value) => value + 1), []);
-  const identity = useRef({ name: "", number: "" });
+  const identity = useRef({ name: "", number: "", classroom: "" });
   const username = user?.username ?? "";
   const displayName = user?.displayName || username;
 
   useEffect(() => {
-    identity.current = { name: displayName.slice(0, 100), number: username.slice(0, 100) };
-  }, [displayName, username]);
+    identity.current = { name: displayName.slice(0, 100), number: username.slice(0, 100), classroom: classroom.name.slice(0, 100) };
+    if (active.current) Object.assign(active.current.records.data.student, identity.current);
+  }, [displayName, username, classroom.name]);
 
   useEffect(() => {
     if (!snapshot?.available) return;
@@ -68,7 +71,7 @@ export function useLearningNativeLab() {
     if (active.current !== engine) return;
     engine.records.import(JSON.parse(text));
   };
-  return { ...sync, engine, version, refreshView, updateParams, importFile };
+  return { ...sync, classroom, engine, version, refreshView, updateParams, importFile };
 }
 
 export type NativeLabModel = ReturnType<typeof useLearningNativeLab>;
