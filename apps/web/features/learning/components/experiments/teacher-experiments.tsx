@@ -1,5 +1,7 @@
 "use client";
 
+import { TeacherLabReportReviews } from "./teacher-lab-report-reviews";
+
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -18,6 +20,7 @@ export function TeacherExperiments({ accessToken }: { accessToken: string }) {
     {model.loading ? <Spinner /> : model.selected ? <>
       <section aria-label={t("accessTitle")} data-experiment-access><h2 className="mb-5 font-display text-2xl font-normal">{t("accessTitle")}</h2><div className="grid gap-4 md:grid-cols-3">{["L1", "L2", "L3"].map((id) => <article key={id} className="flex min-w-0 flex-col rounded-lg border border-border p-5"><h3 className="font-display text-xl font-normal">{courseT(`courses.${id}.title`)}</h3><div className="my-5 flex items-center justify-between gap-3 text-sm"><span>{t(model.selected?.experiments[id] ? "open" : "closed")}</span><Switch aria-label={t("toggle", { course: id })} checked={!!model.selected?.experiments[id]} disabled={!!model.pending} onCheckedChange={(open) => { void model.setOpen(id, open); }} /></div><Button asChild variant="outline" className="mt-auto"><Link href={`/learn/experiments/workspace#course/${id}`}>{t("preview")}</Link></Button></article>)}</div></section>
       <TeacherLabAssessments key={model.selected.id} accessToken={accessToken} classroomID={model.selected.id} />
+      <TeacherLabReportReviews key={`reports-${model.selected.id}`} accessToken={accessToken} classroomID={model.selected.id} />
     </> : !model.error && <div className="space-y-5 py-12 text-center"><p className="text-sm text-muted-foreground">{t("noClassrooms")}</p><Button asChild><Link href="/classrooms">{t("manageClassrooms")}</Link></Button></div>}
   </div>;
 }

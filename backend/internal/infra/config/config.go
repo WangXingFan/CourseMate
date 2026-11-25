@@ -401,6 +401,7 @@ type Config struct {
 	ContextCompactTriggerPercent int
 	ContextCompactPreserve       int
 	ConversationDefaultModel     string
+	LabReportReviewModel         string
 	ConversationTaskModel        string
 	ConversationTitlePrompt      string
 	ConversationLabelsPrompt     string

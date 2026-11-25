@@ -4918,6 +4918,60 @@ definitions:
     - deadline
     - startsAt
     type: object
+  LabReportCommentRequest:
+    properties:
+      comment:
+        maxLength: 2000
+        type: string
+      revision:
+        type: integer
+    required:
+    - comment
+    - revision
+    type: object
+  LabReportOptions:
+    properties:
+      appendix:
+        type: boolean
+      classroom:
+        maxLength: 100
+        type: string
+      date:
+        maxLength: 10
+        type: string
+      experimentType:
+        maxLength: 60
+        type: string
+      location:
+        maxLength: 80
+        type: string
+      major:
+        maxLength: 60
+        type: string
+      problems:
+        maxLength: 6000
+        type: string
+      project:
+        maxLength: 100
+        type: string
+      summary:
+        maxLength: 6000
+        type: string
+      teacher:
+        maxLength: 100
+        type: string
+    required:
+    - appendix
+    - classroom
+    - date
+    - experimentType
+    - location
+    - major
+    - problems
+    - project
+    - summary
+    - teacher
+    type: object
   LabReportResponse:
     properties:
       assignment:
@@ -4929,6 +4983,97 @@ definitions:
     required:
     - assignment
     - students
+    type: object
+  LabReportReviewResponse:
+    properties:
+      aiComment:
+        type: string
+      classroomId:
+        type: string
+      comment:
+        type: string
+      courseId:
+        type: string
+      createdAt:
+        type: string
+      failure:
+        type: string
+      id:
+        type: string
+      project:
+        type: string
+      revision:
+        type: integer
+      snapshot:
+        $ref: '#/definitions/LabReportSnapshot'
+      status:
+        type: string
+      studentName:
+        type: string
+      studentNumber:
+        type: string
+      teacherEdited:
+        type: boolean
+      updatedAt:
+        type: string
+    required:
+    - aiComment
+    - classroomId
+    - comment
+    - courseId
+    - createdAt
+    - failure
+    - id
+    - project
+    - revision
+    - status
+    - studentName
+    - studentNumber
+    - teacherEdited
+    - updatedAt
+    type: object
+  LabReportReviewsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/LabReportReviewResponse'
+        type: array
+    required:
+    - items
+    type: object
+  LabReportSnapshot:
+    properties:
+      charts:
+        type: string
+      content:
+        type: string
+      courseId:
+        enum:
+        - L1
+        - L2
+        - L3
+        type: string
+      document:
+        type: string
+      images:
+        items:
+          type: string
+        type: array
+      locale:
+        enum:
+        - zh-CN
+        - en-US
+        type: string
+      options:
+        $ref: '#/definitions/LabReportOptions'
+    required:
+    - charts
+    - content
+    - courseId
+    - document
+    - images
+    - locale
+    - options
     type: object
   LabResultResponse:
     properties:
@@ -16346,6 +16491,106 @@ paths:
       summary: Publish one lab course assessment
       tags:
       - lab-assessments
+  /classrooms/{id}/lab-reports:
+    get:
+      parameters:
+      - description: Owned classroom ID (teacher route)
+        in: path
+        name: id
+        type: string
+      - description: Pagination offset, page size 30
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabReportReviewsResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: List personal or classroom report snapshots, newest first
+      tags:
+      - learning
+  /classrooms/{id}/lab-reports/{report_id}:
+    get:
+      parameters:
+      - description: Owned classroom ID (teacher route)
+        in: path
+        name: id
+        type: string
+      - description: Report ID
+        in: path
+        name: report_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabReportReviewResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Read a report snapshot and its current review
+      tags:
+      - learning
+  /classrooms/{id}/lab-reports/{report_id}/comment:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Owned classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Report ID
+        in: path
+        name: report_id
+        required: true
+        type: string
+      - description: Comment and last read revision
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabReportCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabReportReviewResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Edit the review of a report belonging to an owned classroom
+      tags:
+      - learning
   /classrooms/{id}/mastery:
     get:
       parameters:
@@ -19207,6 +19452,91 @@ paths:
       summary: Reveal explanations and forfeit remaining attempts
       tags:
       - lab-assessments
+  /learning/lab-reports:
+    get:
+      parameters:
+      - description: Pagination offset, page size 30
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabReportReviewsResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: List personal or classroom report snapshots, newest first
+      tags:
+      - learning
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Complete rendered report and evidence
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabReportSnapshot'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabReportReviewResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Save an immutable report snapshot and generate or reuse its AI review
+      tags:
+      - learning
+  /learning/lab-reports/{report_id}:
+    get:
+      parameters:
+      - description: Owned classroom ID (teacher route)
+        in: path
+        name: id
+        type: string
+      - description: Report ID
+        in: path
+        name: report_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabReportReviewResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Read a report snapshot and its current review
+      tags:
+      - learning
   /learning/lesson-attempts:
     post:
       consumes:

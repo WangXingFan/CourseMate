@@ -8858,6 +8858,165 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/lab-reports": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "List personal or classroom report snapshots, newest first",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID (teacher route)",
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Pagination offset, page size 30",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabReportReviewsResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/classrooms/{id}/lab-reports/{report_id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Read a report snapshot and its current review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID (teacher route)",
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Report ID",
+                        "name": "report_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabReportReviewResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/classrooms/{id}/lab-reports/{report_id}/comment": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Edit the review of a report belonging to an owned classroom",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Report ID",
+                        "name": "report_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Comment and last read revision",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LabReportCommentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabReportReviewResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/mastery": {
             "get": {
                 "security": [
@@ -13359,6 +13518,143 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/LabAssessmentResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning/lab-reports": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "List personal or classroom report snapshots, newest first",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Pagination offset, page size 30",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabReportReviewsResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Save an immutable report snapshot and generate or reuse its AI review",
+                "parameters": [
+                    {
+                        "description": "Complete rendered report and evidence",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LabReportSnapshot"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabReportReviewResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning/lab-reports/{report_id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Read a report snapshot and its current review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID (teacher route)",
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Report ID",
+                        "name": "report_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabReportReviewResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
                         }
                     }
                 }
@@ -23899,6 +24195,78 @@ const docTemplate = `{
                 }
             }
         },
+        "LabReportCommentRequest": {
+            "type": "object",
+            "required": [
+                "comment",
+                "revision"
+            ],
+            "properties": {
+                "comment": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            }
+        },
+        "LabReportOptions": {
+            "type": "object",
+            "required": [
+                "appendix",
+                "classroom",
+                "date",
+                "experimentType",
+                "location",
+                "major",
+                "problems",
+                "project",
+                "summary",
+                "teacher"
+            ],
+            "properties": {
+                "appendix": {
+                    "type": "boolean"
+                },
+                "classroom": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "date": {
+                    "type": "string",
+                    "maxLength": 10
+                },
+                "experimentType": {
+                    "type": "string",
+                    "maxLength": 60
+                },
+                "location": {
+                    "type": "string",
+                    "maxLength": 80
+                },
+                "major": {
+                    "type": "string",
+                    "maxLength": 60
+                },
+                "problems": {
+                    "type": "string",
+                    "maxLength": 6000
+                },
+                "project": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "summary": {
+                    "type": "string",
+                    "maxLength": 6000
+                },
+                "teacher": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
         "LabReportResponse": {
             "type": "object",
             "required": [
@@ -23914,6 +24282,133 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/LabStudentGradeResponse"
                     }
+                }
+            }
+        },
+        "LabReportReviewResponse": {
+            "type": "object",
+            "required": [
+                "aiComment",
+                "classroomId",
+                "comment",
+                "courseId",
+                "createdAt",
+                "failure",
+                "id",
+                "project",
+                "revision",
+                "status",
+                "studentName",
+                "studentNumber",
+                "teacherEdited",
+                "updatedAt"
+            ],
+            "properties": {
+                "aiComment": {
+                    "type": "string"
+                },
+                "classroomId": {
+                    "type": "string"
+                },
+                "comment": {
+                    "type": "string"
+                },
+                "courseId": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "failure": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "project": {
+                    "type": "string"
+                },
+                "revision": {
+                    "type": "integer"
+                },
+                "snapshot": {
+                    "$ref": "#/definitions/LabReportSnapshot"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "studentName": {
+                    "type": "string"
+                },
+                "studentNumber": {
+                    "type": "string"
+                },
+                "teacherEdited": {
+                    "type": "boolean"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "LabReportReviewsResponse": {
+            "type": "object",
+            "required": [
+                "items"
+            ],
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabReportReviewResponse"
+                    }
+                }
+            }
+        },
+        "LabReportSnapshot": {
+            "type": "object",
+            "required": [
+                "charts",
+                "content",
+                "courseId",
+                "document",
+                "images",
+                "locale",
+                "options"
+            ],
+            "properties": {
+                "charts": {
+                    "type": "string"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "courseId": {
+                    "type": "string",
+                    "enum": [
+                        "L1",
+                        "L2",
+                        "L3"
+                    ]
+                },
+                "document": {
+                    "type": "string"
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "locale": {
+                    "type": "string",
+                    "enum": [
+                        "zh-CN",
+                        "en-US"
+                    ]
+                },
+                "options": {
+                    "$ref": "#/definitions/LabReportOptions"
                 }
             }
         },

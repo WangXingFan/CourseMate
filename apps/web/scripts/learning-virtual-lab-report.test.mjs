@@ -2,11 +2,38 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createVirtualLabEngine } from "../public/vendor/signal-lab/core.mjs";
 import { LAB_FLOWS, labReading } from "../features/learning/model/virtual-lab-flow.ts";
-import { labReportDate, labReportFigures, labReportTrials } from "../features/learning/model/virtual-lab-report.ts";
+import { freezeLabReport, labReportCharts, labReportDate, labReportFigures, labReportTrials } from "../features/learning/model/virtual-lab-report.ts";
+import { createVirtualLabEngine as legacyEngine } from "../public/vendor/signal-lab/legacy-v1.mjs";
 import { labAnswers } from "./virtual-lab-fixtures.mjs";
 import { BLACK_BOX_PROBES, blackBoxParams, blackBoxScene, createBlackBoxes } from "../features/learning/model/virtual-lab-black-box.ts";
 import { createDiagnosisCases, diagnosisScene, expectedDiagnosis } from "../features/learning/model/virtual-lab-response-diagnosis.ts";
 import { ECG_EXERCISES, ECG_STATIONS, ecgObservationScene } from "../features/learning/model/virtual-lab-ecg.ts";
+
+test("frozen reports preserve selected-course evidence and isolate later edits and other courses", () => {
+  const legacy = legacyEngine();
+  legacy.records.data.tasks["L3-3"].analysis = "Historical L3 analysis";
+  legacy.records.data.tasks["L3-3"].figures.push({ time: new Date().toISOString(), params: legacy.defaults("L3-3"), answers: legacy.defaultAnswers("L3-3") });
+  const engine = createVirtualLabEngine();
+  engine.records.import(legacy.records.data);
+  engine.records.data.tasks["L1-1"].analysis = "Other course private analysis";
+  const record = engine.records.data.tasks["L3-1"];
+  record.analysis = "Saved L3 analysis";
+  engine.records.trial("L3-1", engine.scene("L3-1", record.params), null);
+  const frozen = freezeLabReport(engine, "L3");
+  record.analysis = "Later change";
+  assert.equal(frozen.records.data.tasks["L3-1"].analysis, "Saved L3 analysis");
+  assert.equal(frozen.records.data.tasks["L1-1"].analysis, "");
+  assert.equal(frozen.records.data.legacyArchive.tasks["L3-3"].analysis, "Historical L3 analysis");
+  for (const [id, task] of Object.entries(frozen.records.data.legacyArchive.tasks)) {
+    if (!id.startsWith("L3-")) assert.equal(task.analysis, "");
+  }
+  const charts = labReportCharts(frozen, "L3", false);
+  assert.ok(charts.every((item) => item.taskID.startsWith("L3-")));
+  assert.ok(charts[0].figures[0].plots.length > 0);
+  const archiveCharts = labReportCharts(frozen, "L3", true).find((item) => item.figures[0]?.readings.appVersion === "1.0.0");
+  assert.ok(archiveCharts.figures[0].plots.length > 0, "AI sees numeric data for included historical figures too");
+  assert.equal(engine.records.data.tasks["L1-1"].analysis, "Other course private analysis");
+});
 
 test("reports keep the latest saved evidence for each comparison and the last exploration", () => {
   const engine = createVirtualLabEngine(), id = "L1-1", record = engine.records.data.tasks[id];

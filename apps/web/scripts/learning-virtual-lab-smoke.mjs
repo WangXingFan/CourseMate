@@ -40,6 +40,7 @@ const base = externalBase || `http://127.0.0.1:${server.address().port}`;
 const now = new Date().toISOString();
 let actor = 101, role = "student", failSave = false, failLoad = false;
 const records = new Map(), writes = [], errors = [];
+const reports = new Map();
 const guide = await readFile("backend/internal/application/learning/assets/teacher-guide.html", "utf8");
 const user = () => ({ id: actor, publicID: `qa-${actor}`, username: `student${actor}`, displayName: `实验测试${actor}`, role,
   status: "active", locale: "zh-CN", timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false,
@@ -55,6 +56,13 @@ try {
     let data = {};
     if (url.pathname.endsWith("/learning/virtual-lab/access")) data = { courses: { L1: true, L2: true, L3: true } };
     else if (url.pathname.endsWith("/student/quizzes")) data = { classroom: { id: "qa-class", name: "24机器人1班", teacherName: "测试教师" }, quizzes: [] };
+    else if (url.pathname.endsWith("/learning/lab-reports") && req.method() === "POST") {
+      const snapshot = req.postDataJSON(), key = JSON.stringify(snapshot);
+      assert.ok(snapshot.content.includes(snapshot.options.project));
+      assert.ok(JSON.parse(snapshot.charts).every((item) => item.taskID.startsWith(`${snapshot.courseId}-`)));
+      if (!reports.has(key)) reports.set(key, { id: `report-${reports.size + 1}`, courseId: snapshot.courseId, classroomId: "qa-class", studentName: "实验测试101", studentNumber: "student101", project: snapshot.options.project, status: "ready", failure: "", comment: "实验观测证据完整，请补充误差分析。", aiComment: "实验观测证据完整，请补充误差分析。", teacherEdited: false, revision: 1, createdAt: now, updatedAt: now, snapshot });
+      data = reports.get(key);
+    } else if (url.pathname.endsWith("/lab-reports")) data = { items: [] };
     else if (url.pathname.endsWith("/learning/virtual-lab/guide")) {
       if (!["teacher", "admin", "superadmin"].includes(role)) { await route.fulfill({ status: 403, json: { errorMsg: "forbidden", data: null } }); return; }
       data = { html: guide };
@@ -728,8 +736,10 @@ try {
   await page.locator("#report-location").fill("A301 实验室");
   assert.equal(await page.locator("#report-classroom").inputValue(), "24机器人1班");
   await page.getByRole("button", { name: "生成报告 / 打印 PDF", exact: true }).click();
+  await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).click();
   await page.locator("#print-report").waitFor({ state: "attached" });
   const report = await page.locator("#print-report").textContent();
+  assert.match(report, /AI 自动评语[\s\S]*实验观测证据完整/);
   for (const id of ["L1-1", "L1-2", "L1-3", "L1-4"]) assert.ok(report.includes(id));
   assert.match(report, /黑箱 A[\s\S]*幅度加倍[\s\S]*黑箱 C/);
   assert.ok(await page.locator('#print-report svg[data-chart="black-box-input"]').count());
@@ -745,6 +755,7 @@ try {
   await page.pdf({ path: join(artifacts, "account-report.pdf"), format: "A4", printBackground: true, preferCSSPageSize: true });
   await page.emulateMedia({ media: "screen" });
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: join(artifacts, "workspace-mobile.png") });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
@@ -834,6 +845,7 @@ try {
   await page.locator("#report-location").fill("A301 实验室");
   await page.locator("#report-appendix").check();
   await page.getByRole("button", { name: "生成报告 / 打印 PDF", exact: true }).click();
+  await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).click();
   await page.locator('#print-report [data-legacy-lab]').first().waitFor({state:"attached"});
   assert.match(await page.locator('#print-report [data-legacy-lab]').first().textContent(),/旧版初始条件预测/);
   await page.emulateMedia({media:"print"});

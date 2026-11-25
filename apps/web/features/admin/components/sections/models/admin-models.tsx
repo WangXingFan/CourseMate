@@ -42,6 +42,7 @@ import { AdminCircuitBreakerControl } from "../../shared/circuit-breaker-control
 import { BulkDeleteModelsDialog, DeleteModelDialog } from "./models-dialog";
 import { ModelProbeDialog } from "../../shared/model-probe-dialog";
 import { ModelsTable } from "./models-table";
+import { ModelsReportReview } from "./models-report-review";
 
 const ModelSheet = dynamic(() => import("./models-sheet").then((module) => module.ModelSheet), {
   ssr: false,
@@ -290,8 +291,9 @@ export function AdminModelsPage() {
   return (
     <div className="space-y-3 pb-10">
       <div className="space-y-3">
-        <div className="flex h-10 items-center justify-between gap-3 px-1">
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 px-1">
           <h3 className="font-display text-2xl font-normal">{t("pageTitle")}</h3>
+          <ModelsReportReview />
           <AdminCircuitBreakerControl
             available={circuitBreaker.available}
             enabled={circuitBreaker.enabled}

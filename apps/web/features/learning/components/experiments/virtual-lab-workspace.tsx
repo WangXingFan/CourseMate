@@ -12,7 +12,9 @@ import { type LabRoute, parseLabRoute } from "@/features/learning/model/virtual-
 import { NativeLabClosed } from "./native-lab-closed";
 import { NativeLabHelp, NativeLabOverview } from "./native-lab-overview";
 import { NativeLabRecords } from "./native-lab-records";
-import { NativeLabReport } from "./native-lab-report";
+import { NativeLabReportPreview } from "./native-lab-report-preview";
+import { freezeLabReport } from "@/features/learning/model/virtual-lab-report";
+import type { VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import type { LabReportOptions } from "@/features/learning/types/lab-report";
 import { NativeLabTask } from "./native-lab-task";
 import { NativeLabBlackBox } from "./native-lab-black-box";
@@ -26,7 +28,7 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
   const { engine, snapshot, retry, reload, backup, access } = model;
   const allOpen = ["L1", "L2", "L3"].every((id) => access.courses?.[id]);
   const [route, setRoute] = useState<LabRoute>(() => parseLabRoute("", initialRoute));
-  const [printState, setPrintState] = useState<{ key: string; course: string; options: LabReportOptions } | null>(null);
+  const [printState, setPrintState] = useState<{ key: string; course: string; options: LabReportOptions; engine: VirtualLabEngine } | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [importError, setImportError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -39,7 +41,7 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
     return () => window.removeEventListener("hashchange", navigate);
   }, [initialRoute]);
   const status = snapshot?.status ?? "loading";
-  const onPrint = (course: string, options: LabReportOptions) => { if (snapshot) setPrintState({ key: snapshot.nonce, course, options }); };
+  const onPrint = (course: string, options: LabReportOptions) => { if (snapshot && engine) setPrintState({ key: snapshot.nonce, course, options, engine: freezeLabReport(engine, course) }); };
   const links = [{ href: "#home", label: n("overview"), active: route.page === "home" }, ...(engine?.courses ?? []).filter((course) => access.courses?.[course.id]).map((course) => ({ href: `#course/${course.id}`, label: `${course.number} · ${course.short}`, active: ["course", "task"].includes(route.page) && route.id.startsWith(course.id) })), { href: "#records/L1", label: n("records"), active: route.page === "records" }, { href: "#help", label: n("help"), active: route.page === "help" }];
   return <main className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-background" data-native-lab>
     <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-7 md:py-7">
@@ -54,6 +56,6 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
     </div>
     <input ref={fileInput} id="import-file" type="file" accept=".json,application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) setPendingFile(file); event.target.value = ""; }} />
     <AlertDialog open={!!pendingFile} onOpenChange={(open) => { if (!open) setPendingFile(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{n("import")}</AlertDialogTitle><AlertDialogDescription>{n("importWarning")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{n("cancel")}</AlertDialogCancel><AlertDialogAction onClick={() => { if (pendingFile && allOpen) void model.importFile(pendingFile).then(() => setImportError("")).catch((error: unknown) => setImportError(error instanceof Error ? error.message : n("actionFailed"))); }}>{n("confirm")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    {engine && printState && printState.key === snapshot?.nonce && <NativeLabReport engine={engine} courseID={printState.course} options={printState.options} onClose={closeReport} />}
+    {engine && printState && printState.key === snapshot?.nonce && <NativeLabReportPreview engine={printState.engine} courseID={printState.course} options={printState.options} onClose={closeReport} />}
   </main>;
 }

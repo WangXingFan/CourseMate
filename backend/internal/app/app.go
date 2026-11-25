@@ -28,6 +28,7 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/extraction"
 	appknowledgebase "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/knowledgebase"
 	applabassessment "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/labassessment"
+	applabreport "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/labreport"
 	applearning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/learning"
 	applogcleanup "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/logcleanup"
 	appstorage "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/objectstorage"
@@ -61,6 +62,7 @@ import (
 	conversationrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/conversation"
 	knowledgebaserepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/knowledgebase"
 	labassessmentrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/labassessment"
+	labreportrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/labreport"
 	learningrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/learning"
 	logcleanuprepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/logcleanup"
 	settingsrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/settings"
@@ -82,6 +84,7 @@ import (
 	exportshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/exports"
 	knowledgebasehttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/knowledgebase"
 	labassessmenthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/labassessment"
+	labreporthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/labreport"
 	learninghttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learning"
 	settingshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/settings"
 	uicomponenthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/uicomponent"
@@ -419,6 +422,7 @@ func NewAppWithOptions(opts Options) (*App, error) {
 		Exports:           exportshttp.NewModule(appexports.NewService(classroomRepo, labassessmentrepo.NewRepo(db), attendancerepo.NewRepo(db), learningRepo, userRepo)),
 		Learning:          learningModule,
 		LabAssessment:     labAssessmentModule,
+		LabReport:         labreporthttp.NewModule(applabreport.NewService(labreportrepo.NewRepo(db), classroomRepo, userRepo, channelService, llmClient, func() string { return runtimeCfg.Snapshot().LabReportReviewModel })),
 		Conversation:      conversationModule,
 		Admin:             adminModule,
 		ContentModeration: contentModerationModule,

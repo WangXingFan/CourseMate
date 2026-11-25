@@ -1,0 +1,160 @@
+// Run after the web build. API fixtures exercise report UI; Go tests cover persistence and permissions.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { mkdir, readFile, stat } from "node:fs/promises";
+import { extname, join, resolve, sep } from "node:path";
+import { createVirtualLabEngine } from "../public/vendor/signal-lab/core.mjs";
+
+const { chromium } = createRequire(process.env.PLAYWRIGHT_PACKAGE_JSON)("playwright-core");
+const root = resolve("apps/web/out"), artifacts = resolve(".cache/lab-report-smoke");
+await mkdir(artifacts, { recursive: true });
+const server = createServer(async (req, res) => {
+  try {
+    let path = resolve(root, `.${decodeURIComponent(new URL(req.url, "http://localhost").pathname)}`);
+    if (!path.startsWith(root + sep) && path !== root) { res.writeHead(403).end(); return; }
+    try { await stat(`${path}.html`); path += ".html"; }
+    catch { if ((await stat(path)).isDirectory()) path = join(path, "index.html"); }
+    res.setHeader("Content-Type", ({ ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" })[extname(path)] ?? "application/octet-stream");
+    res.end(await readFile(path));
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const base = `http://127.0.0.1:${server.address().port}`, now = new Date().toISOString();
+let role = "student", setting = "", fail = false, calls = 0, joined = true;
+const reports = [], errors = [], engine = createVirtualLabEngine();
+const identity = (snapshot) => {
+  const document = JSON.parse(snapshot.document);
+  delete document.createdAt; delete document.updatedAt;
+  return JSON.stringify({ ...snapshot, document });
+};
+engine.records.data.student = { name: "报告测试学生", number: "2026001", classroom: "测试班级" };
+engine.records.data.tasks["L1-1"].analysis = "由观测数据可见：压缩后支撑区间缩小。";
+engine.records.trial("L1-1", engine.scene("L1-1", engine.defaults("L1-1")), null);
+let document = JSON.stringify(engine.records.data);
+const classroom = { id: "class-a", name: "测试班级", teacherName: "测试教师", experiments: { L1: true, L2: true, L3: true }, studentCount: 1, createdAt: now };
+const user = () => ({ id: role === "student" ? 1 : 10, publicID: role, username: "2026001", displayName: "报告测试学生", role, status: "active", locale: "zh-CN", timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, appearancePreferences: "", profilePreferences: "", identityProviders: [], email: "", phone: "", passwordEnabled: true });
+let browser, page;
+try {
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+  const context = await browser.newContext({ locale: "zh-CN", timezoneId: "Asia/Shanghai", viewport: { width: 1440, height: 960 } });
+  await context.route("**/api/v1/**", async (route) => {
+    const req = route.request(), url = new URL(req.url()), path = url.pathname;
+    let data = { total: 0, results: [], models: [], groups: [], conversations: [], knowledgeBases: [], settings: {} };
+    if (path.endsWith("/auth/refresh")) data = { accessToken: `qa-${role}`, expiresIn: 3600, user: user() };
+    else if (path.endsWith("/me")) data = { user: user() };
+    else if (path.endsWith("/user/settings")) data = { settings: {} };
+    else if (path.endsWith("/capabilities")) data = { features: { classrooms: true, knowledgeBases: true } };
+    else if (path.endsWith("/branding")) data = { title: "CourseMate", shortName: "CourseMate" };
+    else if (path.endsWith("/classrooms")) data = { classrooms: [classroom] };
+    else if (path.endsWith("/student/quizzes")) {
+      if (!joined) { await route.fulfill({ status: 403, json: { errorCode: "classroom.not_joined", errorMsg: "not joined", data: null } }); return; }
+      data = { classroom, quizzes: [] };
+    }
+    else if (path.endsWith("/lab-assessments")) data = { items: [] };
+    else if (path.endsWith("/learning/virtual-lab/access")) data = { courses: joined ? classroom.experiments : { L1: false, L2: false, L3: false } };
+    else if (path.endsWith("/learning/virtual-lab")) {
+      if (req.method() === "PUT") document = req.postDataJSON().document;
+      data = { accountId: 1, document, revision: 1, updatedAt: now };
+    } else if (path.endsWith("/learning/lab-reports") && req.method() === "POST") {
+      calls++;
+      const snapshot = req.postDataJSON();
+      assert.ok(snapshot.content.includes("由观测数据可见"));
+      assert.ok(JSON.parse(snapshot.charts)[0].figures[0].plots.length);
+      let report = reports.find((item) => identity(item.snapshot) === identity(snapshot));
+      if (!report) {
+        report = { id: `report-${reports.length + 1}`, courseId: "L1", classroomId: "class-a", studentName: "报告测试学生", studentNumber: "2026001", project: snapshot.options.project, status: "pending", failure: "", comment: "", aiComment: "", teacherEdited: false, revision: 1, createdAt: now, updatedAt: now, snapshot };
+        reports.push(report);
+      }
+      if (report.status !== "ready") {
+        report.failure = !setting ? "not_configured" : fail ? "generation_failed" : "";
+        report.status = report.failure ? "failed" : "ready";
+        report.comment = report.aiComment = report.failure ? "" : "观测记录清晰，建议结合支撑区间说明尺度变化，并补充误差来源。";
+      }
+      data = report;
+    } else if (path.endsWith("/lab-reports")) data = { items: reports.map(({ snapshot, ...item }) => item) };
+    else if (path.includes("/lab-reports/")) {
+      const report = reports.find((item) => path.includes(item.id));
+      assert.ok(report);
+      if (req.method() === "PATCH") {
+        assert.equal(req.postDataJSON().revision, report.revision);
+        report.comment = req.postDataJSON().comment; report.teacherEdited = true; report.revision++;
+      }
+      data = report;
+    } else if (path.endsWith("/admin/settings/chat")) data = [{ namespace: "chat", key: "lab_report_review_model", value: setting }];
+    else if (path.endsWith("/admin/settings") && req.method() === "PATCH") { setting = req.postDataJSON().items[0].value; data = {}; }
+    else if (path.endsWith("/admin/llm/settings")) data = [];
+    else if (path.endsWith("/admin/llm/models")) data = { total: 0, page: 1, pageSize: 100, results: url.searchParams.get("only_active") === "true" ? [{ id: 1, platformModelName: "review-model", status: "active" }] : [] };
+    await route.fulfill({ json: { errorMsg: "", data } });
+  });
+  page = await context.newPage(); page.setDefaultTimeout(15000);
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("console", (msg) => { if (msg.type() === "error" && /MISSING_MESSAGE|FORMATTING_ERROR|IntlError/.test(msg.text())) errors.push(msg.text()); });
+  async function screenshots(name) {
+    for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate((value) => { document.documentElement.classList.toggle("dark", value === "dark"); }, theme);
+      await page.getByRole("dialog").evaluate(async (element) => {
+        element.scrollTop = 0;
+        await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})));
+      });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name}: page overflow`);
+      assert.ok(await page.getByRole("dialog").evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${name}: dialog overflow`);
+      await page.screenshot({ path: join(artifacts, `${name}-${width}-${theme}.png`) });
+    }
+    await page.setViewportSize({ width: 1440, height: 960 });
+  }
+  async function preview() {
+    const url = `${base}/learn/experiments/workspace#records/L1`;
+    if (page.url() === url) await page.reload();
+    else await page.goto(url);
+    await page.locator('[data-action="print"]').click();
+    await page.locator("#report-major").fill("机器人工程");
+    await page.locator("#report-location").fill("A301");
+    await page.getByRole("button", { name: "生成报告 / 打印 PDF", exact: true }).click();
+    await page.getByRole("heading", { name: "实验报告预览", exact: true }).waitFor();
+  }
+  await preview();
+  await page.getByText("管理员尚未配置实验报告评阅模型，可先导出无评语报告。", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "无评语打印 / 保存 PDF", exact: true }).isEnabled(), true);
+  setting = "review-model"; fail = true;
+  await page.getByRole("button", { name: "重新生成评语", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "报告评阅失败" }).waitFor();
+  fail = false;
+  await page.getByRole("button", { name: "重新生成评语", exact: true }).click();
+  await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).waitFor();
+  assert.equal(reports.length, 1); assert.equal(calls, 3);
+  await screenshots("student-preview");
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).click();
+  await page.locator("#print-report").waitFor({ state: "attached" });
+  assert.match(await page.locator("#print-report").textContent(), /AI 自动评语[\s\S]*观测记录清晰/);
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  role = "teacher";
+  await page.goto(`${base}/learn/experiments`);
+  await page.getByRole("button", { name: "查看与评阅", exact: true }).click();
+  await page.locator("#teacher-report-comment").fill("教师确认：请在结论中注明实验参数。");
+  await page.getByRole("button", { name: "保存评语", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "已保存教师评语" }).waitFor();
+  await screenshots("teacher-comment");
+  role = "student"; await preview();
+  await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).waitFor();
+  assert.equal(reports.length, 1, "unchanged report must reuse the teacher-edited snapshot");
+  assert.match(await page.locator("[data-report-preview]").textContent(), /教师评语[\s\S]*教师确认/);
+  joined = false; await preview();
+  await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).waitFor();
+  assert.equal(reports.length, 2, "students without a classroom can still create personal reports");
+  role = "superadmin"; setting = "";
+  await page.goto(`${base}/admin/models`);
+  await page.getByRole("button", { name: "实验报告评阅模型", exact: true }).click();
+  await page.locator("#report-review-model").selectOption("review-model");
+  await page.getByRole("button", { name: "保存评阅模型", exact: true }).click();
+  await page.getByText("评阅模型已保存", { exact: true }).waitFor();
+  assert.equal(setting, "review-model");
+  await screenshots("admin-model");
+  assert.deepEqual(errors, []);
+  console.log("Report UI passed: failure/retry, full snapshot, teacher edit/reexport, model setting, 1440/390 light/dark.");
+} catch (error) {
+  if (page) { await page.screenshot({ path: join(artifacts, "failure.png") }).catch(() => {}); console.error(errors, (await page.locator("body").innerText()).slice(-5000)); }
+  throw error;
+} finally { if (browser) await browser.close(); server.close(); }

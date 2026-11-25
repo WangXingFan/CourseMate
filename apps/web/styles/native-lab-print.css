@@ -1,4 +1,18 @@
 .native-lab-print { display: none; }
+
+.native-lab-report-preview { padding: 1rem; line-height: 1.75; overflow-wrap: anywhere; }
+.native-lab-report-preview h1 { font-family: var(--font-display); font-size: 2rem; margin: 1rem 0; }
+.native-lab-report-preview h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 2rem 0 1rem; }
+.native-lab-report-preview h3 { font-size: 1.125rem; margin: 1.5rem 0 .5rem; }
+.native-lab-report-preview p { white-space: pre-wrap; margin: .75rem 0; }
+.native-lab-report-preview table { width: 100%; border-collapse: collapse; }
+.native-lab-report-preview th, .native-lab-report-preview td { border: 1px solid var(--border); padding: .75rem; vertical-align: top; }
+.native-lab-report-preview svg, .native-lab-report-preview img { max-width: 100%; height: auto; }
+.native-lab-report-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.native-lab-report-preview .native-lab-report-cover { padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.native-lab-report-preview .native-lab-cover-school { font-family: var(--font-display); font-size: 1.5rem; }
+.native-lab-report-preview .native-lab-report-reading { display: inline-block; margin-right: 1em; }
+.native-lab-report-preview ol { list-style: decimal; padding-left: 1.5rem; }
 @media print {
   @page { size: A4; margin: 16mm 14mm; }
   html:has(body[data-lab-report="true"]) { background: white !important; color-scheme: light !important; }

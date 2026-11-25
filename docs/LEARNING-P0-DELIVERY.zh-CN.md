@@ -1,6 +1,6 @@
 # 学习闭环 P0 交付与验收
 
-本次范围为《CourseMate 学习闭环未来工作规划》的阶段 0–3。实现位于 `codex/learning-p0`，审查入口：[PR #1](https://github.com/WangXingFan/CourseMate/pull/1)。阶段 4–8 仍为后续规划。
+本文保留 2026-10-19 的 P0 历史交付记录，范围为《CourseMate 学习闭环未来工作规划》的阶段 0–3。当时实现位于 `codex/learning-p0`，审查入口：[PR #1](https://github.com/WangXingFan/CourseMate/pull/1)。此后阶段 4、6、8 已有交付，当前功能以 [中文说明](README.zh-CN.md) 和 [路线图状态表](COURSEMATE-LEARNING-ROADMAP.zh-CN.md) 为准。
 
 ## 功能入口
 
@@ -32,7 +32,7 @@
 
 ## 验证方式
 
-按规划，不在开发机运行编译、测试、Lint、类型检查、Docker 或 Playwright。本地只进行代码编辑、格式化、契约生成和 Git 差异检查；验证结果来自 GitHub Actions。
+本节记录当时仅通过 GitHub Actions 验证的策略及结果，不构成当前开发限制。当前按根目录 `AGENTS.md` 执行与改动相关的本地检查、测试和构建；镜像发布以对应提交的 GitHub Actions 结果为准。下面的运行链接和结论仅适用于 P0 历史提交。
 
 | 检查 | 覆盖内容 |
 | --- | --- |

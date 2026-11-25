@@ -27,6 +27,7 @@ import (
 	exportshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/exports"
 	knowledgebasehttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/knowledgebase"
 	labassessmenthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/labassessment"
+	labreporthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/labreport"
 	learninghttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	settingshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/settings"
@@ -63,6 +64,7 @@ type Modules struct {
 	Exports           *exportshttp.Module
 	Learning          *learninghttp.Module
 	LabAssessment     *labassessmenthttp.Module
+	LabReport         *labreporthttp.Module
 	Conversation      *conversationhttp.Module
 	Admin             *adminhttp.Module
 	ContentModeration *contentmoderationhttp.Module
@@ -192,6 +194,9 @@ func NewEngine(cfg *config.Runtime, log *zap.Logger, modules Modules, hc HealthC
 	}
 	if modules.LabAssessment != nil {
 		modules.LabAssessment.RegisterRoutes(authRequired)
+	}
+	if modules.LabReport != nil {
+		modules.LabReport.RegisterRoutes(authRequired)
 	}
 	if modules.UIComponent != nil {
 		modules.UIComponent.RegisterRoutes(authRequired)

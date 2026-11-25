@@ -2139,9 +2139,69 @@ export interface LabPublishRequest {
   startsAt: string;
 }
 
+export interface LabReportCommentRequest {
+  /** @maxLength 2000 */
+  comment: string;
+  revision: number;
+}
+
+export interface LabReportOptions {
+  appendix: boolean;
+  /** @maxLength 100 */
+  classroom: string;
+  /** @maxLength 10 */
+  date: string;
+  /** @maxLength 60 */
+  experimentType: string;
+  /** @maxLength 80 */
+  location: string;
+  /** @maxLength 60 */
+  major: string;
+  /** @maxLength 6000 */
+  problems: string;
+  /** @maxLength 100 */
+  project: string;
+  /** @maxLength 6000 */
+  summary: string;
+  /** @maxLength 100 */
+  teacher: string;
+}
+
 export interface LabReportResponse {
   assignment: LabAssignmentResponse;
   students: LabStudentGradeResponse[];
+}
+
+export interface LabReportReviewResponse {
+  aiComment: string;
+  classroomId: string;
+  comment: string;
+  courseId: string;
+  createdAt: string;
+  failure: string;
+  id: string;
+  project: string;
+  revision: number;
+  snapshot?: LabReportSnapshot;
+  status: string;
+  studentName: string;
+  studentNumber: string;
+  teacherEdited: boolean;
+  updatedAt: string;
+}
+
+export interface LabReportReviewsResponse {
+  items: LabReportReviewResponse[];
+}
+
+export interface LabReportSnapshot {
+  charts: string;
+  content: string;
+  courseId: "L1" | "L2" | "L3";
+  document: string;
+  images: string[];
+  locale: "zh-CN" | "en-US";
+  options: LabReportOptions;
 }
 
 export interface LabResultResponse {
@@ -8005,6 +8065,70 @@ export namespace Classrooms {
 
   /**
    * No description
+   * @tags learning
+   * @name LabReportsList
+   * @summary List personal or classroom report snapshots, newest first
+   * @request GET:/classrooms/{id}/lab-reports
+   * @secure
+   */
+  export namespace LabReportsList {
+    export type RequestParams = {
+      /** Owned classroom ID (teacher route) */
+      id?: string;
+    };
+    export type RequestQuery = {
+      /** Pagination offset, page size 30 */
+      offset?: number;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabReportReviewsResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LabReportsDetail
+   * @summary Read a report snapshot and its current review
+   * @request GET:/classrooms/{id}/lab-reports/{report_id}
+   * @secure
+   */
+  export namespace LabReportsDetail {
+    export type RequestParams = {
+      /** Owned classroom ID (teacher route) */
+      id?: string;
+      /** Report ID */
+      reportId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabReportReviewResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LabReportsCommentPartialUpdate
+   * @summary Edit the review of a report belonging to an owned classroom
+   * @request PATCH:/classrooms/{id}/lab-reports/{report_id}/comment
+   * @secure
+   */
+  export namespace LabReportsCommentPartialUpdate {
+    export type RequestParams = {
+      /** Owned classroom ID */
+      id: string;
+      /** Report ID */
+      reportId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = LabReportCommentRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabReportReviewResponse;
+  }
+
+  /**
+   * No description
    * @tags classrooms
    * @name MasteryList
    * @summary Read the classroom's knowledge gaps and student summaries
@@ -9733,6 +9857,62 @@ export namespace Learning {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = LabAssessmentResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LabReportsList
+   * @summary List personal or classroom report snapshots, newest first
+   * @request GET:/learning/lab-reports
+   * @secure
+   */
+  export namespace LabReportsList {
+    export type RequestParams = {};
+    export type RequestQuery = {
+      /** Pagination offset, page size 30 */
+      offset?: number;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabReportReviewsResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LabReportsCreate
+   * @summary Save an immutable report snapshot and generate or reuse its AI review
+   * @request POST:/learning/lab-reports
+   * @secure
+   */
+  export namespace LabReportsCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = LabReportSnapshot;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabReportReviewResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LabReportsDetail
+   * @summary Read a report snapshot and its current review
+   * @request GET:/learning/lab-reports/{report_id}
+   * @secure
+   */
+  export namespace LabReportsDetail {
+    export type RequestParams = {
+      /** Owned classroom ID (teacher route) */
+      id?: string;
+      /** Report ID */
+      reportId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabReportReviewResponse;
   }
 
   /**

@@ -1,4 +1,10 @@
 {
+  "labreport": {
+    "invalid": "报告内容无效，请重新生成报告。",
+    "forbidden": "你没有权限访问这份实验报告。",
+    "notFound": "实验报告不存在。",
+    "conflict": "评语已被修改，请重新打开报告后再保存。"
+  },
   "admin": {
     "defaultPermissionGroupDeleteNotAllowed": "默认权限组不可删除。",
     "permissionGroupNotFound": "权限组不存在。",

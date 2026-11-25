@@ -42,10 +42,15 @@ Review when due ← Practice a variant ← Diagnose a mistake ← Take a quiz
 | --- | --- |
 | Interactive lessons | Eight topics: convolution, sampling, Fourier series, first-order systems, Fourier transform, Laplace transform, second-order systems, and modulation. |
 | Knowledge and staged practice | 52 curated Chinese notes; every published section exposes preparation, in-class and follow-up questions (156 authored exercises), including numeric/coefficient exercises with fraction input, formula preview, partial credit and account-owned results. |
-| Chapter experiments and tutor | Signal basics, time domain, frequency domain, and s-domain experiments. Curated hints before answering; AI explanations after answering, with course citations and a curated fallback when a model is unavailable. |
+| Virtual laboratory | Three complete labs with 12 guided tasks: predictions, parameter exploration, observations, plots and analysis. Includes black-box identification, response diagnosis and ECG observations; account sync, JSON backup/import and historical records. |
+| Lab reports and feedback | Printable report cover, selected evidence and optional full-history appendix. Persistent snapshots receive automatic text-only AI feedback; teachers can edit feedback for their own classrooms. |
+| Lab assessment | Teachers publish classroom assessments; students receive parameterized tasks, server-graded results and explanations according to assessment availability. Report feedback is separate from these grades. |
 | Signal workbench | Step, finite-width impulse approximation, rectangle, exponential, and sine signals; reversal, scaling, and shifting; view A/B, add, subtract, multiply, or compute numerical convolution. |
 | Quizzes and diagnosis | 12 base questions, 36 bilingual misconception diagnoses, 24 server-graded variant exercises, and account-scoped attempt history. |
 | Spaced review | Due-date filters, review stages, original-question retry, and variant practice. Review intervals progress through 1, 3, 7, 14, and 30 days, with incorrect variant answers restarting the schedule. |
+| Practice and mastery | Chapter quiz rounds and leaderboards, targeted practice, correction exercises, preparation/follow-up activities and a personal mastery view. |
+| Classroom teaching | Class and student management, classroom quizzes, homework, assigned practice, remediation, AI activity statistics, grade/performance records and teacher analytics. |
+| Python learning tools | Browser Python workspace plus downloadable scripts and notebooks for signal experiments. |
 | Teaching materials and AI chat | Knowledge-base retrieval, traceable sources, file parsing, streaming conversations, and configurable model providers. |
 | Accounts and administration | User and role management, model authorization, upstream routing, authentication, and audit logs. |
 | Clients and deployment | Chinese and English interfaces, browser and Tauri desktop clients, Docker, SQLite or PostgreSQL, and in-memory cache or Redis. |
@@ -58,14 +63,30 @@ Open these paths on your deployed instance after signing in:
 | --- | --- |
 | `/learn` | Learning hub and topic navigation. |
 | `/learn/knowledge` | Search the 52 published course notes and complete their three practice stages. |
-| `/learn/experiments` | Four chapter experiments with hints and explanations. |
+| `/learn/experiments` | Three complete labs; teachers manage classroom access, assessments and report feedback here. |
+| `/learn/experiments/workspace` | Guided experiments, records, report preview and PDF printing. |
+| `/learn/experiments/assessment` | Student lab assessments and results. |
+| `/learn/experiments/guide` | Teacher preparation guide. |
 | `/learn/workbench` | Build, transform, and combine signals. |
 | `/learn/quiz` | Quick quizzes and original-question practice. |
 | `/learn/progress` | Attempt history, misconception diagnosis, variant exercises, and due reviews. |
+| `/learn/practice`, `/learn/preview`, `/learn/mastery` | Targeted practice, preparation and personal mastery. |
+| `/learn/python` | Python workspace, scripts and notebooks. |
+| `/classrooms`, `/activities`, `/homeworks`, `/analytics` | Classroom management, activities, homework and teacher analytics; available actions depend on role. |
 
 For AI-generated experiment explanations, an administrator must configure and authorize a model and its upstream channel. Curated hints and fallback explanations remain available without a model. Teaching-material retrieval additionally requires uploaded materials and an embedding configuration.
 
-P0 (stages 0–3) is implemented. See the [delivery and validation record](./docs/LEARNING-P0-DELIVERY.zh-CN.md) for CI evidence and numerical limits. The [course content package](./content/signals/README.md) preserves the imported source, documents corrections and contains 52 curated notes. Knowledge bases are created and populated manually; to retrieve these course notes in chat, upload the Markdown files from `content/signals/knowledge-base/` to a knowledge base and configure Embedding. Course browsing and deterministic practice work without an AI model. Full derivation checks, handwriting grading, unified activity tracking, expanded discrete-time topics, experiment reports and teacher analytics remain on the [roadmap](./docs/COURSEMATE-LEARNING-ROADMAP.zh-CN.md).
+The [P0 delivery record](./docs/LEARNING-P0-DELIVERY.zh-CN.md) preserves the original stages 0–3 validation. Course navigation, classroom learning records, reports and teacher analytics have since been added. The [roadmap](./docs/COURSEMATE-LEARNING-ROADMAP.zh-CN.md) distinguishes current capabilities from remaining work such as full derivation checks, handwriting grading, unified activity tracking and expanded discrete-time topics. The [course content package](./content/signals/README.md) contains 52 curated notes. To retrieve them in chat, upload the Markdown files from `content/signals/knowledge-base/` to a knowledge base and configure Embedding. Course browsing and deterministic practice work without an AI model.
+
+### Automatic lab report feedback
+
+1. In **Admin → Models → Lab report review model** (`/admin/models`), select one active platform model with a working upstream. This is a site-wide setting (`chat.lab_report_review_model`); students do not select it. Use an image-capable model when reports contain PNG images.
+2. In the lab records page, generate a report. The preview freezes the report and sends its complete visible text, numeric chart data and included PNG images for review. Feedback discusses strengths, problems and improvements; it does not award a score or fill the teacher signature.
+3. Print/save the PDF after feedback is available. The same snapshot reuses its feedback; changing the report creates a new snapshot. Reports are also available to students without a classroom.
+4. Teachers open **Experiments → select classroom → Lab reports** to read frozen reports and edit comments. Exports use the teacher's saved comment when present. Teacher approval is not required before export.
+5. With no configured model, a timeout or a failed request, retry or print without feedback. Existing assessment grades are unaffected. Clearing the model setting disables new AI reviews; saved feedback remains available.
+
+Report snapshots and comments are stored in the database. Access is limited to the student and the teacher who owns the associated classroom. AI feedback is labeled separately from teacher-edited comments.
 
 ## Architecture and Tech Stack
 

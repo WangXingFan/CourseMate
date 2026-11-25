@@ -1,4 +1,10 @@
 {
+  "labreport": {
+    "invalid": "The report is invalid. Please generate it again.",
+    "forbidden": "You do not have access to this lab report.",
+    "notFound": "Lab report not found.",
+    "conflict": "The comment has changed. Reopen the report before saving."
+  },
   "admin": {
     "defaultPermissionGroupDeleteNotAllowed": "The default permission group cannot be deleted.",
     "permissionGroupNotFound": "Permission group not found.",

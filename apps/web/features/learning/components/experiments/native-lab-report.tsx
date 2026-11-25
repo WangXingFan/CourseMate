@@ -7,10 +7,10 @@ import { MathFormula } from "@/features/learning/components/shared/math-formula"
 import { labMeasurementAt, labMissingWork, labTaskComplete } from "@/features/learning/model/virtual-lab-flow";
 import { labMeasurementText, labParameterText } from "@/features/learning/model/virtual-lab-native";
 import { LAB_PREDICTION_FORMULAS } from "@/features/learning/model/virtual-lab-presentation";
-import { labReportFigures, labReportTrials } from "@/features/learning/model/virtual-lab-report";
-import { blackBoxScene, readBlackBoxTrial } from "@/features/learning/model/virtual-lab-black-box";
-import { diagnosisScene, readDiagnosisTrial } from "@/features/learning/model/virtual-lab-response-diagnosis";
-import { ecgObservationScene, readEcgObservation } from "@/features/learning/model/virtual-lab-ecg";
+import { labReportFigures, labReportTrials, labReportScene } from "@/features/learning/model/virtual-lab-report";
+import { readBlackBoxTrial } from "@/features/learning/model/virtual-lab-black-box";
+import { readDiagnosisTrial } from "@/features/learning/model/virtual-lab-response-diagnosis";
+import { readEcgObservation } from "@/features/learning/model/virtual-lab-ecg";
 import type { LabReportOptions } from "@/features/learning/types/lab-report";
 import type { LabTrial, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import { NativeLabLegacy } from "./native-lab-legacy";
@@ -44,7 +44,7 @@ function ReportFigures({ engine, taskID, trials }: { engine: VirtualLabEngine; t
     const test = taskID === "L1-2" ? readBlackBoxTrial(trial) : null;
     const diagnosis = taskID === "L1-3" ? readDiagnosisTrial(trial) : null;
     const ecg = taskID === "L1-4" ? readEcgObservation(trial) : null;
-    const scene = ecg ? ecgObservationScene(engine, ecg) : diagnosis ? diagnosisScene(engine, diagnosis.cases, diagnosis.caseIndex, diagnosis.answers) : test ? blackBoxScene(engine, test.box, test.probe) : engine.scene(taskID, trial.params, trial.answers);
+    const scene = labReportScene(engine, taskID, trial);
     return <div key={`${trial.time}-${index}`} data-report-figures>
       <div className="native-lab-report-figure-lead"><h3>{t("figureSet", { number: index + 1 })} · {new Date(trial.time).toLocaleString()}</h3>
       <p>{ecg ? e("answerRecord", { station: e(`stations.${ecg.station}.title`), answer: e(`stations.${ecg.station}.options.${ecg.answer}`) }) : test ? `${b("box", { id: test.box.id })} · ${b(`probes.${test.probe}`)}` : labParameterText(engine, taskID, trial.params)}</p></div>
@@ -77,11 +77,7 @@ function ReportCover({ engine, options }: { engine: VirtualLabEngine; options: L
   </section>;
 }
 
-export function NativeLabReport({ engine, courseID, options, onClose }: { engine: VirtualLabEngine; courseID: string; options: LabReportOptions; onClose: (value: null) => void }) {
-  const f = useTranslations("learning.virtualLab.flow");
-  const n = useTranslations("learning.virtualLab.native");
-  const t = useTranslations("learning.virtualLab.report");
-  const course = engine.courses.find((item) => item.id === courseID);
+export function NativeLabReport({ engine, courseID, options, onClose, comment = "", teacherEdited = false }: { engine: VirtualLabEngine; courseID: string; options: LabReportOptions; onClose: (value: null) => void; comment?: string; teacherEdited?: boolean }) {
   useEffect(() => {
     const title = document.title;
     document.title = engine.records.filename("", `实验${courseID.slice(1)}`);
@@ -94,8 +90,18 @@ export function NativeLabReport({ engine, courseID, options, onClose }: { engine
     });
     return () => { cancelled = true; cancelAnimationFrame(frame); document.title = title; delete document.body.dataset.labReport; window.removeEventListener("afterprint", finish); };
   }, [engine, courseID, onClose]);
+  return createPortal(<NativeLabReportContent engine={engine} courseID={courseID} options={options} comment={comment} teacherEdited={teacherEdited} printing />, document.body);
+}
+
+export function NativeLabReportContent({ engine, courseID, options, comment = "", teacherEdited = false, printing = false }: {
+  engine: VirtualLabEngine; courseID: string; options: LabReportOptions; comment?: string; teacherEdited?: boolean; printing?: boolean;
+}) {
+  const f = useTranslations("learning.virtualLab.flow");
+  const n = useTranslations("learning.virtualLab.native");
+  const t = useTranslations("learning.virtualLab.report");
+  const course = engine.courses.find((item) => item.id === courseID);
   if (!course) return null;
-  return createPortal(<article id="print-report" className="native-lab-print">
+  return <article id={printing ? "print-report" : undefined} className={printing ? "native-lab-print" : "native-lab-report-preview"}>
     <ReportCover engine={engine} options={options} />
     <section className="native-lab-report-intro"><h1>{options.project}</h1>
       <h2>{t("objectives")}</h2><ol>{course.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ol>
@@ -126,6 +132,7 @@ export function NativeLabReport({ engine, courseID, options, onClose }: { engine
       </section>;
     })}
     <section className="native-lab-report-conclusion"><h2>{t("problems")}</h2><p>{options.problems || t("unfilled")}</p><h2>{t("summary")}</h2><p>{options.summary || t("unfilled")}</p></section>
+    {comment && <section data-report-comment><h2>{t(teacherEdited ? "review.teacher" : "review.ai")}</h2><p>{comment}</p></section>}
     {options.appendix && <section className="native-lab-report-appendix"><h2>{t("appendix")}</h2>{engine.courseIds(courseID).map((id) => <section key={id}><h3>{id} {engine.tasks[id].title}</h3><NativeLabTrials engine={engine} taskID={id} report />{engine.records.data.tasks[id].revisions.map((revision, index) => <div key={`${revision.time}-${index}`}><h4>{n("revision", { number: index + 1 })} · {new Date(revision.time).toLocaleString()}</h4><p>{revision.text}</p></div>)}<ReportFigures engine={engine} taskID={id} trials={engine.records.data.tasks[id].trials} /></section>)}<NativeLabLegacy engine={engine} courseID={courseID} report /></section>}
-  </article>, document.body);
+  </article>;
 }

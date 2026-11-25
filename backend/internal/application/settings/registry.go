@@ -111,6 +111,8 @@ var settingSpecs = []settingSpec{
 		Validate: integerValue(), Apply: applyField(func(c *config.Config) *int { return &c.ContextCompactPreserve }, toInt)},
 	{Namespace: "chat", Key: "conversation_default_model", ValueType: "string", Default: "", Description: "新会话系统推荐模型；留空时回退到第一个可用模型",
 		Validate: maxLength(255), Apply: applyField(func(c *config.Config) *string { return &c.ConversationDefaultModel }, trimmedText)},
+	{Namespace: "chat", Key: "lab_report_review_model", ValueType: "string", Default: "", Description: "实验报告评阅平台模型；留空时停用自动评语，报告含图片时需支持图片输入",
+		Validate: maxLength(255), Apply: applyField(func(c *config.Config) *string { return &c.LabReportReviewModel }, trimmedText)},
 	{Namespace: "chat", Key: "conversation_task_model", ValueType: "string", Default: "follow", Description: "会话标题/标签生成任务使用的聊天模型，follow 表示跟随当前会话模型；图片模型不会用于标题/标签生成",
 		Apply: applyField(func(c *config.Config) *string { return &c.ConversationTaskModel }, rawText)},
 	{Namespace: "chat", Key: "conversation_title_prompt", ValueType: "string", Default: "", Description: "会话标题生成提示词，支持 {{MESSAGES}} 占位符；空串使用内置默认值",

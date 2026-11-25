@@ -229,6 +229,10 @@ jobs:
         env:
           PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/learning-browser/node_modules/playwright/package.json
         run: node apps/web/scripts/learning-virtual-lab-smoke.mjs
+      - name: Lab report feedback UI smoke (students, teachers and administrators)
+        env:
+          PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/learning-browser/node_modules/playwright/package.json
+        run: node apps/web/scripts/learning-lab-report-smoke.mjs
       - name: Interactive output UI smoke (all ten renderers)
         env:
           PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/learning-browser/node_modules/playwright/package.json
@@ -256,6 +260,7 @@ jobs:
           name: experiment-and-output-screenshots
           path: |
             .cache/virtual-lab-smoke
+            .cache/lab-report-smoke
             .cache/chat-output-smoke
             .cache/knowledge-bases-smoke
           if-no-files-found: ignore

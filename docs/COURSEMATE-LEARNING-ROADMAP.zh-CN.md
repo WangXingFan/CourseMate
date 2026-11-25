@@ -1,11 +1,20 @@
 # CourseMate 学习闭环未来工作规划
 
-> 状态：2026-10-19 已实施 P0（阶段 0–3），首轮完整 CI、CodeQL、桌面/移动端交互及双架构镜像验证已通过；最终提交验收见 [PR #1](https://github.com/WangXingFan/CourseMate/pull/1)。阶段 4–8 保持后续规划。
+> 当前状态（2026-11-26）：P0 已交付；阶段 4 的主要学习数据、阶段 6 的课程导航、阶段 8 的报告与教师分析已有实现，细分状态见下表。报告自动文字评语、本班教师修改与管理员统一选模已加入本次实现。
 > 编写日期：2026-10-18。
-> 代码基线：分支 `dev`，提交 `5761a0d8`（`feat: add learning progress and mistake review`）。
+> 历史起点：分支 `dev`，提交 `5761a0d8`；当前开发默认使用 `main`。
 > 适用范围：Web、后端 API、共享契约与后续教师侧能力；桌面端优先复用同一 Web 功能。
-> 验证约束：不在开发机执行编译、测试、Lint、类型检查、Docker 或 Playwright。代码推送 GitHub 后，以 GitHub Actions 结果为准。
-> 原型状态：第 2 节保留 2026-10-18 的暂停点作为历史背景。阶段 0 修复已通过 CI；当前实现与验证记录见 [P0 交付文档](LEARNING-P0-DELIVERY.zh-CN.md)。
+> 当前验证：遵循根目录 `AGENTS.md`，按改动范围运行本地检查、测试、构建与浏览器验证；镜像结果需记录对应提交的 Actions 运行。
+> 阅读说明：第 2 节及第 5–8 节保留原型/P0 的历史设计与验收清单，不表示这些功能仍未实现。[P0 交付文档](LEARNING-P0-DELIVERY.zh-CN.md) 的 CI 链接仅对应历史提交。
+
+| 阶段 | 当前已实现 | 剩余工作 |
+| --- | --- | --- |
+| 0–3 | 学习进度、错因诊断、变式复习、信号工作台、课程助教基础 | 随课程演进维护内容 |
+| 4 | 讲义分阶段练习、章节答题、课堂小测、作业与订正、虚拟实验账号记录、验收成绩、AI 活动和平时表现 | 尚未统一为通用 `learning/activities` 事件模型 |
+| 5 | 部分确定性数值/系数题判分 | 完整推导步骤检查、手写批改未实现 |
+| 6 | 52 节讲义、搜索、156 道分阶段练习、知识点练习和掌握度入口 | 完整先修关系图、所有入口统一关联仍可扩展 |
+| 7 | 现有采样与信号专题 | 完整离散时间专题仍待扩展 |
+| 8 | 三次实验报告、快照复用、自动文字评语、教师修改、PDF 打印；班级掌握度、补救练习、成绩和平时表现统计 | 报告退回/审批、报告评分、统一报告审计与更多趋势指标未实现 |
 
 ## 1. 文档目标
 
@@ -15,7 +24,7 @@
 2. 自定义信号工作台。
 3. 错题诊断、变式练习与间隔复习。
 
-同时列出之后的工作：学习记录覆盖扩展、分步解题检查、课程知识导航、离散时间专题、实验报告与教师学情分析。
+同时保留后续扩展设计；是否已经交付以上方状态表和第 13–14 节实际接口为准。
 
 产品闭环目标：
 
@@ -113,7 +122,7 @@
 4. **服务端掌握正确答案**：基础题和变式题的正确性不能由浏览器决定。
 5. **诊断对应可行动作**：每个误区必须能解释“为什么错”，并映射到变式、课程小节与复习安排。
 6. **复习状态以服务端为准**：刷新页面、离线重试或多端打开不能覆盖较新的学习状态。
-7. **记录只属于本人**：学生不能读取其他账号的作答、理由、复习计划或报告草稿。
+7. **账号隔离**：学生不能读取其他账号的作答、理由、复习计划或报告；生成的报告快照可由其所属班级的任课教师查看和修改评语。
 8. **教师看到聚合而非隐私原文**：教师学情分析默认展示知识点统计，不直接暴露学生完整推理文本。
 9. **失败必须可见**：模型不可用、引用校验失败或网络中断时，显示回退来源或可重试错误，不能伪装成成功。
 
@@ -129,6 +138,8 @@
 - 不新增绕过现有认证、限流、渠道密钥管理和审计的调用路径。
 
 ## 4. 优先级、依赖与里程碑
+
+以下工作量和依赖是原始阶段规划，交付状态以上方状态表为准。
 
 | 阶段 | 优先级 | 内容 | 前置依赖 | 粗略工作量* |
 | --- | --- | --- | --- | --- |
@@ -502,7 +513,7 @@ y[n] = Σ x[k] h[n-k] · dt
 - 极端值和非有限值不会进入 `SignalPlot`。
 - 空信号、零长度和非法参数返回可显示错误。
 
-当前 `@deeix/web` 没有可被根 CI 自动执行的 `test` 脚本。实施时二选一：
+历史测试接入方案（当前 `@deeix/web` 已有 `test` 脚本并接入 CI）：
 
 1. 将纯数学模块下沉到已有 `@deeix/core` 测试体系；或
 2. 为 `@deeix/web` 增加测试脚本，并调整 Actions 使 Web 测试实际运行。
@@ -679,15 +690,9 @@ saveLearningReview(accessToken, payload)
 
 ## 9. 阶段 4：扩展账号学习记录覆盖
 
-### 9.1 当前缺口
+### 9.1 当前状态与缺口
 
-目前账号学习记录主要覆盖快问快答、错题重练，并在阶段 3 后覆盖变式复习。尚未覆盖：
-
-- 章节实验完成与理由质量。
-- 课堂小测。
-- 课前清单。
-- 课后清单。
-- 后续实验报告与过程材料。
+已覆盖快问快答、变式复习、讲义课前/课中/课后练习、课堂小测、作业与订正、虚拟实验过程、验收成绩和报告快照，并提供个人掌握度与班级统计。各模块保留领域专用记录，尚未统一为下面设计的通用活动事件模型；理由质量和实验报告不作为 AI 自动评分来源。
 
 ### 9.2 统一活动模型
 
@@ -851,6 +856,8 @@ saveLearningReview(accessToken, payload)
 
 按教材章节建立“概念—公式—例题—实验—练习”的可导航索引，让学习记录中的每个知识点都能跳转到可学习内容。
 
+当前 `/learn/knowledge` 已提供 52 节讲义、章节导航、搜索及共 156 道分阶段练习，`/learn/practice` 和 `/learn/mastery` 提供知识点练习与掌握度。下面的模型是原始设计草案；完整先修知识关系和所有页面间的统一关联仍待扩展。
+
 ### 11.2 内容模型
 
 建议使用仓库内受版本控制的课程清单，而不是让模型临时生成目录：
@@ -938,88 +945,56 @@ type KnowledgeNode = {
 
 保存实验过程，形成可提交报告，并把班级数据按知识点汇总为薄弱项，而不是只展示学生个人错题。
 
-### 13.2 实验报告
+### 13.2 实验报告（已实现）
 
-报告数据来源：
+- 入口：学生在实验记录页生成报告；教师在 `/learn/experiments` 选择班级后查看报告。
+- 内容：模板封面、实验目标、预测、参数、观测数据、图表、分析、问题与总结，以及可选的完整历史附录。报告仅包含当前实验的证据。
+- 报告生成时保存不可变快照，包含文档、显示正文、图表数值及报告中的 PNG 图片。相同账号、班级和内容复用已有版本与评语；内容改变创建新版本。
+- AI 阅读完整报告，只提供文字反馈，不打分，不改动实验验收成绩，教师签名栏保持空白。
+- 管理员在“模型管理 → 实验报告评阅模型”设置全站统一的 `chat.lab_report_review_model`，复用现有模型路由；学生不可指定评阅模型。
+- 自动评阅状态为 `pending / generating / ready / failed`。未配置模型、超时或失败时可以重试，也可以无评语打印。生成完成后无需教师批准即可导出。
+- 教师仅能查看本人班级报告并修改文字评语；保留原 AI 评语，修改使用版本号防止覆盖其他编辑。学生重新导出同一快照时优先使用教师评语。
+- 未加入班级的学生也能生成个人报告；教师无权读取这些报告。
+- 报告快照是学生提交的内容，不作为官方验收成绩证据。报告退回、审批和报告自动评分尚未实现。
 
-- 实验 ID、seed、参数快照。
-- 预测选项与理由。
-- 图形摘要或可重现参数，不默认上传原始图形。
-- 助教提示与引用使用摘要。
-- 变式结果。
-- 学生反思。
-- 提交时间和版本。
+### 13.3 教师学情分析（主要能力已实现）
 
-状态：
+已有班级知识点掌握度、学生掌握度、薄弱项补救、课堂小测与作业统计、实验验收、AI 活动、成绩及平时表现归档。教师通过 `/analytics`、`/classrooms`、`/activities`、`/homeworks` 和实验页进入，读取范围在服务端限制为本人班级。
 
-- `draft`
-- `submitted`
-- `returned`（可选后续）
-- `graded`（可选后续）
+统计基于各业务模块的已有记录；尚未统一通用活动模型，报告评语不参与成绩计算。完整跨模块趋势、报告专用访问/导出审计和更多小样本展示规则仍可继续完善。学生原文和个人复习计划不进入公开排行榜。
 
-要求：
+### 13.4 实际 API
 
-- 草稿仅本人可见。
-- 提交后进入锁定版本；修改需新版本或教师退回。
-- 参数快照必须足以重放实验，不把不可复现的截图当唯一数据。
-- 报告导出如使用 PDF，另行定义模板、字体和渲染测试。
+路径均以 `/api/v1` 为前缀：
 
-### 13.3 教师学情分析
+| 能力 | 接口 |
+| --- | --- |
+| 保存、生成或复用报告评语 | `POST /learning/lab-reports` |
+| 本人报告列表/详情 | `GET /learning/lab-reports`、`GET /learning/lab-reports/:report_id` |
+| 本班报告列表/详情 | `GET /classrooms/:id/lab-reports`、`GET /classrooms/:id/lab-reports/:report_id` |
+| 教师修改评语 | `PATCH /classrooms/:id/lab-reports/:report_id/comment` |
+| 班级/学生掌握度 | `GET /classrooms/:id/mastery`、`GET /classrooms/:id/students/:student_id/mastery` |
+| AI 活动、平时表现归档 | `GET /classrooms/:id/ai-activity`、`GET/POST /classrooms/:id/performance/records` |
 
-聚合维度：
+报告列表每页 30 条，使用 `offset`；列表不附带大体积快照，详情按权限读取。具体字段以生成的 Swagger / TypeScript 契约为准。
 
-- 班级。
-- 章节/知识点。
-- 实验。
-- 误区代码。
-- 变式完成率。
-- 复习到期完成率。
-- 课堂小测得分分布。
+### 13.5 验证范围
 
-隐私规则：
-
-- 默认显示聚合值。
-- 小样本是否展示需由产品明确；样本过小时隐藏比例或标注样本不足。
-- 教师查看学生具体报告时必须有班级权限。
-- 学生理由、模型提示和个人复习计划不进入公开班级排行。
-- 导出数据需要权限和审计。
-
-### 13.4 API 与页面
-
-候选 API：
-
-- `GET /api/v1/learning/reports/:experimentId`
-- `POST /api/v1/learning/reports`
-- `PATCH /api/v1/learning/reports/:id`
-- `GET /api/v1/teacher/analytics/topics`
-- `GET /api/v1/teacher/analytics/classes/:id`
-
-角色与班级权限沿用现有系统。如果当前角色模型无法表达教师权限，先补最小权限设计，不能仅靠前端隐藏入口。
-
-### 13.5 验收标准
-
-- [ ] 实验过程可生成报告草稿且可恢复。
-- [ ] 提交版本锁定，重复提交幂等。
-- [ ] 学生无法访问他人报告。
-- [ ] 教师只能查看授权班级。
-- [ ] 学情分析按知识点和误区聚合，可追溯到活动记录。
-- [ ] 小样本和缺失数据展示策略明确。
-- [ ] 指标定义有文档和 SQL/服务端测试，统计口径一致。
-- [ ] 导出与访问有审计记录。
+关键检查覆盖快照复用、内容变更生成新版本、失败重试、无班级账号、学生/跨班级教师越权、教师编辑版本冲突，以及完整报告正文/图表/图片进入指定模型。浏览器检查覆盖报告预览、导出、教师修改和管理员选模；模拟模型测试不等于实际上游 AI 质量验收。
 
 ## 14. API 与数据演进总览
 
-| 能力 | 端点/数据 | 当前状态 | 目标阶段 |
+| 能力 | 端点/数据（省略 /api/v1） | 当前状态 | 阶段 |
 | --- | --- | --- | --- |
-| 学习进度 | `GET /api/v1/learning/progress` | 基线已有，原型扩展字段 | 0/3 |
-| 快问快答提交 | `POST /api/v1/learning/attempts` | 基线已有，原型修改评分/复习字段 | 0 |
-| 变式复习 | `POST /api/v1/learning/reviews` | 未验证原型 | 0/3 |
-| 实验助教 | `POST /api/v1/learning/tutor` | 未验证原型 | 0/1 |
-| 学习活动 | `POST /api/v1/learning/activities` | 未实现 | 4 |
-| 分步检查 | `POST /api/v1/learning/solution-checks` | 未实现 | 5 |
-| 知识导航 | 课程清单 + 页面 | 未实现 | 6 |
-| 实验报告 | `learning/reports` | 未实现 | 8 |
-| 教师分析 | `teacher/analytics` | 未实现 | 8 |
+| 学习进度与变式复习 | GET learning/progress、POST learning/reviews | 已实现 | 0/3 |
+| 快问快答与轮次 | POST learning/attempts、learning/quiz/rounds | 已实现 | 0/4 |
+| 实验助教基础 | POST learning/tutor | 已实现，复用现有路由 | 0/1 |
+| 通用学习活动 | learning/activities | 仍为设计，业务记录已分模块实现 | 4 |
+| 完整分步检查 | learning/solution-checks | 未实现；已有确定性数值/系数练习 | 5 |
+| 知识导航 | learning/course、learning/course/search、learning/lessons/:id | 已实现 | 6 |
+| 虚拟实验账号记录 | GET/PUT learning/virtual-lab | 已实现 | 4/8 |
+| 实验报告与评语 | learning/lab-reports、classrooms/:id/lab-reports | 已实现，见第 13 节 | 8 |
+| 教师分析 | classrooms/:id/mastery、ai-activity、performance/records | 已实现主要能力 | 8 |
 
 数据演进原则：
 
@@ -1030,42 +1005,15 @@ type KnowledgeNode = {
 
 ## 15. GitHub Actions 验证策略
 
-### 15.1 强制约束
+### 15.1 当前验证规则
 
-本机不执行：
+遵循根目录 AGENTS.md，按实际改动运行本地检查、测试和构建。前端运行 pnpm --filter @deeix/web check/test/build；后端验证相关 Go 包，API 变更生成并检查 Swagger 与 TypeScript 契约。优先验证核心业务、鉴权、契约和变更路径，避免重复审查无关旧代码。
 
-- `go build`
-- `go test`
-- `make lint`
-- `pnpm check`
-- `pnpm build`
-- `pnpm test`
-- Docker 构建
-- Playwright 或浏览器端到端测试
-
-本机只允许执行实施所需的操作型命令：
-
-- `pnpm api:generate`（更新声明式契约）
-- `git diff --check`
-- `git status --short`
-- `git diff --stat`
-
-任何“已验证”“通过”“可构建”的结论必须来自 GitHub Actions 的实际结果，并记录工作流、提交 SHA 和运行链接。
+浏览器使用受控 API 验证界面；模型测试使用测试网关时应明确说明。实际模型效果、生产部署和镜像构建分别记录，不能用其中一项代替另一项。
 
 ### 15.2 分支与推送流程
 
-1. 从稳定基线创建独立功能分支。
-2. 将改动拆成可回退的原子提交。
-3. 推送功能分支并创建到 `main` 的 Pull Request。
-4. PR 的 commit subject 必须符合：
-
-```text
-^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test): [ASCII text]+$
-```
-
-5. 等待 CI 完成；失败时从 Actions 日志修复，不在本机重复构建。
-6. 变更后端、Web 或共享契约时，检查路径过滤是否触发了对应任务。
-7. 全部必需检查通过后才允许合并。
+默认在 main 开发和提交，只有用户明确要求才创建其他分支。提交使用不带 scope 的 ASCII type: subject 格式。推送后检查相应提交的 CI，失败按日志修复；镜像发布须确认 Actions 构建及 manifest 成功，并记录标签、digest 和运行链接。
 
 ### 15.3 工作流职责
 
@@ -1074,12 +1022,12 @@ type KnowledgeNode = {
 | `.github/workflows/ci.yml` | push/PR 到 `dev`、`main`，手动触发 | API Lint/双标签构建/Go 测试；Web Lint/类型/架构/契约/构建；Docker 路径变更时构建镜像 |
 | `.github/workflows/api-contract.yml` | 手动触发 | 重新生成 Swagger 与 TS 类型并发布到 `regen/api-contract` 分支 |
 | `.github/workflows/codeql.yml` | push/PR/定时/手动 | Actions、Go、JavaScript/TypeScript、Python 安全扫描 |
-| `.github/workflows/ghcr-image.yml` | push 到 `dev`/`main`、tag、手动触发 | amd64/arm64 GHCR 镜像构建、推送、manifest 合并和 inspect |
+| `.github/workflows/ghcr-image.yml` | main 的 CI 成功完成、版本 tag 或手动触发 | amd64/arm64 GHCR 镜像构建、推送、manifest 合并和 inspect |
 | `.github/workflows/dockerhub-image.yml` | 按仓库现有配置 | Docker Hub 镜像发布（如适用） |
 
 ### 15.4 镜像测试
 
-用户明确要求使用 GitHub Actions 验证编译镜像，而不是本机 Docker。建议：
+镜像在 GitHub Actions 构建。下列功能分支流程适用于显式要求 PR 的任务；默认 main 推送由 CI 成功后触发 GHCR：
 
 1. 功能分支推送后，先在 PR 上完成 `CI` 的 API/Web 检查。
 2. 对需要镜像验证的提交，在 GitHub Actions 手动触发 `Image (GHCR)`，选择功能分支。

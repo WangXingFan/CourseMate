@@ -46,7 +46,7 @@ async function account(role) {
       data = record;
     } else if (path.endsWith("/classrooms")) data = { classrooms: [{ id: "class-one", name: "实验开放验证班", description: "", teacherName: "任课教师", studentCount: 1, createdAt: now, experiments: courses }] };
     else if (/\/experiments\/L[123]$/.test(path)) { courses[path.split("/").at(-1)] = req.postDataJSON().open; data = { updated: true }; }
-    else if (path.endsWith("/lab-assessments")) data = { items: [] };
+    else if (path.endsWith("/lab-assessments") || path.endsWith("/lab-reports")) data = { items: [] };
     else if (path.endsWith("/students")) data = { students: [{id:"student",username:"student",displayName:"测试学生"}] };
     else if (path.endsWith("/capabilities")) data = { features: { classrooms: true, knowledgeBases: true } };
     else if (path.endsWith("/user/settings")) data = { settings: {} };

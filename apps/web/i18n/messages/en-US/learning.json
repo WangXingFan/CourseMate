@@ -1304,6 +1304,39 @@
         "passed": "Target met",
         "stable": "Stable system",
         "support": "Signal support / s"
+      },
+      "review": {
+        "close": "Back",
+        "preview": "Lab report preview",
+        "generating": "Reading the report and generating feedback…",
+        "ai": "AI-generated feedback",
+        "teacher": "Teacher feedback",
+        "noComment": "No feedback yet",
+        "retry": "Retry feedback",
+        "print": "Print / Save PDF",
+        "printWithout": "Print / Save PDF without feedback",
+        "save": "Save feedback",
+        "saved": "Teacher feedback saved",
+        "original": "View original AI feedback",
+        "reports": "Student lab reports",
+        "refresh": "Refresh",
+        "loading": "Loading reports…",
+        "view": "View and review",
+        "empty": "No student reports yet.",
+        "previous": "Previous",
+        "next": "Next",
+        "errors": {
+          "not_configured": "An administrator has not configured a report review model. You can export without feedback.",
+          "generation_failed": "Report review failed. Please retry. Reports containing images require a model that accepts image input.",
+          "timeout": "Report review timed out. Retry or export without feedback."
+        },
+        "modelTitle": "Lab report review model",
+        "modelDisabled": "Disable automatic feedback",
+        "modelSave": "Save review model",
+        "modelSaved": "Review model saved",
+        "modelLabel": "Site-wide review model",
+        "modelSearch": "Search platform models",
+        "modelImageNote": "Reports with historical images require a model that accepts image input."
       }
     }
   },

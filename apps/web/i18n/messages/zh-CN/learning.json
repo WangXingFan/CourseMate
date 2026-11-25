@@ -1304,6 +1304,39 @@
         "passed": "指标达标",
         "stable": "系统稳定",
         "support": "信号支撑区间 / s"
+      },
+      "review": {
+        "close": "返回",
+        "preview": "实验报告预览",
+        "generating": "正在阅读全文并生成评语…",
+        "ai": "AI 自动评语",
+        "teacher": "教师评语",
+        "noComment": "暂无评语",
+        "retry": "重新生成评语",
+        "print": "打印 / 保存 PDF",
+        "printWithout": "无评语打印 / 保存 PDF",
+        "save": "保存评语",
+        "saved": "已保存教师评语",
+        "original": "查看 AI 原评语",
+        "reports": "学生实验报告",
+        "refresh": "刷新",
+        "loading": "正在加载报告…",
+        "view": "查看与评阅",
+        "empty": "暂无学生报告。",
+        "previous": "上一页",
+        "next": "下一页",
+        "errors": {
+          "not_configured": "管理员尚未配置实验报告评阅模型，可先导出无评语报告。",
+          "generation_failed": "报告评阅失败，请重试。若报告包含图片，请确认评阅模型支持图片输入。",
+          "timeout": "评阅请求超时，请重试或先导出无评语报告。"
+        },
+        "modelTitle": "实验报告评阅模型",
+        "modelDisabled": "停用自动评语",
+        "modelSave": "保存评阅模型",
+        "modelSaved": "评阅模型已保存",
+        "modelLabel": "全站评阅模型",
+        "modelSearch": "搜索平台模型",
+        "modelImageNote": "报告含历史图片时，需要选择支持图片输入的模型。"
       }
     }
   },
