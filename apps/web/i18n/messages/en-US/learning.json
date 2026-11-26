@@ -1,4 +1,18 @@
 {
+  "labMaterials": {
+    "materials": "Lab materials",
+    "student": "Student lab handbook",
+    "scoring": "Lab scoring criteria",
+    "back": "Back to experiments",
+    "pdf": "Download PDF",
+    "docx": "Download Word",
+    "chapter": "Select chapter",
+    "previous": "Previous chapter",
+    "next": "Next chapter",
+    "loading": "Loading lab materials",
+    "loadFailed": "Could not load lab materials. Please retry.",
+    "retry": "Retry"
+  },
   "common": {
     "back": "Back to learning lab"
   },

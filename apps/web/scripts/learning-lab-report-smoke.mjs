@@ -193,8 +193,35 @@ try {
   await page.getByText("评阅模型已保存", { exact: true }).waitFor();
   assert.equal(setting, "review-model");
   await screenshots("admin-model");
+  role = "student";
+  await page.goto(`${base}/learn/experiments`);
+  await page.getByRole("link", { name: "学生实验指导书", exact: true }).click();
+  for (const [kind, title, basename] of [["student", "学生实验指导书", "lab-student-guide"], ["scoring", "实验评分标准", "lab-scoring-standard"]]) {
+    if (kind === "scoring") await page.getByRole("link", { name: title, exact: true }).click();
+    await page.locator(`[data-lab-material="${kind}"]`).waitFor();
+    const chapter = page.getByLabel("选择章节", { exact: true });
+    for (const value of ["1", "2", "3"]) {
+      await chapter.selectOption(value);
+      await page.getByRole("heading", { name: new RegExp(`L${value}-4`) }).waitFor();
+      assert.equal(await page.locator(".katex-error").count(), 0);
+    }
+    await chapter.selectOption("1");
+    for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
+      await page.getByRole("heading", { name: title, exact: true }).scrollIntoViewIfNeeded();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${kind}: material page overflow`);
+      await page.screenshot({ path: join(artifacts, `material-${kind}-${width}-${theme}.png`), animations: "disabled" });
+    }
+    for (const [label, ext] of [["下载 PDF", "pdf"], ["下载 Word", "docx"]]) {
+      const pending = page.waitForEvent("download");
+      await page.getByRole("link", { name: label, exact: true }).click();
+      const file = await pending;
+      assert.deepEqual(await readFile(await file.path()), await readFile(resolve(`apps/web/public/learning/${basename}.${ext}`)));
+    }
+  }
   assert.deepEqual(errors, []);
-  console.log("Report UI passed: failure/retry, full snapshot, teacher edit/reexport, export-center download and review, model setting, 1440/390 light/dark.");
+  console.log("Report UI passed: failure/retry, full snapshot, teacher edit/reexport, export-center download and review, model setting, lab materials and downloads, 1440/390 light/dark.");
 } catch (error) {
   if (page) { await page.screenshot({ path: join(artifacts, "failure.png") }).catch(() => {}); console.error(errors, (await page.locator("body").innerText()).slice(-5000)); }
   throw error;

@@ -1,4 +1,18 @@
 {
+  "labMaterials": {
+    "materials": "实验资料",
+    "student": "学生实验指导书",
+    "scoring": "实验评分标准",
+    "back": "返回实验",
+    "pdf": "下载 PDF",
+    "docx": "下载 Word",
+    "chapter": "选择章节",
+    "previous": "上一章",
+    "next": "下一章",
+    "loading": "正在加载实验资料",
+    "loadFailed": "实验资料加载失败，请重试。",
+    "retry": "重试"
+  },
   "common": {
     "back": "返回学习实验室"
   },

@@ -19,6 +19,7 @@ export { KnowledgeCourse } from "./components/knowledge-course";
 
 export { VirtualLabWorkspace } from "./components/experiments/virtual-lab-workspace";
 export { VirtualLabGuide } from "./components/experiments/virtual-lab-guide";
+export { LabMaterialDocument } from "./components/experiments/lab-material-document";
 export { PythonLabResources } from "./components/experiments/python-lab-resources";
 export { LearningLabAssessment } from "./components/experiments/learning-lab-assessment";
 export { LabAssessmentPaper, LabAssessmentResult } from "./components/experiments/lab-assessment-paper";

@@ -90,6 +90,8 @@ Report snapshots and comments are stored in the database. Access is limited to t
 
 Teachers can also use **Export center → Student lab reports** to download a classroom ZIP. Each PDF includes a template cover, saved experiment records, formal assessment results and text feedback. Teacher and location use saved course information; major and signature stay blank. First-time batch review takes longer; unchanged exports reuse comments. These exports include formal results and therefore have separate snapshots from student workbench reports. Teachers can edit the corresponding version under **Experiments → Student lab reports**. If review fails, the PDF explains why; exporting again retries it.
 
+Students and teachers can open **Experiments → Student lab handbook / Lab scoring criteria** to read all twelve tasks by chapter and download matching Word and PDF documents. The public criteria list per-field points, checkpoint requirements, tolerances and retry rules. Teacher answer explanations remain in the protected teacher guide. Editable sources are in `apps/web/public/learning/lab-*.md`.
+
 ## Architecture and Tech Stack
 
 CourseMate uses a split frontend/backend development model with a single-runtime deployment path. The frontend is built into static assets and served by the Go service, while APIs, authorization, model routing, files, and audit capabilities run in the same backend runtime. Heavy document extraction and OCR capabilities are optional services, keeping the base deployment lightweight.
