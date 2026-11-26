@@ -5066,6 +5066,10 @@ definitions:
         type: string
       options:
         $ref: '#/definitions/LabReportOptions'
+      source:
+        enum:
+        - export
+        type: string
     required:
     - charts
     - content

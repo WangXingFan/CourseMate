@@ -88,6 +88,8 @@ The [P0 delivery record](./docs/LEARNING-P0-DELIVERY.zh-CN.md) preserves the ori
 
 Report snapshots and comments are stored in the database. Access is limited to the student and the teacher who owns the associated classroom. AI feedback is labeled separately from teacher-edited comments.
 
+Teachers can also use **Export center → Student lab reports** to download a classroom ZIP. Each PDF includes a template cover, saved experiment records, formal assessment results and text feedback. Teacher and location use saved course information; major and signature stay blank. First-time batch review takes longer; unchanged exports reuse comments. These exports include formal results and therefore have separate snapshots from student workbench reports. Teachers can edit the corresponding version under **Experiments → Student lab reports**. If review fails, the PDF explains why; exporting again retries it.
+
 ## Architecture and Tech Stack
 
 CourseMate uses a split frontend/backend development model with a single-runtime deployment path. The frontend is built into static assets and served by the Go service, while APIs, authorization, model routing, files, and audit capabilities run in the same backend runtime. Heavy document extraction and OCR capabilities are optional services, keeping the base deployment lightweight.

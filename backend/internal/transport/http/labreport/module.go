@@ -28,6 +28,7 @@ type LabReportOptions struct {
 	Appendix       bool   `json:"appendix"`
 }
 type LabReportSnapshot struct {
+	Source   string           `json:"source,omitempty" enums:"export"`
 	CourseID string           `json:"courseId" binding:"required,oneof=L1 L2 L3"`
 	Locale   string           `json:"locale" binding:"required,oneof=zh-CN en-US"`
 	Document string           `json:"document" binding:"required"`

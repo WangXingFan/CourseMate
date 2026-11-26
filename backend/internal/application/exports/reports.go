@@ -14,6 +14,7 @@ import (
 	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	"github.com/go-pdf/fpdf"
+	"golang.org/x/sync/errgroup"
 )
 
 // Noto Sans SC, SIL Open Font License. Embedded for identical CJK output in
@@ -95,27 +96,56 @@ func (s *Service) reports(ctx context.Context, d dataset, o Options) (*File, err
 	if _, err := reportName(o.FilenameTemplate, d, class.Student{}, o.CourseID); err != nil {
 		return nil, err
 	}
+	// Keep model calls bounded while retaining roster order in the archive.
+	pdfs := make([][]byte, len(d.students))
+	group, workCtx := errgroup.WithContext(ctx)
+	group.SetLimit(3)
+	for index, st := range d.students {
+		group.Go(func() error {
+			if err := workCtx.Err(); err != nil {
+				return err
+			}
+			v, err := s.learning.GetVirtualLab(workCtx, st.ID)
+			if err != nil {
+				return fmt.Errorf("student %d lab document: %w", st.ID, err)
+			}
+			doc := labDocument{}
+			if v != nil && v.Document != "" {
+				if err := json.Unmarshal([]byte(v.Document), &doc); err != nil {
+					return fmt.Errorf("student %d lab document: %w", st.ID, err)
+				}
+			}
+			p, content, err := reportBody(d, st, doc, o.CourseID)
+			if err != nil {
+				return fmt.Errorf("student %d PDF: %w", st.ID, err)
+			}
+			comment, teacherEdited, failure := "", false, "not_configured"
+			if s.reviewer != nil {
+				review, err := s.reviewer.CreateExport(workCtx, d.class.TeacherID, d.class.PublicID, st.ID, o.CourseID, courseNames[o.CourseID], content)
+				if err != nil {
+					return fmt.Errorf("student %d report review: %w", st.ID, err)
+				}
+				comment, failure = review.AIComment, review.Failure
+				if review.TeacherComment != nil {
+					comment, teacherEdited = *review.TeacherComment, true
+				}
+			}
+			reportComment(p, comment, teacherEdited, failure)
+			var output bytes.Buffer
+			if err := p.Output(&output); err != nil {
+				return fmt.Errorf("student %d PDF: %w", st.ID, err)
+			}
+			pdfs[index] = output.Bytes()
+			return nil
+		})
+	}
+	if err := group.Wait(); err != nil {
+		return nil, err
+	}
 	var buffer bytes.Buffer
 	archive := zip.NewWriter(&buffer)
 	names := map[string]bool{}
-	for _, st := range d.students {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		v, err := s.learning.GetVirtualLab(ctx, st.ID)
-		if err != nil {
-			return nil, fmt.Errorf("student %d lab document: %w", st.ID, err)
-		}
-		doc := labDocument{}
-		if v != nil && v.Document != "" {
-			if err := json.Unmarshal([]byte(v.Document), &doc); err != nil {
-				return nil, fmt.Errorf("student %d lab document: %w", st.ID, err)
-			}
-		}
-		pdf, err := renderReport(d, st, doc, o.CourseID)
-		if err != nil {
-			return nil, fmt.Errorf("student %d PDF: %w", st.ID, err)
-		}
+	for index, st := range d.students {
 		base, _ := reportName(o.FilenameTemplate, d, st, o.CourseID)
 		name := base + ".pdf"
 		for i := 2; names[strings.ToLower(name)]; i++ {
@@ -126,7 +156,7 @@ func (s *Service) reports(ctx context.Context, d dataset, o Options) (*File, err
 		if err != nil {
 			return nil, err
 		}
-		if _, err = entry.Write(pdf); err != nil {
+		if _, err = entry.Write(pdfs[index]); err != nil {
 			return nil, err
 		}
 	}
@@ -136,7 +166,7 @@ func (s *Service) reports(ctx context.Context, d dataset, o Options) (*File, err
 	return &File{safeName(d.class.Name+"_"+courseLabels[o.CourseID]+"_实验报告") + ".zip", "application/zip", buffer.Bytes()}, nil
 }
 
-func renderReport(d dataset, st class.Student, doc labDocument, courseID string) ([]byte, error) {
+func reportBody(d dataset, st class.Student, doc labDocument, courseID string) (*fpdf.Fpdf, string, error) {
 	p := fpdf.New("P", "mm", "A4", "")
 	p.SetMargins(18, 18, 18)
 	p.SetAutoPageBreak(true, 18)
@@ -150,25 +180,36 @@ func renderReport(d dataset, st class.Student, doc labDocument, courseID string)
 	// The CJK font lacks superscript minus; preserve common scientific units
 	// with an explicit exponent instead of emitting missing-glyph boxes.
 	units := strings.NewReplacer("⁻¹", "^(-1)", "⁻²", "^(-2)", "⁻³", "^(-3)")
-	line := func(text string) { p.SetFont("noto", "", 10); p.MultiCell(0, 6, units.Replace(text), "", "L", false) }
+	var content strings.Builder
+	emit := func(text string) { content.WriteString(units.Replace(text)); content.WriteByte('\n') }
+	line := func(text string) {
+		emit(text)
+		p.SetFont("noto", "", 10)
+		p.MultiCell(0, 6, units.Replace(text), "", "L", false)
+	}
 	field := func(label, value string) {
 		if strings.TrimSpace(value) == "" {
 			value = "未填写"
 		}
 		line(label + "：" + value)
 	}
+	reportCover(p, d, st, doc, courseID, emit)
 	p.AddPage()
 	p.SetFont("noto", "", 22)
 	p.MultiCell(0, 12, "信号与系统 · 实验报告", "", "L", false)
+	emit("信号与系统 · 实验报告")
 	p.Ln(5)
 	field("班级", d.class.Name)
 	field("学号", st.Username)
 	field("姓名", st.DisplayName)
 	field("实验", courseLabels[courseID]+" · "+courseNames[courseID])
-	field("导出时间（北京时间）", date(d.now))
+	// Export time is metadata, excluded from feedback identity so repeat downloads
+	// retain the same review. Experiment dates and saved evidence remain included.
+	p.SetFont("noto", "", 10)
+	p.MultiCell(0, 6, "导出时间（北京时间）："+date(d.now), "", "L", false)
 	line("本报告汇集所选实验的已保存记录及本班正式验收结果。练习完成确认与正式验收分别列示；未填写、未提交均如实保留。")
 	if doc.UpdatedAt != "" {
-		field("实验记录更新时间", doc.UpdatedAt)
+		p.MultiCell(0, 6, "实验记录更新时间："+doc.UpdatedAt, "", "L", false)
 		field("实验引擎版本", doc.AppVersion)
 	} else {
 		line("该学生尚无已保存的实验练习记录。")
@@ -229,10 +270,11 @@ func renderReport(d dataset, st class.Student, doc labDocument, courseID string)
 			p.AddPage()
 			paper, err := lab.PaperFor(id, 0)
 			if err != nil {
-				return nil, err
+				return nil, "", err
 			}
 			p.SetFont("noto", "", 16)
 			p.MultiCell(0, 9, id+" · "+paper.Title, "", "L", false)
+			emit(id + " · " + paper.Title)
 			p.Ln(3)
 			r, exists := doc.Tasks[id]
 			practice := "未确认完成"
@@ -294,11 +336,7 @@ func renderReport(d dataset, st class.Student, doc labDocument, courseID string)
 			field("反思与结论", r.Analysis)
 		}
 	}
-	var buffer bytes.Buffer
-	if err := p.Output(&buffer); err != nil {
-		return nil, err
-	}
-	return buffer.Bytes(), nil
+	return p, content.String(), p.Error()
 }
 func values[T any](m map[string]T) string {
 	keys := make([]string, 0, len(m))

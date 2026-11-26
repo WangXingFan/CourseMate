@@ -211,3 +211,46 @@ func TestPersonalReportFailureRetryAndConcurrentClaim(t *testing.T) {
 		t.Fatal("teacher submitted a student report")
 	}
 }
+
+func TestTeacherExportSnapshotReuseAndEdit(t *testing.T) {
+	ctx := t.Context()
+	model := &reviewModel{}
+	setting := "site-review"
+	s, _ := reportService(t, model, &setting)
+	content := "学生实验报告\n预测、参数、全部试验和末项结论\n正式验收成绩 75 / 100"
+	r, err := s.CreateExport(ctx, 10, "class-a", 1, "L1", "实验一", content)
+	if err != nil || r.Status != "ready" {
+		t.Fatalf("export review: %+v %v", r, err)
+	}
+	response, err := view(r)
+	if err != nil || response.Snapshot.Source != "export" || response.Snapshot.Content != content {
+		t.Fatalf("export snapshot: %+v %v", response, err)
+	}
+	if !strings.Contains(model.input.Messages[1].Parts[0].Text, content) {
+		t.Fatal("model did not receive full PDF text")
+	}
+	if _, err := s.Comment(ctx, 10, "class-a", r.ID, r.Revision, "教师已确认，请补充误差分析。"); err != nil {
+		t.Fatal(err)
+	}
+	again, err := s.CreateExport(ctx, 10, "class-a", 1, "L1", "实验一", content)
+	if err != nil || again.ID != r.ID || again.TeacherComment == nil || model.calls != 1 {
+		t.Fatalf("export reuse: %+v %v", again, err)
+	}
+	changed, err := s.CreateExport(ctx, 10, "class-a", 1, "L1", "实验一", content+"\n修订后的结论")
+	if err != nil || changed.ID == r.ID || changed.TeacherComment != nil || model.calls != 2 {
+		t.Fatalf("changed export: %+v %v", changed, err)
+	}
+	for _, actor := range []uint{1, 11} {
+		if _, err := s.CreateExport(ctx, actor, "class-a", 1, "L1", "实验一", content); !errors.Is(err, domain.ErrForbidden) {
+			t.Fatalf("unauthorized export: %v", err)
+		}
+	}
+	if _, err := s.CreateExport(ctx, 10, "class-b", 1, "L1", "实验一", content); !errors.Is(err, domain.ErrForbidden) {
+		t.Fatalf("other classroom: %v", err)
+	}
+	input := reportFixture(t)
+	input.Source = "export"
+	if _, err := s.Create(ctx, 1, encoded(t, input)); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("student forged an export snapshot")
+	}
+}

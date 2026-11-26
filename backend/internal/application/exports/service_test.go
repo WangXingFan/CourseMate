@@ -21,6 +21,18 @@ import (
 
 type fakeUsers struct{ role string }
 
+func renderReport(d dataset, st class.Student, doc labDocument, courseID string) ([]byte, error) {
+	p, _, err := reportBody(d, st, doc, courseID)
+	if err != nil {
+		return nil, err
+	}
+	var buffer bytes.Buffer
+	if err := p.Output(&buffer); err != nil {
+		return nil, err
+	}
+	return buffer.Bytes(), nil
+}
+
 func (f fakeUsers) GetByID(context.Context, uint) (*user.User, error) {
 	return &user.User{Role: f.role, Status: user.StatusActive}, nil
 }
@@ -265,9 +277,9 @@ func TestReportArchiveChinesePDFAndSafeUniqueNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		count := "/Count 1"
+		count := "/Count 2"
 		if course == "L2" {
-			count = "/Count 2"
+			count = "/Count 3"
 		}
 		if !bytes.Contains(pdf, []byte(count)) {
 			t.Fatalf("%s should only include its own tasks", course)

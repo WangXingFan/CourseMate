@@ -409,6 +409,9 @@ func NewAppWithOptions(opts Options) (*App, error) {
 	learningService.SetTutor(channelService, llmClient)
 	learningModule := learninghttp.NewModule(learningService)
 	labAssessmentModule := labassessmenthttp.NewModule(applabassessment.NewService(labassessmentrepo.NewRepo(db), classroomRepo, userRepo))
+	labReportService := applabreport.NewService(labreportrepo.NewRepo(db), classroomRepo, userRepo, channelService, llmClient, func() string { return runtimeCfg.Snapshot().LabReportReviewModel })
+	exportService := appexports.NewService(classroomRepo, labassessmentrepo.NewRepo(db), attendancerepo.NewRepo(db), learningRepo, userRepo)
+	exportService.SetReportReviewer(labReportService)
 
 	hc := newHealthChecker(db, cacheBackend)
 	rateLimiter := cacheBackend.RateLimiter()
@@ -419,10 +422,10 @@ func NewAppWithOptions(opts Options) (*App, error) {
 		Classroom:         classroomModule,
 		Analytics:         analyticshttp.NewModule(appanalytics.NewService(analyticsrepo.NewRepo(db), userRepo)),
 		Attendance:        attendancehttp.NewModule(appattendance.NewService(attendancerepo.NewRepo(db), classroomRepo, userRepo)),
-		Exports:           exportshttp.NewModule(appexports.NewService(classroomRepo, labassessmentrepo.NewRepo(db), attendancerepo.NewRepo(db), learningRepo, userRepo)),
+		Exports:           exportshttp.NewModule(exportService),
 		Learning:          learningModule,
 		LabAssessment:     labAssessmentModule,
-		LabReport:         labreporthttp.NewModule(applabreport.NewService(labreportrepo.NewRepo(db), classroomRepo, userRepo, channelService, llmClient, func() string { return runtimeCfg.Snapshot().LabReportReviewModel })),
+		LabReport:         labreporthttp.NewModule(labReportService),
 		Conversation:      conversationModule,
 		Admin:             adminModule,
 		ContentModeration: contentModerationModule,

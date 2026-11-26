@@ -2202,6 +2202,7 @@ export interface LabReportSnapshot {
   images: string[];
   locale: "zh-CN" | "en-US";
   options: LabReportOptions;
+  source?: "export";
 }
 
 export interface LabResultResponse {

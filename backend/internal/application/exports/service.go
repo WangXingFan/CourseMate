@@ -11,12 +11,16 @@ import (
 	attendance "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/attendance"
 	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
+	labreport "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labreport"
 	user "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 )
 
 type userReader interface {
 	GetByID(context.Context, uint) (*user.User, error)
+}
+type reportReviewer interface {
+	CreateExport(context.Context, uint, string, uint, string, string, string) (labreport.Report, error)
 }
 type Service struct {
 	classes    repository.ClassroomRepository
@@ -25,11 +29,14 @@ type Service struct {
 	learning   repository.LearningVirtualLabRepository
 	users      userReader
 	now        func() time.Time
+	reviewer   reportReviewer
 }
 
 func NewService(c repository.ClassroomRepository, l repository.LabAssessmentRepository, a repository.AttendanceRepository, v repository.LearningVirtualLabRepository, u userReader) *Service {
-	return &Service{c, l, a, v, u, time.Now}
+	return &Service{classes: c, labs: l, attendance: a, learning: v, users: u, now: time.Now}
 }
+
+func (s *Service) SetReportReviewer(reviewer reportReviewer) { s.reviewer = reviewer }
 
 type Options struct {
 	AIActivity          class.AIActivityOptions
@@ -128,6 +135,12 @@ func (s *Service) loadDataset(ctx context.Context, actor uint, id string, o Opti
 		return nil, err
 	}
 	d := dataset{class: *c, now: s.now()}
+	if o.Kind == "reports" {
+		d.profile, err = s.classes.GetExportProfile(ctx, c.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if o.Kind != "reports" && o.Kind != "homework_reports" {
 		d.profile, err = s.classes.GetExportProfile(ctx, c.ID)
 		if err != nil {

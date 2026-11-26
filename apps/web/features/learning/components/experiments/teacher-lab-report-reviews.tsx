@@ -13,7 +13,7 @@ import { NativeLabReportContent } from "./native-lab-report";
 function ReviewDetail({ report, pending, onSave }: { report: LabReportReviewResponse; pending: boolean; onSave: (value: string) => Promise<void> }) {
   const t = useTranslations("learning.virtualLab.report.review");
   const [comment, setComment] = useState(report.comment);
-  const engine = useMemo(() => { const value = createVirtualLabEngine(); if (report.snapshot) value.records.import(JSON.parse(report.snapshot.document)); return value; }, [report.snapshot]);
+  const engine = useMemo(() => { const value = createVirtualLabEngine(); if (report.snapshot?.document) value.records.import(JSON.parse(report.snapshot.document)); return value; }, [report.snapshot]);
   return <div className="space-y-6">
     <form className="space-y-3 border-b border-border pb-6" onSubmit={(event) => { event.preventDefault(); void onSave(comment); }}>
       <label htmlFor="teacher-report-comment" className="block text-sm font-medium">{t("teacher")}</label>
@@ -21,7 +21,7 @@ function ReviewDetail({ report, pending, onSave }: { report: LabReportReviewResp
       <div className="flex flex-wrap items-center gap-3"><Button disabled={pending || !comment.trim() || report.teacherEdited && comment === report.comment}>{t("save")}</Button>{report.teacherEdited && <span role="status" className="text-sm">{t("saved")} · {new Date(report.updatedAt).toLocaleString()}</span>}</div>
       {report.aiComment && <details><summary className="cursor-pointer text-sm">{t("original")}</summary><p className="mt-3 whitespace-pre-wrap text-sm leading-7">{report.aiComment}</p></details>}
     </form>
-    {report.snapshot && <NativeLabReportContent engine={engine} courseID={report.courseId} options={report.snapshot.options} comment={report.comment} teacherEdited={report.teacherEdited} />}
+    {report.snapshot?.source === "export" ? <article className="whitespace-pre-wrap text-sm leading-7">{report.snapshot.content}</article> : report.snapshot && <NativeLabReportContent engine={engine} courseID={report.courseId} options={report.snapshot.options} comment={report.comment} teacherEdited={report.teacherEdited} />}
   </div>;
 }
 

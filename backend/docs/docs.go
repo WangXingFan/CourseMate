@@ -24409,6 +24409,12 @@ const docTemplate = `{
                 },
                 "options": {
                     "$ref": "#/definitions/LabReportOptions"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "export"
+                    ]
                 }
             }
         },

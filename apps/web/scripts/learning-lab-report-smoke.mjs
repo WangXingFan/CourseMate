@@ -23,6 +23,9 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const base = `http://127.0.0.1:${server.address().port}`, now = new Date().toISOString();
 let role = "student", setting = "", fail = false, calls = 0, joined = true;
 const reports = [], errors = [], engine = createVirtualLabEngine();
+const exportZip = Buffer.from("PK-report-browser-fixture");
+let finishExport;
+const exportReady = new Promise((done) => { finishExport = done; });
 const identity = (snapshot) => {
   const document = JSON.parse(snapshot.document);
   delete document.createdAt; delete document.updatedAt;
@@ -47,6 +50,16 @@ try {
     else if (path.endsWith("/capabilities")) data = { features: { classrooms: true, knowledgeBases: true } };
     else if (path.endsWith("/branding")) data = { title: "CourseMate", shortName: "CourseMate" };
     else if (path.endsWith("/classrooms")) data = { classrooms: [classroom] };
+    else if (path.endsWith("/export-profile")) data = { academicTerm: "", courseCode: "", courseName: "信号与系统", teacherName: "测试教师", college: "", teachingLocation: "A301" };
+    else if (path.endsWith("/homeworks")) data = { items: [], serverTime: now };
+    else if (path.endsWith("/performance/records") || path.endsWith("/grade-records")) data = { records: [] };
+    else if (path.endsWith("/classrooms/class-a/exports")) {
+      assert.equal(req.postDataJSON().kind, "reports");
+      assert.equal(req.postDataJSON().courseID, "L1");
+      await exportReady;
+      await route.fulfill({ contentType: "application/zip", body: exportZip });
+      return;
+    }
     else if (path.endsWith("/student/quizzes")) {
       if (!joined) { await route.fulfill({ status: 403, json: { errorCode: "classroom.not_joined", errorMsg: "not joined", data: null } }); return; }
       data = { classroom, quizzes: [] };
@@ -144,6 +157,34 @@ try {
   joined = false; await preview();
   await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).waitFor();
   assert.equal(reports.length, 2, "students without a classroom can still create personal reports");
+  role = "teacher";
+  await page.goto(`${base}/exports`);
+  const exportSection = page.locator('section[aria-labelledby="export-reports"]');
+  const downloading = page.waitForEvent("download");
+  await exportSection.getByRole("button", { name: "打包下载 PDF", exact: true }).click();
+  await exportSection.getByRole("status").waitFor();
+  assert.match(await exportSection.getByRole("status").textContent(), /封面.*评语/);
+  for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
+    await exportSection.scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.screenshot({ path: join(artifacts, `export-pending-${width}-${theme}.png`), animations: "disabled" });
+  }
+  finishExport();
+  const download = await downloading;
+  assert.ok(download.suggestedFilename().endsWith(".zip"));
+  assert.deepEqual(await readFile(await download.path()), exportZip);
+  reports.push({ ...reports[0], id: "export-report", project: "导出中心实验报告", teacherEdited: false, revision: 1, snapshot: { source: "export", courseId: "L1", locale: "zh-CN", document: "", content: "广东东软学院\n学生实验报告\n实验课程名称：信号与系统\n导出中心冻结的实验记录与正式验收结果", charts: "[]", images: [], options: { project: "导出中心实验报告", classroom: classroom.name } } });
+  await page.goto(`${base}/learn/experiments`);
+  await page.getByRole("button", { name: "查看与评阅", exact: true }).last().click();
+  await page.getByText("广东东软学院", { exact: false }).waitFor();
+  assert.match(await page.getByRole("article").textContent(), /冻结的实验记录与正式验收结果/);
+  await page.locator("#teacher-report-comment").fill("导出评语确认：补充误差分析。");
+  await page.getByRole("button", { name: "保存评语", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "已保存教师评语" }).waitFor();
+  assert.equal(reports.at(-1).comment, "导出评语确认：补充误差分析。");
+  await screenshots("teacher-export-comment");
   role = "superadmin"; setting = "";
   await page.goto(`${base}/admin/models`);
   await page.getByRole("button", { name: "实验报告评阅模型", exact: true }).click();
@@ -153,7 +194,7 @@ try {
   assert.equal(setting, "review-model");
   await screenshots("admin-model");
   assert.deepEqual(errors, []);
-  console.log("Report UI passed: failure/retry, full snapshot, teacher edit/reexport, model setting, 1440/390 light/dark.");
+  console.log("Report UI passed: failure/retry, full snapshot, teacher edit/reexport, export-center download and review, model setting, 1440/390 light/dark.");
 } catch (error) {
   if (page) { await page.screenshot({ path: join(artifacts, "failure.png") }).catch(() => {}); console.error(errors, (await page.locator("body").innerText()).slice(-5000)); }
   throw error;

@@ -48,6 +48,7 @@ func NewService(repo repository.LabReportRepository, classes repository.Classroo
 
 // snapshot is an internal storage envelope, not a public transport contract.
 type snapshot struct {
+	Source   string         `json:"source,omitempty"`
 	CourseID string         `json:"courseId"`
 	Locale   string         `json:"locale"`
 	Document string         `json:"document"`
@@ -65,6 +66,9 @@ func parseSnapshot(raw string) (snapshot, error) {
 	if err := learning.ValidateVirtualLab(in.Document); err != nil {
 		return in, domain.ErrInvalid
 	}
+	if in.Source != "" {
+		return in, domain.ErrInvalid
+	}
 	if title, ok := in.Options["project"].(string); !ok || strings.TrimSpace(title) == "" || utf8.RuneCountInString(title) > 100 {
 		return in, domain.ErrInvalid
 	}
@@ -75,6 +79,47 @@ func parseSnapshot(raw string) (snapshot, error) {
 		}
 	}
 	return in, nil
+}
+
+// CreateExport reviews the exact text rendered by the server-side batch PDF
+// exporter. It has its own snapshot because it also contains formal results.
+func (s *Service) CreateExport(ctx context.Context, actor uint, classroom string, student uint, course, project, content string) (domain.Report, error) {
+	if err := s.owned(ctx, actor, classroom); err != nil {
+		return domain.Report{}, err
+	}
+	c, err := s.classes.GetStudentClassroom(ctx, student)
+	if err != nil {
+		return domain.Report{}, err
+	}
+	if c == nil || c.PublicID != classroom {
+		return domain.Report{}, domain.ErrForbidden
+	}
+	u, err := s.users.GetByID(ctx, student)
+	if err != nil {
+		return domain.Report{}, err
+	}
+	if u == nil || u.Role != user.RoleStudent {
+		return domain.Report{}, domain.ErrForbidden
+	}
+	if (course != "L1" && course != "L2" && course != "L3") || strings.TrimSpace(content) == "" || len(content) > 2*1024*1024 {
+		return domain.Report{}, domain.ErrInvalid
+	}
+	in := snapshot{Source: "export", CourseID: course, Locale: "zh-CN", Options: map[string]any{"project": project, "classroom": c.Name}, Content: content, Charts: "[]"}
+	raw, err := json.Marshal(in)
+	if err != nil {
+		return domain.Report{}, err
+	}
+	sum := sha256.Sum256(append([]byte(classroom+"\n"), raw...))
+	now := time.Now().UTC()
+	name := u.DisplayName
+	if name == "" {
+		name = u.Username
+	}
+	r, err := s.repo.Create(ctx, domain.Report{ID: uuid.NewString(), UserID: student, ClassroomID: classroom, CourseID: course, StudentName: name, StudentNumber: u.Username, Project: project, Fingerprint: hex.EncodeToString(sum[:]), Snapshot: string(raw), Status: "pending", Revision: 1, CreatedAt: now, UpdatedAt: now})
+	if err != nil {
+		return r, err
+	}
+	return s.review(ctx, r)
 }
 
 func (s *Service) Create(ctx context.Context, actor uint, raw string) (domain.Report, error) {
