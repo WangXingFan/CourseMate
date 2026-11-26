@@ -739,7 +739,7 @@ try {
   await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).click();
   await page.locator("#print-report").waitFor({ state: "attached" });
   const report = await page.locator("#print-report").textContent();
-  assert.match(report, /AI 自动评语[\s\S]*实验观测证据完整/);
+  assert.match(report, /教师评语[\s\S]*实验观测证据完整/);
   for (const id of ["L1-1", "L1-2", "L1-3", "L1-4"]) assert.ok(report.includes(id));
   assert.match(report, /黑箱 A[\s\S]*幅度加倍[\s\S]*黑箱 C/);
   assert.ok(await page.locator('#print-report svg[data-chart="black-box-input"]').count());

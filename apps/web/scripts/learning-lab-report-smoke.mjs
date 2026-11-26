@@ -141,7 +141,7 @@ try {
   await page.evaluate(() => { window.print = () => {}; });
   await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).click();
   await page.locator("#print-report").waitFor({ state: "attached" });
-  assert.match(await page.locator("#print-report").textContent(), /AI 自动评语[\s\S]*观测记录清晰/);
+  assert.match(await page.locator("#print-report").textContent(), /教师评语[\s\S]*观测记录清晰/);
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   role = "teacher";
   await page.goto(`${base}/learn/experiments`);

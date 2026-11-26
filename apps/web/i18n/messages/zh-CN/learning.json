@@ -1323,7 +1323,7 @@
         "close": "返回",
         "preview": "实验报告预览",
         "generating": "正在阅读全文并生成评语…",
-        "ai": "AI 自动评语",
+        "ai": "教师评语",
         "teacher": "教师评语",
         "noComment": "暂无评语",
         "retry": "重新生成评语",

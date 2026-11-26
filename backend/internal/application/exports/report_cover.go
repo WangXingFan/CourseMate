@@ -9,7 +9,7 @@ import (
 	"github.com/go-pdf/fpdf"
 )
 
-func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, doc labDocument, course string, emit func(string)) {
+func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, submittedAt time.Time, course string, emit func(string)) {
 	p.AddPage()
 	p.SetY(30)
 	p.SetFont("noto", "", 22)
@@ -28,28 +28,16 @@ func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, doc labDocument, cou
 	if teacher == "" {
 		teacher = d.class.TeacherName
 	}
-	for _, field := range [][2]string{{"实验课程名称", courseName}, {"实验项目名称", courseNames[course]}, {"实验类型", "综合性实验"}, {"指导教师", teacher}} {
+	for _, field := range [][2]string{{"实验课程名称", courseName}, {"实验项目名称", courseLabels[course] + " · " + courseNames[course]}, {"实验类型", "综合性实验"}, {"指导教师", teacher}} {
 		text := field[0] + "：" + field[1]
 		emit(text)
 		p.SetFont("noto", "", 16)
-		p.MultiCell(0, 9, text, "", "L", false)
+		reportParagraph(p, 0, 9, text, "L")
 	}
-	// Date comes from evidence for this experiment, never another course or the
-	// download clock. Empty reports leave the date for the teacher to complete.
-	var last time.Time
-	for id, record := range doc.Tasks {
-		if !strings.HasPrefix(id, course+"-") {
-			continue
-		}
-		for _, trial := range record.Trials {
-			if at, err := time.Parse(time.RFC3339, trial.Time); err == nil && at.After(last) {
-				last = at
-			}
-		}
-	}
+	// The cover date follows the selected submitted papers.
 	day := "____ 年 __ 月 __ 日"
-	if !last.IsZero() {
-		day = last.In(beijing).Format("2006 年 01 月 02 日")
+	if !submittedAt.IsZero() {
+		day = submittedAt.In(beijing).Format("2006 年 01 月 02 日")
 	}
 	p.Ln(9)
 	p.SetFont("noto", "", 14)
@@ -66,7 +54,7 @@ func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, doc labDocument, cou
 			for n := 0; n < spans[i]; n++ {
 				width += widths[column+n]
 			}
-			if h := float64(len(p.SplitText(value, width-6)))*6 + 6; h > height {
+			if h := float64(len(reportLines(p, value, width-6)))*6 + 6; h > height {
 				height = h
 			}
 			column += spans[i]
@@ -79,7 +67,7 @@ func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, doc labDocument, cou
 			}
 			p.Rect(x, y, width, height, "D")
 			p.SetXY(x+3, y+3)
-			p.MultiCell(width-6, 6, value, "", "C", false)
+			reportParagraph(p, width-6, 6, value, "C")
 			x += width
 			column += spans[i]
 		}
@@ -93,19 +81,12 @@ func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, doc labDocument, cou
 	row([]string{"实验成绩\n（教师签名）", ""}, []int{1, 3}, 26)
 }
 
-func reportComment(p *fpdf.Fpdf, comment string, teacher bool, failure string) {
-	p.AddPage()
-	p.SetFont("noto", "", 18)
-	label := "AI 自动评语"
-	if teacher {
-		label = "教师评语"
-	}
-	p.MultiCell(0, 10, label, "", "L", false)
-	p.Ln(6)
-	p.SetFont("noto", "", 11)
+func reportComment(p *fpdf.Fpdf, comment string, failure string) {
 	if comment == "" {
 		reason := "评阅正在生成，可稍后重新导出。"
 		switch failure {
+		case "not_submitted":
+			reason = "尚无已提交的正式验收，暂不生成综合评价。"
 		case "not_configured":
 			reason = "管理员尚未配置实验报告评阅模型。"
 		case "timeout":
@@ -115,5 +96,16 @@ func reportComment(p *fpdf.Fpdf, comment string, teacher bool, failure string) {
 		}
 		comment = fmt.Sprintf("暂无评语。%s\n本次已导出完整报告，正式验收成绩不受影响。", reason)
 	}
-	p.MultiCell(0, 7, comment, "", "L", false)
+	comment = reportText.Replace(comment)
+	p.SetFont("noto", "", 11)
+	if p.GetY()+24+float64(len(reportLines(p, comment, 174)))*7 > 277 {
+		p.AddPage()
+	} else {
+		p.Ln(8)
+	}
+	p.SetFont("noto", "", 18)
+	reportParagraph(p, 0, 10, "教师评语", "L")
+	p.Ln(6)
+	p.SetFont("noto", "", 11)
+	reportParagraph(p, 0, 7, comment, "L")
 }

@@ -160,9 +160,9 @@ const environment = { SignalLab: {} };
   const Lab = root.SignalLab = root.SignalLab || {};
   Lab.version = '0.1.0';
   Lab.courses = [
-    { id: 'L1', number: '01', name: '信号变换与连续系统时域探究', short: '时域 · 从波形到系统', subtitle: '观察信号的变化，在时间轴上理解系统的行为。', chapter: '第一章 / 第二章', available: true, tags: ['信号变换', '系统性质', '响应分解', '图解卷积'], objectives: ['用关键点检查信号的平移、反转与尺度变化。', '用两条计算路径与反例检验系统性质。', '区分初始状态和外部输入对响应的贡献。', '解释翻转、平移、相乘、积分的卷积过程。'] },
-    { id: 'L2', number: '02', name: '信号分解、频谱与滤波', short: '频域 · 发现波形的组成', subtitle: '从谐波合成到采样，观察频率成分如何影响波形。', chapter: '第三章', available: false, tags: ['谐波合成', '连续频谱', '低通滤波', '采样重建'], objectives: ['解释奇次谐波与方波逼近的关系。', '测量矩形脉冲的频谱零点与时移相位。', '按有用成分与干扰幅度比选择截止频率。', '比较 100、15 Hz 采样并解释混叠；25 Hz 可选。'] },
-    { id: 'L3', number: '03', name: '拉普拉斯变换与连续系统响应求解', short: 's 域 · 从推导到预测', subtitle: '连接方程、变换与响应，用理论预测新的输入条件。', chapter: '第五章', available: false, tags: ['变换对应', '零状态响应', '初始条件', '脉冲设计'], objectives: ['写出基本信号及延迟信号的拉氏变换。', '从微分方程得到系统函数并求零状态响应。', '保留初始条件项，解释全响应的来源。', '通过推导与测量设计满足峰值指标的脉冲。'] }
+    { id: 'L1', number: '01', name: '信号与时域系统', short: '时域 · 从波形到系统', subtitle: '观察信号的变化，在时间轴上理解系统的行为。', chapter: '第一章 / 第二章', available: true, tags: ['信号变换', '系统性质', '响应分解', '图解卷积'], objectives: ['用关键点检查信号的平移、反转与尺度变化。', '用两条计算路径与反例检验系统性质。', '区分初始状态和外部输入对响应的贡献。', '解释翻转、平移、相乘、积分的卷积过程。'] },
+    { id: 'L2', number: '02', name: '频域分析与采样', short: '频域 · 发现波形的组成', subtitle: '从谐波合成到采样，观察频率成分如何影响波形。', chapter: '第三章', available: false, tags: ['谐波合成', '连续频谱', '低通滤波', '采样重建'], objectives: ['解释奇次谐波与方波逼近的关系。', '测量矩形脉冲的频谱零点与时移相位。', '按有用成分与干扰幅度比选择截止频率。', '比较 100、15 Hz 采样并解释混叠；25 Hz 可选。'] },
+    { id: 'L3', number: '03', name: '拉氏变换与系统设计', short: 's 域 · 从推导到预测', subtitle: '连接方程、变换与响应，用理论预测新的输入条件。', chapter: '第五章', available: false, tags: ['变换对应', '零状态响应', '初始条件', '脉冲设计'], objectives: ['写出基本信号及延迟信号的拉氏变换。', '从微分方程得到系统函数并求零状态响应。', '保留初始条件项，解释全响应的来源。', '通过推导与测量设计满足峰值指标的脉冲。'] }
   ];
   const number = (key, label, min, max, step, value, unit = '') => ({ key, label, min, max, step, value, unit, type: 'number' });
   const select = (key, label, value, options) => ({ key, label, value, options, type: 'select' });

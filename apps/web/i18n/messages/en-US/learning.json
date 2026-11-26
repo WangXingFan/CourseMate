@@ -1323,7 +1323,7 @@
         "close": "Back",
         "preview": "Lab report preview",
         "generating": "Reading the report and generating feedback…",
-        "ai": "AI-generated feedback",
+        "ai": "Teacher feedback",
         "teacher": "Teacher feedback",
         "noComment": "No feedback yet",
         "retry": "Retry feedback",

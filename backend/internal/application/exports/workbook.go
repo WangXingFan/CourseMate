@@ -9,7 +9,7 @@ import (
 )
 
 var titles = map[string]string{"homeworks": "作业成绩", "labs": "实验成绩", "attendance": "签到考勤", "summary": "综合成绩", "reports": "实验报告", "performance": "课堂成绩", "ai_activity": "AI活跃度"}
-var courseNames = map[string]string{"L1": "信号与系统的时域分析", "L2": "信号与系统的频域分析", "L3": "信号与系统的复频域分析"}
+var courseNames = map[string]string{"L1": "信号与时域系统", "L2": "频域分析与采样", "L3": "拉氏变换与系统设计"}
 var beijing = time.FixedZone("Asia/Shanghai", 8*60*60)
 
 func date(t time.Time) string { return t.In(beijing).Format("2006-01-02 15:04:05") }

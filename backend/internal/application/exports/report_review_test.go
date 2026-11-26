@@ -4,22 +4,36 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
+	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	review "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labreport"
-	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/go-pdf/fpdf"
 )
 
-type reportLearning struct{ fakeLearning }
-
-func (reportLearning) GetVirtualLab(context.Context, uint) (*learning.VirtualLab, error) {
-	return &learning.VirtualLab{Document: `{"appVersion":"1.2.0","updatedAt":"2026-11-26T01:00:00Z","tasks":{"L1-1":{"prediction":"预测压缩改变支撑区间","analysis":"首项实验分析","trials":[{"time":"2026-11-25T01:00:00Z","params":{"a":2},"measurements":{"width":1}}]},"L1-4":{"analysis":"末项结论完整保留"},"L2-1":{"analysis":"不应出现的实验二内容"}}}`}, nil
+func TestReportParagraphPreservesChineseWraps(t *testing.T) {
+	p := fpdf.New("P", "mm", "A4", "")
+	p.AddUTF8FontFromBytes("noto", "", reportFont)
+	p.AddPage()
+	p.SetFont("noto", "", 10)
+	answer := "只改变时间位置，峰高与宽度不变；有限次吻合只是证据，普遍结论仍需证明。\n本题初始状态与持续输入的贡献不同。"
+	reportParagraph(p, 42, 6, answer, "L")
+	var data bytes.Buffer
+	if err := p.Output(&data); err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Join(strings.Fields(homeworkPDFTextForTest(t, data.Bytes())), "")
+	if !strings.Contains(text, strings.Join(strings.Fields(answer), "")) {
+		t.Fatalf("wrapped answer lost characters: %s", text)
+	}
 }
 
 type exportReviewFake struct {
@@ -29,7 +43,7 @@ type exportReviewFake struct {
 }
 
 func (f *exportReviewFake) CreateExport(_ context.Context, teacher uint, classroom string, student uint, course, project, content string) (review.Report, error) {
-	if teacher != 7 || classroom != "class-a" || student == 0 || course != "L1" || project == "" {
+	if teacher != 7 || classroom != "class-a" || student == 0 || course == "" || project != courseNames[course] {
 		panic("wrong review ownership")
 	}
 	f.mu.Lock()
@@ -37,16 +51,48 @@ func (f *exportReviewFake) CreateExport(_ context.Context, teacher uint, classro
 	f.contents = append(f.contents, content)
 	return f.result, nil
 }
-func TestBatchReportCoverAndFullTextReview(t *testing.T) {
-	d := dataset{class: class.Classroom{TeacherID: 7, PublicID: "class-a", Name: "24机器人工程1班"}, profile: class.ExportProfile{CourseName: "信号与系统", TeacherName: "王老师", TeachingLocation: "A301 实验室"}, now: time.Now(), students: []class.Student{{ID: 1, Username: "2026001", DisplayName: "张同学"}}}
-	teacherComment := "教师确认：请补充误差来源与改进方法。"
-	fake := &exportReviewFake{result: review.Report{AIComment: "AI 原评语", TeacherComment: &teacherComment, Status: "ready"}}
-	s := &Service{learning: reportLearning{}, reviewer: fake}
-	f, err := s.reports(t.Context(), d, Options{CourseID: "L1"})
-	if err != nil {
-		t.Fatal(err)
+
+func finalReportFixture(t *testing.T, course string) dataset {
+	t.Helper()
+	now := time.Date(2026, 11, 26, 12, 0, 0, 0, beijing)
+	state := lab.State{UserID: 1, Tasks: map[string]*lab.TaskState{}}
+	for i, id := range lab.TaskIDs(course) {
+		paper, err := lab.PaperFor(id, 7+i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		answers := map[string]string{}
+		for _, field := range paper.Fields {
+			if field.Kind == "choice" {
+				answers[field.ID] = field.Answer
+			} else {
+				answers[field.ID] = fmt.Sprintf("%.9g", field.Expected)
+			}
+		}
+		if i == 3 {
+			answers["C2"] = ""
+		}
+		result, err := lab.Grade(paper, answers)
+		if err != nil {
+			t.Fatal(err)
+		}
+		at := now.Add(-time.Duration(i+1) * time.Hour)
+		best := lab.Attempt{ID: id + "-selected", Paper: paper, Answers: answers, Result: &result, SubmittedAt: &at}
+		old := lab.Attempt{ID: "lower-score", Paper: lab.Paper{Prompt: "不应出现的较低分试卷"}, Result: &lab.Result{}, SubmittedAt: &now}
+		draft := lab.Attempt{ID: "draft", Paper: lab.Paper{Prompt: "不应出现的未提交试卷"}, Answers: map[string]string{"draft": "未提交回答"}}
+		attempts := []lab.Attempt{best, old, draft}
+		if i%2 == 1 {
+			attempts = []lab.Attempt{old, best, draft}
+		}
+		state.Tasks[id] = &lab.TaskState{TaskID: id, Attempts: attempts, Checkpoints: map[string]lab.CheckpointResult{"O1": {Passed: true}, "O2": {Passed: true}}}
 	}
-	z, err := zip.NewReader(bytes.NewReader(f.Data), int64(len(f.Data)))
+	state.Tasks[course+"-1"].Correction = &lab.Correction{Score: 23, Reason: "复核后按答卷更正", At: now}
+	return dataset{class: class.Classroom{TeacherID: 7, PublicID: "class-a", Name: "24机器人工程1班"}, profile: class.ExportProfile{CourseName: "信号与系统", TeacherName: "王老师", TeachingLocation: "A301 实验室"}, now: now, students: []class.Student{{ID: 1, Username: "2026001", DisplayName: "张同学"}}, labs: []labData{{item: lab.Assignment{CourseID: course, Open: true}, states: map[uint]lab.State{1: state}}}}
+}
+
+func reportPDF(t *testing.T, file *File) []byte {
+	t.Helper()
+	z, err := zip.NewReader(bytes.NewReader(file.Data), int64(len(file.Data)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,68 +100,106 @@ func TestBatchReportCoverAndFullTextReview(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer r.Close()
 	pdf, err := io.ReadAll(r)
-	_ = r.Close()
 	if err != nil {
 		t.Fatal(err)
 	}
-	text := homeworkPDFTextForTest(t, pdf)
-	for _, expected := range []string{"广东东软学院", "学生实验报告", "王老师", "A301实验室", "2026001", "教师签名", "预测压缩改变支撑区间", "末项结论完整保留", teacherComment} {
-		if !strings.Contains(text, expected) {
-			t.Fatalf("PDF missing %q: %s", expected, text)
-		}
-	}
-	if strings.Contains(text, "AI原评语") || strings.Contains(text, "不应出现的实验二内容") {
-		t.Fatal("wrong feedback or another course leaked")
-	}
-	if len(fake.contents) != 1 {
-		t.Fatal("missing model request")
-	}
-	for _, expected := range []string{"广东东软学院", "2026001", "首项实验分析", "末项结论完整保留", "width = 1"} {
-		if !strings.Contains(fake.contents[0], expected) {
-			t.Fatalf("model missing %q", expected)
-		}
-	}
-	if strings.Contains(fake.contents[0], teacherComment) {
-		t.Fatal("review included prior feedback")
-	}
-	if path := os.Getenv("COURSEMATE_REPORT_QA_PDF"); path != "" {
-		if err := os.WriteFile(path, pdf, 0600); err != nil {
-			t.Fatal(err)
-		}
-	}
-	d.now = d.now.Add(24 * time.Hour)
-	if _, err := s.reports(t.Context(), d, Options{CourseID: "L1"}); err != nil {
-		t.Fatal(err)
-	}
-	if fake.contents[0] != fake.contents[1] {
-		t.Fatal("export time changed report identity")
+	return pdf
+}
+
+func TestBatchReportSelectedAnswersAndReview(t *testing.T) {
+	for _, course := range []string{"L1", "L2", "L3"} {
+		t.Run(course, func(t *testing.T) {
+			d := finalReportFixture(t, course)
+			comment := "整体表现良好，能够运用主要概念完成计算与判断。多数验收作答准确，能结合题目条件选择方案；部分规律判断仍有遗漏。建议逐项核对作答，并结合对应题目的理论依据补充理解。"
+			fake := &exportReviewFake{result: review.Report{AIComment: "旧自动评语", TeacherComment: &comment, Status: "ready"}}
+			// No learning repository: exports must not fetch mutable practice data.
+			s := &Service{reviewer: fake}
+			file, err := s.reports(t.Context(), d, Options{CourseID: course})
+			if err != nil {
+				t.Fatal(err)
+			}
+			pdf := reportPDF(t, file)
+			text := homeworkPDFTextForTest(t, pdf)
+			for _, expected := range []string{"广东东软学院", "学生实验报告", "王老师", "A301实验室", "2026001", "教师签名", "教师评语", courseNames[course], "学生作答", "判定", "未作答", "复核后按答卷更正", "整体表现良好", "建议逐项核对作答"} {
+				if !strings.Contains(text, expected) {
+					t.Fatalf("PDF missing %q", expected)
+				}
+			}
+			for _, banned := range []string{"旧自动评语", "AI自动评语", "较低分试卷", "未提交试卷", "当前参数", "预测草稿", "-option-"} {
+				if strings.Contains(text, banned) {
+					t.Fatalf("PDF leaked %q", banned)
+				}
+			}
+			if len(fake.contents) != 1 {
+				t.Fatal("missing model request")
+			}
+			content := fake.contents[0]
+			for _, id := range lab.TaskIDs(course) {
+				attempt := reportAttempt(d.labs[0].states[1].Tasks[id])
+				for _, field := range attempt.Paper.Fields {
+					if !strings.Contains(content, reportText.Replace(field.Label)) {
+						t.Fatalf("missing question %s/%s", id, field.ID)
+					}
+					if field.Kind == "choice" && attempt.Answers[field.ID] != "" {
+						for _, option := range field.Options {
+							if option.ID == attempt.Answers[field.ID] && !strings.Contains(content, reportText.Replace(option.Label)) {
+								t.Fatal("choice was not translated to its answer text")
+							}
+						}
+					}
+				}
+			}
+			if strings.Contains(content, comment) {
+				t.Fatal("review included previous feedback")
+			}
+			if path := os.Getenv("COURSEMATE_REPORT_QA_DIR"); path != "" {
+				if err := os.WriteFile(filepath.Join(path, course+".pdf"), pdf, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			d.now = d.now.Add(24 * time.Hour)
+			if _, err := s.reports(t.Context(), d, Options{CourseID: course}); err != nil {
+				t.Fatal(err)
+			}
+			if fake.contents[0] != fake.contents[1] {
+				t.Fatal("export time changed review identity")
+			}
+		})
 	}
 }
 
-func TestBatchReportReviewFailureStillDownloads(t *testing.T) {
-	d := dataset{class: class.Classroom{TeacherID: 7, PublicID: "class-a"}, now: time.Now(), students: []class.Student{{ID: 1}}}
+func TestReportAttemptTiesZeroAndDraft(t *testing.T) {
+	now := time.Now()
+	task := &lab.TaskState{Attempts: []lab.Attempt{{ID: "first", SubmittedAt: &now, Result: &lab.Result{}}, {ID: "tie", SubmittedAt: &now, Result: &lab.Result{}}, {ID: "draft", Result: &lab.Result{Score: 20}}}}
+	if reportAttempt(task).ID != "first" {
+		t.Fatal("zero-point submissions and first tie must be retained; drafts excluded")
+	}
+	if reportAttempt(nil) != nil {
+		t.Fatal("missing task")
+	}
+}
+
+func TestBatchReportFailureAndUnsubmitted(t *testing.T) {
+	d := finalReportFixture(t, "L1")
 	fake := &exportReviewFake{result: review.Report{Status: "failed", Failure: "generation_failed"}}
-	s := &Service{learning: reportLearning{}, reviewer: fake}
-	f, err := s.reports(t.Context(), d, Options{CourseID: "L1"})
+	s := &Service{reviewer: fake}
+	file, err := s.reports(t.Context(), d, Options{CourseID: "L1"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	z, err := zip.NewReader(bytes.NewReader(f.Data), int64(len(f.Data)))
+	text := homeworkPDFTextForTest(t, reportPDF(t, file))
+	if !strings.Contains(text, "自动评阅失败") || !strings.Contains(text, "学生作答") {
+		t.Fatal("failure lost report content")
+	}
+	d.labs = nil
+	file, err = s.reports(t.Context(), d, Options{CourseID: "L1"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := z.File[0].Open()
-	if err != nil {
-		t.Fatal(err)
-	}
-	data, err := io.ReadAll(r)
-	_ = r.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
-	text := homeworkPDFTextForTest(t, data)
-	if !strings.Contains(text, "自动评阅失败") || !strings.Contains(text, "末项结论完整保留") {
-		t.Fatal("failure lost report content or retry guidance")
+	text = homeworkPDFTextForTest(t, reportPDF(t, file))
+	if !strings.Contains(text, "尚无已提交的正式验收") || len(fake.contents) != 1 {
+		t.Fatal("unsubmitted work must not be evaluated")
 	}
 }

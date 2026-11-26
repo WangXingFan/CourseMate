@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { createVirtualLabEngine } from "../public/vendor/signal-lab/core.mjs";
 import { LAB_FLOWS, labReading } from "../features/learning/model/virtual-lab-flow.ts";
 import { freezeLabReport, labReportCharts, labReportDate, labReportFigures, labReportTrials } from "../features/learning/model/virtual-lab-report.ts";
@@ -8,6 +9,18 @@ import { labAnswers } from "./virtual-lab-fixtures.mjs";
 import { BLACK_BOX_PROBES, blackBoxParams, blackBoxScene, createBlackBoxes } from "../features/learning/model/virtual-lab-black-box.ts";
 import { createDiagnosisCases, diagnosisScene, expectedDiagnosis } from "../features/learning/model/virtual-lab-response-diagnosis.ts";
 import { ECG_EXERCISES, ECG_STATIONS, ecgObservationScene } from "../features/learning/model/virtual-lab-ecg.ts";
+
+test("experiment names match the homepage, workbench, exports and teaching materials", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const messages = JSON.parse(read("../i18n/messages/zh-CN/learning.json"));
+  const exports = read("../../../backend/internal/application/exports/workbook.go");
+  const materials = [read("../public/learning/lab-student-guide.md"), read("../public/learning/lab-scoring-standard.md")];
+  for (const course of createVirtualLabEngine().courses) {
+    assert.equal(messages.virtualLab.courses[course.id].title.split(" · ")[1], course.name);
+    assert.ok(exports.includes(`"${course.id}": "${course.name}"`));
+    for (const material of materials) assert.match(material, new RegExp(`^## .*${course.name}`, "m"));
+  }
+});
 
 test("frozen reports preserve selected-course evidence and isolate later edits and other courses", () => {
   const legacy = legacyEngine();

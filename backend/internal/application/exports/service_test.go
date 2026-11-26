@@ -21,8 +21,8 @@ import (
 
 type fakeUsers struct{ role string }
 
-func renderReport(d dataset, st class.Student, doc labDocument, courseID string) ([]byte, error) {
-	p, _, err := reportBody(d, st, doc, courseID)
+func renderReport(d dataset, st class.Student, courseID string) ([]byte, error) {
+	p, _, err := reportBody(d, st, courseID)
 	if err != nil {
 		return nil, err
 	}
@@ -271,18 +271,13 @@ func TestReportArchiveChinesePDFAndSafeUniqueNames(t *testing.T) {
 	if _, err := reportName("{未知字段}", d, d.students[0], "L1"); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("unknown field: %v", err)
 	}
-	doc := labDocument{Tasks: map[string]labRecord{"L2-3": {Prediction: "实验二专属预测"}}}
 	for _, course := range []string{"L1", "L2"} {
-		pdf, err := renderReport(d, d.students[0], doc, course)
+		pdf, err := renderReport(d, d.students[0], course)
 		if err != nil {
 			t.Fatal(err)
 		}
-		count := "/Count 2"
-		if course == "L2" {
-			count = "/Count 3"
-		}
-		if !bytes.Contains(pdf, []byte(count)) {
-			t.Fatalf("%s should only include its own tasks", course)
+		if !bytes.Contains(pdf, []byte("/Count 2")) {
+			t.Fatalf("%s: unsubmitted tasks must not create detail pages", course)
 		}
 	}
 	if (Options{Kind: "reports", CourseID: "L4"}).validate() == nil {
