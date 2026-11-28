@@ -54,6 +54,7 @@ type Homework struct {
 	StartsAt        time.Time
 	Deadline        time.Time
 	CreatedAt       time.Time
+	ExpectedCount   int64
 	SubmissionCount int64
 	DeadlineChanges []HomeworkDeadlineChange
 }

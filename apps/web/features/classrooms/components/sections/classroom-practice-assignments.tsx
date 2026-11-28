@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { QuestionContent } from "@/shared/components/question-content";
 import { useClassroomAssignedPractice } from "@/features/classrooms/hooks/use-classroom-assigned-practice";
 
-export function ClassroomPracticeAssignments({ accessToken, classroomID, onCreate }: { accessToken: string; classroomID: string; onCreate: () => void }) {
+export function ClassroomPracticeAssignments({ accessToken, classroomID, onCreate, taskID }: { accessToken: string; classroomID: string; onCreate: () => void; taskID?: string }) {
   const t = useTranslations("classrooms.practice");
   const mastery = useTranslations("learning.mastery");
   const locale = useLocale();
@@ -14,7 +14,7 @@ export function ClassroomPracticeAssignments({ accessToken, classroomID, onCreat
   return <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8">
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h3 className="font-display text-2xl font-normal">{t("title")}</h3><div className="flex gap-3"><Button variant="ghost" onClick={model.refresh}>{t("refresh")}</Button><Button onClick={onCreate}>{t("fromMastery")}</Button></div></div>
     {model.error && <p role="alert" className="text-sm text-destructive">{model.error}</p>}
-    {model.loading ? <Spinner /> : model.data?.items.length ? <div className="divide-y divide-border border-y border-border">{model.data.items.map((item) => <details key={item.id} className="py-6">
+    {model.loading ? <Spinner /> : model.data?.items.length ? <div className="divide-y divide-border border-y border-border">{model.data.items.map((item) => <details key={item.id} open={item.id === taskID || undefined} ref={(node) => { if (node && item.id === taskID) node.scrollIntoView({ block: "start" }); }} className="py-6">
       <summary className="cursor-pointer space-y-3"><span className="font-display text-xl">{item.title}</span><div className="flex flex-wrap gap-4 text-sm"><span>{t(item.open ? "open" : "closed")}</span><span>{t("completion", { done: item.students.filter((s) => s.submission).length, total: item.students.length })}</span><span>{t("deadline")} · {new Date(item.deadline).toLocaleString(locale)}</span></div></summary>
       <div className="mt-5 divide-y divide-border">{item.students.map((student) => <details key={student.studentId} className="py-4">
         <summary className="cursor-pointer text-sm"><span className="mr-4 font-display text-lg">{student.name}</span><span className="mr-4 inline-block">{t("baseline")}：{mastery(`status.${student.baselineStatus}`)}</span><span className="inline-block">{student.submission ? t("score", { correct: student.submission.correct, total: item.questions.length }) : t("notSubmitted")}</span></summary>

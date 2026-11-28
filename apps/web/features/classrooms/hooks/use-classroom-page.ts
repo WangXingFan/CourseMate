@@ -75,9 +75,10 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
         if (cancelled) return;
         const nextItems = data.classrooms ?? [];
         setItems(nextItems);
+        if (new URLSearchParams(window.location.search).has("classroom")) setMobileView("detail");
         let remembered = "";
         try { if (selectionKey) remembered = localStorage.getItem(selectionKey) ?? ""; } catch { /* Classroom selection still works without browser storage. */ }
-        setSelectedID((current) => [current, remembered].find((id) => nextItems.some((item) => item.id === id)) ?? nextItems[0]?.id ?? "");
+        setSelectedID((current) => [current, new URLSearchParams(window.location.search).get("classroom"), remembered].find((id) => nextItems.some((item) => item.id === id)) ?? nextItems[0]?.id ?? "");
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
         toast.error(t("loadFailed"), { description: resolveErrorMessage(error) });

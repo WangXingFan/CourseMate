@@ -33,7 +33,7 @@ function emptyDraft(): QuizDraft {
   };
 }
 
-export function useClassroomActivities(accessToken: string, classroomID: string) {
+export function useClassroomActivities(accessToken: string, classroomID: string, initialTaskID = "") {
   const t = useTranslations("classrooms.activities");
   const resolveErrorMessage = useLocalizedErrorMessage();
   const [quizzes, setQuizzes] = React.useState<ClassroomQuizDTO[]>([]);
@@ -185,7 +185,7 @@ export function useClassroomActivities(accessToken: string, classroomID: string)
   );
 
   const openReport = React.useCallback(
-    async (quiz: ClassroomQuizDTO) => {
+    async (quiz: Pick<ClassroomQuizDTO, "id">) => {
       const request = ++reportRequest.current;
       setReportLoading(true);
       setReport(null);
@@ -202,6 +202,8 @@ export function useClassroomActivities(accessToken: string, classroomID: string)
     },
     [accessToken, resolveErrorMessage, t],
   );
+
+  React.useEffect(() => { if (initialTaskID) void openReport({ id: initialTaskID }); }, [initialTaskID, openReport]);
 
   const createFollowup = React.useCallback(async (quiz: ClassroomQuizDTO) => {
     if (busyQuizID) return;

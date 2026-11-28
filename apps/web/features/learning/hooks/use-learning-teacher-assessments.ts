@@ -19,6 +19,7 @@ export function useLearningTeacherAssessments(accessToken: string, classroomID: 
   const [reportLoading, setReportLoading] = useState(false);
   const [revision, setRevision] = useState(0);
   const alive = useRef(true);
+  useEffect(() => { const params = new URLSearchParams(window.location.search); if (params.get("classroom") === classroomID) setSelected(params.get("assessment") ?? ""); }, [classroomID]);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     const controller = new AbortController();

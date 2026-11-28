@@ -22,7 +22,7 @@ func TestClosureCutoffSurvivesStateWritesAndResetsOnReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = connection.Close() })
-	if err := db.AutoMigrate(&models.LabAssessment{}, &models.LabAssessmentState{}); err != nil {
+	if err := db.AutoMigrate(&models.TeachingMessage{}, &models.LabAssessment{}, &models.LabAssessmentState{}); err != nil {
 		t.Fatal(err)
 	}
 	r, ctx := NewRepo(db), context.Background()
@@ -37,10 +37,23 @@ func TestClosureCutoffSurvivesStateWritesAndResetsOnReopen(t *testing.T) {
 		t.Fatalf("closure: %+v %v", closed, err)
 	}
 	if _, err := r.Mutate(ctx, "lab", 1, func(_ domain.Assignment, state *domain.State) error {
-		state.Task("L1-1").Correction = &domain.Correction{Score: 23}
+		correction := domain.Correction{Score: 23, TeacherID: 7, At: time.Now().UTC()}
+		state.Task("L1-1").Correction = &correction
+		state.Task("L1-1").Corrections = append(state.Task("L1-1").Corrections, correction)
 		return nil
 	}); err != nil {
 		t.Fatal(err)
+	}
+	// Later ordinary state writes do not repeat the correction notification.
+	if _, err := r.Mutate(ctx, "lab", 1, func(_ domain.Assignment, state *domain.State) error { state.Task("L1-1").Explained = true; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	var messages []models.TeachingMessage
+	if err := db.Find(&messages).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 1 || messages[0].StudentID != 1 || messages[0].Kind != "score_changed" || messages[0].TargetKind != "lab_assessment" || messages[0].TargetID != "L1-1" {
+		t.Fatalf("lab correction message: %+v", messages)
 	}
 	if err := r.SetOpen(ctx, "lab", false); err != nil {
 		t.Fatal(err)

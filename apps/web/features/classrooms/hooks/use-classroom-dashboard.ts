@@ -90,9 +90,9 @@ export function useClassroomDashboard(accessToken: string, owner: string) {
     return () => controller.abort();
   }, [accessToken, revision, resolveError, t, readHomework, readQuiz]);
   const tasks = sections.flatMap((section) => section.items).sort((a, b) => {
-    const priority = (item: DashboardTask) => item.state === "overdue" ? 4 : item.startsAt ? 3 : item.kind === "attendance" ? 0 : item.kind === "review" ? 2 : 1;
+    const priority = (item: DashboardTask) => item.state === "overdue" ? 4 : item.startsAt ? 3 : item.kind === "attendance" ? 0 : item.deadline && Date.parse(item.deadline) - Date.now() <= 86_400_000 ? 1 : item.state === "inProgress" ? 2 : 3;
     return priority(a) - priority(b) || (Date.parse(a.deadline ?? "") || Infinity) - (Date.parse(b.deadline ?? "") || Infinity) || a.title.localeCompare(b.title);
   });
   const notJoined = sections.some((section) => section.notJoined);
-  return { tasks, notJoined, hasAssignments: sections.some((section) => (section.assigned ?? 0) > 0), errors: sections.filter((section) => section.error && !(notJoined && section.kind === "lab" && section.errorCode === "lab.forbidden")), loading: sections.length === 0 || sections.some((section) => section.loading), refresh: () => setRevision((value) => value + 1) };
+  return { tasks, revision, notJoined, hasAssignments: sections.some((section) => (section.assigned ?? 0) > 0), errors: sections.filter((section) => section.error && !(notJoined && section.kind === "lab" && section.errorCode === "lab.forbidden")), loading: sections.length === 0 || sections.some((section) => section.loading), refresh: () => setRevision((value) => value + 1) };
 }

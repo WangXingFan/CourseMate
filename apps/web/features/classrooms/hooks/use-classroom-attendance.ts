@@ -16,10 +16,10 @@ import {
   listAttendance,
 } from "@/shared/api/attendance";
 
-export function useClassroomAttendance(accessToken: string, classroomID: string) {
+export function useClassroomAttendance(accessToken: string, classroomID: string, initialTaskID = "") {
   const resolveError = useLocalizedErrorMessage();
   const [items, setItems] = useState<AttendanceSessionResponse[]>([]);
-  const [selectedID, setSelectedID] = useState("");
+  const [selectedID, setSelectedID] = useState(initialTaskID);
   const [report, setReport] = useState<AttendanceReportResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");

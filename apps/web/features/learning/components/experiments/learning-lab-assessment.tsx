@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { LessonShell } from "@/features/learning/components/shared/lesson-shell";
 import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
+import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 const LabAssessmentWorkbench = dynamic(() => import("./lab-assessment-workbench").then((module) => module.LabAssessmentWorkbench), { ssr: false, loading: () => <Spinner /> });
@@ -34,6 +35,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
   const course = taskID.slice(0, 2);
   const model = useLearningLabAssessment(accessToken, course);
   const task = model.data?.tasks.find((item) => item.id === taskID);
+  useTeachingMessageRead(accessToken, model.loading ? undefined : task?.id);
   const active = !!model.data?.assignment.active;
   const scheduled = !!model.data?.assignment.open && Date.parse(model.data.assignment.startsAt) > Date.now();
   const latest = task?.attempts.at(-1);

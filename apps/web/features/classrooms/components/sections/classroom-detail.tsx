@@ -57,6 +57,15 @@ export function ClassroomDetail({
   const activitiesT = useTranslations("classrooms.activities");
   const locale = useLocale();
   const [tab, setTab] = React.useState<ClassroomDetailTab>("overview");
+  const [taskID, setTaskID] = React.useState("");
+  const navigate = (next: ClassroomDetailTab, id = "") => { setTaskID(id); setTab(next); };
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get("tab");
+    if (params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "attendance" || next === "practice")) {
+      setTab(next); setTaskID(params.get("task") ?? "");
+    }
+  }, [selected?.id]);
 
   return (
     <section
@@ -133,21 +142,21 @@ export function ClassroomDetail({
           {canManage ? (
             <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-4 md:px-8">
               <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto">
-                <TabButton active={tab === "overview"} onClick={() => setTab("overview")}>{t("overview.title")}</TabButton>
-                <TabButton active={tab === "students"} onClick={() => setTab("students")}>
+                <TabButton active={tab === "overview"} onClick={() => navigate("overview")}>{t("overview.title")}</TabButton>
+                <TabButton active={tab === "students"} onClick={() => navigate("students")}>
                   <Users className="size-4" strokeWidth={1.6} />
                   {activitiesT("tabStudents")}
                 </TabButton>
-                <TabButton active={tab === "activities"} onClick={() => setTab("activities")}>
+                <TabButton active={tab === "activities"} onClick={() => navigate("activities")}>
                   <BarChart3 className="size-4" strokeWidth={1.6} />
                   {activitiesT("tabActivities")}
                 </TabButton>
-                <TabButton active={tab === "performance"} onClick={() => setTab("performance")}>{t("performance.title")}</TabButton>
-                <TabButton active={tab === "ai_activity"} onClick={() => setTab("ai_activity")}>{t("aiActivity.title")}</TabButton>
-                <TabButton active={tab === "mastery"} onClick={() => setTab("mastery")}>{t("masteryTab")}</TabButton>
-                <TabButton active={tab === "practice"} onClick={() => setTab("practice")}>{t("practice.title")}</TabButton>
-                <TabButton active={tab === "homeworks"} onClick={() => setTab("homeworks")}>{t("homework.tab")}</TabButton>
-                <TabButton active={tab === "attendance"} onClick={() => setTab("attendance")}>{t("attendance.title")}</TabButton>
+                <TabButton active={tab === "performance"} onClick={() => navigate("performance")}>{t("performance.title")}</TabButton>
+                <TabButton active={tab === "ai_activity"} onClick={() => navigate("ai_activity")}>{t("aiActivity.title")}</TabButton>
+                <TabButton active={tab === "mastery"} onClick={() => navigate("mastery")}>{t("masteryTab")}</TabButton>
+                <TabButton active={tab === "practice"} onClick={() => navigate("practice")}>{t("practice.title")}</TabButton>
+                <TabButton active={tab === "homeworks"} onClick={() => navigate("homeworks")}>{t("homework.tab")}</TabButton>
+                <TabButton active={tab === "attendance"} onClick={() => navigate("attendance")}>{t("attendance.title")}</TabButton>
               </div>
               {tab === "students" ? (
                 <div className="flex items-center gap-1">
@@ -174,22 +183,22 @@ export function ClassroomDetail({
             </div>
           )}
 
-          {canManage && tab === "overview" ? (
-            <ClassroomOverview accessToken={accessToken} classroomID={selected.id} onNavigate={setTab} />
-          ) : canManage && tab === "practice" ? (
-            <ClassroomPracticeAssignments accessToken={accessToken} classroomID={selected.id} onCreate={() => setTab("mastery")} />
+          {canManage && <div className={tab === "overview" ? "flex min-h-0 flex-1 flex-col" : "hidden"}><ClassroomOverview visible={tab === "overview"} accessToken={accessToken} classroomID={selected.id} studentCount={selected.studentCount} onNavigate={navigate} /></div>}
+          {canManage && tab !== "overview" && taskID && <div className="px-4 py-2 md:px-8"><Button variant="ghost" onClick={() => navigate("overview")}><ArrowLeft className="size-4" aria-hidden />{t("overview.back")}</Button></div>}
+          {canManage && tab === "overview" ? null : canManage && tab === "practice" ? (
+            <ClassroomPracticeAssignments taskID={taskID} accessToken={accessToken} classroomID={selected.id} onCreate={() => navigate("mastery")} />
           ) : canManage && tab === "ai_activity" ? (
             <ClassroomAIActivity key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "performance" ? (
             <ClassroomPerformance key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "attendance" ? (
-            <ClassroomAttendance key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
+            <ClassroomAttendance taskID={taskID} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "homeworks" ? (
-            <ClassroomHomeworks key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
+            <ClassroomHomeworks taskID={taskID} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "mastery" ? (
             <ClassroomMastery key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "activities" ? (
-            <ClassroomActivitiesSection accessToken={accessToken} classroomID={selected.id} />
+            <ClassroomActivitiesSection taskID={taskID} accessToken={accessToken} classroomID={selected.id} />
           ) : studentsLoading && students.length === 0 ? (
             <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
               <Spinner className="size-4" />

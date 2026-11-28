@@ -3850,6 +3850,8 @@ definitions:
         type: string
       endsAt:
         type: string
+      expectedCount:
+        type: integer
       feedbackReleased:
         type: boolean
       id:
@@ -3881,6 +3883,7 @@ definitions:
     - changes
     - deadline
     - endsAt
+    - expectedCount
     - feedbackReleased
     - id
     - makeup
@@ -9447,6 +9450,52 @@ definitions:
     required:
     - data
     - errorMsg
+    type: object
+  TeachingMessageResponse:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      kind:
+        enum:
+        - feedback_released
+        - score_changed
+        - deadline_changed
+        - makeup_opened
+        - lab_comment_updated
+        type: string
+      readAt:
+        type: string
+      targetId:
+        type: string
+      targetKind:
+        enum:
+        - homework
+        - lab_report
+        - lab_assessment
+        type: string
+      title:
+        type: string
+    required:
+    - createdAt
+    - id
+    - kind
+    - targetId
+    - targetKind
+    - title
+    type: object
+  TeachingMessagesResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/TeachingMessageResponse'
+        type: array
+      unreadCount:
+        type: integer
+    required:
+    - items
+    - unreadCount
     type: object
   TwoFactorCodeRequest:
     properties:
@@ -21468,6 +21517,58 @@ paths:
       security:
       - BearerAuth: []
       summary: 查询学生端小测
+      tags:
+      - classrooms
+  /student/teaching-messages:
+    get:
+      parameters:
+      - description: Only unread messages
+        in: query
+        name: unread
+        type: boolean
+      - description: Offset (30 messages per page)
+        in: query
+        minimum: 0
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TeachingMessagesResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 学生教学消息与未读数量
+      tags:
+      - classrooms
+  /student/teaching-messages/{id}/read:
+    post:
+      parameters:
+      - description: Message ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 标记自己的教学消息已读
       tags:
       - classrooms
   /ui-components:

@@ -26,7 +26,7 @@ func setup(t *testing.T) (*Service, *gorm.DB) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LabAssessment{}, &models.LabAssessmentState{}); err != nil {
+	if err = db.AutoMigrate(&models.TeachingMessage{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LabAssessment{}, &models.LabAssessmentState{}); err != nil {
 		t.Fatal(err)
 	}
 	for _, u := range []models.User{{BaseModel: models.BaseModel{ID: 1}, PublicID: "teacher", Username: "teacher", Role: "teacher"}, {BaseModel: models.BaseModel{ID: 2}, PublicID: "student", Username: "student", Role: "student"}, {BaseModel: models.BaseModel{ID: 3}, PublicID: "other", Username: "other", Role: "student"}} {

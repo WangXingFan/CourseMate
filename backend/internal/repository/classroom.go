@@ -8,6 +8,8 @@ import (
 )
 
 type ClassroomRepository interface {
+	ListTeachingMessages(context.Context, uint, bool, int) ([]domain.TeachingMessage, int64, error)
+	ReadTeachingMessage(context.Context, uint, string) error
 	CreatePracticeAssignment(context.Context, domain.PracticeAssignment) (*domain.PracticeAssignment, error)
 	ListPracticeAssignments(context.Context, uint) ([]domain.PracticeAssignment, error)
 	GetPracticeAssignment(context.Context, string) (*domain.PracticeAssignment, error)

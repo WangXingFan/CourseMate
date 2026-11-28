@@ -6,13 +6,13 @@ import { toast } from "sonner";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { extendHomeworkDeadline, getHomeworkBank, getHomeworkReport, listHomeworks, publishHomework, type HomeworkPaperResponse, type HomeworkResponse, type HomeworkReportResponse } from "@/shared/api/homeworks";
 
-export function useClassroomHomeworks(accessToken: string, classroomID: string) {
+export function useClassroomHomeworks(accessToken: string, classroomID: string, initialTaskID = "") {
   const t = useTranslations("classrooms.homework");
   const resolveError = useLocalizedErrorMessage();
   const [papers, setPapers] = useState<HomeworkPaperResponse[]>([]);
   const [items, setItems] = useState<HomeworkResponse[]>([]);
   const [report, setReport] = useState<HomeworkReportResponse>();
-  const [reportID, setReportID] = useState("");
+  const [reportID, setReportID] = useState(initialTaskID);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reportLoading, setReportLoading] = useState(false);

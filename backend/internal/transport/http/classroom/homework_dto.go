@@ -87,6 +87,7 @@ type HomeworkSubmissionResponse struct {
 	SubmittedAt   time.Time                    `json:"submittedAt"`
 }
 type HomeworkResponse struct {
+	ExpectedCount    int64                       `json:"expectedCount"`
 	EndsAt           time.Time                   `json:"endsAt"`
 	Makeup           bool                        `json:"makeup"`
 	FeedbackReleased bool                        `json:"feedbackReleased"`
@@ -145,7 +146,7 @@ func homeworkView(item domain.Homework, teacher bool, now time.Time) HomeworkRes
 	for _, change := range item.Changes {
 		changes = append(changes, HomeworkChangeResponse{Action: change.Action, Reason: change.Reason, At: change.At, PreviousDeadline: change.PreviousDeadline, Deadline: change.Deadline})
 	}
-	return HomeworkResponse{EndsAt: endsAt, FeedbackReleased: item.FeedbackAt != nil, Changes: changes, ID: item.PublicID, BankID: item.BankID, Title: item.Title, StartsAt: item.StartsAt, Deadline: item.Deadline, Status: item.Status(now), QuestionCount: len(item.Questions), Total: item.Total(), Questions: questions, SubmissionCount: item.SubmissionCount}
+	return HomeworkResponse{ExpectedCount: item.ExpectedCount, EndsAt: endsAt, FeedbackReleased: item.FeedbackAt != nil, Changes: changes, ID: item.PublicID, BankID: item.BankID, Title: item.Title, StartsAt: item.StartsAt, Deadline: item.Deadline, Status: item.Status(now), QuestionCount: len(item.Questions), Total: item.Total(), Questions: questions, SubmissionCount: item.SubmissionCount}
 }
 
 func homeworkSubmissionView(sub domain.HomeworkSubmission) HomeworkSubmissionResponse {

@@ -39,11 +39,13 @@ const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
 export function ClassroomActivitiesSection({
   accessToken,
   classroomID,
+  taskID,
 }: {
   accessToken: string;
   classroomID: string;
+  taskID?: string;
 }) {
-  const model = useClassroomActivities(accessToken, classroomID);
+  const model = useClassroomActivities(accessToken, classroomID, taskID);
   return <ClassroomActivities model={model} />;
 }
 

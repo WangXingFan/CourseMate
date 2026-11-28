@@ -22,6 +22,7 @@ func Models() []any {
 		&models.AttendanceSession{},
 		&models.AttendanceRecord{},
 		&models.ClassroomHomework{},
+		&models.TeachingMessage{},
 		&models.ClassroomHomeworkSubmission{},
 		&models.ClassroomPracticeAssignment{},
 		&models.ClassroomPracticeSubmission{},

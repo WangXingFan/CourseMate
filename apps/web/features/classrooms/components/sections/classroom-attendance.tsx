@@ -28,13 +28,15 @@ import { AttendanceProjection } from "./classroom-attendance-projection";
 export function ClassroomAttendance({
   accessToken,
   classroomID,
+  taskID,
 }: {
   accessToken: string;
   classroomID: string;
+  taskID?: string;
 }) {
   const t = useTranslations("classrooms.attendance");
   const locale = useLocale();
-  const model = useClassroomAttendance(accessToken, classroomID);
+  const model = useClassroomAttendance(accessToken, classroomID, taskID);
   const [title, setTitle] = useState("");
   const [minutes, setMinutes] = useState("5");
   const [lateAfter, setLateAfter] = useState("0");

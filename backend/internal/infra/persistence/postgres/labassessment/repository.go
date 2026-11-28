@@ -8,6 +8,7 @@ import (
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"time"
@@ -108,8 +109,20 @@ func (r *Repo) Mutate(ctx context.Context, id string, user uint, fn func(domain.
 		if err != nil {
 			return err
 		}
+		previous := map[string]int{}
+		for key, task := range state.Tasks {
+			previous[key] = len(task.Corrections)
+		}
 		if err = fn(assignment(row), &state); err != nil {
 			return err
+		}
+		for key, task := range state.Tasks {
+			if len(task.Corrections) > previous[key] {
+				change := task.Corrections[len(task.Corrections)-1]
+				if err := tx.Create(&models.TeachingMessage{ID: uuid.NewString(), StudentID: user, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: key, Title: key, CreatedAt: change.At}).Error; err != nil {
+					return err
+				}
+			}
 		}
 		payload, err := json.Marshal(state)
 		if err != nil {

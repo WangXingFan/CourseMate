@@ -268,5 +268,6 @@ func (s *Service) HomeworkReport(ctx context.Context, actor uint, id string) (*H
 			eligible = append(eligible, student)
 		}
 	}
+	item.ExpectedCount = int64(len(eligible))
 	return &HomeworkReport{Homework: *item, Students: eligible, Submissions: subs}, nil
 }

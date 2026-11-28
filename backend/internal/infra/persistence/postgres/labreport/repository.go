@@ -5,6 +5,7 @@ import (
 	"errors"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labreport"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"time"
@@ -59,12 +60,21 @@ func (r *Repo) Finish(ctx context.Context, id, model, comment, failure string, n
 	return r.db.WithContext(ctx).Model(&models.LabReport{}).Where("id = ?", id).Updates(map[string]any{"model": model, "ai_comment": comment, "failure": failure, "status": status, "updated_at": now}).Error
 }
 func (r *Repo) Comment(ctx context.Context, id string, revision uint64, actor uint, comment string, now time.Time) error {
-	result := r.db.WithContext(ctx).Model(&models.LabReport{}).Where("id = ? AND revision = ?", id, revision).Updates(map[string]any{"teacher_comment": comment, "editor_id": actor, "revision": revision + 1, "updated_at": now})
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected != 1 {
-		return domain.ErrConflict
-	}
-	return nil
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var row models.LabReport
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&row, "id = ?", id).Error; err != nil {
+			return err
+		}
+		result := tx.Model(&models.LabReport{}).Where("id = ? AND revision = ?", id, revision).Updates(map[string]any{"teacher_comment": comment, "editor_id": actor, "revision": revision + 1, "updated_at": now})
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected != 1 {
+			return domain.ErrConflict
+		}
+		if row.TeacherComment != nil && *row.TeacherComment == comment {
+			return nil
+		}
+		return tx.Create(&models.TeachingMessage{ID: uuid.NewString(), StudentID: row.UserID, Kind: "lab_comment_updated", TargetKind: "lab_report", TargetID: row.ID, Title: row.Project, CreatedAt: now}).Error
+	})
 }

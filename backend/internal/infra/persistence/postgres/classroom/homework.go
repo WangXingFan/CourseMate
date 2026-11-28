@@ -55,10 +55,11 @@ func (r *Repo) GetHomework(ctx context.Context, id string) (*domain.Homework, er
 func (r *Repo) ListHomeworks(ctx context.Context, classroomID uint) ([]domain.Homework, error) {
 	var rows []struct {
 		models.ClassroomHomework
+		ExpectedCount   int64
 		SubmissionCount int64
 	}
 	err := r.db.WithContext(ctx).Model(&models.ClassroomHomework{}).
-		Select("classroom_homeworks.*, (SELECT COUNT(*) FROM classroom_homework_submissions s WHERE s.homework_id = classroom_homeworks.id) AS submission_count").
+		Select("classroom_homeworks.*, (SELECT COUNT(*) FROM classroom_homework_submissions s WHERE s.homework_id = classroom_homeworks.id) AS submission_count, (SELECT COUNT(*) FROM classroom_students cs WHERE cs.classroom_id = classroom_homeworks.classroom_id AND (cs.created_at < classroom_homeworks.deadline OR EXISTS (SELECT 1 FROM classroom_homework_submissions hs WHERE hs.homework_id = classroom_homeworks.id AND hs.student_id = cs.student_id))) AS expected_count").
 		Where("classroom_id = ?", classroomID).Order("starts_at DESC, id DESC").Find(&rows).Error
 	if err != nil {
 		return nil, dberror.Translate(err)
@@ -69,6 +70,7 @@ func (r *Repo) ListHomeworks(ctx context.Context, classroomID uint) ([]domain.Ho
 		if err != nil {
 			return nil, err
 		}
+		item.ExpectedCount = row.ExpectedCount
 		item.SubmissionCount = row.SubmissionCount
 		items = append(items, item)
 	}
@@ -194,7 +196,23 @@ func (r *Repo) ManageHomework(ctx context.Context, id, actor uint, action string
 			return err
 		}
 		updates["changes"] = string(encoded)
-		return tx.Model(&row).Updates(updates).Error
+		if err := tx.Model(&row).Updates(updates).Error; err != nil {
+			return err
+		}
+		if action == "withdraw" {
+			return nil
+		}
+		item, err := homeworkFromRow(row)
+		if err != nil {
+			return err
+		}
+		// Gorm updates row in memory; eligibility uses the pre-change deadline.
+		item.Deadline = changes[len(changes)-1].PreviousDeadline
+		kind := "deadline_changed"
+		if action == "release" {
+			kind = "feedback_released"
+		}
+		return notifyHomework(tx, item, kind, 0, deadline, now)
 	}))
 }
 
@@ -218,6 +236,17 @@ func (r *Repo) CorrectHomework(ctx context.Context, id, actor uint, studentID st
 		if err != nil {
 			return err
 		}
-		return tx.Model(&row).Updates(map[string]any{"score": score, "corrections": string(encoded)}).Error
+		previous := row.Score
+		if err := tx.Model(&row).Updates(map[string]any{"score": score, "corrections": string(encoded)}).Error; err != nil {
+			return err
+		}
+		if previous == score {
+			return nil
+		}
+		item, err := homeworkFromRow(homework)
+		if err != nil {
+			return err
+		}
+		return notifyHomework(tx, item, "score_changed", row.StudentID, time.Time{}, corrections[len(corrections)-1].At)
 	}))
 }

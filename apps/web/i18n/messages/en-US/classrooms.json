@@ -430,7 +430,8 @@
     "makeupWindow": "Personal makeup deadline",
     "changeHistory": "Deadline history",
     "wholeClass": "Whole class",
-    "makeupUntil": "Latest individual deadline"
+    "makeupUntil": "Latest individual deadline",
+    "missingOnly": "Show students who have not submitted"
   },
   "exports": {
     "title": "Export center",
@@ -680,7 +681,12 @@
       "overdue": "Overdue, not submitted"
     },
     "filter": "Task status",
-    "filteredEmpty": "No tasks have this status."
+    "filteredEmpty": "No tasks have this status.",
+    "groups": {
+      "actionable": "Ready to act",
+      "scheduled": "Upcoming tasks",
+      "overdue": "Overdue tasks"
+    }
   },
   "gradeRecords": {
     "title": "Finalized grade sheets",
@@ -760,7 +766,11 @@
       "homeworks": "Homework",
       "practice": "Reinforcement practice",
       "labs": "Lab assessments"
-    }
+    },
+    "completion": "Submitted {submitted} / Expected {total}",
+    "back": "Back to today’s classroom",
+    "attendanceCount": "Checked in {submitted} / Expected {total}",
+    "labCount": "Completed {submitted} / Expected {total}"
   },
   "continuity": {
     "correct": "Correct score",
@@ -780,7 +790,7 @@
     "originalScore": "Original automatic score: {score}",
     "blankConfirmation": "{count} questions are not fully answered. Blank parts receive 0 points. Submissions cannot be edited. Continue?",
     "corrections": "Go to corrections and review",
-    "feedbackPending": "Answers and explanations will be available when the teacher releases feedback. You can then correct mistakes in the review area.",
+    "feedbackPending": "Submitted. Answers and explanations have not been released yet.",
     "readOnlyDraft": "The deadline has passed. Your unsubmitted draft is preserved on this device for reference and is currently read-only.",
     "remediationTitle": "{title} · Follow-up practice",
     "remediate": "Assign follow-up practice",
@@ -802,5 +812,27 @@
     "targetClass": "Target class",
     "selectClass": "Select a class",
     "copyDraft": "Copy as draft"
+  },
+  "feedback": {
+    "title": "Feedback to review",
+    "filter": "Messages",
+    "unread": "Unread",
+    "read": "Read",
+    "all": "All messages",
+    "loading": "Loading feedback",
+    "empty": "No messages",
+    "previous": "Previous",
+    "next": "Next",
+    "view": "View feedback",
+    "homework": "Open homework",
+    "comment": "Teacher feedback",
+    "report": "View report content",
+    "kinds": {
+      "feedback_released": "Answers and explanations released",
+      "score_changed": "Your grade has been corrected",
+      "deadline_changed": "Deadline updated",
+      "makeup_opened": "Makeup submission allowed",
+      "lab_comment_updated": "Teacher feedback updated"
+    }
   }
 }

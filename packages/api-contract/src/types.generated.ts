@@ -1698,6 +1698,7 @@ export interface HomeworkResponse {
   changes: HomeworkChangeResponse[];
   deadline: string;
   endsAt: string;
+  expectedCount: number;
   feedbackReleased: boolean;
   id: string;
   makeup: boolean;
@@ -4095,6 +4096,26 @@ export interface SyncUpstreamModelsResponse {
 export interface SyncUpstreamModelsResponseDoc {
   data: SyncUpstreamModelsResponse;
   errorMsg: string;
+}
+
+export interface TeachingMessageResponse {
+  createdAt: string;
+  id: string;
+  kind:
+    | "feedback_released"
+    | "score_changed"
+    | "deadline_changed"
+    | "makeup_opened"
+    | "lab_comment_updated";
+  readAt?: string;
+  targetId: string;
+  targetKind: "homework" | "lab_report" | "lab_assessment";
+  title: string;
+}
+
+export interface TeachingMessagesResponse {
+  items: TeachingMessageResponse[];
+  unreadCount: number;
 }
 
 export interface TwoFactorCodeRequest {
@@ -11051,6 +11072,49 @@ export namespace Student {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = StudentQuizListResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name TeachingMessagesList
+   * @summary 学生教学消息与未读数量
+   * @request GET:/student/teaching-messages
+   * @secure
+   */
+  export namespace TeachingMessagesList {
+    export type RequestParams = {};
+    export type RequestQuery = {
+      /**
+       * Offset (30 messages per page)
+       * @min 0
+       */
+      offset?: number;
+      /** Only unread messages */
+      unread?: boolean;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = TeachingMessagesResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name TeachingMessagesReadCreate
+   * @summary 标记自己的教学消息已读
+   * @request POST:/student/teaching-messages/{id}/read
+   * @secure
+   */
+  export namespace TeachingMessagesReadCreate {
+    export type RequestParams = {
+      /** Message ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Envelope;
   }
 }
 

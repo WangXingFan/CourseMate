@@ -16728,6 +16728,90 @@ const docTemplate = `{
                 }
             }
         },
+        "/student/teaching-messages": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "学生教学消息与未读数量",
+                "parameters": [
+                    {
+                        "type": "boolean",
+                        "description": "Only unread messages",
+                        "name": "unread",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "description": "Offset (30 messages per page)",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/TeachingMessagesResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/student/teaching-messages/{id}/read": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "标记自己的教学消息已读",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Message ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/ui-components": {
             "get": {
                 "security": [
@@ -22643,6 +22727,7 @@ const docTemplate = `{
                 "changes",
                 "deadline",
                 "endsAt",
+                "expectedCount",
                 "feedbackReleased",
                 "id",
                 "makeup",
@@ -22670,6 +22755,9 @@ const docTemplate = `{
                 },
                 "endsAt": {
                     "type": "string"
+                },
+                "expectedCount": {
+                    "type": "integer"
                 },
                 "feedbackReleased": {
                     "type": "boolean"
@@ -30644,6 +30732,70 @@ const docTemplate = `{
                 },
                 "errorMsg": {
                     "type": "string"
+                }
+            }
+        },
+        "TeachingMessageResponse": {
+            "type": "object",
+            "required": [
+                "createdAt",
+                "id",
+                "kind",
+                "targetId",
+                "targetKind",
+                "title"
+            ],
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "feedback_released",
+                        "score_changed",
+                        "deadline_changed",
+                        "makeup_opened",
+                        "lab_comment_updated"
+                    ]
+                },
+                "readAt": {
+                    "type": "string"
+                },
+                "targetId": {
+                    "type": "string"
+                },
+                "targetKind": {
+                    "type": "string",
+                    "enum": [
+                        "homework",
+                        "lab_report",
+                        "lab_assessment"
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "TeachingMessagesResponse": {
+            "type": "object",
+            "required": [
+                "items",
+                "unreadCount"
+            ],
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingMessageResponse"
+                    }
+                },
+                "unreadCount": {
+                    "type": "integer"
                 }
             }
         },

@@ -102,7 +102,7 @@ func reportService(t *testing.T, model *reviewModel, setting *string) (*app.Serv
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.LabReport{}); err != nil {
+	if err := db.AutoMigrate(&models.TeachingMessage{}, &models.LabReport{}); err != nil {
 		t.Fatal(err)
 	}
 	repo := persistence.NewRepo(db)

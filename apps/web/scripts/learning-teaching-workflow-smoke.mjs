@@ -25,6 +25,10 @@ import (
  "time"
  app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
  learningapp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/learning"
+ reportapp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/labreport"
+ reportrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/labreport"
+ reporthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/labreport"
+ learninghttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learning"
  domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
  learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
  user "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
@@ -49,7 +53,7 @@ func must(err error){if err!=nil {panic(err)}}
 func main(){
  gin.SetMode(gin.TestMode)
  db,err:=gorm.Open(sqlite.Open(os.Args[1]),&gorm.Config{Logger:logger.Default.LogMode(logger.Silent)}); must(err)
- must(db.AutoMigrate(&models.User{},&models.Classroom{},&models.ClassroomStudent{},&models.ClassroomHomework{},&models.ClassroomHomeworkSubmission{},&models.ClassroomPracticeAssignment{},&models.ClassroomPracticeSubmission{},&models.LearningAttempt{},&models.LearningLessonAttempt{},&models.ClassroomQuiz{},&models.ClassroomQuizSubmission{}))
+ must(db.AutoMigrate(&models.TeachingMessage{},&models.LabReport{},&models.User{},&models.Classroom{},&models.ClassroomStudent{},&models.ClassroomHomework{},&models.ClassroomHomeworkSubmission{},&models.ClassroomPracticeAssignment{},&models.ClassroomPracticeSubmission{},&models.LearningAttempt{},&models.LearningLessonAttempt{},&models.ClassroomQuiz{},&models.ClassroomQuizSubmission{}))
  must(db.Create(&[]models.User{{PublicID:"teacher",Username:"teacher",DisplayName:"任课老师",Role:"teacher"},{PublicID:"student",Username:"001",DisplayName:"李明",Role:"student"},{PublicID:"other",Username:"002",DisplayName:"王悦",Role:"student"}}).Error)
  must(db.Create(&[]models.Classroom{{PublicID:"class",Name:"信号与系统 · 一班",TeacherID:1},{PublicID:"second",Name:"信号与系统 · 二班",TeacherID:1}}).Error)
  now:=time.Now().UTC()
@@ -66,6 +70,10 @@ func main(){
  router:=gin.New()
  group:=router.Group("/api/v1",func(c *gin.Context){id,err:=strconv.Atoi(c.GetHeader("X-Test-User-ID"));must(err);c.Set(middleware.ContextKeyUserID,uint(id));c.Next()})
  transport.NewModule(transport.NewHandler(service)).RegisterRoutes(group)
+ learninghttp.NewModule(learn).RegisterRoutes(group)
+ reporthttp.NewModule(reportapp.NewService(reportrepo.NewRepo(db),repository,readers{db},nil,nil,func()string{return ""})).RegisterRoutes(group)
+ must(db.Create(&models.LabReport{ID:"feedback-report",UserID:2,ClassroomID:"class",CourseID:"L1",Project:"实验反馈验证",Snapshot:"{}",Revision:1,Status:"ready",CreatedAt:now,UpdatedAt:now}).Error)
+ router.POST("/test/end-homework/:id",func(c *gin.Context){must(db.Model(&models.ClassroomHomework{}).Where("public_id = ?",c.Param("id")).Update("deadline",time.Now().Add(-time.Minute)).Error);c.Status(200)})
  listener,err:=net.Listen("tcp","127.0.0.1:0");must(err)
  fmt.Println("http://"+listener.Addr().String())
  must(http.Serve(listener,router))
@@ -111,9 +119,8 @@ async function session(id, locale = "zh-CN") {
     else if (path.endsWith("/student/performance")) data = { record: null };
     else if (path.endsWith("/student/ai-activity")) data = { report: null };
     else if (path.endsWith("/learning/progress")) data = { questions: [] };
-    else if (path.endsWith("/learning/corrections")) data = { items: [] };
     else if (path.endsWith("/learning/mastery")) data = { concepts: [], counts: {}, weeks: [] };
-    else if (/\/classrooms(?:\/|$)|\/homeworks\/|\/student\/(homeworks|practice-assignments|quizzes)|\/practice-assignments\//.test(path)) {
+    else if (/\/classrooms(?:\/|$)|\/homeworks\/|\/student\/(homeworks|practice-assignments|quizzes|teaching-messages)|\/practice-assignments\/|\/learning\/(corrections|correction-attempts|lab-reports)/.test(path)) {
       const body = request.postData();
       const response = await fetch(apiBase + path + url.search, { method: request.method(), headers: { "X-Test-User-ID": String(id), "Content-Type": "application/json" }, ...(body ? { body } : {}) });
       const result = await response.text();
@@ -235,11 +242,79 @@ try {
   await other.reload();
   await other.getByText("正在同步任务", { exact: true }).waitFor({ state: "hidden" });
   assert.equal(await other.getByRole("link", { name: /时间常数专项巩固/ }).count(), 0);
+  // Teacher publication, submission, feedback and correction use real handlers.
+  await teacher.goto(`${base}/classrooms?classroom=class&tab=homeworks`);
+  await teacher.getByRole("button", { name: "预览并发布", exact: true }).first().click();
+  const publishResponse = teacher.waitForResponse((r) => r.url().endsWith("/classrooms/class/homeworks") && r.request().method() === "POST");
+  await teacher.getByRole("dialog").getByRole("button", { name: "发布作业", exact: true }).click();
+  const published = (await (await publishResponse).json()).data;
+  await teacher.getByRole("dialog").waitFor({ state: "hidden" });
+  await student.goto(`${base}/dashboard`);
+  await student.getByRole("link").filter({ hasText: published.title }).click();
+  await student.getByRole("button", { name: "提交作业", exact: true }).click();
+  await student.getByRole("dialog").getByRole("button", { name: "提交作业", exact: true }).click();
+  await student.getByText("已提交，答案与解析尚未发布。", { exact: true }).waitFor();
+  await teacher.getByRole("button", { name: "今日课堂", exact: true }).click();
+  const overview = teacher.locator("[data-classroom-overview]");
+  const taskRow = overview.getByText(published.title, { exact: true }).locator("../..");
+  await taskRow.getByText("已交 1 / 应交 2 人", { exact: true }).waitFor();
+  await taskRow.scrollIntoViewIfNeeded();
+  const scrollBefore = await overview.evaluate((node) => node.scrollTop);
+  await taskRow.getByRole("button", { name: "查看", exact: true }).click();
+  dialog = teacher.getByRole("dialog");
+  await dialog.getByRole("checkbox", { name: "仅看未交学生", exact: true }).check();
+  assert.equal(await dialog.getByText("李明", { exact: true }).count(), 0);
+  await dialog.getByText("王悦", { exact: true }).waitFor();
+  await dialog.getByRole("checkbox", { name: "仅看未交学生", exact: true }).uncheck();
+  await dialog.getByRole("button", { name: "查看答卷", exact: true }).click();
+  await dialog.getByRole("button", { name: "更正分数", exact: true }).click();
+  let action = teacher.getByRole("dialog", { name: "更正分数", exact: true });
+  await action.getByRole("spinbutton", { name: "更正后分数", exact: true }).fill("42");
+  await action.getByRole("textbox", { name: "原因（将保留记录）", exact: true }).fill("核对课堂补充答案");
+  await action.getByRole("button", { name: "确认", exact: true }).click();
+  await action.waitFor({ state: "hidden" });
+  await teacher.keyboard.press("Escape");
+  await teacher.getByRole("button", { name: "返回今日课堂", exact: true }).click();
+  assert.ok(Math.abs(await overview.evaluate((node) => node.scrollTop) - scrollBefore) < 2, "overview scroll was lost");
+  assert.ok((await fetch(`${apiBase}/test/end-homework/${published.id}`, { method: "POST" })).ok);
+  await teacher.getByRole("button", { name: "发布作业", exact: true }).click();
+  const publishedRow = teacher.locator("article").filter({ hasText: published.title });
+  await publishedRow.getByRole("button", { name: "发布答案与解析", exact: true }).click();
+  action = teacher.getByRole("dialog");
+  await action.getByRole("textbox", { name: "原因（将保留记录）", exact: true }).fill("开放订正");
+  await action.getByRole("button", { name: "确认", exact: true }).click();
+  await action.waitFor({ state: "hidden" });
+  await student.goto(`${base}/dashboard`);
+  const inbox = student.locator("[data-student-feedback]");
+  const release = inbox.locator("article").filter({ hasText: "答案与解析已发布" }).filter({ hasText: published.title });
+  await release.waitFor();
+  await screenshots(student, "feedback-inbox");
+  const readResponse = student.waitForResponse((r) => r.url().includes("/teaching-messages/") && r.url().endsWith("/read"));
+  await release.getByRole("link", { name: "查看反馈", exact: true }).click();
+  assert.equal((await readResponse).status(), 200);
+  const secondDevice = await session(2);
+  await secondDevice.setViewportSize({ width: 390, height: 950 });
+  await secondDevice.goto(`${base}/dashboard`);
+  await secondDevice.locator("[data-student-feedback]").getByText("老师更正了成绩 · 未读", { exact: true }).waitFor();
+  assert.equal(await secondDevice.locator("[data-student-feedback] article").filter({ hasText: "答案与解析已发布" }).count(), 0);
+  await student.getByRole("link", { name: "前往订正与复习", exact: true }).click();
+  await student.getByRole("button", { name: "开始订正", exact: true }).first().click();
+  const correction = student.getByRole("dialog");
+  await correction.getByRole("radio").first().check();
+  await correction.getByRole("button", { name: "提交订正", exact: true }).click();
+  await correction.getByRole("status").waitFor();
+  await screenshots(student, "feedback-correction");
+  const feedback = await fetch(`${apiBase}/api/v1/classrooms/class/lab-reports/feedback-report/comment`, { method: "PATCH", headers: { "X-Test-User-ID": "1", "Content-Type": "application/json" }, body: JSON.stringify({ revision: 1, comment: "请补充误差分析，并比较两组观测结果。" }) });
+  assert.equal(feedback.status, 200);
+  await secondDevice.reload();
+  await secondDevice.locator("[data-student-feedback] article").filter({ hasText: "老师更新了评语" }).getByRole("button", { name: "查看反馈", exact: true }).click();
+  await secondDevice.getByRole("dialog").getByText("请补充误差分析，并比较两组观测结果。", { exact: true }).waitFor();
+  await screenshots(secondDevice, "report-feedback");
   const english = await session(1, "en-US");
   await english.goto(`${base}/classrooms`);
   await english.getByRole("heading", { name: "Today's classroom", exact: true }).waitFor();
   assert.deepEqual(errors, []);
-  console.log("PASS: real API extensions, personal makeup isolation, remembered class, weak-concept assignment, selected recipients, numeric and choice drafts, idempotent retry, teacher results, bilingual UI, desktop/mobile light/dark");
+  console.log("PASS: real API extensions, personal makeup isolation, remembered class, weak-concept assignment, selected recipients, numeric and choice drafts, idempotent retry, teacher results, direct answer-sheet navigation, missing-student filter, retained scroll, feedback inbox, cross-device read state, correction submission, report comments, bilingual UI, desktop/mobile light/dark");
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Spinner } from "@/components/ui/spinner";
 import { HomeworkQuestions } from "@/features/classrooms/components/shared/homework-questions";
 import { useClassroomStudentHomeworks } from "@/features/classrooms/hooks/use-classroom-student-homeworks";
+import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 export function StudentHomeworksEntry() {
@@ -34,6 +35,7 @@ function StudentHomeworks({ accessToken, owner }: { accessToken: string; owner: 
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   const selected = model.data?.items.find((item) => item.id === selectedID);
+  useTeachingMessageRead(accessToken, model.loading ? undefined : selected?.id);
   const canAnswer = !!selected && !selected.submission && model.now >= new Date(selected.startsAt).getTime() && model.now < new Date(selected.deadline).getTime() && selected.questions.length > 0;
   const date = (value: string) => new Date(value).toLocaleString(locale, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   const answered = selected ? (model.answers[selected.id] ?? []).filter((row) => row.length && row.every((value) => value.trim())).length : 0;

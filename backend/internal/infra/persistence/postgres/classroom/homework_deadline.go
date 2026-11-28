@@ -64,7 +64,15 @@ func (r *Repo) ExtendHomeworkDeadline(ctx context.Context, id string, actor uint
 		if studentID == "" {
 			updates["deadline"] = deadline.UTC()
 		}
-		return tx.Model(&row).Updates(updates).Error
+		if err := tx.Model(&row).Updates(updates).Error; err != nil {
+			return err
+		}
+		item.DeadlineChanges = item.DeadlineChanges[:len(item.DeadlineChanges)-1]
+		kind := "deadline_changed"
+		if change.StudentID != 0 {
+			kind = "makeup_opened"
+		}
+		return notifyHomework(tx, item, kind, change.StudentID, deadline, change.CreatedAt)
 	})
 	return dberror.Translate(err)
 }
