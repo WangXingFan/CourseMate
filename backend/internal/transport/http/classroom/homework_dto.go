@@ -87,6 +87,7 @@ type HomeworkSubmissionResponse struct {
 	SubmittedAt   time.Time                    `json:"submittedAt"`
 }
 type HomeworkResponse struct {
+	Draft            *HomeworkDraftResponse      `json:"draft" extensions:"x-nullable"`
 	ExpectedCount    int64                       `json:"expectedCount"`
 	EndsAt           time.Time                   `json:"endsAt"`
 	Makeup           bool                        `json:"makeup"`

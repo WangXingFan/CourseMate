@@ -47,7 +47,7 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
             merged[quiz.id] =
               quiz.answers && quiz.answers.length === quiz.questions.length
                 ? quiz.answers
-                : current[quiz.id] ?? drafts.get(quiz.id)?.answers ?? Array.from({ length: quiz.questions.length }, () => -1);
+                : (current[quiz.id]?.length === quiz.questions.length ? current[quiz.id] : undefined) ?? drafts.get(quiz.id)?.answers ?? Array.from({ length: quiz.questions.length }, () => -1);
           }
           return merged;
         });
@@ -73,6 +73,19 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
     setReloadVersion((current) => current + 1);
   }, []);
 
+  React.useEffect(() => {
+    if (!data?.serverTime) return;
+    const serverNow = Date.parse(data.serverTime);
+    const boundaries = data.quizzes.flatMap((quiz) => [quiz.status === "scheduled" ? quiz.startsAt : null, quiz.status === "open" ? quiz.deadline : null]).filter((value): value is string => !!value).map(Date.parse).filter((value) => value > serverNow);
+    if (!boundaries.length) return;
+    const timer = window.setTimeout(refresh, Math.min(2_147_483_647, Math.max(500, Math.min(...boundaries) - serverNow + 100)));
+    return () => window.clearTimeout(timer);
+  }, [data, refresh]);
+  React.useEffect(() => {
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [refresh]);
+
   const setAnswer = React.useCallback((quizID: string, questionIndex: number, optionIndex: number) => {
     const next = [...(answers[quizID] ?? [])];
     next[questionIndex] = optionIndex;
@@ -82,7 +95,7 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
 
   const submit = React.useCallback(
     async (quiz: StudentClassroomQuizDTO) => {
-      if (submittingID) return;
+      if (submittingID || quiz.status !== "open") return;
       const selected = answers[quiz.id] ?? [];
       const fields = fieldAnswers[quiz.id] ?? {};
       if (quiz.questions.some((q, i) => q.options.length ? selected[i] === undefined || selected[i] < 0 : q.fields.some((f) => !fields[q.id]?.[f.id]?.trim()))) {

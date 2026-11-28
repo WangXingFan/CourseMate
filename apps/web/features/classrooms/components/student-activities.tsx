@@ -191,10 +191,11 @@ function QuizCard({
               </Badge>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
+          {quiz.status !== "scheduled" && <p className="mt-1 text-sm text-muted-foreground">
             {t("questionCount", { count: total })}
             {quiz.openedAt ? ` · ${formatDateTime(quiz.openedAt, locale)}` : ""}
-          </p>
+          </p>}
+          {quiz.startsAt && quiz.deadline && <p className="mt-3 text-sm">{formatDateTime(quiz.startsAt, locale)} — {formatDateTime(quiz.deadline, locale)}</p>}
         </div>
         {quiz.submitted ? (
           <Badge variant="outline" className="rounded-md font-mono text-xs font-normal tabular-nums">
@@ -257,7 +258,7 @@ $$`} /></div>}
         ) : quiz.status !== "open" ? (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <LockKeyhole className="size-4" strokeWidth={1.6} />
-            {studentT("closedNote")}
+            {quiz.status === "scheduled" ? t("status.scheduled") : studentT("closedNote")}
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">{studentT("locked")}</span>

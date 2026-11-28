@@ -8884,6 +8884,24 @@ const docTemplate = `{
                         "description": "Pagination offset, page size 30",
                         "name": "offset",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student name or number",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "L1, L2 or L3",
+                        "name": "courseId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only reports without teacher feedback",
+                        "name": "unreviewed",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -12103,6 +12121,57 @@ const docTemplate = `{
                 }
             }
         },
+        "/homeworks/{id}/draft": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Save a personal homework draft with optimistic revision checking",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Homework ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Draft answers and last read revision (0 for first save)",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkDraftRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkDraftResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/homeworks/{id}/manage": {
             "post": {
                 "security": [
@@ -13542,6 +13611,24 @@ const docTemplate = `{
                         "type": "integer",
                         "description": "Pagination offset, page size 30",
                         "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student name or number",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "L1, L2 or L3",
+                        "name": "courseId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only reports without teacher feedback",
+                        "name": "unreviewed",
                         "in": "query"
                     }
                 ],
@@ -16110,6 +16197,51 @@ const docTemplate = `{
                 }
             }
         },
+        "/quizzes/{id}/copies": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Copy an activity into independent drafts in multiple owned classrooms atomically",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Source activity ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request ID and per-class title, optional answer window and recipients",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/QuizBatchCopyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/QuizBatchCopyResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/quizzes/{id}/copy": {
             "post": {
                 "security": [
@@ -16150,6 +16282,51 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/QuizDataResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/quizzes/{id}/draft": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Adjust a draft activity title and optional answer window before publication",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Draft activity ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Title and answer window (both null for manual opening and closing)",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/QuizDraftRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ClassroomMutationResponse"
                         }
                     }
                 }
@@ -16805,6 +16982,256 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teacher/homework-library": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "List the teacher's personal questions and paper snapshots",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/TeacherHomeworkLibraryResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teacher/homework-papers": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Assemble an owned paper from personal question snapshots",
+                "parameters": [
+                    {
+                        "description": "Ordered question IDs and points",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TeacherPaperRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkPaperResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teacher/homework-papers/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Assemble an owned paper from personal question snapshots",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Paper ID for update",
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "description": "Ordered question IDs and points",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TeacherPaperRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkPaperResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Delete an owned question or paper without altering published homework",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Material ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/teacher/homework-questions": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Create or update an owned question",
+                "parameters": [
+                    {
+                        "description": "Question and reference answer",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TeacherQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkQuestionResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teacher/homework-questions/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Create or update an owned question",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID for update",
+                        "name": "id",
+                        "in": "path"
+                    },
+                    {
+                        "description": "Question and reference answer",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TeacherQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkQuestionResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Delete an owned question or paper without altering published homework",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Material ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/Envelope"
                         }
@@ -22554,6 +22981,54 @@ const docTemplate = `{
                 }
             }
         },
+        "HomeworkDraftRequest": {
+            "type": "object",
+            "required": [
+                "answers",
+                "revision"
+            ],
+            "properties": {
+                "answers": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "minItems": 1,
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "revision": {
+                    "type": "integer"
+                }
+            }
+        },
+        "HomeworkDraftResponse": {
+            "type": "object",
+            "required": [
+                "answers",
+                "revision",
+                "updatedAt"
+            ],
+            "properties": {
+                "answers": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "revision": {
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
         "HomeworkListResponse": {
             "type": "object",
             "required": [
@@ -22726,6 +23201,7 @@ const docTemplate = `{
                 "bankId",
                 "changes",
                 "deadline",
+                "draft",
                 "endsAt",
                 "expectedCount",
                 "feedbackReleased",
@@ -22752,6 +23228,14 @@ const docTemplate = `{
                 },
                 "deadline": {
                     "type": "string"
+                },
+                "draft": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/HomeworkDraftResponse"
+                        }
+                    ],
+                    "x-nullable": true
                 },
                 "endsAt": {
                     "type": "string"
@@ -29047,6 +29531,40 @@ const docTemplate = `{
                 }
             }
         },
+        "QuizBatchCopyRequest": {
+            "type": "object",
+            "required": [
+                "requestId",
+                "targets"
+            ],
+            "properties": {
+                "requestId": {
+                    "type": "string"
+                },
+                "targets": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/QuizCopyTargetRequest"
+                    }
+                }
+            }
+        },
+        "QuizBatchCopyResponse": {
+            "type": "object",
+            "required": [
+                "items"
+            ],
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/QuizCopyResultResponse"
+                    }
+                }
+            }
+        },
         "QuizChapter": {
             "type": "object",
             "required": [
@@ -29184,6 +29702,56 @@ const docTemplate = `{
                 }
             }
         },
+        "QuizCopyResultResponse": {
+            "type": "object",
+            "required": [
+                "classroomId",
+                "quiz"
+            ],
+            "properties": {
+                "classroomId": {
+                    "type": "string"
+                },
+                "quiz": {
+                    "$ref": "#/definitions/QuizResponse"
+                }
+            }
+        },
+        "QuizCopyTargetRequest": {
+            "type": "object",
+            "required": [
+                "classroomId",
+                "deadline",
+                "startsAt",
+                "studentIds",
+                "title"
+            ],
+            "properties": {
+                "classroomId": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "deadline": {
+                    "type": "string",
+                    "x-nullable": true
+                },
+                "startsAt": {
+                    "type": "string",
+                    "x-nullable": true
+                },
+                "studentIds": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 120
+                }
+            }
+        },
         "QuizDataResponse": {
             "type": "object",
             "required": [
@@ -29192,6 +29760,28 @@ const docTemplate = `{
             "properties": {
                 "quiz": {
                     "$ref": "#/definitions/QuizResponse"
+                }
+            }
+        },
+        "QuizDraftRequest": {
+            "type": "object",
+            "required": [
+                "deadline",
+                "startsAt",
+                "title"
+            ],
+            "properties": {
+                "deadline": {
+                    "type": "string",
+                    "x-nullable": true
+                },
+                "startsAt": {
+                    "type": "string",
+                    "x-nullable": true
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 120
                 }
             }
         },
@@ -29494,12 +30084,14 @@ const docTemplate = `{
             "required": [
                 "closedAt",
                 "createdAt",
+                "deadline",
                 "id",
                 "openedAt",
                 "phase",
                 "purpose",
                 "questions",
                 "sourceQuizId",
+                "startsAt",
                 "status",
                 "submissionCount",
                 "targetCount",
@@ -29511,6 +30103,10 @@ const docTemplate = `{
                 },
                 "createdAt": {
                     "type": "string"
+                },
+                "deadline": {
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "id": {
                     "type": "string"
@@ -29532,6 +30128,10 @@ const docTemplate = `{
                 },
                 "sourceQuizId": {
                     "type": "string"
+                },
+                "startsAt": {
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "status": {
                     "type": "string"
@@ -30454,7 +31054,8 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "classroom",
-                "quizzes"
+                "quizzes",
+                "serverTime"
             ],
             "properties": {
                 "classroom": {
@@ -30465,6 +31066,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/StudentQuizResponse"
                     }
+                },
+                "serverTime": {
+                    "type": "string"
                 }
             }
         },
@@ -30505,6 +31109,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "answers",
+                "deadline",
                 "fieldAnswers",
                 "id",
                 "openedAt",
@@ -30513,6 +31118,7 @@ const docTemplate = `{
                 "questions",
                 "score",
                 "sourceQuizId",
+                "startsAt",
                 "status",
                 "submitted",
                 "title"
@@ -30523,6 +31129,10 @@ const docTemplate = `{
                     "items": {
                         "type": "integer"
                     }
+                },
+                "deadline": {
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "fieldAnswers": {
                     "type": "object",
@@ -30556,6 +31166,10 @@ const docTemplate = `{
                 },
                 "sourceQuizId": {
                     "type": "string"
+                },
+                "startsAt": {
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "status": {
                     "type": "string"
@@ -30732,6 +31346,95 @@ const docTemplate = `{
                 },
                 "errorMsg": {
                     "type": "string"
+                }
+            }
+        },
+        "TeacherHomeworkLibraryResponse": {
+            "type": "object",
+            "required": [
+                "papers",
+                "questions"
+            ],
+            "properties": {
+                "papers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HomeworkPaperResponse"
+                    }
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HomeworkQuestionResponse"
+                    }
+                }
+            }
+        },
+        "TeacherPaperRequest": {
+            "type": "object",
+            "required": [
+                "points",
+                "questionIds",
+                "title"
+            ],
+            "properties": {
+                "points": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "minItems": 1,
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "questionIds": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 120
+                }
+            }
+        },
+        "TeacherQuestionRequest": {
+            "type": "object",
+            "required": [
+                "answer",
+                "explanation",
+                "kind",
+                "options",
+                "prompt"
+            ],
+            "properties": {
+                "answer": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "explanation": {
+                    "type": "string",
+                    "maxLength": 6000
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "single",
+                        "blank"
+                    ]
+                },
+                "options": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "prompt": {
+                    "type": "string",
+                    "maxLength": 6000
                 }
             }
         },

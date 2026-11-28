@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"strings"
 	"time"
 )
 
@@ -33,12 +34,22 @@ func (r *Repo) Get(ctx context.Context, id string) (domain.Report, error) {
 	}
 	return domain.Report(row), err
 }
-func (r *Repo) List(ctx context.Context, classroom string, owner uint, limit, offset int) ([]domain.Report, error) {
+func (r *Repo) List(ctx context.Context, classroom string, owner uint, limit, offset int, filter domain.ListFilter) ([]domain.Report, error) {
 	db := r.db.WithContext(ctx).Omit("snapshot")
 	if classroom != "" {
 		db = db.Where("classroom_id = ?", classroom)
 	} else {
 		db = db.Where("user_id = ?", owner)
+	}
+	if filter.Search != "" {
+		pattern := "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(filter.Search)) + "%"
+		db = db.Where("(LOWER(student_name) LIKE ? ESCAPE '!' OR LOWER(student_number) LIKE ? ESCAPE '!')", pattern, pattern)
+	}
+	if filter.CourseID != "" {
+		db = db.Where("course_id = ?", filter.CourseID)
+	}
+	if filter.Unreviewed {
+		db = db.Where("teacher_comment IS NULL")
 	}
 	var rows []models.LabReport
 	err := db.Order("created_at DESC, id DESC").Limit(limit).Offset(offset).Find(&rows).Error

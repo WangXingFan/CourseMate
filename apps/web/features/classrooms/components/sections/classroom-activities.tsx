@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { QuizDraftDialog } from "@/features/classrooms/components/shared/quiz-draft-dialog";
 import { CopyTaskDialog } from "@/features/classrooms/components/shared/copy-task-dialog";
 
 import { Badge } from "@/components/ui/badge";
@@ -53,6 +54,7 @@ export function ClassroomActivities({ model }: { model: ClassroomActivitiesModel
   const t = useTranslations("classrooms.activities");
   const locale = useLocale();
   const { list, createDialog, actions } = model;
+  const [editing, setEditing] = useState<ClassroomQuizDTO>();
   const [copying, setCopying] = useState<ClassroomQuizDTO>();
 
   return (
@@ -92,6 +94,7 @@ export function ClassroomActivities({ model }: { model: ClassroomActivitiesModel
                 onClose={() => actions.close(quiz)}
                 onReport={() => void actions.openReport(quiz)}
                 onCopy={() => setCopying(quiz)}
+                onEdit={() => setEditing(quiz)}
                 locale={locale}
               />
             ))}
@@ -112,6 +115,7 @@ export function ClassroomActivities({ model }: { model: ClassroomActivitiesModel
 
       <QuizEditorDialog model={model} />
       <QuizReportDialog model={model} />
+      {editing && <QuizDraftDialog accessToken={model.context.accessToken} quiz={editing} onClose={() => { setEditing(undefined); list.refresh(); }} />}
       {copying && <CopyTaskDialog accessToken={model.context.accessToken} quiz={copying} onClose={() => { setCopying(undefined); list.refresh(); }} />}
     </div>
   );
@@ -124,6 +128,7 @@ function QuizRow({
   onClose,
   onReport,
   onCopy,
+  onEdit,
   onFollowup,
   followup,
   locale,
@@ -134,15 +139,17 @@ function QuizRow({
   onClose: () => void;
   onReport: () => void;
   onCopy: () => void;
+  onEdit: () => void;
   onFollowup: () => void;
   followup?: ClassroomQuizDTO;
   locale: string;
 }) {
   const t = useTranslations("classrooms.activities");
   const c = useTranslations("classrooms.continuity");
+  const b = useTranslations("classrooms.batchCopy");
 
   return (
-    <div className="rounded-lg border border-border/50 bg-card px-3 py-2.5">
+    <div data-classroom-quiz={quiz.id} className="rounded-lg border border-border/50 bg-card px-3 py-2.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -154,9 +161,10 @@ function QuizRow({
               variant={quiz.status === "open" ? "default" : "secondary"}
               className="h-5 rounded-md px-1.5 text-xs font-normal"
             >
-              {t(`status.${quiz.status}`)}
+              {quiz.status === "open" && quiz.startsAt ? b("published") : t(`status.${quiz.status}`)}
             </Badge>
           </div>
+          {quiz.startsAt && quiz.deadline && <p className="mt-3 text-sm">{b("window")}：{formatDate(quiz.startsAt, locale)} — {formatDate(quiz.deadline, locale)}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span>{t("questionCount", { count: quiz.questions.length })}</span>
             <span className="flex items-center gap-1">
@@ -170,7 +178,8 @@ function QuizRow({
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1">
-          <Button type="button" size="sm" variant="ghost" onClick={onCopy}>{c("copyTask")}</Button>
+          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onCopy}>{b("heading")}</Button>
+          {quiz.status === "draft" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onEdit}>{b("editDraft")}</Button>}
           {(quiz.status === "draft" || quiz.status === "closed") && !followup ? (
             <Button type="button" size="sm" className="h-9 px-2" disabled={busy} onClick={onPublish}>
               {busy ? <Spinner className="size-4" /> : null}

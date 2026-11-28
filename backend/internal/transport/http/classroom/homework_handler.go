@@ -100,6 +100,7 @@ func (h *Handler) StudentHomeworks(c *gin.Context) {
 	for _, item := range items {
 		view := homeworkView(item.Homework, false, now)
 		view.Makeup = item.Makeup
+		view.Draft = draftView(item.Draft)
 		if item.Submission != nil {
 			sub := homeworkSubmissionView(*item.Submission)
 			view.Submission = &sub
@@ -195,7 +196,7 @@ func (h *Handler) writeHomeworkError(c *gin.Context, err error) bool {
 		response.ErrorFrom(c, http.StatusNotFound, err)
 	case errors.Is(err, app.ErrHomeworkInvalid), errors.Is(err, app.ErrHomeworkAnswers):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
-	case errors.Is(err, app.ErrHomeworkWindow), errors.Is(err, app.ErrHomeworkSubmitted):
+	case errors.Is(err, app.ErrHomeworkWindow), errors.Is(err, app.ErrHomeworkSubmitted), errors.Is(err, app.ErrDraftConflict):
 		response.ErrorFrom(c, http.StatusConflict, err)
 	default:
 		return false

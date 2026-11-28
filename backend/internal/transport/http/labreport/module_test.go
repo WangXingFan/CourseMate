@@ -165,7 +165,7 @@ func TestReportSnapshotReuseReviewAndTeacherOwnership(t *testing.T) {
 	if err != nil || changed.ID == first.ID || changed.TeacherComment != nil || model.calls != 2 {
 		t.Fatalf("changed snapshot: %+v %v", changed, err)
 	}
-	rows, err := s.List(ctx, 10, "class-a", 0)
+	rows, err := s.List(ctx, 10, "class-a", 0, domain.ListFilter{})
 	if err != nil || len(rows) != 2 || rows[0].Snapshot != "" {
 		t.Fatalf("classroom list: %+v %v", rows, err)
 	}

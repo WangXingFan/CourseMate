@@ -3723,6 +3723,39 @@ definitions:
     - reason
     - studentId
     type: object
+  HomeworkDraftRequest:
+    properties:
+      answers:
+        items:
+          items:
+            type: string
+          type: array
+        maxItems: 40
+        minItems: 1
+        type: array
+      revision:
+        type: integer
+    required:
+    - answers
+    - revision
+    type: object
+  HomeworkDraftResponse:
+    properties:
+      answers:
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      revision:
+        type: integer
+      updatedAt:
+        type: string
+    required:
+    - answers
+    - revision
+    - updatedAt
+    type: object
   HomeworkListResponse:
     properties:
       items:
@@ -3848,6 +3881,10 @@ definitions:
         type: array
       deadline:
         type: string
+      draft:
+        allOf:
+        - $ref: '#/definitions/HomeworkDraftResponse'
+        x-nullable: true
       endsAt:
         type: string
       expectedCount:
@@ -3882,6 +3919,7 @@ definitions:
     - bankId
     - changes
     - deadline
+    - draft
     - endsAt
     - expectedCount
     - feedbackReleased
@@ -8270,6 +8308,29 @@ definitions:
     - questionId
     - selected
     type: object
+  QuizBatchCopyRequest:
+    properties:
+      requestId:
+        type: string
+      targets:
+        items:
+          $ref: '#/definitions/QuizCopyTargetRequest'
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - requestId
+    - targets
+    type: object
+  QuizBatchCopyResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/QuizCopyResultResponse'
+        type: array
+    required:
+    - items
+    type: object
   QuizChapter:
     properties:
       id:
@@ -8367,12 +8428,64 @@ definitions:
     - retained
     - unresolved
     type: object
+  QuizCopyResultResponse:
+    properties:
+      classroomId:
+        type: string
+      quiz:
+        $ref: '#/definitions/QuizResponse'
+    required:
+    - classroomId
+    - quiz
+    type: object
+  QuizCopyTargetRequest:
+    properties:
+      classroomId:
+        maxLength: 64
+        type: string
+      deadline:
+        type: string
+        x-nullable: true
+      startsAt:
+        type: string
+        x-nullable: true
+      studentIds:
+        items:
+          type: string
+        maxItems: 500
+        type: array
+      title:
+        maxLength: 120
+        type: string
+    required:
+    - classroomId
+    - deadline
+    - startsAt
+    - studentIds
+    - title
+    type: object
   QuizDataResponse:
     properties:
       quiz:
         $ref: '#/definitions/QuizResponse'
     required:
     - quiz
+    type: object
+  QuizDraftRequest:
+    properties:
+      deadline:
+        type: string
+        x-nullable: true
+      startsAt:
+        type: string
+        x-nullable: true
+      title:
+        maxLength: 120
+        type: string
+    required:
+    - deadline
+    - startsAt
+    - title
     type: object
   QuizFieldResponse:
     properties:
@@ -8584,6 +8697,9 @@ definitions:
         type: string
       createdAt:
         type: string
+      deadline:
+        type: string
+        x-nullable: true
       id:
         type: string
       openedAt:
@@ -8598,6 +8714,9 @@ definitions:
         type: array
       sourceQuizId:
         type: string
+      startsAt:
+        type: string
+        x-nullable: true
       status:
         type: string
       submissionCount:
@@ -8609,12 +8728,14 @@ definitions:
     required:
     - closedAt
     - createdAt
+    - deadline
     - id
     - openedAt
     - phase
     - purpose
     - questions
     - sourceQuizId
+    - startsAt
     - status
     - submissionCount
     - targetCount
@@ -9259,9 +9380,12 @@ definitions:
         items:
           $ref: '#/definitions/StudentQuizResponse'
         type: array
+      serverTime:
+        type: string
     required:
     - classroom
     - quizzes
+    - serverTime
     type: object
   StudentQuizQuestionResponse:
     properties:
@@ -9292,6 +9416,9 @@ definitions:
         items:
           type: integer
         type: array
+      deadline:
+        type: string
+        x-nullable: true
       fieldAnswers:
         additionalProperties:
           additionalProperties:
@@ -9314,6 +9441,9 @@ definitions:
         type: integer
       sourceQuizId:
         type: string
+      startsAt:
+        type: string
+        x-nullable: true
       status:
         type: string
       submitted:
@@ -9322,6 +9452,7 @@ definitions:
         type: string
     required:
     - answers
+    - deadline
     - fieldAnswers
     - id
     - openedAt
@@ -9330,6 +9461,7 @@ definitions:
     - questions
     - score
     - sourceQuizId
+    - startsAt
     - status
     - submitted
     - title
@@ -9450,6 +9582,70 @@ definitions:
     required:
     - data
     - errorMsg
+    type: object
+  TeacherHomeworkLibraryResponse:
+    properties:
+      papers:
+        items:
+          $ref: '#/definitions/HomeworkPaperResponse'
+        type: array
+      questions:
+        items:
+          $ref: '#/definitions/HomeworkQuestionResponse'
+        type: array
+    required:
+    - papers
+    - questions
+    type: object
+  TeacherPaperRequest:
+    properties:
+      points:
+        items:
+          type: integer
+        maxItems: 40
+        minItems: 1
+        type: array
+      questionIds:
+        items:
+          type: string
+        maxItems: 40
+        minItems: 1
+        type: array
+      title:
+        maxLength: 120
+        type: string
+    required:
+    - points
+    - questionIds
+    - title
+    type: object
+  TeacherQuestionRequest:
+    properties:
+      answer:
+        maxLength: 200
+        type: string
+      explanation:
+        maxLength: 6000
+        type: string
+      kind:
+        enum:
+        - single
+        - blank
+        type: string
+      options:
+        items:
+          type: string
+        maxItems: 8
+        type: array
+      prompt:
+        maxLength: 6000
+        type: string
+    required:
+    - answer
+    - explanation
+    - kind
+    - options
+    - prompt
     type: object
   TeachingMessageResponse:
     properties:
@@ -16555,6 +16751,18 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: Student name or number
+        in: query
+        name: search
+        type: string
+      - description: L1, L2 or L3
+        in: query
+        name: courseId
+        type: string
+      - description: Only reports without teacher feedback
+        in: query
+        name: unreviewed
+        type: boolean
       produces:
       - application/json
       responses:
@@ -18616,6 +18824,38 @@ paths:
       summary: 延长全班作业期限或允许指定未提交学生补交，记录原因
       tags:
       - classrooms
+  /homeworks/{id}/draft:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Homework ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Draft answers and last read revision (0 for first save)
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/HomeworkDraftRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HomeworkDraftResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Save a personal homework draft with optimistic revision checking
+      tags:
+      - classrooms
   /homeworks/{id}/manage:
     post:
       consumes:
@@ -19512,6 +19752,18 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: Student name or number
+        in: query
+        name: search
+        type: string
+      - description: L1, L2 or L3
+        in: query
+        name: courseId
+        type: string
+      - description: Only reports without teacher feedback
+        in: query
+        name: unreviewed
+        type: boolean
       produces:
       - application/json
       responses:
@@ -21137,6 +21389,35 @@ paths:
       summary: 截止班级小测
       tags:
       - classrooms
+  /quizzes/{id}/copies:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Source activity ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request ID and per-class title, optional answer window and recipients
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/QuizBatchCopyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/QuizBatchCopyResponse'
+      security:
+      - BearerAuth: []
+      summary: Copy an activity into independent drafts in multiple owned classrooms
+        atomically
+      tags:
+      - classrooms
   /quizzes/{id}/copy:
     post:
       consumes:
@@ -21163,6 +21444,34 @@ paths:
       security:
       - BearerAuth: []
       summary: 将题目快照复制到本人其他班级，生成独立草稿
+      tags:
+      - classrooms
+  /quizzes/{id}/draft:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Draft activity ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Title and answer window (both null for manual opening and closing)
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/QuizDraftRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+      security:
+      - BearerAuth: []
+      summary: Adjust a draft activity title and optional answer window before publication
       tags:
       - classrooms
   /quizzes/{id}/followup:
@@ -21569,6 +21878,158 @@ paths:
       security:
       - BearerAuth: []
       summary: 标记自己的教学消息已读
+      tags:
+      - classrooms
+  /teacher/homework-library:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TeacherHomeworkLibraryResponse'
+      security:
+      - BearerAuth: []
+      summary: List the teacher's personal questions and paper snapshots
+      tags:
+      - classrooms
+  /teacher/homework-papers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Ordered question IDs and points
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/TeacherPaperRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HomeworkPaperResponse'
+      security:
+      - BearerAuth: []
+      summary: Assemble an owned paper from personal question snapshots
+      tags:
+      - classrooms
+  /teacher/homework-papers/{id}:
+    delete:
+      parameters:
+      - description: Material ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete an owned question or paper without altering published homework
+      tags:
+      - classrooms
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Paper ID for update
+        in: path
+        name: id
+        type: string
+      - description: Ordered question IDs and points
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/TeacherPaperRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HomeworkPaperResponse'
+      security:
+      - BearerAuth: []
+      summary: Assemble an owned paper from personal question snapshots
+      tags:
+      - classrooms
+  /teacher/homework-questions:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Question and reference answer
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/TeacherQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HomeworkQuestionResponse'
+      security:
+      - BearerAuth: []
+      summary: Create or update an owned question
+      tags:
+      - classrooms
+  /teacher/homework-questions/{id}:
+    delete:
+      parameters:
+      - description: Material ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete an owned question or paper without altering published homework
+      tags:
+      - classrooms
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Question ID for update
+        in: path
+        name: id
+        type: string
+      - description: Question and reference answer
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/TeacherQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HomeworkQuestionResponse'
+      security:
+      - BearerAuth: []
+      summary: Create or update an owned question
       tags:
       - classrooms
   /ui-components:

@@ -2,35 +2,49 @@
 
 import { useEffect, useRef, useState } from "react";
 import { listClassrooms, listClassroomStudents } from "@/shared/api/classrooms";
-import { copyClassroomQuiz } from "@/shared/api/remediation";
+import { copyClassroomQuizzes, type QuizBatchCopyResponse } from "@/shared/api/remediation";
 import type { ClassroomDTO, ClassroomStudentDTO } from "@/shared/api/classroom-types";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
+import { createSecureUUID } from "@/shared/lib/secure-id";
 
-export function useClassroomCopyTask(accessToken: string, id: string) {
+export type CopyTaskTarget = { classroomId: string; title: string; startsAt: string; deadline: string; studentIds: string[] };
+export function useClassroomCopyTask(accessToken: string, id: string, remediation: boolean) {
   const resolveError = useLocalizedErrorMessage();
   const [classes, setClasses] = useState<ClassroomDTO[]>([]);
-  const [target, setTarget] = useState("");
-  const [students, setStudents] = useState<ClassroomStudentDTO[]>([]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-  const busy = useRef(false);
+  const [targets, setTargets] = useState<CopyTaskTarget[]>([]);
+  const [rosters, setRosters] = useState<Record<string, ClassroomStudentDTO[]>>({});
+  const [error, setError] = useState(""), [loading, setLoading] = useState(true), [pending, setPending] = useState(false);
+  const [loadingStudents, setLoadingStudents] = useState(false), [rosterError, setRosterError] = useState("");
+  const [revision, setRevision] = useState(0), [result, setResult] = useState<QuizBatchCopyResponse>();
+  const busy = useRef(false), attempt = useRef({ key: "", id: "" });
+  const selection = targets.map((target) => target.classroomId).sort().join(",");
   useEffect(() => {
-    const controller = new AbortController();
-    void listClassrooms(accessToken, controller.signal).then((data) => { if (!controller.signal.aborted) setClasses(data.classrooms); }).catch((cause) => { if (!controller.signal.aborted) setError(resolveError(cause)); });
+    const controller = new AbortController(); setLoading(true); setError("");
+    void listClassrooms(accessToken, controller.signal).then((data) => { if (!controller.signal.aborted) setClasses(data.classrooms); })
+      .catch((cause) => { if (!controller.signal.aborted) setError(resolveError(cause)); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [accessToken, resolveError]);
+  }, [accessToken, resolveError, revision]);
   useEffect(() => {
-    const controller = new AbortController(); setStudents([]); setSelected([]);
-    if (target) void listClassroomStudents(accessToken, target, controller.signal).then((data) => { if (!controller.signal.aborted) { setStudents(data.students); setSelected(data.students.map((s) => s.id)); } }).catch((cause) => { if (!controller.signal.aborted) setError(resolveError(cause)); });
+    const controller = new AbortController(); setRosterError("");
+    if (!remediation || !selection) { setLoadingStudents(false); return () => controller.abort(); }
+    setLoadingStudents(true);
+    void Promise.all(selection.split(",").map(async (classroomId) => [classroomId, (await listClassroomStudents(accessToken, classroomId, controller.signal)).students] as const))
+      .then((entries) => { if (!controller.signal.aborted) setRosters(Object.fromEntries(entries)); })
+      .catch((cause) => { if (!controller.signal.aborted) setRosterError(resolveError(cause)); })
+      .finally(() => { if (!controller.signal.aborted) setLoadingStudents(false); });
     return () => controller.abort();
-  }, [accessToken, target, resolveError]);
-  async function copy(title: string) {
-    if (busy.current) return false;
+  }, [accessToken, remediation, selection, revision, resolveError]);
+  async function copy() {
+    if (busy.current) return;
     busy.current = true; setPending(true); setError("");
-    try { await copyClassroomQuiz(accessToken, id, { classroomId: target, title, studentIds: selected }); return true; }
-    catch (cause) { setError(resolveError(cause)); return false; }
+    try {
+      const body = targets.map((target) => ({ ...target, startsAt: target.startsAt ? new Date(target.startsAt).toISOString() : null, deadline: target.deadline ? new Date(target.deadline).toISOString() : null }));
+      const key = JSON.stringify(body);
+      if (attempt.current.key !== key) attempt.current = { key, id: createSecureUUID() };
+      setResult(await copyClassroomQuizzes(accessToken, id, { requestId: attempt.current.id, targets: body }));
+    } catch (cause) { setError(resolveError(cause)); }
     finally { busy.current = false; setPending(false); }
   }
-  return { classes, target, setTarget, students, selected, setSelected, pending, error, copy };
+  return { classes, targets, setTargets, rosters, loading, loadingStudents, rosterError, pending, error, result, copy, retry: () => setRevision((v) => v + 1) };
 }

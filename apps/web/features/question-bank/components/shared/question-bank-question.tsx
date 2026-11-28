@@ -14,8 +14,11 @@ function QuestionText({ text }: { text: string }) {
   return <QuestionContent content={text} className="text-inherit leading-[inherit]" />;
 }
 
-export function QuestionBankQuestion({ question, number, initiallyOpen }: { question: QuestionBankItem; number: number; initiallyOpen: boolean }) {
+export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy }: { question: QuestionBankItem; number: number; initiallyOpen: boolean; onCopy?: (item: QuestionBankItem) => void }) {
   const t = useTranslations("learningLabs.questionBank");
+  const a = useTranslations("classrooms.authoring");
+  const part = question.parts[0];
+  const copyable = question.parts.length === 1 && part.answers.length === 1 && (part.options.length >= 2 && part.options.length <= 8 && /^[A-H]$/.test(part.answers[0]) || !part.options.length && /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+|\/\d+)?$/.test(part.answers[0].trim()));
   const [open, setOpen] = useState(initiallyOpen);
   const courseFormula = ["preview", "in_class", "after_class", "preview_retest", "in_class_retest"].includes(question.category);
   const detailID = `bank-answer-${question.id}`;
@@ -29,6 +32,7 @@ export function QuestionBankQuestion({ question, number, initiallyOpen }: { ques
     {question.formula && <div className="min-w-0 overflow-x-auto border-l-2 border-seal pl-4 text-base leading-7"><QuestionText text={courseFormula ? `$$${question.formula}$$` : question.formula} /></div>}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={detailID} onClick={() => setOpen(!open)}>{open ? t("hideAnswer") : t("showAnswer")}<ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden /></Button>
+      {onCopy && copyable && <Button variant="outline" size="sm" onClick={() => onCopy(question)}>{a("copy")}</Button>}
       {question.lessonUrl && <Link href={question.lessonUrl} className="inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BookOpen className="size-4" strokeWidth={1.6} aria-hidden />{t("handout")}</Link>}
     </div>
     {open && <div id={detailID} className="space-y-6 rounded-lg border border-border bg-card p-4 md:p-5">

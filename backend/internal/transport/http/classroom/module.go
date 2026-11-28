@@ -13,6 +13,14 @@ func NewModule(handler *Handler) *Module {
 
 // RegisterRoutes 注册教师班级管理路由。
 func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
+	group.GET("/teacher/homework-library", m.Handler.TeacherHomeworkLibrary)
+	group.POST("/teacher/homework-questions", m.Handler.SaveTeacherQuestion)
+	group.PUT("/teacher/homework-questions/:id", m.Handler.SaveTeacherQuestion)
+	group.DELETE("/teacher/homework-questions/:id", m.Handler.DeleteTeacherMaterial)
+	group.POST("/teacher/homework-papers", m.Handler.SaveTeacherPaper)
+	group.PUT("/teacher/homework-papers/:id", m.Handler.SaveTeacherPaper)
+	group.DELETE("/teacher/homework-papers/:id", m.Handler.DeleteTeacherMaterial)
+	group.PUT("/homeworks/:id/draft", m.Handler.SaveHomeworkDraft)
 	group.GET("/student/teaching-messages", m.Handler.TeachingMessages)
 	group.POST("/student/teaching-messages/:id/read", m.Handler.ReadTeachingMessage)
 	group.GET("/classrooms/:id/ai-activity", m.Handler.AIActivity)
@@ -40,6 +48,8 @@ func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/classrooms/:id/mastery", m.Handler.MasteryReport)
 	group.GET("/classrooms/:id/remediation-bank", m.Handler.RemediationBank)
 	group.POST("/classrooms/:id/remediations", m.Handler.CreateRemediation)
+	group.POST("/quizzes/:id/copies", m.Handler.CopyQuizzes)
+	group.PATCH("/quizzes/:id/draft", m.Handler.UpdateQuizDraft)
 	group.POST("/quizzes/:id/copy", m.Handler.CopyQuiz)
 	group.GET("/classrooms/:id/students/:student_id/mastery", m.Handler.StudentMastery)
 	group.POST("/classrooms", m.Handler.CreateClassroom)

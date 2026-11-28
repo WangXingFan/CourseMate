@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { resolveApiBaseURL } from "@/shared/api/http-client";
 import { isRecord, isStringArray, parseJSON } from "@/shared/lib/type-guards";
 
-type HomeworkDraft = { kind: "homework"; answers: string[][] };
+type HomeworkDraft = { kind: "homework"; answers: string[][]; revision?: number; dirty?: boolean };
 type QuizDraft = { kind: "quiz"; answers: number[]; fields: Record<string, Record<string, string>> };
 type AnswerDraft = HomeworkDraft | QuizDraft;
 

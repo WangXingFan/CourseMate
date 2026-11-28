@@ -17,11 +17,14 @@ func TestNumericSubmissionPersistsInStudentAndTeacherViews(t *testing.T) {
 	}
 	sqlDB, _ := db.DB()
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err = db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
+	if err = db.AutoMigrate(&models.ClassroomStudent{}, &models.User{}, &models.Classroom{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	student := models.User{PublicID: "student", Username: "student", Role: "student", Status: "active"}
 	if err = db.Create(&student).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Create(&models.ClassroomStudent{ClassroomID: 1, StudentID: student.ID}).Error; err != nil {
 		t.Fatal(err)
 	}
 	repo, ctx := NewRepo(db), context.Background()

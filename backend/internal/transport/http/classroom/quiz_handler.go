@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	appclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
 	domainclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
@@ -209,8 +210,9 @@ func (h *Handler) StudentQuizzes(c *gin.Context) {
 		views = append(views, toStudentQuizResponse(item))
 	}
 	response.Success(c, StudentQuizListResponse{
-		Classroom: toClassroomResponse(*classroom),
-		Quizzes:   views,
+		ServerTime: time.Now().UTC(),
+		Classroom:  toClassroomResponse(*classroom),
+		Quizzes:    views,
 	})
 }
 
@@ -274,6 +276,7 @@ func toQuizResponse(item domainclassroom.Quiz) QuizResponse {
 		})
 	}
 	return QuizResponse{
+		StartsAt: item.StartsAt, Deadline: item.Deadline,
 		Purpose: item.Purpose, TargetCount: len(item.TargetStudentIDs),
 		ID:              item.PublicID,
 		SourceQuizID:    item.SourceQuizID,
@@ -303,6 +306,7 @@ func toStudentQuizResponse(item domainclassroom.Quiz) StudentQuizResponse {
 		})
 	}
 	return StudentQuizResponse{
+		StartsAt: item.StartsAt, Deadline: item.Deadline,
 		Purpose:      item.Purpose,
 		SourceQuizID: item.SourceQuizID, FieldAnswers: item.FieldAnswers,
 		ID:        item.PublicID,

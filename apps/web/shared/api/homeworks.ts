@@ -33,3 +33,7 @@ export function manageHomework(accessToken: string, id: string, body: HomeworkMa
 export function correctHomework(accessToken: string, id: string, studentID: string, body: HomeworkCorrectRequest): Promise<unknown> {
   return authedRequest(`/api/v1/homeworks/${pathParam(id)}/students/${pathParam(studentID)}/corrections`, { accessToken, method: "POST", body });
 }
+
+export function saveHomeworkDraft(accessToken: string, id: string, body: import("@deeix/api-contract").HomeworkDraftRequest): Promise<import("@deeix/api-contract").HomeworkDraftResponse> {
+  return authedRequest(`/api/v1/homeworks/${pathParam(id)}/draft`, { accessToken, method: "PUT", body });
+}

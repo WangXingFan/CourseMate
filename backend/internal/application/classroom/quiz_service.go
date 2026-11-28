@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
@@ -218,6 +219,11 @@ func (s *Service) StudentQuizzes(ctx context.Context, actor uint) (*domain.Class
 		return nil, nil, err
 	}
 	for index := range items {
+		items[index].Status = items[index].AnswerStatus(time.Now())
+		if items[index].Status == "scheduled" {
+			items[index].Questions = []domain.QuizQuestion{}
+			continue
+		}
 		for questionIndex := range items[index].Questions {
 			items[index].Questions[questionIndex].Answer = -1
 			items[index].Questions[questionIndex].Explanation = ""
@@ -264,7 +270,7 @@ func (s *Service) SubmitQuiz(
 	if quiz.ClassroomID != classroom.ID || !quiz.AssignedTo(actor) {
 		return nil, ErrQuizNotFound
 	}
-	if quiz.Status != domain.QuizStatusOpen {
+	if quiz.AnswerStatus(time.Now()) != domain.QuizStatusOpen {
 		return nil, ErrQuizClosed
 	}
 	if len(answers) != len(quiz.Questions) {
@@ -286,6 +292,12 @@ func (s *Service) SubmitQuiz(
 		FieldAnswers: fieldAnswers,
 		Score:        score,
 	})
+	if errors.Is(err, repository.ErrInvalidInput) {
+		return nil, ErrQuizClosed
+	}
+	if errors.Is(err, repository.ErrNotFound) {
+		return nil, ErrQuizNotFound
+	}
 	if errors.Is(err, repository.ErrConflict) || errors.Is(err, repository.ErrDuplicate) {
 		return nil, ErrQuizSubmitted
 	}

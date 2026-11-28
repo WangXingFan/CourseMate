@@ -150,6 +150,9 @@ func (m *Module) Create(c *gin.Context) {
 // @Security BearerAuth
 // @Param id path string false "Owned classroom ID (teacher route)"
 // @Param offset query int false "Pagination offset, page size 30"
+// @Param search query string false "Student name or number"
+// @Param courseId query string false "L1, L2 or L3"
+// @Param unreviewed query bool false "Only reports without teacher feedback"
 // @Success 200 {object} LabReportReviewsResponse
 // @Failure 403 {object} response.Envelope
 // @Router /learning/lab-reports [get]
@@ -159,7 +162,7 @@ func (m *Module) List(c *gin.Context) {
 	if offset < 0 {
 		offset = 0
 	}
-	rows, err := m.service.List(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), offset)
+	rows, err := m.service.List(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), offset, domain.ListFilter{Search: c.Query("search"), CourseID: c.Query("courseId"), Unreviewed: c.Query("unreviewed") == "true"})
 	if err != nil {
 		fail(c, err)
 		return

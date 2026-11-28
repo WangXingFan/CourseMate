@@ -3,6 +3,7 @@ package classroom
 import "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 
 var (
+	ErrDraftConflict     = apperr.New("classroom.draft_conflict", "homework draft changed on another device")
 	ErrPracticeInvalid   = apperr.New("classroom.practice_invalid", "select 3 to 5 questions, current students and a future deadline")
 	ErrPracticeNotFound  = apperr.New("classroom.practice_not_found", "practice assignment not found")
 	ErrPracticeClosed    = apperr.New("classroom.practice_closed", "practice assignment has closed")

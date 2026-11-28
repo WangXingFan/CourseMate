@@ -7,8 +7,10 @@ const root = (classroomID?: string) => classroomID ? `/api/v1/classrooms/${pathP
 export function createLabReport(accessToken: string, body: LabReportSnapshot, signal?: AbortSignal): Promise<LabReportReviewResponse> {
   return authedRequest(root(), { accessToken, method: "POST", body, signal });
 }
-export function listLabReports(accessToken: string, classroomID?: string, offset = 0, signal?: AbortSignal): Promise<LabReportReviewsResponse> {
-  return authedRequest(`${root(classroomID)}?offset=${offset}`, { accessToken, signal });
+export type LabReportFilters = { search: string; courseId: string; unreviewed: boolean };
+export function listLabReports(accessToken: string, classroomID?: string, offset = 0, signal?: AbortSignal, filters?: LabReportFilters): Promise<LabReportReviewsResponse> {
+  const query = new URLSearchParams({ offset: String(offset), search: filters?.search ?? "", courseId: filters?.courseId ?? "", unreviewed: String(filters?.unreviewed ?? false) });
+  return authedRequest(`${root(classroomID)}?${query}`, { accessToken, signal });
 }
 export function readLabReport(accessToken: string, id: string, classroomID?: string, signal?: AbortSignal): Promise<LabReportReviewResponse> {
   return authedRequest(`${root(classroomID)}/${pathParam(id)}`, { accessToken, signal });

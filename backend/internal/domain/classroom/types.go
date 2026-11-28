@@ -75,6 +75,8 @@ type QuizLesson struct {
 }
 
 type Quiz struct {
+	StartsAt         *time.Time
+	Deadline         *time.Time
 	Purpose          string
 	TargetStudentIDs []uint
 	ID               uint
@@ -94,6 +96,20 @@ type Quiz struct {
 	Score            int
 	FieldAnswers     map[string]map[string]string
 	Answers          []int
+}
+
+// AnswerStatus keeps the teacher's publication state separate from the answer window.
+func (q Quiz) AnswerStatus(now time.Time) string {
+	if q.Status != QuizStatusOpen {
+		return q.Status
+	}
+	if q.StartsAt != nil && now.Before(*q.StartsAt) {
+		return "scheduled"
+	}
+	if q.Deadline != nil && !now.Before(*q.Deadline) {
+		return QuizStatusClosed
+	}
+	return QuizStatusOpen
 }
 
 func (q Quiz) AssignedTo(studentID uint) bool {

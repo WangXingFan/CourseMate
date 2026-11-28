@@ -8,6 +8,13 @@ import (
 )
 
 type ClassroomRepository interface {
+	TeacherQuestions(context.Context, uint) ([]domain.HomeworkQuestion, error)
+	SaveTeacherQuestion(context.Context, uint, domain.HomeworkQuestion, bool) error
+	TeacherPapers(context.Context, uint) ([]domain.HomeworkPaper, error)
+	SaveTeacherPaper(context.Context, uint, domain.HomeworkPaper, bool) error
+	DeleteTeacherMaterial(context.Context, uint, string, bool) error
+	HomeworkDraft(context.Context, uint, uint) (*domain.HomeworkDraft, error)
+	SaveHomeworkDraft(context.Context, uint, uint, domain.HomeworkDraft) (*domain.HomeworkDraft, error)
 	ListTeachingMessages(context.Context, uint, bool, int) ([]domain.TeachingMessage, int64, error)
 	ReadTeachingMessage(context.Context, uint, string) error
 	CreatePracticeAssignment(context.Context, domain.PracticeAssignment) (*domain.PracticeAssignment, error)
@@ -37,6 +44,8 @@ type ClassroomRepository interface {
 	RemoveClassroomStudent(context.Context, uint, uint, string) error
 	GetStudentClassroom(context.Context, uint) (*domain.Classroom, error)
 	CreateQuiz(context.Context, domain.Quiz) (*domain.Quiz, error)
+	CopyQuizzes(context.Context, string, uint, []domain.Quiz) ([]domain.Quiz, error)
+	UpdateQuizDraft(context.Context, string, uint, string, *time.Time, *time.Time) error
 	ListQuizzes(context.Context, uint) ([]domain.Quiz, error)
 	GetQuiz(context.Context, string) (*domain.Quiz, error)
 	GetOwnedQuiz(context.Context, string, uint) (*domain.Quiz, error)

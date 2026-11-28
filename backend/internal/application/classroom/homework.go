@@ -16,7 +16,8 @@ func (s *Service) HomeworkBank(ctx context.Context, actor uint, classroomID stri
 	if _, err := s.owned(ctx, actor, classroomID); err != nil {
 		return nil, err
 	}
-	return domain.HomeworkBank(), nil
+	papers, err := s.repo.TeacherPapers(ctx, actor)
+	return append(domain.HomeworkBank(), papers...), err
 }
 
 func (s *Service) PublishHomework(ctx context.Context, actor uint, classroomID, bankID string, startsAt, deadline time.Time) (*domain.Homework, error) {
@@ -27,7 +28,11 @@ func (s *Service) PublishHomework(ctx context.Context, actor uint, classroomID, 
 	if startsAt.IsZero() || !deadline.After(startsAt) || !deadline.After(time.Now()) {
 		return nil, ErrHomeworkInvalid
 	}
-	for _, paper := range domain.HomeworkBank() {
+	papers, err := s.repo.TeacherPapers(ctx, actor)
+	if err != nil {
+		return nil, err
+	}
+	for _, paper := range append(domain.HomeworkBank(), papers...) {
 		if paper.ID == bankID {
 			return s.repo.CreateHomework(ctx, domain.Homework{PublicID: strings.ReplaceAll(uuid.NewString(), "-", ""), ClassroomID: classroom.ID, TeacherID: actor, BankID: paper.ID, Title: paper.Title, Questions: paper.Questions, StartsAt: startsAt.UTC(), Deadline: deadline.UTC()})
 		}
@@ -59,6 +64,7 @@ func (s *Service) homeworkStudent(ctx context.Context, actor uint) (*domain.Clas
 }
 
 type StudentHomework struct {
+	Draft      *domain.HomeworkDraft
 	Homework   domain.Homework
 	Submission *domain.HomeworkSubmission
 	Makeup     bool
@@ -104,6 +110,11 @@ func (s *Service) StudentHomeworks(ctx context.Context, actor uint) (*domain.Cla
 		view.Makeup = view.Homework.Deadline.After(item.Deadline)
 		if len(subs) > 0 {
 			view.Submission = &subs[0]
+		} else if !time.Now().Before(item.StartsAt) {
+			view.Draft, err = s.repo.HomeworkDraft(ctx, item.ID, actor)
+			if err != nil {
+				return nil, nil, err
+			}
 		}
 		views = append(views, view)
 	}

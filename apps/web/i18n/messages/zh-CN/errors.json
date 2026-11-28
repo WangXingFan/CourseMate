@@ -51,7 +51,8 @@
     "practiceInvalid": "请填写名称、未来的截止时间，并选择 3–5 道题及至少一名学生。",
     "practiceNotFound": "找不到该巩固练习，或你不在指定学生名单中。",
     "practiceClosed": "该练习已截止。",
-    "practiceSubmitted": "已经提交，不能更改答案。"
+    "practiceSubmitted": "已经提交，不能更改答案。",
+    "draftConflict": "其他设备已更新这份草稿，请选择要保留的答案。"
   },
   "auth": {
     "accountLocked": "登录失败次数过多，该账号已被临时锁定，请稍后再试。",

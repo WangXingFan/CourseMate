@@ -32,7 +32,7 @@ func homeworkHTTPFixture(t *testing.T) (*gorm.DB, homeworkRequest) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.TeachingMessage{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil {
+	if err := db.AutoMigrate(&models.HomeworkDraft{}, &models.TeacherHomeworkQuestion{}, &models.TeacherHomeworkPaper{}, &models.TeachingMessage{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	users := []models.User{{PublicID: "teacher", Username: "teacher", Role: "teacher"}, {PublicID: "outsider", Username: "outsider", Role: "teacher"}, {PublicID: "otherstudent", Username: "otherstudent", Role: "student"}, {PublicID: "student", Username: "student", Role: "student"}}

@@ -53,7 +53,7 @@ func must(err error){if err!=nil {panic(err)}}
 func main(){
  gin.SetMode(gin.TestMode)
  db,err:=gorm.Open(sqlite.Open(os.Args[1]),&gorm.Config{Logger:logger.Default.LogMode(logger.Silent)}); must(err)
- must(db.AutoMigrate(&models.TeachingMessage{},&models.LabReport{},&models.User{},&models.Classroom{},&models.ClassroomStudent{},&models.ClassroomHomework{},&models.ClassroomHomeworkSubmission{},&models.ClassroomPracticeAssignment{},&models.ClassroomPracticeSubmission{},&models.LearningAttempt{},&models.LearningLessonAttempt{},&models.ClassroomQuiz{},&models.ClassroomQuizSubmission{}))
+ must(db.AutoMigrate(&models.HomeworkDraft{},&models.TeacherHomeworkQuestion{},&models.TeacherHomeworkPaper{},&models.TeachingMessage{},&models.LabReport{},&models.User{},&models.Classroom{},&models.ClassroomStudent{},&models.ClassroomHomework{},&models.ClassroomHomeworkSubmission{},&models.ClassroomPracticeAssignment{},&models.ClassroomPracticeSubmission{},&models.LearningAttempt{},&models.LearningLessonAttempt{},&models.ClassroomQuiz{},&models.ClassroomQuizSubmission{}))
  must(db.Create(&[]models.User{{PublicID:"teacher",Username:"teacher",DisplayName:"任课老师",Role:"teacher"},{PublicID:"student",Username:"001",DisplayName:"李明",Role:"student"},{PublicID:"other",Username:"002",DisplayName:"王悦",Role:"student"}}).Error)
  must(db.Create(&[]models.Classroom{{PublicID:"class",Name:"信号与系统 · 一班",TeacherID:1},{PublicID:"second",Name:"信号与系统 · 二班",TeacherID:1}}).Error)
  now:=time.Now().UTC()
@@ -68,11 +68,15 @@ func main(){
  for _,id:=range []uint{2,3}{_,err=learn.SubmitPractice(context.Background(),id,uuid.NewString(),"topic:time-constant",q.ID,"zh-CN",map[string]string{"choice":strconv.Itoa((q.Answer+1)%4)});must(err)}
  service:=app.NewService(repository,readers{db});service.SetMasteryReader(learn)
  router:=gin.New()
- group:=router.Group("/api/v1",func(c *gin.Context){id,err:=strconv.Atoi(c.GetHeader("X-Test-User-ID"));must(err);c.Set(middleware.ContextKeyUserID,uint(id));c.Next()})
+ group:=router.Group("/api/v1",func(c *gin.Context){id,err:=strconv.Atoi(c.GetHeader("X-Test-User-ID"));must(err);c.Set(middleware.ContextKeyUserID,uint(id));role:="student";if id==1{role="teacher"};c.Set(middleware.ContextKeyUserRole,role);c.Next()})
  transport.NewModule(transport.NewHandler(service)).RegisterRoutes(group)
  learninghttp.NewModule(learn).RegisterRoutes(group)
  reporthttp.NewModule(reportapp.NewService(reportrepo.NewRepo(db),repository,readers{db},nil,nil,func()string{return ""})).RegisterRoutes(group)
  must(db.Create(&models.LabReport{ID:"feedback-report",UserID:2,ClassroomID:"class",CourseID:"L1",Project:"实验反馈验证",Snapshot:"{}",Revision:1,Status:"ready",CreatedAt:now,UpdatedAt:now}).Error)
+ if os.Getenv("WORKFLOW_ROUND")=="2" {
+ for i:=0;i<33;i++{must(db.Create(&models.LabReport{ID:fmt.Sprintf("review-%02d",i),Fingerprint:fmt.Sprintf("review-%02d",i),UserID:2,ClassroomID:"class",CourseID:"L2",StudentName:fmt.Sprintf("批阅学生 %02d",i),StudentNumber:fmt.Sprintf("R%02d",i),Project:"连续批阅实验",Snapshot:"{\\"source\\":\\"export\\",\\"content\\":\\"实验记录与分析\\",\\"options\\":{}}",Revision:1,Status:"ready",CreatedAt:now.Add(time.Duration(i)*time.Second),UpdatedAt:now}).Error)}
+ }
+ router.POST("/test/start-quiz/:id",func(c *gin.Context){must(db.Model(&models.ClassroomQuiz{}).Where("public_id = ?",c.Param("id")).Update("starts_at",time.Now().Add(-time.Minute)).Error);c.Status(200)})
  router.POST("/test/end-homework/:id",func(c *gin.Context){must(db.Model(&models.ClassroomHomework{}).Where("public_id = ?",c.Param("id")).Update("deadline",time.Now().Add(-time.Minute)).Error);c.Status(200)})
  listener,err:=net.Listen("tcp","127.0.0.1:0");must(err)
  fmt.Println("http://"+listener.Addr().String())
@@ -120,7 +124,7 @@ async function session(id, locale = "zh-CN") {
     else if (path.endsWith("/student/ai-activity")) data = { report: null };
     else if (path.endsWith("/learning/progress")) data = { questions: [] };
     else if (path.endsWith("/learning/mastery")) data = { concepts: [], counts: {}, weeks: [] };
-    else if (/\/classrooms(?:\/|$)|\/homeworks\/|\/student\/(homeworks|practice-assignments|quizzes|teaching-messages)|\/practice-assignments\/|\/learning\/(corrections|correction-attempts|lab-reports)/.test(path)) {
+    else if (/\/quizzes\/|\/teacher\/homework-|\/learning\/question-bank|\/classrooms(?:\/|$)|\/homeworks\/|\/student\/(homeworks|practice-assignments|quizzes|teaching-messages)|\/practice-assignments\/|\/learning\/(corrections|correction-attempts|lab-reports)/.test(path)) {
       const body = request.postData();
       const response = await fetch(apiBase + path + url.search, { method: request.method(), headers: { "X-Test-User-ID": String(id), "Content-Type": "application/json" }, ...(body ? { body } : {}) });
       const result = await response.text();
@@ -158,6 +162,13 @@ async function screenshots(page, stage) {
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
   const teacher = await session(1), student = await session(2), other = await session(3);
+  if (process.env.WORKFLOW_ROUND === "2") {
+    const { runAuthoringWorkflow } = await import("./learning-authoring-workflow.mjs");
+    await runAuthoringWorkflow({ teacher, student, other, session, base, apiBase, screenshots });
+  } else if (process.env.WORKFLOW_ROUND === "batch") {
+    const { runBatchCopyWorkflow } = await import("./learning-batch-copy-workflow.mjs");
+    await runBatchCopyWorkflow({ teacher, student, session, base, apiBase, screenshots });
+  } else {
   await teacher.goto(`${base}/classrooms`);
   await teacher.getByRole("button", { name: /信号与系统 · 一班/ }).click();
   await teacher.locator("[data-classroom-overview]").getByText("时域分析作业", { exact: true }).waitFor();
@@ -313,8 +324,15 @@ try {
   const english = await session(1, "en-US");
   await english.goto(`${base}/classrooms`);
   await english.getByRole("heading", { name: "Today's classroom", exact: true }).waitFor();
+  }
   assert.deepEqual(errors, []);
-  console.log("PASS: real API extensions, personal makeup isolation, remembered class, weak-concept assignment, selected recipients, numeric and choice drafts, idempotent retry, teacher results, direct answer-sheet navigation, missing-student filter, retained scroll, feedback inbox, cross-device read state, correction submission, report comments, bilingual UI, desktop/mobile light/dark");
+  console.log(process.env.WORKFLOW_ROUND === "batch" ? "PASS: multi-class drafts, retry, per-class edits, scheduled publication and student window" : process.env.WORKFLOW_ROUND === "2" ? "PASS: personal authoring, immutable publication, synchronized drafts and conflicts, continuous report review" : "PASS: real API extensions, personal makeup isolation, remembered class, weak-concept assignment, selected recipients, numeric and choice drafts, idempotent retry, teacher results, direct answer-sheet navigation, missing-student filter, retained scroll, feedback inbox, cross-device read state, correction submission, report comments, bilingual UI, desktop/mobile light/dark");
+} catch (error) {
+  for (const [index, context] of (browser?.contexts() ?? []).entries()) {
+    const page = context.pages()[0];
+    if (page) { await writeFile(join(artifacts, `failure-${index}.txt`), await page.locator("body").innerText()); await page.screenshot({ path: join(artifacts, `failure-${index}.png`) }); }
+  }
+  throw error;
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));

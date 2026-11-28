@@ -1649,6 +1649,21 @@ export interface HomeworkDeadlineRequest {
   studentId: string;
 }
 
+export interface HomeworkDraftRequest {
+  /**
+   * @maxItems 40
+   * @minItems 1
+   */
+  answers: string[][];
+  revision: number;
+}
+
+export interface HomeworkDraftResponse {
+  answers: string[][];
+  revision: number;
+  updatedAt: string;
+}
+
 export interface HomeworkListResponse {
   items: HomeworkResponse[];
   serverTime: string;
@@ -1697,6 +1712,7 @@ export interface HomeworkResponse {
   bankId: string;
   changes: HomeworkChangeResponse[];
   deadline: string;
+  draft?: HomeworkDraftResponse | null;
   endsAt: string;
   expectedCount: number;
   feedbackReleased: boolean;
@@ -3597,6 +3613,19 @@ export interface QuizAnswer {
   selected: number;
 }
 
+export interface QuizBatchCopyRequest {
+  requestId: string;
+  /**
+   * @maxItems 20
+   * @minItems 1
+   */
+  targets: QuizCopyTargetRequest[];
+}
+
+export interface QuizBatchCopyResponse {
+  items: QuizCopyResultResponse[];
+}
+
 export interface QuizChapter {
   id: string;
   questionIds: string[];
@@ -3634,8 +3663,31 @@ export interface QuizConceptComparisonResponse {
   unresolved: number;
 }
 
+export interface QuizCopyResultResponse {
+  classroomId: string;
+  quiz: QuizResponse;
+}
+
+export interface QuizCopyTargetRequest {
+  /** @maxLength 64 */
+  classroomId: string;
+  deadline?: string | null;
+  startsAt?: string | null;
+  /** @maxItems 500 */
+  studentIds: string[];
+  /** @maxLength 120 */
+  title: string;
+}
+
 export interface QuizDataResponse {
   quiz: QuizResponse;
+}
+
+export interface QuizDraftRequest {
+  deadline?: string | null;
+  startsAt?: string | null;
+  /** @maxLength 120 */
+  title: string;
 }
 
 export interface QuizFieldResponse {
@@ -3713,12 +3765,14 @@ export interface QuizReportResponse {
 export interface QuizResponse {
   closedAt: string;
   createdAt: string;
+  deadline?: string | null;
   id: string;
   openedAt: string;
   phase: string;
   purpose: string;
   questions: QuizQuestionResponse[];
   sourceQuizId: string;
+  startsAt?: string | null;
   status: string;
   submissionCount: number;
   targetCount: number;
@@ -4016,6 +4070,7 @@ export interface StudentQuizFieldResponse {
 export interface StudentQuizListResponse {
   classroom: ClassroomResponse;
   quizzes: StudentQuizResponse[];
+  serverTime: string;
 }
 
 export interface StudentQuizQuestionResponse {
@@ -4028,6 +4083,7 @@ export interface StudentQuizQuestionResponse {
 
 export interface StudentQuizResponse {
   answers: number[];
+  deadline?: string | null;
   fieldAnswers: Record<string, Record<string, string>>;
   id: string;
   openedAt: string;
@@ -4036,6 +4092,7 @@ export interface StudentQuizResponse {
   questions: StudentQuizQuestionResponse[];
   score: number;
   sourceQuizId: string;
+  startsAt?: string | null;
   status: string;
   submitted: boolean;
   title: string;
@@ -4096,6 +4153,38 @@ export interface SyncUpstreamModelsResponse {
 export interface SyncUpstreamModelsResponseDoc {
   data: SyncUpstreamModelsResponse;
   errorMsg: string;
+}
+
+export interface TeacherHomeworkLibraryResponse {
+  papers: HomeworkPaperResponse[];
+  questions: HomeworkQuestionResponse[];
+}
+
+export interface TeacherPaperRequest {
+  /**
+   * @maxItems 40
+   * @minItems 1
+   */
+  points: number[];
+  /**
+   * @maxItems 40
+   * @minItems 1
+   */
+  questionIds: string[];
+  /** @maxLength 120 */
+  title: string;
+}
+
+export interface TeacherQuestionRequest {
+  /** @maxLength 200 */
+  answer: string;
+  /** @maxLength 6000 */
+  explanation: string;
+  kind: "single" | "blank";
+  /** @maxItems 8 */
+  options: string[];
+  /** @maxLength 6000 */
+  prompt: string;
 }
 
 export interface TeachingMessageResponse {
@@ -8099,8 +8188,14 @@ export namespace Classrooms {
       id?: string;
     };
     export type RequestQuery = {
+      /** L1, L2 or L3 */
+      courseId?: string;
       /** Pagination offset, page size 30 */
       offset?: number;
+      /** Student name or number */
+      search?: string;
+      /** Only reports without teacher feedback */
+      unreviewed?: boolean;
     };
     export type RequestBody = never;
     export type RequestHeaders = {};
@@ -9230,6 +9325,25 @@ export namespace Homeworks {
   /**
    * No description
    * @tags classrooms
+   * @name DraftUpdate
+   * @summary Save a personal homework draft with optimistic revision checking
+   * @request PUT:/homeworks/{id}/draft
+   * @secure
+   */
+  export namespace DraftUpdate {
+    export type RequestParams = {
+      /** Homework ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = HomeworkDraftRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = HomeworkDraftResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
    * @name ManageCreate
    * @summary 延期、撤回无提交的作业，或截止后发布解析
    * @request POST:/homeworks/{id}/manage
@@ -9892,8 +10006,14 @@ export namespace Learning {
   export namespace LabReportsList {
     export type RequestParams = {};
     export type RequestQuery = {
+      /** L1, L2 or L3 */
+      courseId?: string;
       /** Pagination offset, page size 30 */
       offset?: number;
+      /** Student name or number */
+      search?: string;
+      /** Only reports without teacher feedback */
+      unreviewed?: boolean;
     };
     export type RequestBody = never;
     export type RequestHeaders = {};
@@ -10782,6 +10902,25 @@ export namespace Quizzes {
   /**
    * No description
    * @tags classrooms
+   * @name CopiesCreate
+   * @summary Copy an activity into independent drafts in multiple owned classrooms atomically
+   * @request POST:/quizzes/{id}/copies
+   * @secure
+   */
+  export namespace CopiesCreate {
+    export type RequestParams = {
+      /** Source activity ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = QuizBatchCopyRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = QuizBatchCopyResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
    * @name CopyCreate
    * @summary 将题目快照复制到本人其他班级，生成独立草稿
    * @request POST:/quizzes/{id}/copy
@@ -10796,6 +10935,25 @@ export namespace Quizzes {
     export type RequestBody = CopyQuizRequest;
     export type RequestHeaders = {};
     export type ResponseBody = QuizDataResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name DraftPartialUpdate
+   * @summary Adjust a draft activity title and optional answer window before publication
+   * @request PATCH:/quizzes/{id}/draft
+   * @secure
+   */
+  export namespace DraftPartialUpdate {
+    export type RequestParams = {
+      /** Draft activity ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = QuizDraftRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
   }
 
   /**
@@ -11109,6 +11267,132 @@ export namespace Student {
   export namespace TeachingMessagesReadCreate {
     export type RequestParams = {
       /** Message ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Envelope;
+  }
+}
+
+export namespace Teacher {
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkLibraryList
+   * @summary List the teacher's personal questions and paper snapshots
+   * @request GET:/teacher/homework-library
+   * @secure
+   */
+  export namespace HomeworkLibraryList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = TeacherHomeworkLibraryResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkPapersCreate
+   * @summary Assemble an owned paper from personal question snapshots
+   * @request POST:/teacher/homework-papers
+   * @secure
+   */
+  export namespace HomeworkPapersCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = TeacherPaperRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = HomeworkPaperResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkPapersUpdate
+   * @summary Assemble an owned paper from personal question snapshots
+   * @request PUT:/teacher/homework-papers/{id}
+   * @secure
+   */
+  export namespace HomeworkPapersUpdate {
+    export type RequestParams = {
+      /** Paper ID for update */
+      id?: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = TeacherPaperRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = HomeworkPaperResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkPapersDelete
+   * @summary Delete an owned question or paper without altering published homework
+   * @request DELETE:/teacher/homework-papers/{id}
+   * @secure
+   */
+  export namespace HomeworkPapersDelete {
+    export type RequestParams = {
+      /** Material ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Envelope;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkQuestionsCreate
+   * @summary Create or update an owned question
+   * @request POST:/teacher/homework-questions
+   * @secure
+   */
+  export namespace HomeworkQuestionsCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = TeacherQuestionRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = HomeworkQuestionResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkQuestionsUpdate
+   * @summary Create or update an owned question
+   * @request PUT:/teacher/homework-questions/{id}
+   * @secure
+   */
+  export namespace HomeworkQuestionsUpdate {
+    export type RequestParams = {
+      /** Question ID for update */
+      id?: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = TeacherQuestionRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = HomeworkQuestionResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name HomeworkQuestionsDelete
+   * @summary Delete an owned question or paper without altering published homework
+   * @request DELETE:/teacher/homework-questions/{id}
+   * @secure
+   */
+  export namespace HomeworkQuestionsDelete {
+    export type RequestParams = {
+      /** Material ID */
       id: string;
     };
     export type RequestQuery = {};

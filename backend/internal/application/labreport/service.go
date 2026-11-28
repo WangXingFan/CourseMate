@@ -189,13 +189,17 @@ func (s *Service) Read(ctx context.Context, actor uint, classroom, id string) (d
 	}
 	return r, nil
 }
-func (s *Service) List(ctx context.Context, actor uint, classroom string, offset int) ([]domain.Report, error) {
+func (s *Service) List(ctx context.Context, actor uint, classroom string, offset int, filter domain.ListFilter) ([]domain.Report, error) {
 	if classroom != "" {
 		if err := s.owned(ctx, actor, classroom); err != nil {
 			return nil, err
 		}
 	}
-	return s.repo.List(ctx, classroom, actor, 30, offset)
+	filter.Search = strings.TrimSpace(filter.Search)
+	if len([]rune(filter.Search)) > 100 || filter.CourseID != "" && filter.CourseID != "L1" && filter.CourseID != "L2" && filter.CourseID != "L3" {
+		return nil, domain.ErrInvalid
+	}
+	return s.repo.List(ctx, classroom, actor, 30, offset, filter)
 }
 func (s *Service) owned(ctx context.Context, actor uint, classroom string) error {
 	u, err := s.users.GetByID(ctx, actor)

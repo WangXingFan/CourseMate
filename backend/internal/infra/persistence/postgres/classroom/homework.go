@@ -137,7 +137,13 @@ func (r *Repo) CreateHomeworkSubmission(ctx context.Context, input domain.Homewo
 		if err := tx.Where("classroom_id = ? AND student_id = ?", homework.ClassroomID, input.StudentID).First(&membership).Error; err != nil {
 			return err
 		}
-		return tx.Create(&models.ClassroomHomeworkSubmission{HomeworkID: input.HomeworkID, StudentID: input.StudentID, Answers: string(answers), Results: string(results), Score: input.Score, CreatedAt: now, Makeup: !now.Before(homework.Deadline)}).Error
+		if !item.AppliesTo(membership.CreatedAt) {
+			return repository.ErrNotFound
+		}
+		if err := tx.Create(&models.ClassroomHomeworkSubmission{HomeworkID: input.HomeworkID, StudentID: input.StudentID, Answers: string(answers), Results: string(results), Score: input.Score, CreatedAt: now, Makeup: !now.Before(homework.Deadline)}).Error; err != nil {
+			return err
+		}
+		return tx.Where("homework_id = ? AND student_id = ?", input.HomeworkID, input.StudentID).Delete(&models.HomeworkDraft{}).Error
 	})
 	if dberror.IsUniqueConstraint(err) {
 		return repository.ErrConflict

@@ -55,6 +55,8 @@ export type ClassroomQuizQuestionDTO = {
 };
 
 export type ClassroomQuizDTO = {
+ startsAt: string | null;
+ deadline: string | null;
   purpose: string;
   targetCount: number;
   id: string;
@@ -125,13 +127,15 @@ export type StudentClassroomQuizQuestionDTO = {
 };
 
 export type StudentClassroomQuizDTO = {
+ startsAt: string | null;
+ deadline: string | null;
   purpose: string;
   sourceQuizId: string;
   fieldAnswers: Record<string, Record<string, string>> | null;
   id: string;
   title: string;
   phase: ClassroomQuizPhase;
-  status: ClassroomQuizStatus;
+  status: ClassroomQuizStatus | "scheduled";
   questions: StudentClassroomQuizQuestionDTO[];
   openedAt: string | null;
   submitted: boolean;
@@ -140,6 +144,7 @@ export type StudentClassroomQuizDTO = {
 };
 
 export type StudentClassroomQuizListData = {
+ serverTime: string;
   classroom: ClassroomDTO;
   quizzes: StudentClassroomQuizDTO[];
 };

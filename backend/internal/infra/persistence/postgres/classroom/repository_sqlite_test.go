@@ -24,7 +24,7 @@ func TestClassroomRepositoryLifecycleAndGlobalStudentMembership(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open sqlite: %v", err)
 	}
-	if err = db.AutoMigrate(
+	if err = db.AutoMigrate(&models.HomeworkDraft{},
 		&models.User{},
 		&models.Classroom{},
 		&models.ClassroomStudent{},

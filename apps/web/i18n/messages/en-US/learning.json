@@ -1350,7 +1350,31 @@
         "modelSaved": "Review model saved",
         "modelLabel": "Site-wide review model",
         "modelSearch": "Search platform models",
-        "modelImageNote": "Reports with historical images require a model that accepts image input."
+        "modelImageNote": "Reports with historical images require a model that accepts image input.",
+        "search": "Student name or number",
+        "course": "Experiment",
+        "allCourses": "All experiments",
+        "courseNumber": "Experiment {number}",
+        "unreviewed": "No teacher feedback yet",
+        "filter": "Filter",
+        "previousReport": "Previous report",
+        "nextReport": "Next report",
+        "snippets": "Common comments",
+        "snippetsLabel": {
+          "strength": "Recognize completion",
+          "evidence": "Request evidence",
+          "analysis": "Improve analysis"
+        },
+        "snippetsText": {
+          "strength": "The procedure is complete, results are clearly recorded, and the main observations are explained using theory.",
+          "evidence": "Please add key parameters, raw data, and chart labels so the conclusions can be verified against experimental evidence.",
+          "analysis": "Please compare theoretical and experimental results, explain sources of deviation, and discuss the effect of parameter changes."
+        },
+        "reload": "Reload feedback",
+        "unsavedTitle": "Unsaved feedback",
+        "unsavedHint": "Switching or closing will discard your changes. Return to save your feedback before continuing.",
+        "keepEditing": "Keep editing",
+        "discard": "Discard and continue"
       }
     }
   },

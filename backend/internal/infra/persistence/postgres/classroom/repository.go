@@ -212,6 +212,9 @@ func (r *Repo) DeleteClassroom(ctx context.Context, publicID string, teacherID u
 		if err := tx.Where("classroom_id = ?", item.ID).Delete(&models.ClassroomQuiz{}).Error; err != nil {
 			return err
 		}
+		if err := tx.Where("homework_id IN (?)", tx.Model(&models.ClassroomHomework{}).Select("id").Where("classroom_id = ?", item.ID)).Delete(&models.HomeworkDraft{}).Error; err != nil {
+			return err
+		}
 		if err := tx.Where("homework_id IN (?)", tx.Model(&models.ClassroomHomework{}).Select("id").Where("classroom_id = ?", item.ID)).Delete(&models.ClassroomHomeworkSubmission{}).Error; err != nil {
 			return err
 		}
@@ -270,6 +273,7 @@ func (r *Repo) CreateQuiz(ctx context.Context, input domain.Quiz) (*domain.Quiz,
 		sourceID = &input.SourceQuizID
 	}
 	record := models.ClassroomQuiz{
+		StartsAt: input.StartsAt, Deadline: input.Deadline,
 		Purpose:      input.Purpose,
 		SourceQuizID: sourceID,
 		PublicID:     input.PublicID,
@@ -410,6 +414,9 @@ func (r *Repo) UpdateQuizStatus(ctx context.Context, publicID string, teacherID 
 			return err
 		}
 		if status == domain.QuizStatusOpen {
+			if quiz.Deadline != nil && !now.Before(*quiz.Deadline) {
+				return repository.ErrInvalidInput
+			}
 			if quiz.SourceQuizID == nil {
 				var count int64
 				if err := tx.Model(&models.ClassroomQuiz{}).Where("source_quiz_id = ?", publicID).Count(&count).Error; err != nil {
@@ -504,7 +511,27 @@ func (r *Repo) CreateQuizSubmission(ctx context.Context, input domain.QuizSubmis
 		Answers:      string(encoded),
 		Score:        input.Score,
 	}
-	if err := r.db.WithContext(ctx).Create(&record).Error; err != nil {
+	if err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var quiz models.ClassroomQuiz
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&quiz, input.QuizID).Error; err != nil {
+			return err
+		}
+		item, err := toDomainQuiz(quiz, 0)
+		if err != nil {
+			return err
+		}
+		if item.AnswerStatus(time.Now()) != domain.QuizStatusOpen {
+			return repository.ErrInvalidInput
+		}
+		var membership models.ClassroomStudent
+		if err := tx.Where("classroom_id = ? AND student_id = ?", quiz.ClassroomID, input.StudentID).First(&membership).Error; err != nil {
+			return err
+		}
+		if !item.AssignedTo(input.StudentID) {
+			return repository.ErrNotFound
+		}
+		return tx.Create(&record).Error
+	}); err != nil {
 		if dberror.IsUniqueConstraint(err) {
 			return repository.ErrConflict
 		}
@@ -585,6 +612,7 @@ func toDomainQuiz(record models.ClassroomQuiz, submissionCount int64) (*domain.Q
 		sourceID = *record.SourceQuizID
 	}
 	return &domain.Quiz{
+		StartsAt: record.StartsAt, Deadline: record.Deadline,
 		Purpose: record.Purpose, TargetStudentIDs: targets,
 		SourceQuizID:    sourceID,
 		ID:              record.ID,

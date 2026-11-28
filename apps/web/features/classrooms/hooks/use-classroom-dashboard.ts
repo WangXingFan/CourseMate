@@ -52,12 +52,12 @@ export function useClassroomDashboard(accessToken: string, owner: string) {
       quiz: async () => {
         const { quizzes } = await listStudentQuizzes(accessToken, signal);
         assigned("quiz", quizzes.length);
-        return quizzes.filter((item) => !item.submitted).map((item) => ({ id: item.id, kind: "quiz", state: item.status === "closed" ? "overdue" : readQuiz(item.id) ? "inProgress" : "open", title: item.title, href: `/activities#quiz-${item.id}` }));
+        return quizzes.filter((item) => !item.submitted).map((item) => ({ id: item.id, kind: "quiz", state: item.status === "closed" ? "overdue" : item.status === "scheduled" ? "scheduled" : readQuiz(item.id) ? "inProgress" : "open", title: item.title, startsAt: item.status === "scheduled" ? item.startsAt ?? undefined : undefined, deadline: item.deadline ?? undefined, href: `/activities#quiz-${item.id}` }));
       },
       homework: async () => {
         const { items } = await listStudentHomeworks(accessToken, signal);
         assigned("homework", items.length);
-        return items.filter((item) => !item.submission && item.status !== "withdrawn").map((item) => ({ id: item.id, kind: "homework", state: item.status === "closed" ? "overdue" : item.status === "scheduled" ? "scheduled" : readHomework(item.id) ? "inProgress" : "open", title: item.title, deadline: item.deadline, startsAt: item.status === "scheduled" ? item.startsAt : undefined, href: `/homeworks#${item.id}` }));
+        return items.filter((item) => !item.submission && item.status !== "withdrawn").map((item) => ({ id: item.id, kind: "homework", state: item.status === "closed" ? "overdue" : item.status === "scheduled" ? "scheduled" : (item.draft || readHomework(item.id)) ? "inProgress" : "open", title: item.title, deadline: item.deadline, startsAt: item.status === "scheduled" ? item.startsAt : undefined, href: `/homeworks#${item.id}` }));
       },
       practice: async () => {
         const { items } = await listAssignedPractice(accessToken, undefined, signal);

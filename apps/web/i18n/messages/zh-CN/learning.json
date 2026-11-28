@@ -1350,7 +1350,31 @@
         "modelSaved": "评阅模型已保存",
         "modelLabel": "全站评阅模型",
         "modelSearch": "搜索平台模型",
-        "modelImageNote": "报告含历史图片时，需要选择支持图片输入的模型。"
+        "modelImageNote": "报告含历史图片时，需要选择支持图片输入的模型。",
+        "search": "学生姓名或学号",
+        "course": "实验",
+        "allCourses": "全部实验",
+        "courseNumber": "实验 {number}",
+        "unreviewed": "尚未人工反馈",
+        "filter": "筛选",
+        "previousReport": "上一份",
+        "nextReport": "下一份",
+        "snippets": "常用评语",
+        "snippetsLabel": {
+          "strength": "肯定完成情况",
+          "evidence": "补充实验依据",
+          "analysis": "完善结果分析"
+        },
+        "snippetsText": {
+          "strength": "实验步骤完整，结果记录清楚，能够结合理论解释主要现象。",
+          "evidence": "请补充关键参数、原始数据和图表标注，使结论有可核查的实验依据。",
+          "analysis": "请比较理论值与实验结果，分析偏差来源，并说明参数变化对结果的影响。"
+        },
+        "reload": "重新载入评语",
+        "unsavedTitle": "评语尚未保存",
+        "unsavedHint": "切换或关闭将丢弃本次修改。可以返回保存评语后继续。",
+        "keepEditing": "返回编辑",
+        "discard": "放弃修改并继续"
       }
     }
   },
