@@ -132,7 +132,13 @@ async function session(role, locale = "zh-CN") {
     else if (path.endsWith("/quizzes/consolidation/open")) {consolidation.status="open";data={updated:true};}
     else if (path.endsWith("/quizzes/consolidation/submissions")) data={quiz:consolidation,students:roster,submissions:[{studentId:"student-a",score:1}],missing:[],statistics:{studentCount:1,submissionCount:1,averageScore:1,questions:[]}};
     else if (path.endsWith("/classrooms/class/quizzes")) data={quizzes:remediationCreated?[consolidation]:[]};
-    else if (path.endsWith("/quizzes/consolidation/copy")) {const body=request.postDataJSON();assert.equal(body.classroomId,"class-target");assert.deepEqual(body.studentIds,["target-student"]);copyCreated=true;data={quiz:{...consolidation,id:"copied",status:"draft"}};}
+    else if (path.endsWith("/quizzes/consolidation/copies")) {
+      const body=request.postDataJSON();
+      assert.match(body.requestId,/^[0-9a-f-]{36}$/);
+      assert.deepEqual(body.targets,[{classroomId:"class-target",title:"信号分类 · 巩固练习",startsAt:null,deadline:null,studentIds:["target-student"]}]);
+      copyCreated=true;
+      data={items:[{classroomId:"class-target",quiz:{...consolidation,id:"copied",status:"draft"}}]};
+    }
     else if (path.endsWith("/performance/records")) data = { records: [] };
     else if (path.endsWith("/grade-preview")) {
       const options = request.postDataJSON();
@@ -341,12 +347,12 @@ try {
   await teacher.keyboard.press("Escape");
   await teacher.setViewportSize({width:1360,height:950});
   await teacher.getByRole("button",{name:"课堂活动",exact:true}).click();
-  await teacher.getByRole("button",{name:"复制活动",exact:true}).click();
+  await teacher.getByRole("button",{name:"复制到多个班级",exact:true}).click();
   const copying=teacher.getByRole("dialog");
-  await copying.getByLabel("目标班级").selectOption("class-target");
-  await copying.getByRole("checkbox").waitFor();
-  await copying.getByRole("button",{name:"复制为草稿",exact:true}).click();
-  await copying.getByText(/已复制为目标班级的独立草稿/).waitFor();
+  await copying.getByRole("checkbox",{name:/信号与系统 · 二班/}).check();
+  await copying.getByRole("button",{name:"选择全班",exact:true}).click();
+  await copying.getByRole("button",{name:"生成草稿",exact:true}).click();
+  await copying.getByText("已生成 1 份草稿，尚未发布。",{exact:true}).waitFor();
   assert.equal(copyCreated,true);
   await teacher.keyboard.press("Escape");
   }
