@@ -8,12 +8,6 @@ import (
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/teaching"
 	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
-)
-
-var (
-	ErrForbidden = apperr.New("teaching.forbidden", "teaching record unavailable")
-	ErrInvalid   = apperr.New("teaching.invalid", "invalid teaching data")
 )
 
 type userReader interface {
@@ -92,5 +86,3 @@ func (s *Service) ownsDocument(ctx context.Context, actor uint, id, kind string)
 func IsMissing(err error) bool { return errors.Is(err, repository.ErrNotFound) }
 
 func IsConflict(err error) bool { return errors.Is(err, repository.ErrConflict) }
-
-var ErrNotFound = repository.ErrNotFound
