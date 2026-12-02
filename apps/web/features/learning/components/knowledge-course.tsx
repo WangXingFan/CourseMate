@@ -19,6 +19,7 @@ import { courseExperimentHref } from "@/features/learning/model/course-experimen
 
 export function KnowledgeCourse({ preview = false }: { preview?: boolean }) {
   const t = useTranslations("learning.knowledge");
+  const teaching = useTranslations("teaching");
   const p = useTranslations("learning.preview");
   const params = useSearchParams();
   const c = useTranslations("learning.continuity");
@@ -69,6 +70,7 @@ export function KnowledgeCourse({ preview = false }: { preview?: boolean }) {
         <Link href="/learn" prefetch={false} className="inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35"><ArrowLeft className="size-4" strokeWidth={1.6} aria-hidden />{t("back")}</Link>
         <header className="mt-6 mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-8">
           <h1 className="font-display text-3xl leading-[1.12] font-normal tracking-[-0.015em] text-foreground md:text-4xl">{preview ? p("title") : t("title")}</h1>
+          <div className="flex gap-3"><Button asChild variant="outline"><Link href="/learn/graph">{teaching("graph")}</Link></Button><Button asChild variant="outline"><Link href="/learn/teaching">{teaching("studentTasks")}</Link></Button></div>
         </header>
 
         {catalog.error && <ErrorNotice error={catalog.error} reload={catalog.reload} />}

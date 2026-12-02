@@ -90,6 +90,8 @@
     "knowledgeBases": "Knowledge bases",
     "learning": "Learning lab",
     "courseKnowledge": "Course materials",
+    "courseGraph": "Course graph",
+    "teachingTasks": "Measurements and projects",
     "quiz": "Quick quiz",
     "progress": "Learning progress",
     "mastery": "Mastery",

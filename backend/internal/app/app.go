@@ -36,6 +36,7 @@ import (
 	apprag "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/rag"
 	appruntime "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/runtime"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/settings"
+	appteaching "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/teaching"
 	appuicomponent "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/uicomponent"
 	appupload "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/upload"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/user"
@@ -66,6 +67,7 @@ import (
 	learningrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/learning"
 	logcleanuprepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/logcleanup"
 	settingsrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/settings"
+	teachingrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/teaching"
 	uicomponentrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/uicomponent"
 	userrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/user"
 	usersettingsrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/usersettings"
@@ -87,6 +89,7 @@ import (
 	labreporthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/labreport"
 	learninghttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learning"
 	settingshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/settings"
+	teachinghttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/teaching"
 	uicomponenthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/uicomponent"
 	userhttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/user"
 	usersettingshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/usersettings"
@@ -421,6 +424,7 @@ func NewAppWithOptions(opts Options) (*App, error) {
 		Channel:           channelModule,
 		Classroom:         classroomModule,
 		Analytics:         analyticshttp.NewModule(appanalytics.NewService(analyticsrepo.NewRepo(db), userRepo)),
+		Teaching:          teachinghttp.NewModule(appteaching.NewService(teachingrepo.NewRepo(db), userRepo)),
 		Attendance:        attendancehttp.NewModule(appattendance.NewService(attendancerepo.NewRepo(db), classroomRepo, userRepo)),
 		Exports:           exportshttp.NewModule(exportService),
 		Learning:          learningModule,

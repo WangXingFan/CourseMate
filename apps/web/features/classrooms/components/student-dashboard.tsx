@@ -26,6 +26,7 @@ export function StudentDashboardEntry() {
 
 function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: string }) {
   const t = useTranslations("classrooms.dashboard");
+  const tt = useTranslations("teaching");
   const locale = useLocale();
   const model = useClassroomDashboard(accessToken, owner);
   const [filter, setFilter] = useState("all");
@@ -66,6 +67,7 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
         <nav aria-label={t("resources")} className="border-t border-border pt-5 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
           <h2 className="mb-4 font-display text-xl font-normal">{t("resources")}</h2>
           {[["knowledge", "/learn/knowledge"], ["preview", "/learn/preview"], ["experiments", "/learn/experiments"], ["mastery", "/learn/mastery"], ["chat", "/chat"]].map(([key, href]) => <Link key={key} href={href} className="flex min-h-11 items-center justify-between gap-3 border-b border-border py-3 text-sm hover:text-primary focus-visible:outline-ring">{t(key)}<ArrowRight className="size-4" strokeWidth={1.5} aria-hidden /></Link>)}
+          <Link href="/learn/teaching" className="flex min-h-11 items-center justify-between gap-3 border-b border-border py-3 text-sm hover:text-primary">{tt("studentTasks")}<ArrowRight className="size-4" strokeWidth={1.5} aria-hidden /></Link>
           <RecommendedPractice />
         </nav>
       </div>

@@ -17232,6 +17232,858 @@
                 }
             }
         },
+        "/teaching/classrooms": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Teaching class roster for task creation",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/TeachingClassroomsResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/graph": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Published signals course graph",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/GraphResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Publish updated course graph with optimistic version",
+                "parameters": [
+                    {
+                        "description": "Graph",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/CourseGraph"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/GraphResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/history": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Historical student records and cohort statistics",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Historical cohort",
+                        "name": "cohortId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Academic term",
+                        "name": "term",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student number or name",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Completed baseline cohorts only",
+                        "name": "baseline",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/HistoryResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/history/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Export historical grades and evidence workbook",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Historical cohort",
+                        "name": "cohortId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Academic term",
+                        "name": "term",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Baseline only",
+                        "name": "baseline",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student number or name",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/portfolios": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Portfolios",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/PortfoliosResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "SavePortfolio",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TeachingPortfolio"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/TeachingPortfolio"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/portfolios/{id}/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Export semester quality and improvement report",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Portfolio ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/projects": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Projects",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ProjectsResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "CreateProject",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/TeachingProject"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/TeachingProject"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/projects/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "ProjectReport",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ProjectReport"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/projects/{id}/grades/{answer}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "GradeProject",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ProjectGrade"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "answer",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SavedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/student/projects": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "StudentProjects",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/StudentProjectsResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/student/projects/answers": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "SubmitProject",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ProjectSubmission"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SavedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/student/projects/reviews": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "ReviewProject",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ProjectReview"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SavedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/student/studies": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "StudentStudies",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/StudentStudiesResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/student/studies/answers": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "SubmitStudy",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/StudyAnswer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SavedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/studies": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Studies",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/StudiesResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "CreateStudy",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Study"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Study"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/studies/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Study",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/StudyResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/studies/{id}/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Export anonymous paired measurements and original evidence",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Study ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/studies/{id}/grades/{answer}": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "GradeStudy",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/StudyGrade"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "answer",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SavedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/studies/{id}/missing": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "Record a student's missing-test reason without assigning zero",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Study ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Missing test",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/MissingReasonRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SavedResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching/studies/{id}/phase": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teaching"
+                ],
+                "summary": "StudyPhase",
+                "parameters": [
+                    {
+                        "description": "Input",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/PhaseRequest"
+                        }
+                    },
+                    {
+                        "type": "string",
+                        "description": "Record ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Study"
+                        }
+                    }
+                }
+            }
+        },
         "/ui-components": {
             "get": {
                 "security": [
@@ -21227,6 +22079,31 @@
                 }
             }
         },
+        "CourseGraph": {
+            "type": "object",
+            "required": [
+                "edges",
+                "nodes",
+                "version"
+            ],
+            "properties": {
+                "edges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GraphEdge"
+                    }
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GraphNode"
+                    }
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
         "CreateClassroomRequest": {
             "type": "object",
             "required": [
@@ -22775,6 +23652,93 @@
                 }
             }
         },
+        "GraphEdge": {
+            "type": "object",
+            "required": [
+                "from",
+                "kind",
+                "to"
+            ],
+            "properties": {
+                "from": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
+                }
+            }
+        },
+        "GraphNode": {
+            "type": "object",
+            "required": [
+                "chapter",
+                "description",
+                "id",
+                "kind",
+                "lessonId",
+                "resources",
+                "title"
+            ],
+            "properties": {
+                "chapter": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "lessonId": {
+                    "type": "string"
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GraphResource"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "GraphResource": {
+            "type": "object",
+            "required": [
+                "source",
+                "title",
+                "url"
+            ],
+            "properties": {
+                "source": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "GraphResponse": {
+            "type": "object",
+            "required": [
+                "graph"
+            ],
+            "properties": {
+                "graph": {
+                    "$ref": "#/definitions/CourseGraph"
+                }
+            }
+        },
         "GroupModelsResponse": {
             "type": "object",
             "required": [
@@ -22837,6 +23801,407 @@
                 },
                 "errorMsg": {
                     "type": "string"
+                }
+            }
+        },
+        "HistoricalAssessment": {
+            "type": "object",
+            "required": [
+                "distribution",
+                "expected",
+                "graded",
+                "kind",
+                "scoreSum",
+                "submitted",
+                "title"
+            ],
+            "properties": {
+                "distribution": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "expected": {
+                    "type": "integer"
+                },
+                "graded": {
+                    "type": "integer"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "scoreSum": {
+                    "type": "number"
+                },
+                "submitted": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "HistoricalCohort": {
+            "type": "object",
+            "required": [
+                "baseline",
+                "daily",
+                "exportedAt",
+                "fingerprint",
+                "id",
+                "importedAt",
+                "name",
+                "sourceFile",
+                "sourceId",
+                "status",
+                "students",
+                "teacherName",
+                "term",
+                "weights"
+            ],
+            "properties": {
+                "baseline": {
+                    "type": "boolean"
+                },
+                "daily": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "exportedAt": {
+                    "type": "string"
+                },
+                "fingerprint": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "importedAt": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "sourceFile": {
+                    "type": "string"
+                },
+                "sourceId": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalStudent"
+                    }
+                },
+                "teacherName": {
+                    "type": "string"
+                },
+                "term": {
+                    "type": "string"
+                },
+                "weights": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                }
+            }
+        },
+        "HistoricalCohortSummary": {
+            "type": "object",
+            "required": [
+                "assessments",
+                "baseline",
+                "distribution",
+                "enrollments",
+                "graded",
+                "id",
+                "mean",
+                "name",
+                "term"
+            ],
+            "properties": {
+                "assessments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalAssessment"
+                    }
+                },
+                "baseline": {
+                    "type": "boolean"
+                },
+                "distribution": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "enrollments": {
+                    "type": "integer"
+                },
+                "graded": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "mean": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "name": {
+                    "type": "string"
+                },
+                "term": {
+                    "type": "string"
+                }
+            }
+        },
+        "HistoricalOverview": {
+            "type": "object",
+            "required": [
+                "assessments",
+                "cohorts",
+                "comparison",
+                "enrollments",
+                "people",
+                "resources"
+            ],
+            "properties": {
+                "assessments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalAssessment"
+                    }
+                },
+                "cohorts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalCohort"
+                    }
+                },
+                "comparison": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalCohortSummary"
+                    }
+                },
+                "enrollments": {
+                    "type": "integer"
+                },
+                "people": {
+                    "type": "integer"
+                },
+                "resources": {
+                    "$ref": "#/definitions/HistoricalResourceSummary"
+                }
+            }
+        },
+        "HistoricalResource": {
+            "type": "object",
+            "required": [
+                "chapter",
+                "kind",
+                "title",
+                "values"
+            ],
+            "properties": {
+                "chapter": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "HistoricalResourceSummary": {
+            "type": "object",
+            "required": [
+                "attendance",
+                "completedTasks",
+                "taskRecords",
+                "videoRecords",
+                "watchMinutes",
+                "watchedVideos"
+            ],
+            "properties": {
+                "attendance": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "completedTasks": {
+                    "type": "integer"
+                },
+                "taskRecords": {
+                    "type": "integer"
+                },
+                "videoRecords": {
+                    "type": "integer"
+                },
+                "watchMinutes": {
+                    "type": "number"
+                },
+                "watchedVideos": {
+                    "type": "integer"
+                }
+            }
+        },
+        "HistoricalResult": {
+            "type": "object",
+            "required": [
+                "kind",
+                "score",
+                "sourceKey",
+                "status",
+                "submittedAt",
+                "title"
+            ],
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "score": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "sourceKey": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "submittedAt": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "HistoricalStudent": {
+            "type": "object",
+            "required": [
+                "cohortId",
+                "cohortName",
+                "discussion",
+                "final",
+                "id",
+                "identityStatus",
+                "name",
+                "profile",
+                "progress",
+                "resources",
+                "results",
+                "scores",
+                "sourceUid",
+                "studentNumber",
+                "term"
+            ],
+            "properties": {
+                "cohortId": {
+                    "type": "integer"
+                },
+                "cohortName": {
+                    "type": "string"
+                },
+                "discussion": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "final": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "identityStatus": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "profile": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "progress": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalResource"
+                    }
+                },
+                "results": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalResult"
+                    }
+                },
+                "scores": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                },
+                "sourceUid": {
+                    "type": "string"
+                },
+                "studentNumber": {
+                    "type": "string"
+                },
+                "term": {
+                    "type": "string"
+                }
+            }
+        },
+        "HistoryResponse": {
+            "type": "object",
+            "required": [
+                "cohorts",
+                "overview"
+            ],
+            "properties": {
+                "cohorts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/HistoricalCohort"
+                    }
+                },
+                "overview": {
+                    "$ref": "#/definitions/HistoricalOverview"
                 }
             }
         },
@@ -27116,6 +28481,29 @@
                 }
             }
         },
+        "MissingReasonRequest": {
+            "type": "object",
+            "required": [
+                "anonymousId",
+                "reason",
+                "stage",
+                "version"
+            ],
+            "properties": {
+                "anonymousId": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "stage": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
         "ModelDataResponse": {
             "type": "object",
             "required": [
@@ -28966,6 +30354,21 @@
                 }
             }
         },
+        "PhaseRequest": {
+            "type": "object",
+            "required": [
+                "phase",
+                "version"
+            ],
+            "properties": {
+                "phase": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
         "PlatformFileDeleteDataResponse": {
             "type": "object",
             "required": [
@@ -28989,6 +30392,20 @@
                 },
                 "errorMsg": {
                     "type": "string"
+                }
+            }
+        },
+        "PortfoliosResponse": {
+            "type": "object",
+            "required": [
+                "portfolios"
+            ],
+            "properties": {
+                "portfolios": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingPortfolio"
+                    }
                 }
             }
         },
@@ -29150,6 +30567,246 @@
                         }
                     ],
                     "x-nullable": true
+                }
+            }
+        },
+        "ProjectCriterion": {
+            "type": "object",
+            "required": [
+                "description",
+                "id",
+                "maximum",
+                "title"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "maximum": {
+                    "type": "number"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "ProjectGrade": {
+            "type": "object",
+            "required": [
+                "at",
+                "authorId",
+                "comment",
+                "scores"
+            ],
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "authorId": {
+                    "type": "integer"
+                },
+                "comment": {
+                    "type": "string"
+                },
+                "scores": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                }
+            }
+        },
+        "ProjectReport": {
+            "type": "object",
+            "required": [
+                "criterionMeans",
+                "graded",
+                "project",
+                "reviews",
+                "submissions"
+            ],
+            "properties": {
+                "criterionMeans": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "graded": {
+                    "type": "integer"
+                },
+                "project": {
+                    "$ref": "#/definitions/TeachingProject"
+                },
+                "reviews": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProjectReview"
+                    }
+                },
+                "submissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProjectSubmission"
+                    }
+                }
+            }
+        },
+        "ProjectReview": {
+            "type": "object",
+            "required": [
+                "grade",
+                "id",
+                "projectId",
+                "targetId",
+                "userId"
+            ],
+            "properties": {
+                "grade": {
+                    "$ref": "#/definitions/ProjectGrade"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "targetId": {
+                    "type": "integer"
+                },
+                "userId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "ProjectSubmission": {
+            "type": "object",
+            "required": [
+                "aiAdvice",
+                "evidenceUrl",
+                "explanation",
+                "grades",
+                "id",
+                "observations",
+                "parameters",
+                "prediction",
+                "projectId",
+                "revision",
+                "selfScores",
+                "submittedAt",
+                "userId",
+                "verification"
+            ],
+            "properties": {
+                "aiAdvice": {
+                    "type": "string"
+                },
+                "evidenceUrl": {
+                    "type": "string"
+                },
+                "explanation": {
+                    "type": "string"
+                },
+                "grades": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProjectGrade"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "observations": {
+                    "type": "string"
+                },
+                "parameters": {
+                    "type": "string"
+                },
+                "prediction": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "revision": {
+                    "type": "string"
+                },
+                "selfScores": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "submittedAt": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "integer"
+                },
+                "verification": {
+                    "type": "string"
+                }
+            }
+        },
+        "ProjectView": {
+            "type": "object",
+            "required": [
+                "peer",
+                "project",
+                "review",
+                "submission"
+            ],
+            "properties": {
+                "peer": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ProjectSubmission"
+                        }
+                    ],
+                    "x-nullable": true
+                },
+                "project": {
+                    "$ref": "#/definitions/TeachingProject"
+                },
+                "review": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ProjectReview"
+                        }
+                    ],
+                    "x-nullable": true
+                },
+                "submission": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/ProjectSubmission"
+                        }
+                    ],
+                    "x-nullable": true
+                }
+            }
+        },
+        "ProjectsResponse": {
+            "type": "object",
+            "required": [
+                "projects",
+                "templates"
+            ],
+            "properties": {
+                "projects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingProject"
+                    }
+                },
+                "templates": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingProject"
+                    }
                 }
             }
         },
@@ -29378,6 +31035,53 @@
                     "type": "string"
                 },
                 "vendorName": {
+                    "type": "string"
+                }
+            }
+        },
+        "QualityEntry": {
+            "type": "object",
+            "required": [
+                "action",
+                "count",
+                "date",
+                "evidence",
+                "followup",
+                "id",
+                "kind",
+                "lessonId",
+                "minutes",
+                "title"
+            ],
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "evidence": {
+                    "type": "string"
+                },
+                "followup": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "lessonId": {
+                    "type": "string"
+                },
+                "minutes": {
+                    "type": "number"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -30543,6 +32247,18 @@
                 }
             }
         },
+        "RubricRating": {
+            "type": "object",
+            "required": [
+                "score"
+            ],
+            "properties": {
+                "score": {
+                    "type": "number",
+                    "x-nullable": true
+                }
+            }
+        },
         "RunResponse": {
             "type": "object",
             "required": [
@@ -30673,6 +32389,17 @@
                 },
                 "userID": {
                     "type": "integer"
+                }
+            }
+        },
+        "SavedResponse": {
+            "type": "object",
+            "required": [
+                "saved"
+            ],
+            "properties": {
+                "saved": {
+                    "type": "boolean"
                 }
             }
         },
@@ -31024,6 +32751,20 @@
                 }
             }
         },
+        "StudentProjectsResponse": {
+            "type": "object",
+            "required": [
+                "projects"
+            ],
+            "properties": {
+                "projects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProjectView"
+                    }
+                }
+            }
+        },
         "StudentQuizFieldResponse": {
             "type": "object",
             "required": [
@@ -31191,6 +32932,530 @@
                 },
                 "username": {
                     "type": "string"
+                }
+            }
+        },
+        "StudentStudiesResponse": {
+            "type": "object",
+            "required": [
+                "studies"
+            ],
+            "properties": {
+                "studies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyStudentView"
+                    }
+                }
+            }
+        },
+        "StudiesResponse": {
+            "type": "object",
+            "required": [
+                "studies"
+            ],
+            "properties": {
+                "studies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Study"
+                    }
+                }
+            }
+        },
+        "Study": {
+            "type": "object",
+            "required": [
+                "aiEnabledAt",
+                "changes",
+                "classroomId",
+                "delayedAt",
+                "id",
+                "members",
+                "missingReasons",
+                "phase",
+                "rubricVersion",
+                "term",
+                "threshold",
+                "title",
+                "version"
+            ],
+            "properties": {
+                "aiEnabledAt": {
+                    "type": "string"
+                },
+                "changes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyChange"
+                    }
+                },
+                "classroomId": {
+                    "type": "integer"
+                },
+                "delayedAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyMember"
+                    }
+                },
+                "missingReasons": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "phase": {
+                    "type": "string"
+                },
+                "rubricVersion": {
+                    "type": "string"
+                },
+                "term": {
+                    "type": "string"
+                },
+                "threshold": {
+                    "type": "number"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "StudyAnswer": {
+            "type": "object",
+            "required": [
+                "aiAdvice",
+                "answers",
+                "externalAi",
+                "feedback",
+                "formCode",
+                "grades",
+                "id",
+                "independent",
+                "originalAttempt",
+                "source",
+                "stage",
+                "startedAt",
+                "studyId",
+                "submittedAt",
+                "userId",
+                "verification"
+            ],
+            "properties": {
+                "aiAdvice": {
+                    "type": "string"
+                },
+                "answers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "externalAi": {
+                    "type": "string"
+                },
+                "feedback": {
+                    "type": "string"
+                },
+                "formCode": {
+                    "type": "string"
+                },
+                "grades": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyGrade"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "independent": {
+                    "type": "boolean"
+                },
+                "originalAttempt": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string"
+                },
+                "stage": {
+                    "type": "string"
+                },
+                "startedAt": {
+                    "type": "string"
+                },
+                "studyId": {
+                    "type": "string"
+                },
+                "submittedAt": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "integer"
+                },
+                "verification": {
+                    "type": "string"
+                }
+            }
+        },
+        "StudyChange": {
+            "type": "object",
+            "required": [
+                "at",
+                "phase"
+            ],
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "phase": {
+                    "type": "string"
+                }
+            }
+        },
+        "StudyForm": {
+            "type": "object",
+            "required": [
+                "code",
+                "context",
+                "questions"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "context": {
+                    "type": "string"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyQuestion"
+                    }
+                }
+            }
+        },
+        "StudyGrade": {
+            "type": "object",
+            "required": [
+                "gradedAt",
+                "gradedBy",
+                "reason",
+                "rubric",
+                "scores"
+            ],
+            "properties": {
+                "gradedAt": {
+                    "type": "string"
+                },
+                "gradedBy": {
+                    "type": "integer"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "rubric": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/RubricRating"
+                    }
+                },
+                "scores": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                }
+            }
+        },
+        "StudyMember": {
+            "type": "object",
+            "required": [
+                "anonymousId",
+                "name",
+                "number",
+                "order",
+                "userId"
+            ],
+            "properties": {
+                "anonymousId": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "order": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "StudyMetric": {
+            "type": "object",
+            "required": [
+                "difference",
+                "name",
+                "paired",
+                "postMean",
+                "preMean"
+            ],
+            "properties": {
+                "difference": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "name": {
+                    "type": "string"
+                },
+                "paired": {
+                    "type": "integer"
+                },
+                "postMean": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "preMean": {
+                    "type": "number",
+                    "x-nullable": true
+                }
+            }
+        },
+        "StudyPair": {
+            "type": "object",
+            "required": [
+                "anonymousId",
+                "delayed",
+                "delayedDays",
+                "difference",
+                "order",
+                "post",
+                "pre"
+            ],
+            "properties": {
+                "anonymousId": {
+                    "type": "string"
+                },
+                "delayed": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "delayedDays": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "difference": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "order": {
+                    "type": "string"
+                },
+                "post": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "pre": {
+                    "type": "number",
+                    "x-nullable": true
+                }
+            }
+        },
+        "StudyQuestion": {
+            "type": "object",
+            "required": [
+                "id",
+                "maximum",
+                "prompt",
+                "title"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "maximum": {
+                    "type": "number"
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "StudyReport": {
+            "type": "object",
+            "required": [
+                "attained",
+                "declined",
+                "delayedCount",
+                "delayedMean",
+                "delayedSubmitted",
+                "difference",
+                "improved",
+                "learningSubmitted",
+                "metrics",
+                "paired",
+                "pairs",
+                "postCount",
+                "postMean",
+                "postSubmitted",
+                "preCount",
+                "preMean",
+                "preSubmitted",
+                "registered",
+                "same",
+                "study",
+                "triple",
+                "triplePostMean"
+            ],
+            "properties": {
+                "attained": {
+                    "type": "integer"
+                },
+                "declined": {
+                    "type": "integer"
+                },
+                "delayedCount": {
+                    "type": "integer"
+                },
+                "delayedMean": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "delayedSubmitted": {
+                    "type": "integer"
+                },
+                "difference": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "improved": {
+                    "type": "integer"
+                },
+                "learningSubmitted": {
+                    "type": "integer"
+                },
+                "metrics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyMetric"
+                    }
+                },
+                "paired": {
+                    "type": "integer"
+                },
+                "pairs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyPair"
+                    }
+                },
+                "postCount": {
+                    "type": "integer"
+                },
+                "postMean": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "postSubmitted": {
+                    "type": "integer"
+                },
+                "preCount": {
+                    "type": "integer"
+                },
+                "preMean": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "preSubmitted": {
+                    "type": "integer"
+                },
+                "registered": {
+                    "type": "integer"
+                },
+                "same": {
+                    "type": "integer"
+                },
+                "study": {
+                    "$ref": "#/definitions/Study"
+                },
+                "triple": {
+                    "type": "integer"
+                },
+                "triplePostMean": {
+                    "type": "number",
+                    "x-nullable": true
+                }
+            }
+        },
+        "StudyResponse": {
+            "type": "object",
+            "required": [
+                "answers",
+                "report",
+                "study"
+            ],
+            "properties": {
+                "answers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyAnswer"
+                    }
+                },
+                "report": {
+                    "$ref": "#/definitions/StudyReport"
+                },
+                "study": {
+                    "$ref": "#/definitions/Study"
+                }
+            }
+        },
+        "StudyStudentView": {
+            "type": "object",
+            "required": [
+                "anonymousId",
+                "answer",
+                "form",
+                "study"
+            ],
+            "properties": {
+                "anonymousId": {
+                    "type": "string"
+                },
+                "answer": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/StudyAnswer"
+                        }
+                    ],
+                    "x-nullable": true
+                },
+                "form": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/StudyForm"
+                        }
+                    ],
+                    "x-nullable": true
+                },
+                "study": {
+                    "$ref": "#/definitions/Study"
                 }
             }
         },
@@ -31431,6 +33696,42 @@
                 }
             }
         },
+        "TeachingClassroom": {
+            "type": "object",
+            "required": [
+                "id",
+                "members",
+                "name"
+            ],
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyMember"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "TeachingClassroomsResponse": {
+            "type": "object",
+            "required": [
+                "classrooms"
+            ],
+            "properties": {
+                "classrooms": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingClassroom"
+                    }
+                }
+            }
+        },
         "TeachingMessageResponse": {
             "type": "object",
             "required": [
@@ -31491,6 +33792,131 @@
                     }
                 },
                 "unreadCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "TeachingPortfolio": {
+            "type": "object",
+            "required": [
+                "classroomId",
+                "entries",
+                "id",
+                "resources",
+                "rulesLocked",
+                "term",
+                "threshold",
+                "version",
+                "weights"
+            ],
+            "properties": {
+                "classroomId": {
+                    "type": "integer"
+                },
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/QualityEntry"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GraphResource"
+                    }
+                },
+                "rulesLocked": {
+                    "type": "boolean"
+                },
+                "term": {
+                    "type": "string"
+                },
+                "threshold": {
+                    "type": "number"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "weights": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                }
+            }
+        },
+        "TeachingProject": {
+            "type": "object",
+            "required": [
+                "classroomId",
+                "createdAt",
+                "criteria",
+                "deadline",
+                "id",
+                "instructions",
+                "lessonId",
+                "level",
+                "members",
+                "phase",
+                "resources",
+                "term",
+                "title",
+                "version"
+            ],
+            "properties": {
+                "classroomId": {
+                    "type": "integer"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "criteria": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProjectCriterion"
+                    }
+                },
+                "deadline": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "instructions": {
+                    "type": "string"
+                },
+                "lessonId": {
+                    "type": "string"
+                },
+                "level": {
+                    "type": "string"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/StudyMember"
+                    }
+                },
+                "phase": {
+                    "type": "string"
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GraphResource"
+                    }
+                },
+                "term": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
                     "type": "integer"
                 }
             }

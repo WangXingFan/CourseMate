@@ -2499,6 +2499,23 @@ definitions:
     - studentIds
     - title
     type: object
+  CourseGraph:
+    properties:
+      edges:
+        items:
+          $ref: '#/definitions/GraphEdge'
+        type: array
+      nodes:
+        items:
+          $ref: '#/definitions/GraphNode'
+        type: array
+      version:
+        type: integer
+    required:
+    - edges
+    - nodes
+    - version
+    type: object
   CreateClassroomRequest:
     properties:
       academicTerm:
@@ -3586,6 +3603,66 @@ definitions:
     - studentId
     - username
     type: object
+  GraphEdge:
+    properties:
+      from:
+        type: string
+      kind:
+        type: string
+      to:
+        type: string
+    required:
+    - from
+    - kind
+    - to
+    type: object
+  GraphNode:
+    properties:
+      chapter:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      lessonId:
+        type: string
+      resources:
+        items:
+          $ref: '#/definitions/GraphResource'
+        type: array
+      title:
+        type: string
+    required:
+    - chapter
+    - description
+    - id
+    - kind
+    - lessonId
+    - resources
+    - title
+    type: object
+  GraphResource:
+    properties:
+      source:
+        type: string
+      title:
+        type: string
+      url:
+        type: string
+    required:
+    - source
+    - title
+    - url
+    type: object
+  GraphResponse:
+    properties:
+      graph:
+        $ref: '#/definitions/CourseGraph'
+    required:
+    - graph
+    type: object
   GroupModelsResponse:
     properties:
       modelIDs:
@@ -3628,6 +3705,292 @@ definitions:
     required:
     - data
     - errorMsg
+    type: object
+  HistoricalAssessment:
+    properties:
+      distribution:
+        items:
+          type: integer
+        type: array
+      expected:
+        type: integer
+      graded:
+        type: integer
+      kind:
+        type: string
+      scoreSum:
+        type: number
+      submitted:
+        type: integer
+      title:
+        type: string
+    required:
+    - distribution
+    - expected
+    - graded
+    - kind
+    - scoreSum
+    - submitted
+    - title
+    type: object
+  HistoricalCohort:
+    properties:
+      baseline:
+        type: boolean
+      daily:
+        items:
+          additionalProperties:
+            type: string
+          type: object
+        type: array
+      exportedAt:
+        type: string
+      fingerprint:
+        type: string
+      id:
+        type: integer
+      importedAt:
+        type: string
+      name:
+        type: string
+      sourceFile:
+        type: string
+      sourceId:
+        type: string
+      status:
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/HistoricalStudent'
+        type: array
+      teacherName:
+        type: string
+      term:
+        type: string
+      weights:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+    required:
+    - baseline
+    - daily
+    - exportedAt
+    - fingerprint
+    - id
+    - importedAt
+    - name
+    - sourceFile
+    - sourceId
+    - status
+    - students
+    - teacherName
+    - term
+    - weights
+    type: object
+  HistoricalCohortSummary:
+    properties:
+      assessments:
+        items:
+          $ref: '#/definitions/HistoricalAssessment'
+        type: array
+      baseline:
+        type: boolean
+      distribution:
+        items:
+          type: integer
+        type: array
+      enrollments:
+        type: integer
+      graded:
+        type: integer
+      id:
+        type: integer
+      mean:
+        type: number
+        x-nullable: true
+      name:
+        type: string
+      term:
+        type: string
+    required:
+    - assessments
+    - baseline
+    - distribution
+    - enrollments
+    - graded
+    - id
+    - mean
+    - name
+    - term
+    type: object
+  HistoricalOverview:
+    properties:
+      assessments:
+        items:
+          $ref: '#/definitions/HistoricalAssessment'
+        type: array
+      cohorts:
+        items:
+          $ref: '#/definitions/HistoricalCohort'
+        type: array
+      comparison:
+        items:
+          $ref: '#/definitions/HistoricalCohortSummary'
+        type: array
+      enrollments:
+        type: integer
+      people:
+        type: integer
+      resources:
+        $ref: '#/definitions/HistoricalResourceSummary'
+    required:
+    - assessments
+    - cohorts
+    - comparison
+    - enrollments
+    - people
+    - resources
+    type: object
+  HistoricalResource:
+    properties:
+      chapter:
+        type: string
+      kind:
+        type: string
+      title:
+        type: string
+      values:
+        additionalProperties:
+          type: string
+        type: object
+    required:
+    - chapter
+    - kind
+    - title
+    - values
+    type: object
+  HistoricalResourceSummary:
+    properties:
+      attendance:
+        additionalProperties:
+          type: integer
+        type: object
+      completedTasks:
+        type: integer
+      taskRecords:
+        type: integer
+      videoRecords:
+        type: integer
+      watchMinutes:
+        type: number
+      watchedVideos:
+        type: integer
+    required:
+    - attendance
+    - completedTasks
+    - taskRecords
+    - videoRecords
+    - watchMinutes
+    - watchedVideos
+    type: object
+  HistoricalResult:
+    properties:
+      kind:
+        type: string
+      score:
+        type: number
+        x-nullable: true
+      sourceKey:
+        type: string
+      status:
+        type: string
+      submittedAt:
+        type: string
+      title:
+        type: string
+    required:
+    - kind
+    - score
+    - sourceKey
+    - status
+    - submittedAt
+    - title
+    type: object
+  HistoricalStudent:
+    properties:
+      cohortId:
+        type: integer
+      cohortName:
+        type: string
+      discussion:
+        additionalProperties:
+          type: string
+        type: object
+      final:
+        type: number
+        x-nullable: true
+      id:
+        type: integer
+      identityStatus:
+        type: string
+      name:
+        type: string
+      profile:
+        additionalProperties:
+          type: string
+        type: object
+      progress:
+        additionalProperties:
+          type: string
+        type: object
+      resources:
+        items:
+          $ref: '#/definitions/HistoricalResource'
+        type: array
+      results:
+        items:
+          $ref: '#/definitions/HistoricalResult'
+        type: array
+      scores:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+      sourceUid:
+        type: string
+      studentNumber:
+        type: string
+      term:
+        type: string
+    required:
+    - cohortId
+    - cohortName
+    - discussion
+    - final
+    - id
+    - identityStatus
+    - name
+    - profile
+    - progress
+    - resources
+    - results
+    - scores
+    - sourceUid
+    - studentNumber
+    - term
+    type: object
+  HistoryResponse:
+    properties:
+      cohorts:
+        items:
+          $ref: '#/definitions/HistoricalCohort'
+        type: array
+      overview:
+        $ref: '#/definitions/HistoricalOverview'
+    required:
+    - cohorts
+    - overview
     type: object
   HomeworkBankResponse:
     properties:
@@ -6621,6 +6984,22 @@ definitions:
     - title
     - updatedAt
     type: object
+  MissingReasonRequest:
+    properties:
+      anonymousId:
+        type: string
+      reason:
+        type: string
+      stage:
+        type: string
+      version:
+        type: integer
+    required:
+    - anonymousId
+    - reason
+    - stage
+    - version
+    type: object
   ModelDataResponse:
     properties:
       model:
@@ -7915,6 +8294,16 @@ definitions:
     - updatedAt
     - userCount
     type: object
+  PhaseRequest:
+    properties:
+      phase:
+        type: string
+      version:
+        type: integer
+    required:
+    - phase
+    - version
+    type: object
   PlatformFileDeleteDataResponse:
     properties:
       deleted:
@@ -7931,6 +8320,15 @@ definitions:
     required:
     - data
     - errorMsg
+    type: object
+  PortfoliosResponse:
+    properties:
+      portfolios:
+        items:
+          $ref: '#/definitions/TeachingPortfolio'
+        type: array
+    required:
+    - portfolios
     type: object
   PracticeAssignmentResponse:
     properties:
@@ -8042,6 +8440,170 @@ definitions:
     - name
     - studentId
     - submission
+    type: object
+  ProjectCriterion:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      maximum:
+        type: number
+      title:
+        type: string
+    required:
+    - description
+    - id
+    - maximum
+    - title
+    type: object
+  ProjectGrade:
+    properties:
+      at:
+        type: string
+      authorId:
+        type: integer
+      comment:
+        type: string
+      scores:
+        items:
+          type: number
+        type: array
+    required:
+    - at
+    - authorId
+    - comment
+    - scores
+    type: object
+  ProjectReport:
+    properties:
+      criterionMeans:
+        items:
+          type: number
+        type: array
+      graded:
+        type: integer
+      project:
+        $ref: '#/definitions/TeachingProject'
+      reviews:
+        items:
+          $ref: '#/definitions/ProjectReview'
+        type: array
+      submissions:
+        items:
+          $ref: '#/definitions/ProjectSubmission'
+        type: array
+    required:
+    - criterionMeans
+    - graded
+    - project
+    - reviews
+    - submissions
+    type: object
+  ProjectReview:
+    properties:
+      grade:
+        $ref: '#/definitions/ProjectGrade'
+      id:
+        type: string
+      projectId:
+        type: string
+      targetId:
+        type: integer
+      userId:
+        type: integer
+    required:
+    - grade
+    - id
+    - projectId
+    - targetId
+    - userId
+    type: object
+  ProjectSubmission:
+    properties:
+      aiAdvice:
+        type: string
+      evidenceUrl:
+        type: string
+      explanation:
+        type: string
+      grades:
+        items:
+          $ref: '#/definitions/ProjectGrade'
+        type: array
+      id:
+        type: string
+      observations:
+        type: string
+      parameters:
+        type: string
+      prediction:
+        type: string
+      projectId:
+        type: string
+      revision:
+        type: string
+      selfScores:
+        items:
+          type: number
+        type: array
+      submittedAt:
+        type: string
+      userId:
+        type: integer
+      verification:
+        type: string
+    required:
+    - aiAdvice
+    - evidenceUrl
+    - explanation
+    - grades
+    - id
+    - observations
+    - parameters
+    - prediction
+    - projectId
+    - revision
+    - selfScores
+    - submittedAt
+    - userId
+    - verification
+    type: object
+  ProjectView:
+    properties:
+      peer:
+        allOf:
+        - $ref: '#/definitions/ProjectSubmission'
+        x-nullable: true
+      project:
+        $ref: '#/definitions/TeachingProject'
+      review:
+        allOf:
+        - $ref: '#/definitions/ProjectReview'
+        x-nullable: true
+      submission:
+        allOf:
+        - $ref: '#/definitions/ProjectSubmission'
+        x-nullable: true
+    required:
+    - peer
+    - project
+    - review
+    - submission
+    type: object
+  ProjectsResponse:
+    properties:
+      projects:
+        items:
+          $ref: '#/definitions/TeachingProject'
+        type: array
+      templates:
+        items:
+          $ref: '#/definitions/TeachingProject'
+        type: array
+    required:
+    - projects
+    - templates
     type: object
   ProviderAuthBridgeExchangeRequest:
     properties:
@@ -8208,6 +8770,40 @@ definitions:
     - vendor
     - vendorIcon
     - vendorName
+    type: object
+  QualityEntry:
+    properties:
+      action:
+        type: string
+      count:
+        type: integer
+      date:
+        type: string
+      evidence:
+        type: string
+      followup:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      lessonId:
+        type: string
+      minutes:
+        type: number
+      title:
+        type: string
+    required:
+    - action
+    - count
+    - date
+    - evidence
+    - followup
+    - id
+    - kind
+    - lessonId
+    - minutes
+    - title
     type: object
   QuestionBankCategoryResponse:
     properties:
@@ -9019,6 +9615,14 @@ definitions:
     - data
     - errorMsg
     type: object
+  RubricRating:
+    properties:
+      score:
+        type: number
+        x-nullable: true
+    required:
+    - score
+    type: object
   RunResponse:
     properties:
       cacheReadTokens:
@@ -9117,6 +9721,13 @@ definitions:
     - upstreamModelID
     - upstreamModelName
     - userID
+    type: object
+  SavedResponse:
+    properties:
+      saved:
+        type: boolean
+    required:
+    - saved
     type: object
   SecurityVerificationStartRequest:
     properties:
@@ -9359,6 +9970,15 @@ definitions:
     required:
     - students
     type: object
+  StudentProjectsResponse:
+    properties:
+      projects:
+        items:
+          $ref: '#/definitions/ProjectView'
+        type: array
+    required:
+    - projects
+    type: object
   StudentQuizFieldResponse:
     properties:
       id:
@@ -9478,6 +10098,378 @@ definitions:
     - displayName
     - id
     - username
+    type: object
+  StudentStudiesResponse:
+    properties:
+      studies:
+        items:
+          $ref: '#/definitions/StudyStudentView'
+        type: array
+    required:
+    - studies
+    type: object
+  StudiesResponse:
+    properties:
+      studies:
+        items:
+          $ref: '#/definitions/Study'
+        type: array
+    required:
+    - studies
+    type: object
+  Study:
+    properties:
+      aiEnabledAt:
+        type: string
+      changes:
+        items:
+          $ref: '#/definitions/StudyChange'
+        type: array
+      classroomId:
+        type: integer
+      delayedAt:
+        type: string
+      id:
+        type: string
+      members:
+        items:
+          $ref: '#/definitions/StudyMember'
+        type: array
+      missingReasons:
+        additionalProperties:
+          type: string
+        type: object
+      phase:
+        type: string
+      rubricVersion:
+        type: string
+      term:
+        type: string
+      threshold:
+        type: number
+      title:
+        type: string
+      version:
+        type: integer
+    required:
+    - aiEnabledAt
+    - changes
+    - classroomId
+    - delayedAt
+    - id
+    - members
+    - missingReasons
+    - phase
+    - rubricVersion
+    - term
+    - threshold
+    - title
+    - version
+    type: object
+  StudyAnswer:
+    properties:
+      aiAdvice:
+        type: string
+      answers:
+        items:
+          type: string
+        type: array
+      externalAi:
+        type: string
+      feedback:
+        type: string
+      formCode:
+        type: string
+      grades:
+        items:
+          $ref: '#/definitions/StudyGrade'
+        type: array
+      id:
+        type: string
+      independent:
+        type: boolean
+      originalAttempt:
+        type: string
+      source:
+        type: string
+      stage:
+        type: string
+      startedAt:
+        type: string
+      studyId:
+        type: string
+      submittedAt:
+        type: string
+      userId:
+        type: integer
+      verification:
+        type: string
+    required:
+    - aiAdvice
+    - answers
+    - externalAi
+    - feedback
+    - formCode
+    - grades
+    - id
+    - independent
+    - originalAttempt
+    - source
+    - stage
+    - startedAt
+    - studyId
+    - submittedAt
+    - userId
+    - verification
+    type: object
+  StudyChange:
+    properties:
+      at:
+        type: string
+      phase:
+        type: string
+    required:
+    - at
+    - phase
+    type: object
+  StudyForm:
+    properties:
+      code:
+        type: string
+      context:
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/StudyQuestion'
+        type: array
+    required:
+    - code
+    - context
+    - questions
+    type: object
+  StudyGrade:
+    properties:
+      gradedAt:
+        type: string
+      gradedBy:
+        type: integer
+      reason:
+        type: string
+      rubric:
+        items:
+          $ref: '#/definitions/RubricRating'
+        type: array
+      scores:
+        items:
+          type: number
+        type: array
+    required:
+    - gradedAt
+    - gradedBy
+    - reason
+    - rubric
+    - scores
+    type: object
+  StudyMember:
+    properties:
+      anonymousId:
+        type: string
+      name:
+        type: string
+      number:
+        type: string
+      order:
+        type: string
+      userId:
+        type: integer
+    required:
+    - anonymousId
+    - name
+    - number
+    - order
+    - userId
+    type: object
+  StudyMetric:
+    properties:
+      difference:
+        type: number
+        x-nullable: true
+      name:
+        type: string
+      paired:
+        type: integer
+      postMean:
+        type: number
+        x-nullable: true
+      preMean:
+        type: number
+        x-nullable: true
+    required:
+    - difference
+    - name
+    - paired
+    - postMean
+    - preMean
+    type: object
+  StudyPair:
+    properties:
+      anonymousId:
+        type: string
+      delayed:
+        type: number
+        x-nullable: true
+      delayedDays:
+        type: number
+        x-nullable: true
+      difference:
+        type: number
+        x-nullable: true
+      order:
+        type: string
+      post:
+        type: number
+        x-nullable: true
+      pre:
+        type: number
+        x-nullable: true
+    required:
+    - anonymousId
+    - delayed
+    - delayedDays
+    - difference
+    - order
+    - post
+    - pre
+    type: object
+  StudyQuestion:
+    properties:
+      id:
+        type: string
+      maximum:
+        type: number
+      prompt:
+        type: string
+      title:
+        type: string
+    required:
+    - id
+    - maximum
+    - prompt
+    - title
+    type: object
+  StudyReport:
+    properties:
+      attained:
+        type: integer
+      declined:
+        type: integer
+      delayedCount:
+        type: integer
+      delayedMean:
+        type: number
+        x-nullable: true
+      delayedSubmitted:
+        type: integer
+      difference:
+        type: number
+        x-nullable: true
+      improved:
+        type: integer
+      learningSubmitted:
+        type: integer
+      metrics:
+        items:
+          $ref: '#/definitions/StudyMetric'
+        type: array
+      paired:
+        type: integer
+      pairs:
+        items:
+          $ref: '#/definitions/StudyPair'
+        type: array
+      postCount:
+        type: integer
+      postMean:
+        type: number
+        x-nullable: true
+      postSubmitted:
+        type: integer
+      preCount:
+        type: integer
+      preMean:
+        type: number
+        x-nullable: true
+      preSubmitted:
+        type: integer
+      registered:
+        type: integer
+      same:
+        type: integer
+      study:
+        $ref: '#/definitions/Study'
+      triple:
+        type: integer
+      triplePostMean:
+        type: number
+        x-nullable: true
+    required:
+    - attained
+    - declined
+    - delayedCount
+    - delayedMean
+    - delayedSubmitted
+    - difference
+    - improved
+    - learningSubmitted
+    - metrics
+    - paired
+    - pairs
+    - postCount
+    - postMean
+    - postSubmitted
+    - preCount
+    - preMean
+    - preSubmitted
+    - registered
+    - same
+    - study
+    - triple
+    - triplePostMean
+    type: object
+  StudyResponse:
+    properties:
+      answers:
+        items:
+          $ref: '#/definitions/StudyAnswer'
+        type: array
+      report:
+        $ref: '#/definitions/StudyReport'
+      study:
+        $ref: '#/definitions/Study'
+    required:
+    - answers
+    - report
+    - study
+    type: object
+  StudyStudentView:
+    properties:
+      anonymousId:
+        type: string
+      answer:
+        allOf:
+        - $ref: '#/definitions/StudyAnswer'
+        x-nullable: true
+      form:
+        allOf:
+        - $ref: '#/definitions/StudyForm'
+        x-nullable: true
+      study:
+        $ref: '#/definitions/Study'
+    required:
+    - anonymousId
+    - answer
+    - form
+    - study
     type: object
   SubmitFileEmbeddingsRequest:
     properties:
@@ -9647,6 +10639,30 @@ definitions:
     - options
     - prompt
     type: object
+  TeachingClassroom:
+    properties:
+      id:
+        type: integer
+      members:
+        items:
+          $ref: '#/definitions/StudyMember'
+        type: array
+      name:
+        type: string
+    required:
+    - id
+    - members
+    - name
+    type: object
+  TeachingClassroomsResponse:
+    properties:
+      classrooms:
+        items:
+          $ref: '#/definitions/TeachingClassroom'
+        type: array
+    required:
+    - classrooms
+    type: object
   TeachingMessageResponse:
     properties:
       createdAt:
@@ -9692,6 +10708,96 @@ definitions:
     required:
     - items
     - unreadCount
+    type: object
+  TeachingPortfolio:
+    properties:
+      classroomId:
+        type: integer
+      entries:
+        items:
+          $ref: '#/definitions/QualityEntry'
+        type: array
+      id:
+        type: string
+      resources:
+        items:
+          $ref: '#/definitions/GraphResource'
+        type: array
+      rulesLocked:
+        type: boolean
+      term:
+        type: string
+      threshold:
+        type: number
+      version:
+        type: integer
+      weights:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+    required:
+    - classroomId
+    - entries
+    - id
+    - resources
+    - rulesLocked
+    - term
+    - threshold
+    - version
+    - weights
+    type: object
+  TeachingProject:
+    properties:
+      classroomId:
+        type: integer
+      createdAt:
+        type: string
+      criteria:
+        items:
+          $ref: '#/definitions/ProjectCriterion'
+        type: array
+      deadline:
+        type: string
+      id:
+        type: string
+      instructions:
+        type: string
+      lessonId:
+        type: string
+      level:
+        type: string
+      members:
+        items:
+          $ref: '#/definitions/StudyMember'
+        type: array
+      phase:
+        type: string
+      resources:
+        items:
+          $ref: '#/definitions/GraphResource'
+        type: array
+      term:
+        type: string
+      title:
+        type: string
+      version:
+        type: integer
+    required:
+    - classroomId
+    - createdAt
+    - criteria
+    - deadline
+    - id
+    - instructions
+    - lessonId
+    - level
+    - members
+    - phase
+    - resources
+    - term
+    - title
+    - version
     type: object
   TwoFactorCodeRequest:
     properties:
@@ -22032,6 +23138,525 @@ paths:
       summary: Create or update an owned question
       tags:
       - classrooms
+  /teaching/classrooms:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TeachingClassroomsResponse'
+      security:
+      - BearerAuth: []
+      summary: Teaching class roster for task creation
+      tags:
+      - teaching
+  /teaching/graph:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GraphResponse'
+      security:
+      - BearerAuth: []
+      summary: Published signals course graph
+      tags:
+      - teaching
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Graph
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/CourseGraph'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GraphResponse'
+      security:
+      - BearerAuth: []
+      summary: Publish updated course graph with optimistic version
+      tags:
+      - teaching
+  /teaching/history:
+    get:
+      parameters:
+      - description: Historical cohort
+        in: query
+        name: cohortId
+        type: integer
+      - description: Academic term
+        in: query
+        name: term
+        type: string
+      - description: Student number or name
+        in: query
+        name: q
+        type: string
+      - description: Completed baseline cohorts only
+        in: query
+        name: baseline
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/HistoryResponse'
+      security:
+      - BearerAuth: []
+      summary: Historical student records and cohort statistics
+      tags:
+      - teaching
+  /teaching/history/export:
+    get:
+      parameters:
+      - description: Historical cohort
+        in: query
+        name: cohortId
+        type: integer
+      - description: Academic term
+        in: query
+        name: term
+        type: string
+      - description: Baseline only
+        in: query
+        name: baseline
+        type: boolean
+      - description: Student number or name
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Export historical grades and evidence workbook
+      tags:
+      - teaching
+  /teaching/portfolios:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/PortfoliosResponse'
+      security:
+      - BearerAuth: []
+      summary: Portfolios
+      tags:
+      - teaching
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/TeachingPortfolio'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TeachingPortfolio'
+      security:
+      - BearerAuth: []
+      summary: SavePortfolio
+      tags:
+      - teaching
+  /teaching/portfolios/{id}/export:
+    get:
+      parameters:
+      - description: Portfolio ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Export semester quality and improvement report
+      tags:
+      - teaching
+  /teaching/projects:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ProjectsResponse'
+      security:
+      - BearerAuth: []
+      summary: Projects
+      tags:
+      - teaching
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/TeachingProject'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TeachingProject'
+      security:
+      - BearerAuth: []
+      summary: CreateProject
+      tags:
+      - teaching
+  /teaching/projects/{id}:
+    get:
+      parameters:
+      - description: Record ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ProjectReport'
+      security:
+      - BearerAuth: []
+      summary: ProjectReport
+      tags:
+      - teaching
+  /teaching/projects/{id}/grades/{answer}:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/ProjectGrade'
+      - description: Record ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Record ID
+        in: path
+        name: answer
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SavedResponse'
+      security:
+      - BearerAuth: []
+      summary: GradeProject
+      tags:
+      - teaching
+  /teaching/student/projects:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/StudentProjectsResponse'
+      security:
+      - BearerAuth: []
+      summary: StudentProjects
+      tags:
+      - teaching
+  /teaching/student/projects/answers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/ProjectSubmission'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SavedResponse'
+      security:
+      - BearerAuth: []
+      summary: SubmitProject
+      tags:
+      - teaching
+  /teaching/student/projects/reviews:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/ProjectReview'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SavedResponse'
+      security:
+      - BearerAuth: []
+      summary: ReviewProject
+      tags:
+      - teaching
+  /teaching/student/studies:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/StudentStudiesResponse'
+      security:
+      - BearerAuth: []
+      summary: StudentStudies
+      tags:
+      - teaching
+  /teaching/student/studies/answers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/StudyAnswer'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SavedResponse'
+      security:
+      - BearerAuth: []
+      summary: SubmitStudy
+      tags:
+      - teaching
+  /teaching/studies:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/StudiesResponse'
+      security:
+      - BearerAuth: []
+      summary: Studies
+      tags:
+      - teaching
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Study'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Study'
+      security:
+      - BearerAuth: []
+      summary: CreateStudy
+      tags:
+      - teaching
+  /teaching/studies/{id}:
+    get:
+      parameters:
+      - description: Record ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/StudyResponse'
+      security:
+      - BearerAuth: []
+      summary: Study
+      tags:
+      - teaching
+  /teaching/studies/{id}/export:
+    get:
+      parameters:
+      - description: Study ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Export anonymous paired measurements and original evidence
+      tags:
+      - teaching
+  /teaching/studies/{id}/grades/{answer}:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/StudyGrade'
+      - description: Record ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Record ID
+        in: path
+        name: answer
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SavedResponse'
+      security:
+      - BearerAuth: []
+      summary: GradeStudy
+      tags:
+      - teaching
+  /teaching/studies/{id}/missing:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Study ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Missing test
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/MissingReasonRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/SavedResponse'
+      security:
+      - BearerAuth: []
+      summary: Record a student's missing-test reason without assigning zero
+      tags:
+      - teaching
+  /teaching/studies/{id}/phase:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Input
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/PhaseRequest'
+      - description: Record ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Study'
+      security:
+      - BearerAuth: []
+      summary: StudyPhase
+      tags:
+      - teaching
   /ui-components:
     get:
       consumes:

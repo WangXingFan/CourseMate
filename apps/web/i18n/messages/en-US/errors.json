@@ -440,5 +440,9 @@
     "not_found": "Classroom not found or not owned by this teacher.",
     "stale_preview": "Scores, the roster or header information changed. Refresh the preview before finalizing.",
     "profile_required": "Complete and save this class’s archive header information in the Export center first."
+  },
+  "teaching": {
+    "forbidden": "You do not have access to this teaching record.",
+    "invalid": "Check the required fields, scoring ranges and current phase."
   }
 }

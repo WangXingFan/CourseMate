@@ -17,6 +17,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 // A new feature must be registered here before the naming rules accept it.
 const FEATURE_DOMAINS = {
   analytics: "analytics",
+  teaching: "teaching",
   admin: "admin",
   auth: "auth",
   chat: "chat",

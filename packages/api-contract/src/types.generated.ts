@@ -1033,6 +1033,12 @@ export interface CopyQuizRequest {
   title: string;
 }
 
+export interface CourseGraph {
+  edges: GraphEdge[];
+  nodes: GraphNode[];
+  version: number;
+}
+
 export interface CreateClassroomRequest {
   /**
    * @maxLength 64
@@ -1584,6 +1590,32 @@ export interface GradeStudentResponse {
   username: string;
 }
 
+export interface GraphEdge {
+  from: string;
+  kind: string;
+  to: string;
+}
+
+export interface GraphNode {
+  chapter: string;
+  description: string;
+  id: string;
+  kind: string;
+  lessonId: string;
+  resources: GraphResource[];
+  title: string;
+}
+
+export interface GraphResource {
+  source: string;
+  title: string;
+  url: string;
+}
+
+export interface GraphResponse {
+  graph: CourseGraph;
+}
+
 export interface GroupModelsResponse {
   modelIDs: number[];
   rules: PermissionGroupModelRuleResponse[];
@@ -1601,6 +1633,102 @@ export interface GroupUsersResponse {
 export interface GroupUsersResponseDoc {
   data: GroupUsersResponse;
   errorMsg: string;
+}
+
+export interface HistoricalAssessment {
+  distribution: number[];
+  expected: number;
+  graded: number;
+  kind: string;
+  scoreSum: number;
+  submitted: number;
+  title: string;
+}
+
+export interface HistoricalCohort {
+  baseline: boolean;
+  daily: Record<string, string>[];
+  exportedAt: string;
+  fingerprint: string;
+  id: number;
+  importedAt: string;
+  name: string;
+  sourceFile: string;
+  sourceId: string;
+  status: string;
+  students: HistoricalStudent[];
+  teacherName: string;
+  term: string;
+  weights: Record<string, number>;
+}
+
+export interface HistoricalCohortSummary {
+  assessments: HistoricalAssessment[];
+  baseline: boolean;
+  distribution: number[];
+  enrollments: number;
+  graded: number;
+  id: number;
+  mean?: number | null;
+  name: string;
+  term: string;
+}
+
+export interface HistoricalOverview {
+  assessments: HistoricalAssessment[];
+  cohorts: HistoricalCohort[];
+  comparison: HistoricalCohortSummary[];
+  enrollments: number;
+  people: number;
+  resources: HistoricalResourceSummary;
+}
+
+export interface HistoricalResource {
+  chapter: string;
+  kind: string;
+  title: string;
+  values: Record<string, string>;
+}
+
+export interface HistoricalResourceSummary {
+  attendance: Record<string, number>;
+  completedTasks: number;
+  taskRecords: number;
+  videoRecords: number;
+  watchMinutes: number;
+  watchedVideos: number;
+}
+
+export interface HistoricalResult {
+  kind: string;
+  score?: number | null;
+  sourceKey: string;
+  status: string;
+  submittedAt: string;
+  title: string;
+}
+
+export interface HistoricalStudent {
+  cohortId: number;
+  cohortName: string;
+  discussion: Record<string, string>;
+  final?: number | null;
+  id: number;
+  identityStatus: string;
+  name: string;
+  profile: Record<string, string>;
+  progress: Record<string, string>;
+  resources: HistoricalResource[];
+  results: HistoricalResult[];
+  scores: Record<string, number>;
+  sourceUid: string;
+  studentNumber: string;
+  term: string;
+}
+
+export interface HistoryResponse {
+  cohorts: HistoricalCohort[];
+  overview: HistoricalOverview;
 }
 
 export interface HomeworkBankResponse {
@@ -2849,6 +2977,13 @@ export interface MessageTraceEventResponse {
   updatedAt: string;
 }
 
+export interface MissingReasonRequest {
+  anonymousId: string;
+  reason: string;
+  stage: string;
+  version: number;
+}
+
 export interface ModelDataResponse {
   model: ModelResponse;
 }
@@ -3427,6 +3562,11 @@ export interface PermissionGroupResponse {
   userCount: number;
 }
 
+export interface PhaseRequest {
+  phase: string;
+  version: number;
+}
+
 export interface PlatformFileDeleteDataResponse {
   deleted: boolean;
 }
@@ -3434,6 +3574,10 @@ export interface PlatformFileDeleteDataResponse {
 export interface PlatformFileDeleteResponseDoc {
   data: PlatformFileDeleteDataResponse;
   errorMsg: string;
+}
+
+export interface PortfoliosResponse {
+  portfolios: TeachingPortfolio[];
 }
 
 export interface PracticeAssignmentResponse {
@@ -3481,6 +3625,65 @@ export interface PracticeRecipientResponse {
   name: string;
   studentId: string;
   submission?: AssignedPracticeSubmissionResponse | null;
+}
+
+export interface ProjectCriterion {
+  description: string;
+  id: string;
+  maximum: number;
+  title: string;
+}
+
+export interface ProjectGrade {
+  at: string;
+  authorId: number;
+  comment: string;
+  scores: number[];
+}
+
+export interface ProjectReport {
+  criterionMeans: number[];
+  graded: number;
+  project: TeachingProject;
+  reviews: ProjectReview[];
+  submissions: ProjectSubmission[];
+}
+
+export interface ProjectReview {
+  grade: ProjectGrade;
+  id: string;
+  projectId: string;
+  targetId: number;
+  userId: number;
+}
+
+export interface ProjectSubmission {
+  aiAdvice: string;
+  evidenceUrl: string;
+  explanation: string;
+  grades: ProjectGrade[];
+  id: string;
+  observations: string;
+  parameters: string;
+  prediction: string;
+  projectId: string;
+  revision: string;
+  selfScores: number[];
+  submittedAt: string;
+  userId: number;
+  verification: string;
+}
+
+export interface ProjectView {
+  peer?: ProjectSubmission | null;
+  project: TeachingProject;
+  review?: ProjectReview | null;
+  submission?: ProjectSubmission | null;
+}
+
+export interface ProjectsResponse {
+  projects: TeachingProject[];
+  templates: TeachingProject[];
 }
 
 export interface ProviderAuthBridgeExchangeRequest {
@@ -3573,6 +3776,19 @@ export interface PublicModelResponse {
   vendor: string;
   vendorIcon: string;
   vendorName: string;
+}
+
+export interface QualityEntry {
+  action: string;
+  count: number;
+  date: string;
+  evidence: string;
+  followup: string;
+  id: string;
+  kind: string;
+  lessonId: string;
+  minutes: number;
+  title: string;
 }
 
 export interface QuestionBankCategoryResponse {
@@ -3908,6 +4124,10 @@ export interface RevokeUserSessionsResponseDoc {
   errorMsg: string;
 }
 
+export interface RubricRating {
+  score?: number | null;
+}
+
 export interface RunResponse {
   cacheReadTokens: number;
   cacheWriteTokens: number;
@@ -3940,6 +4160,10 @@ export interface RunResponse {
   upstreamModelID: number;
   upstreamModelName: string;
   userID: number;
+}
+
+export interface SavedResponse {
+  saved: boolean;
 }
 
 export interface SecurityVerificationStartRequest {
@@ -4061,6 +4285,10 @@ export interface StudentListResponse {
   students: StudentResponse[];
 }
 
+export interface StudentProjectsResponse {
+  projects: ProjectView[];
+}
+
 export interface StudentQuizFieldResponse {
   id: string;
   label: string;
@@ -4102,6 +4330,139 @@ export interface StudentResponse {
   displayName: string;
   id: string;
   username: string;
+}
+
+export interface StudentStudiesResponse {
+  studies: StudyStudentView[];
+}
+
+export interface StudiesResponse {
+  studies: Study[];
+}
+
+export interface Study {
+  aiEnabledAt: string;
+  changes: StudyChange[];
+  classroomId: number;
+  delayedAt: string;
+  id: string;
+  members: StudyMember[];
+  missingReasons: Record<string, string>;
+  phase: string;
+  rubricVersion: string;
+  term: string;
+  threshold: number;
+  title: string;
+  version: number;
+}
+
+export interface StudyAnswer {
+  aiAdvice: string;
+  answers: string[];
+  externalAi: string;
+  feedback: string;
+  formCode: string;
+  grades: StudyGrade[];
+  id: string;
+  independent: boolean;
+  originalAttempt: string;
+  source: string;
+  stage: string;
+  startedAt: string;
+  studyId: string;
+  submittedAt: string;
+  userId: number;
+  verification: string;
+}
+
+export interface StudyChange {
+  at: string;
+  phase: string;
+}
+
+export interface StudyForm {
+  code: string;
+  context: string;
+  questions: StudyQuestion[];
+}
+
+export interface StudyGrade {
+  gradedAt: string;
+  gradedBy: number;
+  reason: string;
+  rubric: RubricRating[];
+  scores: number[];
+}
+
+export interface StudyMember {
+  anonymousId: string;
+  name: string;
+  number: string;
+  order: string;
+  userId: number;
+}
+
+export interface StudyMetric {
+  difference?: number | null;
+  name: string;
+  paired: number;
+  postMean?: number | null;
+  preMean?: number | null;
+}
+
+export interface StudyPair {
+  anonymousId: string;
+  delayed?: number | null;
+  delayedDays?: number | null;
+  difference?: number | null;
+  order: string;
+  post?: number | null;
+  pre?: number | null;
+}
+
+export interface StudyQuestion {
+  id: string;
+  maximum: number;
+  prompt: string;
+  title: string;
+}
+
+export interface StudyReport {
+  attained: number;
+  declined: number;
+  delayedCount: number;
+  delayedMean?: number | null;
+  delayedSubmitted: number;
+  difference?: number | null;
+  improved: number;
+  learningSubmitted: number;
+  metrics: StudyMetric[];
+  paired: number;
+  pairs: StudyPair[];
+  postCount: number;
+  postMean?: number | null;
+  postSubmitted: number;
+  preCount: number;
+  preMean?: number | null;
+  preSubmitted: number;
+  registered: number;
+  same: number;
+  study: Study;
+  triple: number;
+  triplePostMean?: number | null;
+}
+
+export interface StudyResponse {
+  answers: StudyAnswer[];
+  report: StudyReport;
+  study: Study;
+}
+
+export interface StudyStudentView {
+  anonymousId: string;
+  answer?: StudyAnswer | null;
+  form?: StudyForm | null;
+  study: Study;
 }
 
 export interface SubmitFileEmbeddingsRequest {
@@ -4187,6 +4548,16 @@ export interface TeacherQuestionRequest {
   prompt: string;
 }
 
+export interface TeachingClassroom {
+  id: number;
+  members: StudyMember[];
+  name: string;
+}
+
+export interface TeachingClassroomsResponse {
+  classrooms: TeachingClassroom[];
+}
+
 export interface TeachingMessageResponse {
   createdAt: string;
   id: string;
@@ -4205,6 +4576,35 @@ export interface TeachingMessageResponse {
 export interface TeachingMessagesResponse {
   items: TeachingMessageResponse[];
   unreadCount: number;
+}
+
+export interface TeachingPortfolio {
+  classroomId: number;
+  entries: QualityEntry[];
+  id: string;
+  resources: GraphResource[];
+  rulesLocked: boolean;
+  term: string;
+  threshold: number;
+  version: number;
+  weights: Record<string, number>;
+}
+
+export interface TeachingProject {
+  classroomId: number;
+  createdAt: string;
+  criteria: ProjectCriterion[];
+  deadline: string;
+  id: string;
+  instructions: string;
+  lessonId: string;
+  level: string;
+  members: StudyMember[];
+  phase: string;
+  resources: GraphResource[];
+  term: string;
+  title: string;
+  version: number;
 }
 
 export interface TwoFactorCodeRequest {
@@ -11399,6 +11799,438 @@ export namespace Teacher {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = Envelope;
+  }
+}
+
+export namespace Teaching {
+  /**
+   * No description
+   * @tags teaching
+   * @name ClassroomsList
+   * @summary Teaching class roster for task creation
+   * @request GET:/teaching/classrooms
+   * @secure
+   */
+  export namespace ClassroomsList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = TeachingClassroomsResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name GraphList
+   * @summary Published signals course graph
+   * @request GET:/teaching/graph
+   * @secure
+   */
+  export namespace GraphList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = GraphResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name GraphUpdate
+   * @summary Publish updated course graph with optimistic version
+   * @request PUT:/teaching/graph
+   * @secure
+   */
+  export namespace GraphUpdate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = CourseGraph;
+    export type RequestHeaders = {};
+    export type ResponseBody = GraphResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name HistoryList
+   * @summary Historical student records and cohort statistics
+   * @request GET:/teaching/history
+   * @secure
+   */
+  export namespace HistoryList {
+    export type RequestParams = {};
+    export type RequestQuery = {
+      /** Completed baseline cohorts only */
+      baseline?: boolean;
+      /** Historical cohort */
+      cohortId?: number;
+      /** Student number or name */
+      q?: string;
+      /** Academic term */
+      term?: string;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = HistoryResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name HistoryExportList
+   * @summary Export historical grades and evidence workbook
+   * @request GET:/teaching/history/export
+   * @secure
+   */
+  export namespace HistoryExportList {
+    export type RequestParams = {};
+    export type RequestQuery = {
+      /** Baseline only */
+      baseline?: boolean;
+      /** Historical cohort */
+      cohortId?: number;
+      /** Student number or name */
+      q?: string;
+      /** Academic term */
+      term?: string;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name PortfoliosList
+   * @summary Portfolios
+   * @request GET:/teaching/portfolios
+   * @secure
+   */
+  export namespace PortfoliosList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = PortfoliosResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name PortfoliosUpdate
+   * @summary SavePortfolio
+   * @request PUT:/teaching/portfolios
+   * @secure
+   */
+  export namespace PortfoliosUpdate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = TeachingPortfolio;
+    export type RequestHeaders = {};
+    export type ResponseBody = TeachingPortfolio;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name PortfoliosExportList
+   * @summary Export semester quality and improvement report
+   * @request GET:/teaching/portfolios/{id}/export
+   * @secure
+   */
+  export namespace PortfoliosExportList {
+    export type RequestParams = {
+      /** Portfolio ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name ProjectsList
+   * @summary Projects
+   * @request GET:/teaching/projects
+   * @secure
+   */
+  export namespace ProjectsList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = ProjectsResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name ProjectsCreate
+   * @summary CreateProject
+   * @request POST:/teaching/projects
+   * @secure
+   */
+  export namespace ProjectsCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = TeachingProject;
+    export type RequestHeaders = {};
+    export type ResponseBody = TeachingProject;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name ProjectsDetail
+   * @summary ProjectReport
+   * @request GET:/teaching/projects/{id}
+   * @secure
+   */
+  export namespace ProjectsDetail {
+    export type RequestParams = {
+      /** Record ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = ProjectReport;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name ProjectsGradesCreate
+   * @summary GradeProject
+   * @request POST:/teaching/projects/{id}/grades/{answer}
+   * @secure
+   */
+  export namespace ProjectsGradesCreate {
+    export type RequestParams = {
+      /** Record ID */
+      answer: string;
+      /** Record ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = ProjectGrade;
+    export type RequestHeaders = {};
+    export type ResponseBody = SavedResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudentProjectsList
+   * @summary StudentProjects
+   * @request GET:/teaching/student/projects
+   * @secure
+   */
+  export namespace StudentProjectsList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = StudentProjectsResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudentProjectsAnswersCreate
+   * @summary SubmitProject
+   * @request POST:/teaching/student/projects/answers
+   * @secure
+   */
+  export namespace StudentProjectsAnswersCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = ProjectSubmission;
+    export type RequestHeaders = {};
+    export type ResponseBody = SavedResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudentProjectsReviewsCreate
+   * @summary ReviewProject
+   * @request POST:/teaching/student/projects/reviews
+   * @secure
+   */
+  export namespace StudentProjectsReviewsCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = ProjectReview;
+    export type RequestHeaders = {};
+    export type ResponseBody = SavedResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudentStudiesList
+   * @summary StudentStudies
+   * @request GET:/teaching/student/studies
+   * @secure
+   */
+  export namespace StudentStudiesList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = StudentStudiesResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudentStudiesAnswersCreate
+   * @summary SubmitStudy
+   * @request POST:/teaching/student/studies/answers
+   * @secure
+   */
+  export namespace StudentStudiesAnswersCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = StudyAnswer;
+    export type RequestHeaders = {};
+    export type ResponseBody = SavedResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesList
+   * @summary Studies
+   * @request GET:/teaching/studies
+   * @secure
+   */
+  export namespace StudiesList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = StudiesResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesCreate
+   * @summary CreateStudy
+   * @request POST:/teaching/studies
+   * @secure
+   */
+  export namespace StudiesCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = Study;
+    export type RequestHeaders = {};
+    export type ResponseBody = Study;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesDetail
+   * @summary Study
+   * @request GET:/teaching/studies/{id}
+   * @secure
+   */
+  export namespace StudiesDetail {
+    export type RequestParams = {
+      /** Record ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = StudyResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesExportList
+   * @summary Export anonymous paired measurements and original evidence
+   * @request GET:/teaching/studies/{id}/export
+   * @secure
+   */
+  export namespace StudiesExportList {
+    export type RequestParams = {
+      /** Study ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesGradesCreate
+   * @summary GradeStudy
+   * @request POST:/teaching/studies/{id}/grades/{answer}
+   * @secure
+   */
+  export namespace StudiesGradesCreate {
+    export type RequestParams = {
+      /** Record ID */
+      answer: string;
+      /** Record ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = StudyGrade;
+    export type RequestHeaders = {};
+    export type ResponseBody = SavedResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesMissingUpdate
+   * @summary Record a student's missing-test reason without assigning zero
+   * @request PUT:/teaching/studies/{id}/missing
+   * @secure
+   */
+  export namespace StudiesMissingUpdate {
+    export type RequestParams = {
+      /** Study ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = MissingReasonRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = SavedResponse;
+  }
+
+  /**
+   * No description
+   * @tags teaching
+   * @name StudiesPhaseUpdate
+   * @summary StudyPhase
+   * @request PUT:/teaching/studies/{id}/phase
+   * @secure
+   */
+  export namespace StudiesPhaseUpdate {
+    export type RequestParams = {
+      /** Record ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = PhaseRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = Study;
   }
 }
 

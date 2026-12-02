@@ -13,6 +13,10 @@ func Models() []any {
 	return []any{
 		&models.User{},
 		&models.UsageVisit{},
+		&models.HistoricalCohort{},
+		&models.HistoricalEnrollment{},
+		&models.TeachingDocument{},
+		&models.TeachingEvidence{},
 		&models.Classroom{},
 		&models.ClassroomStudent{},
 		&models.ClassroomQuiz{},

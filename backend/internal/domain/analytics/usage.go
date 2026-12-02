@@ -12,6 +12,7 @@ var Resources = map[string]Resource{
 	"/chat": {"chat", "assistant"}, "/recent": {"recent", "assistant"},
 	"/knowledge-bases": {"knowledgeBases", "assistant"},
 	"/learn":           {"learning", "learning"}, "/learn/knowledge": {"courseKnowledge", "learning"},
+	"/learn/graph": {"courseGraph", "learning"}, "/learn/teaching": {"teachingTasks", "learning"},
 	"/learn/quiz": {"quiz", "learning"}, "/learn/progress": {"progress", "learning"}, "/learn/mastery": {"mastery", "learning"},
 	"/learn/python": {"python", "tools"}, "/learn/workbench": {"workbench", "tools"},
 	"/learn/convolution": {"convolution", "tools"}, "/learn/sampling": {"sampling", "tools"},

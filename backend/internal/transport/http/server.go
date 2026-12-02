@@ -32,6 +32,7 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	settingshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/settings"
 	systemhttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/system"
+	teachinghttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/teaching"
 	uicomponenthttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/uicomponent"
 	userhttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/user"
 	usersettingshttp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/usersettings"
@@ -60,6 +61,7 @@ type Modules struct {
 	Channel           *channelhttp.Module
 	Classroom         *classroomhttp.Module
 	Analytics         *analyticshttp.Module
+	Teaching          *teachinghttp.Module
 	Attendance        *attendancehttp.Module
 	Exports           *exportshttp.Module
 	Learning          *learninghttp.Module
@@ -169,6 +171,9 @@ func NewEngine(cfg *config.Runtime, log *zap.Logger, modules Modules, hc HealthC
 	authRequired.Use(middleware.RateLimit(limiter, cfg))
 	if modules.Analytics != nil {
 		modules.Analytics.RegisterRoutes(authRequired)
+	}
+	if modules.Teaching != nil {
+		modules.Teaching.RegisterRoutes(authRequired)
 	}
 
 	if modules.Auth != nil {

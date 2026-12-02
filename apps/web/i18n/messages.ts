@@ -11,6 +11,7 @@ import enDesktopUpdate from "@/i18n/messages/en-US/desktop-update.json";
 import enChat from "@/i18n/messages/en-US/chat.json";
 import enClassrooms from "@/i18n/messages/en-US/classrooms.json";
 import enAnalytics from "@/i18n/messages/en-US/analytics.json";
+import enTeaching from "@/i18n/messages/en-US/teaching.json";
 import enCommon from "@/i18n/messages/en-US/common.json";
 import enConversation from "@/i18n/messages/en-US/conversation.json";
 import enErrors from "@/i18n/messages/en-US/errors.json";
@@ -36,6 +37,7 @@ const ENGLISH_MESSAGES = {
   chat: enChat,
   classrooms: enClassrooms,
   analytics: enAnalytics,
+  teaching: enTeaching,
   desktopSetup: enDesktopSetup,
   desktopTabs: enDesktopTabs,
   desktopUpdate: enDesktopUpdate,
@@ -115,6 +117,7 @@ export async function loadLocaleMessages(locale: AppLocale): Promise<AppMessages
     chat,
     classrooms,
     analytics,
+    teaching,
     recent,
     knowledgeBases,
     learning,
@@ -139,6 +142,7 @@ export async function loadLocaleMessages(locale: AppLocale): Promise<AppMessages
     import("@/i18n/messages/zh-CN/chat.json"),
     import("@/i18n/messages/zh-CN/classrooms.json"),
     import("@/i18n/messages/zh-CN/analytics.json"),
+    import("@/i18n/messages/zh-CN/teaching.json"),
     import("@/i18n/messages/zh-CN/recent.json"),
     import("@/i18n/messages/zh-CN/knowledge-bases.json"),
     import("@/i18n/messages/zh-CN/learning.json"),
@@ -165,6 +169,7 @@ export async function loadLocaleMessages(locale: AppLocale): Promise<AppMessages
     chat: chat.default,
     classrooms: classrooms.default,
     analytics: analytics.default,
+    teaching: teaching.default,
     recent: recent.default,
     knowledgeBases: knowledgeBases.default,
     learning: learning.default,
