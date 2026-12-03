@@ -10,7 +10,7 @@ import { pathParam } from "@/shared/api/http-client";
 
 export type {
   CourseGraph, GraphNode, GraphEdge, GraphResource, HistoryResponse,
-  HistoricalCohort, HistoricalStudent, HistoricalAssessment, TeachingClassroom,
+  HistoricalCohort, HistoricalStudent, HistoricalAssessment, HistoricalCohortSummary, TeachingClassroom,
   StudiesResponse, Study, StudyResponse, StudyGrade, StudyAnswer, StudyReport,
   StudyStudentView, StudyForm, StudyQuestion, TeachingProject, ProjectReport,
   ProjectSubmission, ProjectReview, ProjectGrade, ProjectView, ProjectCriterion,

@@ -48,7 +48,11 @@ func (s *Service) History(ctx context.Context, actor uint, filter domain.History
 	}
 	filter.TeacherID = teacher
 	filter.Query = strings.TrimSpace(filter.Query)
-	return s.repo.HistoricalCohorts(ctx, filter)
+	cohorts, err := s.repo.HistoricalCohorts(ctx, filter)
+	for i := range cohorts {
+		cohorts[i].KeepCoursework()
+	}
+	return cohorts, err
 }
 func (s *Service) ownsClass(ctx context.Context, actor, class uint) error {
 	teacher, err := s.teacher(ctx, actor)

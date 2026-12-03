@@ -15,6 +15,9 @@ func TestHistoricalMissingAndZero(t *testing.T) {
 		{Kind: "quiz", Title: "测验1", Status: "未完成"},
 	}}
 	r := HistoricalStatistics([]HistoricalCohort{{Students: []HistoricalStudent{s}}, {Students: []HistoricalStudent{s}}})
+	if len(r.Assessments) != 2 || len(r.Comparison[0].Assessments) != 2 {
+		t.Fatal("historical charts must only include homework and labs")
+	}
 	if r.Enrollments != 2 || r.People != 1 {
 		t.Fatalf("identity counts: %+v", r)
 	}
@@ -33,6 +36,15 @@ func TestHistoricalMissingAndZero(t *testing.T) {
 				t.Fatalf("missing: %+v", a)
 			}
 		}
+	}
+}
+
+func TestStoredHistoryKeepsOnlyCoursework(t *testing.T) {
+	c := HistoricalCohort{Students: []HistoricalStudent{{Final: score(82), Scores: map[string]*float64{"作业": score(80), "章节测验": score(99)}, Progress: map[string]string{"视频": "20", "章节测试": "8"}, Results: []HistoricalResult{{Kind: "quiz"}, {Kind: "homework"}, {Kind: "lab"}, {Kind: "exam"}}}}}
+	c.KeepCoursework()
+	s := c.Students[0]
+	if len(s.Results) != 2 || len(s.Scores) != 1 || len(s.Progress) != 1 || *s.Final != 82 {
+		t.Fatalf("unexpected history scope: %+v", s)
 	}
 }
 

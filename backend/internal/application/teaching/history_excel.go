@@ -66,7 +66,7 @@ func ReadChaoxing(path, term string) (*domain.HistoricalCohort, error) {
 	}
 	summary, ok := sheets["综合成绩"]
 	if !ok || len(summary) < 3 {
-		return nil, fmt.Errorf("%s: missing 综合成绩 header", path)
+		return nil, fmt.Errorf("%s: missing overall grade sheet header", path)
 	}
 	parts := strings.Split(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)), "_")
 	if len(parts) < 3 {
@@ -274,5 +274,6 @@ func ReadChaoxing(path, term string) (*domain.HistoricalCohort, error) {
 			cohort.Baseline = false
 		}
 	}
+	cohort.KeepCoursework()
 	return cohort, nil
 }

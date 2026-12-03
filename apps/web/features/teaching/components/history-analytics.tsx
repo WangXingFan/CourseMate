@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import type { HistoricalStudent } from "@/shared/api/teaching";
 
 import { formatScore, TeachingReadouts, TeachingStatus, TeachingTable } from "./teaching-shared";
+import { HistoryCharts } from "./history-charts";
 
 export function HistoricalAnalytics({ token }: { token: string }) {
   const t = useTranslations("teaching");
@@ -41,18 +42,20 @@ export function HistoricalAnalytics({ token }: { token: string }) {
     {!model.loading && data && <>
       <TeachingReadouts values={[{ label: t("cohorts"), value: data.overview.cohorts.length }, { label: t("enrollments"), value: data.overview.enrollments }, { label: t("people"), value: data.overview.people }]} />
       {!data.overview.enrollments && <p className="py-6 text-sm">{t("emptyHistory")}</p>}
-      {data.overview.assessments.length > 0 && <TeachingTable headers={[t("task"), t("exportedRecords"), t("submitted"), t("graded"), t("submissionRate"), t("mean"), "<60 / 60–69 / 70–79 / 80–89 / 90–100"]}>{data.overview.assessments.map((item) => <tr key={item.kind + item.title}><td>{item.title}</td><td>{item.expected}</td><td>{item.submitted}</td><td>{item.graded}</td><td>{item.expected ? `${(100 * item.submitted / item.expected).toFixed(1)}%` : "—"}</td><td>{item.graded ? formatScore(item.scoreSum / item.graded) : "—"}</td><td className="font-mono">{item.distribution.join(" / ")}</td></tr>)}</TeachingTable>}
-      <TeachingReadouts values={(["taskRecords", "completedTasks", "videoRecords", "watchedVideos", "watchMinutes"] as const).map((key) => ({ label: t(key), value: formatScore(data.overview.resources[key]) }))} />
-      <details><summary className="cursor-pointer py-3 text-base">{t("attendance")}</summary><TeachingReadouts values={Object.entries(data.overview.resources.attendance).map(([label, value]) => ({ label, value }))} /></details>
-      <details open={!cohort && !query}><summary className="cursor-pointer py-3 text-base">{t("comparison")}</summary><p className="py-3 text-sm leading-7">{t("comparisonNote")}</p>
-        <TeachingTable headers={[t("term"), t("classroom"), t("status"), t("enrollments"), t("mean"), t("details")]}>
+      {!!data.overview.comparison.length && <HistoryCharts key={params} cohorts={[...data.overview.comparison].sort((a, b) => b.term.localeCompare(a.term) || a.name.localeCompare(b.name, "zh-CN", { numeric: true }))} />}
+      <details><summary className="cursor-pointer py-3 text-base">{t("taskDetails")}</summary>
+        <TeachingTable headers={[t("task"), t("exportedRecords"), t("submitted"), t("graded"), t("submissionRate"), t("mean")]}>{data.overview.assessments.map((item) => <tr key={item.kind + item.title}><td>{item.title}</td><td>{item.expected}</td><td>{item.submitted}</td><td>{item.graded}</td><td>{item.expected ? `${(100 * item.submitted / item.expected).toFixed(1)}%` : "—"}</td><td>{item.graded ? formatScore(item.scoreSum / item.graded) : "—"}</td></tr>)}</TeachingTable>
+      </details>
+      <details><summary className="cursor-pointer py-3 text-base">{t("resourceStatistics")}</summary><TeachingReadouts values={(["taskRecords", "completedTasks", "videoRecords", "watchedVideos", "watchMinutes"] as const).map((key) => ({ label: t(key), value: formatScore(data.overview.resources[key]) }))} /></details>
+      <details><summary className="cursor-pointer py-3 text-base">{t("comparison")}</summary><p className="py-3 text-sm leading-7">{t("comparisonNote")}</p>
+        <TeachingTable headers={[t("term"), t("classroom"), t("status"), t("enrollments"), t("originalGrade"), t("details")]}>
           {data.overview.comparison.map((item) => <tr key={item.id}><td>{item.term}</td><td>{item.name}</td><td>{t(item.baseline ? "completed" : "ongoing")}</td><td>{item.enrollments}</td><td>{formatScore(item.mean)}</td><td><Button variant="ghost" onClick={() => { setCohort(String(item.id)); setSelected(undefined); }}>{t("open")}</Button></td></tr>)}
         </TeachingTable>
         {data.overview.comparison.map((item) => <details key={item.id}><summary className="cursor-pointer py-3 text-sm">{item.term} · {item.name}</summary>
           <TeachingTable headers={[t("task"), t("submitted"), t("graded"), t("mean")]}>{item.assessments.map((a) => <tr key={a.kind + a.title}><td>{a.title}</td><td>{a.submitted} / {a.expected}</td><td>{a.graded}</td><td>{a.graded ? formatScore(a.scoreSum / a.graded) : "—"}</td></tr>)}</TeachingTable>
         </details>)}
       </details>
-      {(cohort || query) && <TeachingTable headers={[t("number"), t("name"), t("term"), t("classroom"), t("grade"), t("details")]}>{students.map((student) => <tr key={student.id}><td>{student.studentNumber || t("missingNumber")}</td><td>{student.name}</td><td>{student.term}</td><td>{student.cohortName}</td><td>{formatScore(student.final)}</td><td><Button variant="ghost" onClick={() => setSelected(student)}>{t("open")}</Button></td></tr>)}</TeachingTable>}
+      {(cohort || query) && <TeachingTable headers={[t("number"), t("name"), t("term"), t("classroom"), t("originalGrade"), t("details")]}>{students.map((student) => <tr key={student.id}><td>{student.studentNumber || t("missingNumber")}</td><td>{student.name}</td><td>{student.term}</td><td>{student.cohortName}</td><td>{formatScore(student.final)}</td><td><Button variant="ghost" onClick={() => setSelected(student)}>{t("open")}</Button></td></tr>)}</TeachingTable>}
       {selected && <HistoryStudent student={selected} />}
     </>}
   </section>;
@@ -61,7 +64,7 @@ function HistoryStudent({ student }: { student: HistoricalStudent }) {
   const t = useTranslations("teaching");
   return <section className="space-y-6 border-t border-border py-6">
     <h2 className="font-display text-2xl">{student.name} · {student.studentNumber || t("missingNumber")}</h2>
-    <p className="text-sm">{student.term} · {student.cohortName} · {t("grade")} {formatScore(student.final)}</p>
+    <p className="text-sm">{student.term} · {student.cohortName} · {t("originalGrade")} {formatScore(student.final)}</p>
     {(["profile", "progress", "discussion"] as const).map((label) => <details key={String(label)} open><summary className="cursor-pointer py-3 text-base">{t(String(label))}</summary><dl className="grid gap-3 sm:grid-cols-2">{Object.entries(student[label]).map(([key, value]) => <div key={key} className="flex justify-between gap-4 border-b border-border py-2 text-sm"><dt>{key}</dt><dd>{value || "—"}</dd></div>)}</dl></details>)}
     <TeachingTable headers={[t("component"), t("grade")]}>{Object.entries(student.scores).map(([key, score]) => <tr key={key}><td>{key}</td><td>{formatScore(score)}</td></tr>)}</TeachingTable>
     <TeachingTable headers={[t("task"), t("grade"), t("submittedAt"), t("status")]}>{student.results.map((item) => <tr key={item.sourceKey}><td>{item.title}</td><td>{formatScore(item.score)}</td><td>{item.submittedAt || "—"}</td><td>{item.status}</td></tr>)}</TeachingTable>

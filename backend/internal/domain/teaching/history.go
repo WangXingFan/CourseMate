@@ -1,6 +1,34 @@
 package teaching
 
-import "time"
+import (
+	"strings"
+	"time"
+)
+
+// KeepCoursework also applies to stored snapshots imported before the scope changed.
+// Original final scores and weights remain source references, not recomputed grades.
+func (c *HistoricalCohort) KeepCoursework() {
+	for i := range c.Students {
+		s := &c.Students[i]
+		results := make([]HistoricalResult, 0, len(s.Results))
+		for _, result := range s.Results {
+			if result.Kind == "homework" || result.Kind == "lab" {
+				results = append(results, result)
+			}
+		}
+		s.Results = results
+		for key := range s.Scores {
+			if !strings.Contains(key, "作业") && !strings.Contains(key, "实验") {
+				delete(s.Scores, key)
+			}
+		}
+		for key := range s.Progress {
+			if strings.Contains(key, "测验") || strings.Contains(key, "测试") || strings.Contains(key, "考试") {
+				delete(s.Progress, key)
+			}
+		}
+	}
+}
 
 type HistoricalResult struct {
 	Title       string

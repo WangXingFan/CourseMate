@@ -50,6 +50,9 @@ func HistoricalStatistics(cohorts []HistoricalCohort) HistoricalOverview {
 					report.Resources.Attendance[result.Status]++
 					continue
 				}
+				if result.Kind != "homework" && result.Kind != "lab" {
+					continue
+				}
 				key := result.Kind + ":" + result.Title
 				item := totals[key]
 				if item == nil {

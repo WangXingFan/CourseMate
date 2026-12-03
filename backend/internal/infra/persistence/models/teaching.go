@@ -2,6 +2,11 @@ package models
 
 import "time"
 
+func (HistoricalCohort) TableName() string     { return "historical_cohorts" }
+func (HistoricalEnrollment) TableName() string { return "historical_enrollments" }
+func (TeachingDocument) TableName() string     { return "teaching_documents" }
+func (TeachingEvidence) TableName() string     { return "teaching_evidences" }
+
 type HistoricalCohort struct {
 	ID          uint   `gorm:"primaryKey"`
 	SourceID    string `gorm:"size:64;not null;uniqueIndex:idx_historical_class_term"`
