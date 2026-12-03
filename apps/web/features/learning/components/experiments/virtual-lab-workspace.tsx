@@ -58,6 +58,6 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
     </div>
     <input ref={fileInput} id="import-file" type="file" accept=".json,application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) setPendingFile(file); event.target.value = ""; }} />
     <AlertDialog open={!!pendingFile} onOpenChange={(open) => { if (!open) setPendingFile(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{n("import")}</AlertDialogTitle><AlertDialogDescription>{n("importWarning")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{n("cancel")}</AlertDialogCancel><AlertDialogAction onClick={() => { if (pendingFile && allOpen) void model.importFile(pendingFile).then(() => setImportError("")).catch((error: unknown) => setImportError(error instanceof Error ? error.message : n("actionFailed"))); }}>{n("confirm")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    {engine && printState && printState.key === snapshot?.nonce && <NativeLabReportPreview engine={printState.engine} courseID={printState.course} options={printState.options} onClose={closeReport} />}
+    {engine && printState && printState.key === snapshot?.nonce && <NativeLabReportPreview engine={printState.engine} courseID={printState.course} options={printState.options} classroomID={model.classroom?.id} onClose={closeReport} />}
   </main>;
 }

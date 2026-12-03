@@ -53,10 +53,10 @@ function ReportFigures({ engine, taskID, trials }: { engine: VirtualLabEngine; t
   });
 }
 
-function ReportCover({ engine, options }: { engine: VirtualLabEngine; options: LabReportOptions }) {
+function ReportCover({ engine, options, grade, submittedTasks }: { engine: VirtualLabEngine; options: LabReportOptions; grade: number | null; submittedTasks: number }) {
   const student = engine.records.data.student;
   const [year, month, day] = options.date.split("-");
-  // Typography, field order, merged cells and blank grading area follow 实验报告1模板.docx.
+  // Typography, field order and merged cells follow 实验报告1模板.docx.
   return <section className="native-lab-report-cover" aria-label="实验报告封面">
     <p className="native-lab-cover-school">广东东软学院</p>
     <h1>学生实验报告</h1>
@@ -72,12 +72,12 @@ function ReportCover({ engine, options }: { engine: VirtualLabEngine; options: L
       <tr><th scope="row">班　级</th><td>{options.classroom || "—"}</td><th scope="row">专业名称</th><td>{options.major}</td></tr>
       <tr><th scope="row">实验组<br />其他成员</th><td colSpan={3}>无</td></tr>
       <tr><th scope="row">实验地点</th><td colSpan={3}>{options.location}</td></tr>
-      <tr><th scope="row">实验成绩<br />（教师签名）</th><td colSpan={3} /></tr>
+      <tr><th scope="row">实验成绩<br />（教师签名）</th><td colSpan={3} data-report-grade>{grade == null ? "—" : <>{grade.toFixed(2)} / 100{submittedTasks < 4 && <>（已提交 {submittedTasks} / 4 项任务）</>}</>}</td></tr>
     </tbody></table>
   </section>;
 }
 
-export function NativeLabReport({ engine, courseID, options, onClose, comment = "", teacherEdited = false }: { engine: VirtualLabEngine; courseID: string; options: LabReportOptions; onClose: (value: null) => void; comment?: string; teacherEdited?: boolean }) {
+export function NativeLabReport({ engine, courseID, options, onClose, grade = null, submittedTasks = 0, comment = "", teacherEdited = false }: { engine: VirtualLabEngine; courseID: string; options: LabReportOptions; grade?: number | null; submittedTasks?: number; onClose: (value: null) => void; comment?: string; teacherEdited?: boolean }) {
   useEffect(() => {
     const title = document.title;
     document.title = engine.records.filename("", `实验${courseID.slice(1)}`);
@@ -90,11 +90,11 @@ export function NativeLabReport({ engine, courseID, options, onClose, comment = 
     });
     return () => { cancelled = true; cancelAnimationFrame(frame); document.title = title; delete document.body.dataset.labReport; window.removeEventListener("afterprint", finish); };
   }, [engine, courseID, onClose]);
-  return createPortal(<NativeLabReportContent engine={engine} courseID={courseID} options={options} comment={comment} teacherEdited={teacherEdited} printing />, document.body);
+  return createPortal(<NativeLabReportContent engine={engine} courseID={courseID} options={options} grade={grade} submittedTasks={submittedTasks} comment={comment} teacherEdited={teacherEdited} printing />, document.body);
 }
 
-export function NativeLabReportContent({ engine, courseID, options, comment = "", teacherEdited = false, printing = false }: {
-  engine: VirtualLabEngine; courseID: string; options: LabReportOptions; comment?: string; teacherEdited?: boolean; printing?: boolean;
+export function NativeLabReportContent({ engine, courseID, options, grade = null, submittedTasks = 0, comment = "", teacherEdited = false, printing = false }: {
+  engine: VirtualLabEngine; courseID: string; options: LabReportOptions; grade?: number | null; submittedTasks?: number; comment?: string; teacherEdited?: boolean; printing?: boolean;
 }) {
   const f = useTranslations("learning.virtualLab.flow");
   const n = useTranslations("learning.virtualLab.native");
@@ -102,7 +102,7 @@ export function NativeLabReportContent({ engine, courseID, options, comment = ""
   const course = engine.courses.find((item) => item.id === courseID);
   if (!course) return null;
   return <article id={printing ? "print-report" : undefined} className={printing ? "native-lab-print" : "native-lab-report-preview"}>
-    <ReportCover engine={engine} options={options} />
+    <ReportCover engine={engine} options={options} grade={grade} submittedTasks={submittedTasks} />
     <section className="native-lab-report-intro"><h1>{options.project}</h1>
       <h2>{t("objectives")}</h2><ol>{course.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ol>
       <h2>{t("environment")}</h2><p>{t("environmentValue", { version: engine.version })}</p>

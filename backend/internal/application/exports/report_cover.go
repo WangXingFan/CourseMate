@@ -78,7 +78,22 @@ func reportCover(p *fpdf.Fpdf, d dataset, st class.Student, submittedAt time.Tim
 	row([]string{"班级", d.class.Name, "专业名称", ""}, []int{1, 1, 1, 1}, 18)
 	row([]string{"实验组\n其他成员", "无"}, []int{1, 3}, 20)
 	row([]string{"实验地点", d.profile.TeachingLocation}, []int{1, 3}, 18)
-	row([]string{"实验成绩\n（教师签名）", ""}, []int{1, 3}, 26)
+	state := reportState(d, st, course)
+	score, submitted := labScore(state, course)
+	grade := "—"
+	graded := submitted > 0
+	for _, task := range state.Tasks {
+		if task != nil && (len(task.Checkpoints) > 0 || task.Correction != nil) {
+			graded = true
+		}
+	}
+	if graded {
+		grade = fmt.Sprintf("%.2f / 100", score)
+		if submitted < 4 {
+			grade += fmt.Sprintf("（已提交 %d / 4 项任务）", submitted)
+		}
+	}
+	row([]string{"实验成绩\n（教师签名）", grade}, []int{1, 3}, 26)
 }
 
 func reportComment(p *fpdf.Fpdf, comment string, failure string) {

@@ -64,6 +64,8 @@ try {
       if (!joined) { await route.fulfill({ status: 403, json: { errorCode: "classroom.not_joined", errorMsg: "not joined", data: null } }); return; }
       data = { classroom, quizzes: [] };
     }
+    else if (path.endsWith("/learning/lab-assessments")) data = { items: joined ? [{ id: "graded-lab", courseId: "L1", classroomId: "class-a", active: false, open: false, startsAt: now, version: "v1" }] : [] };
+    else if (path.endsWith("/learning/lab-assessments/graded-lab")) data = { assignment: { id: "graded-lab", courseId: "L1" }, total: 88.5, tasks: [1, 2, 3, 4].map(i => ({ id: `L1-${i}`, attempts: [{ submittedAt: now, result: { score: 20 } }], checkpoints: [], corrections: [] })) };
     else if (path.endsWith("/lab-assessments")) data = { items: [] };
     else if (path.endsWith("/learning/virtual-lab/access")) data = { courses: joined ? classroom.experiments : { L1: false, L2: false, L3: false } };
     else if (path.endsWith("/learning/virtual-lab")) {
@@ -129,6 +131,7 @@ try {
   }
   await preview();
   await page.getByText("管理员尚未配置实验报告评阅模型，可先导出无评语报告。", { exact: true }).waitFor();
+  assert.equal(await page.locator("[data-report-preview] [data-report-grade]").textContent(), "88.50 / 100");
   assert.equal(await page.getByRole("button", { name: "无评语打印 / 保存 PDF", exact: true }).isEnabled(), true);
   setting = "review-model"; fail = true;
   await page.getByRole("button", { name: "重新生成评语", exact: true }).click();
@@ -141,6 +144,7 @@ try {
   await page.evaluate(() => { window.print = () => {}; });
   await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).click();
   await page.locator("#print-report").waitFor({ state: "attached" });
+  assert.equal(await page.locator("#print-report [data-report-grade]").textContent(), "88.50 / 100");
   assert.match(await page.locator("#print-report").textContent(), /教师评语[\s\S]*观测记录清晰/);
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   role = "teacher";
@@ -157,6 +161,7 @@ try {
   joined = false; await preview();
   await page.getByRole("button", { name: "打印 / 保存 PDF", exact: true }).waitFor();
   assert.equal(reports.length, 2, "students without a classroom can still create personal reports");
+  assert.equal(await page.locator("[data-report-preview] [data-report-grade]").textContent(), "—");
   role = "teacher";
   await page.goto(`${base}/exports`);
   const exportSection = page.locator('section[aria-labelledby="export-reports"]');

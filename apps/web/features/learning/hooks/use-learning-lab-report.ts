@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { createLabReport, readLabReport, type LabReportReviewResponse, type LabReportSnapshot } from "@/shared/api/lab-reports";
+import { useLearningLabAssessment } from "./use-learning-lab-assessment";
+import { labReportGrade, labStudentProgress } from "../model/teacher-lab-report";
 
-export function useLearningLabReport() {
+export function useLearningLabReport(course: string, classroomID?: string) {
   const { accessToken, user } = useAuthSession();
+  const assessment = useLearningLabAssessment(user?.role === "student" && classroomID ? accessToken : "", course);
   const resolveError = useLocalizedErrorMessage();
   const [report, setReport] = useState<LabReportReviewResponse>();
   const [pending, setPending] = useState(false);
@@ -34,5 +37,5 @@ export function useLearningLabReport() {
     } catch (cause) { if (!controller.signal.aborted) setError(resolveError(cause)); }
     finally { if (!controller.signal.aborted) setPending(false); }
   }, [accessToken, user?.role, resolveError]);
-  return { report, pending, error, generate, student: user?.role === "student" };
+  return { report, pending, error, generate, student: user?.role === "student", grade: labReportGrade(assessment.data), submittedTasks: assessment.data ? labStudentProgress(assessment.data).submitted : 0, gradeLoading: assessment.loading, gradeError: assessment.error, refreshGrade: assessment.refresh };
 }

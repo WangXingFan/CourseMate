@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import type { HistoricalCohortSummary } from "@/shared/api/teaching";
-import { historyChartData, type HistoryKind, type HistoryMetric } from "../model/history-charts";
+import { historyAxisLabel, historyChartData, historyTaskLabel, type HistoryKind, type HistoryMetric } from "../model/history-charts";
 import { formatScore, TeachingTable } from "./teaching-shared";
 
 const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-5)", "var(--chart-4)", "var(--chart-3)"];
@@ -44,7 +44,7 @@ export function HistoryCharts({ cohorts }: { cohorts: HistoricalCohortSummary[] 
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 900, height: 320 }}>
             <LineChart data={trends} margin={{ top: 20, right: 28, bottom: 20, left: 0 }} accessibilityLayer>
               <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
-              <XAxis dataKey="name" tick={axis} tickLine={false} axisLine={false} tickMargin={14} interval={0} tickFormatter={(value: string) => value.length > 12 ? `${value.slice(0, 11)}…` : value} />
+              <XAxis dataKey="name" tick={axis} tickLine={false} axisLine={false} tickMargin={14} interval={0} tickFormatter={historyTaskLabel} />
               <YAxis domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tick={axis} tickLine={false} axisLine={false} width={48} />
               <Tooltip contentStyle={tooltipStyle} formatter={(value) => valueLabel(Number(value))} />
               {visible.map(c => <Line key={c.id} dataKey={`c${c.id}`} name={`${c.term} · ${c.name}`} type="linear" stroke={colorFor(c.id)} strokeDasharray={dashFor(c.id)} strokeWidth={2.5} dot={{ r: 4, strokeWidth: 2, fill: "var(--background)" }} activeDot={{ r: 6 }} connectNulls={false} isAnimationActive={false} />)}
@@ -56,7 +56,7 @@ export function HistoryCharts({ cohorts }: { cohorts: HistoricalCohortSummary[] 
         <section className="min-w-0 space-y-4" aria-label={t("cohortChart")}><h3 className="font-display text-xl">{t("cohortChart")} · {t(metric)}</h3>
           <div className="overflow-x-auto"><div style={{ height: Math.max(240, summaries.length * 48 + 40), minWidth: 320 }}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 560, height: 320 }}><BarChart data={summaries} layout="vertical" margin={{ top: 8, right: 32, bottom: 12, left: 4 }} accessibilityLayer>
-              <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="2 4" /><XAxis type="number" domain={[0, 100]} tick={axis} tickLine={false} axisLine={false} /><YAxis type="category" dataKey="label" width={160} tickFormatter={(value: string) => value.length > 18 ? `${value.slice(0, 17)}…` : value} tick={axis} tickLine={false} axisLine={false} />
+              <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="2 4" /><XAxis type="number" domain={[0, 100]} tick={axis} tickLine={false} axisLine={false} /><YAxis type="category" dataKey="label" width={160} tickFormatter={(value: string) => historyAxisLabel(value)} tick={axis} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tooltipStyle} formatter={(value) => [valueLabel(Number(value)), t(metric)]} /><Bar dataKey="value" maxBarSize={22} radius={[0, 3, 3, 0]} isAnimationActive={false}>{summaries.map(c => <Cell key={c.id} fill={colorFor(c.id)} />)}</Bar>
             </BarChart></ResponsiveContainer>
           </div></div>
@@ -65,7 +65,7 @@ export function HistoryCharts({ cohorts }: { cohorts: HistoricalCohortSummary[] 
           <div className="flex flex-wrap gap-3 text-sm">{bands.map((band, i) => <span key={band} className="flex items-center gap-2"><span className="size-3 rounded-sm" style={{ background: colors[i] }} />{band}</span>)}</div>
           <div className="overflow-x-auto"><div style={{ height: Math.max(240, summaries.length * 48 + 40), minWidth: 320 }}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 560, height: 320 }}><BarChart data={distribution} layout="vertical" margin={{ top: 8, right: 24, bottom: 12, left: 4 }} accessibilityLayer>
-              <XAxis type="number" domain={[0, 100]} tick={axis} tickFormatter={v => `${v}%`} tickLine={false} axisLine={false} /><YAxis type="category" dataKey="label" width={160} tickFormatter={(value: string) => value.length > 18 ? `${value.slice(0, 17)}…` : value} tick={axis} tickLine={false} axisLine={false} /><Tooltip contentStyle={tooltipStyle} formatter={value => `${Number(value).toFixed(1)}%`} />
+              <XAxis type="number" domain={[0, 100]} tick={axis} tickFormatter={v => `${v}%`} tickLine={false} axisLine={false} /><YAxis type="category" dataKey="label" width={160} tickFormatter={(value: string) => historyAxisLabel(value)} tick={axis} tickLine={false} axisLine={false} /><Tooltip contentStyle={tooltipStyle} formatter={value => `${Number(value).toFixed(1)}%`} />
               {bands.map((band, i) => <Bar key={band} dataKey={`band${i}`} name={band} stackId="scores" fill={colors[i]} maxBarSize={22} isAnimationActive={false} />)}
             </BarChart></ResponsiveContainer>
           </div></div>

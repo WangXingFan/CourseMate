@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { historyChartData } from "../features/teaching/model/history-charts.ts";
+import { historyAxisLabel, historyChartData, historyTaskLabel } from "../features/teaching/model/history-charts.ts";
 
 test("historical charts align task names, preserve zero and missing scores, and weight by graded submissions", () => {
   const task = (title, graded, scoreSum, distribution = [0, 0, 0, 0, 0]) => ({ title, kind: "homework", expected: 10, submitted: 8, graded, scoreSum, distribution });
@@ -15,4 +15,12 @@ test("historical charts align task names, preserve zero and missing scores, and 
   assert.equal(historyChartData([cohort], "homework", "passRate").summaries[0].value, 90);
   assert.equal(historyChartData([cohort], "homework", "submissionRate").summaries[0].value, 80);
   assert.equal(historyChartData([cohort], "lab", "mean").summaries[0].value, 50);
+});
+
+test("lab trend follows Chinese task numbers and keeps chart labels within the axis", () => {
+  const titles = ["实验三实验报告", "实验一实验报告", "实验十实验报告", "实验二实验报告", "实验四实验报告"];
+  const cohorts = [{ id: 1, name: "一班", term: "2025春", assessments: titles.map(title => ({ title, kind: "lab", expected: 1, submitted: 1, graded: 1, scoreSum: 80, distribution: [0, 0, 0, 1, 0] })) }];
+  const { trends } = historyChartData(cohorts, "lab", "mean");
+  assert.deepEqual(trends.map(p => historyTaskLabel(p.name)), ["实验一", "实验二", "实验三", "实验四", "实验十"]);
+  assert.equal(historyAxisLabel("2025春 · 23人工智能2班", 20), "2025春 · 23人工智能2…");
 });

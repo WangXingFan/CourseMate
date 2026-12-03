@@ -1,5 +1,10 @@
 import type { LabAssessmentResponse, LabReportResponse } from "@deeix/api-contract";
 
+export function labReportGrade(grade: LabAssessmentResponse | undefined): number | null {
+  if (!grade?.tasks.some(task => task.attempts.some(a => !!a.submittedAt && !!a.result) || task.checkpoints.some(point => !!point.result) || task.corrections.length > 0)) return null;
+  return grade.total;
+}
+
 export function labStudentProgress(grade: LabAssessmentResponse) {
   const submitted = grade.tasks.filter((task) => task.attempts.some((attempt) => !!attempt.submittedAt && !!attempt.result)).length;
   const started = grade.tasks.some((task) => task.attempts.length > 0 || task.checkpoints.some((point) => !!point.result) || task.corrections.length > 0);

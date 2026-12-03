@@ -122,6 +122,11 @@ func TestBatchReportSelectedAnswersAndReview(t *testing.T) {
 			}
 			pdf := reportPDF(t, file)
 			text := homeworkPDFTextForTest(t, pdf)
+			score, _ := labScore(reportState(d, d.students[0], course), course)
+			cover := strings.SplitN(text, "实验目的", 2)[0]
+			if !strings.Contains(cover, fmt.Sprintf("%.2f/100", score)) {
+				t.Fatalf("cover must include the official score with teacher correction: %s", cover)
+			}
 			for _, expected := range []string{"广东东软学院", "学生实验报告", "王老师", "A301实验室", "2026001", "教师签名", "教师评语", courseNames[course], "学生作答", "判定", "未作答", "复核后按答卷更正", "整体表现良好", "建议逐项核对作答"} {
 				if !strings.Contains(text, expected) {
 					t.Fatalf("PDF missing %q", expected)
@@ -199,6 +204,10 @@ func TestBatchReportFailureAndUnsubmitted(t *testing.T) {
 		t.Fatal(err)
 	}
 	text = homeworkPDFTextForTest(t, reportPDF(t, file))
+	cover := strings.SplitN(text, "实验目的", 2)[0]
+	if strings.Contains(cover, "0.00/100") || !strings.Contains(strings.ReplaceAll(cover, "\n", ""), "教师签名）—") {
+		t.Fatalf("ungraded cover must not invent a zero score: %s", cover)
+	}
 	if !strings.Contains(text, "尚无已提交的正式验收") || len(fake.contents) != 1 {
 		t.Fatal("unsubmitted work must not be evaluated")
 	}

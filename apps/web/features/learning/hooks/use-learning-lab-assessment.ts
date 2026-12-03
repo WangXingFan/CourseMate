@@ -18,6 +18,7 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
   useEffect(() => {
     const controller = new AbortController();
     generation.current++; setData(undefined); setLoading(true); setPending(false); setError("");
+    if (!accessToken) { setLoading(false); return () => controller.abort(); }
     if (accessToken) void listLabAssessments(accessToken, undefined, controller.signal).then(async ({ items }) => {
       const item = items.find((item) => item.courseId === course);
       const next = item ? await readLabAssessment(accessToken, item.id, controller.signal) : undefined;

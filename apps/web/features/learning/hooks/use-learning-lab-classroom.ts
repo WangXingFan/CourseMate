@@ -8,7 +8,7 @@ import { useAuthSession } from "@/shared/auth/auth-session-context";
 export function useLearningLabClassroom() {
   const { user, accessToken } = useAuthSession();
   const key = `${user?.id}:${accessToken}`;
-  const [state, setState] = useState<{ key: string; name: string; teacher: string; error: boolean } | null>(null);
+  const [state, setState] = useState<{ key: string; id: string; name: string; teacher: string; error: boolean } | null>(null);
   const [revision, setRevision] = useState(0);
   const retry = useCallback(() => setRevision((value) => value + 1), []);
   const student = user?.role === "student";
@@ -17,14 +17,14 @@ export function useLearningLabClassroom() {
     const controller = new AbortController();
     setState(null);
     void listStudentQuizzes(accessToken, controller.signal).then(({ classroom }) => {
-      if (!controller.signal.aborted) setState({ key, name: classroom.name, teacher: classroom.teacherName, error: false });
+      if (!controller.signal.aborted) setState({ key, id: classroom.id, name: classroom.name, teacher: classroom.teacherName, error: false });
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setState({ key, name: "", teacher: "", error: !(error instanceof ApiError && error.errorCode === "classroom.not_joined") });
+      if (!controller.signal.aborted) setState({ key, id: "", name: "", teacher: "", error: !(error instanceof ApiError && error.errorCode === "classroom.not_joined") });
     });
     return () => controller.abort();
   }, [accessToken, key, student, revision]);
   const current = state?.key === key ? state : null;
-  return { name: current?.name ?? "", teacher: current?.teacher ?? "", loading: student && !current, error: current?.error ?? false, retry };
+  return { id: current?.id ?? "", name: current?.name ?? "", teacher: current?.teacher ?? "", loading: student && !current, error: current?.error ?? false, retry };
 }
 
 export type LabClassroom = ReturnType<typeof useLearningLabClassroom>;

@@ -9,6 +9,15 @@ import { labAnswers } from "./virtual-lab-fixtures.mjs";
 import { BLACK_BOX_PROBES, blackBoxParams, blackBoxScene, createBlackBoxes } from "../features/learning/model/virtual-lab-black-box.ts";
 import { createDiagnosisCases, diagnosisScene, expectedDiagnosis } from "../features/learning/model/virtual-lab-response-diagnosis.ts";
 import { ECG_EXERCISES, ECG_STATIONS, ecgObservationScene } from "../features/learning/model/virtual-lab-ecg.ts";
+import { labReportGrade } from "../features/learning/model/teacher-lab-report.ts";
+
+test("report cover uses the saved official total and distinguishes missing from zero", () => {
+  const task = { attempts: [], checkpoints: [], corrections: [] };
+  assert.equal(labReportGrade(undefined), null);
+  assert.equal(labReportGrade({ total: 0, tasks: [task] }), null);
+  assert.equal(labReportGrade({ total: 0, tasks: [{ ...task, attempts: [{ submittedAt: "2026-12-03", result: { score: 0 } }] }] }), 0);
+  assert.equal(labReportGrade({ total: 88.5, tasks: [{ ...task, corrections: [{ score: 23 }] }] }), 88.5);
+});
 
 test("experiment names match the homepage, workbench, exports and teaching materials", () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
