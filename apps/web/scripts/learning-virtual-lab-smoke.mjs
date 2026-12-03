@@ -56,6 +56,7 @@ try {
     let data = {};
     if (url.pathname.endsWith("/learning/virtual-lab/access")) data = { courses: { L1: true, L2: true, L3: true } };
     else if (url.pathname.endsWith("/student/quizzes")) data = { classroom: { id: "qa-class", name: "24机器人1班", teacherName: "测试教师" }, quizzes: [] };
+    else if (url.pathname.endsWith("/learning/lab-assessments")) data = { items: [] };
     else if (url.pathname.endsWith("/learning/lab-reports") && req.method() === "POST") {
       const snapshot = req.postDataJSON(), key = JSON.stringify(snapshot);
       assert.ok(snapshot.content.includes(snapshot.options.project));
