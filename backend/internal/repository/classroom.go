@@ -41,6 +41,7 @@ type ClassroomRepository interface {
 	ListClassroomStudents(context.Context, uint) ([]domain.Student, error)
 	AddClassroomStudent(context.Context, uint, uint, string) error
 	CreateClassroomStudentAccount(context.Context, uint, uint, UserImportRecord) error
+	ResetClassroomStudentPassword(context.Context, uint, uint, string, string, AuthEventInput) error
 	RemoveClassroomStudent(context.Context, uint, uint, string) error
 	GetStudentClassroom(context.Context, uint) (*domain.Classroom, error)
 	CreateQuiz(context.Context, domain.Quiz) (*domain.Quiz, error)

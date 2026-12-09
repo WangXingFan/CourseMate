@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { SpinnerLabel } from "@/components/ui/spinner";
+import { useStudentCredentialsExport } from "@/shared/hooks/use-student-credentials-export";
 import type {
-  AdminRosterImportCredential,
   AdminRosterImportRequest,
   AdminRosterImportResult,
   AdminRosterImportRowStatus,
@@ -49,16 +49,6 @@ const ROSTER_STATUS_TONE: Record<AdminRosterImportRowStatus, string> = {
   failed: "text-destructive",
 };
 
-// Prefix formula-leading cells so spreadsheet apps cannot execute them.
-function csvCell(value: string): string {
-  const text = value.trim();
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  if (/[",\n\r]/.test(safe)) {
-    return `"${safe.replace(/"/g, '""')}"`;
-  }
-  return safe;
-}
-
 function downloadTextFile(fileName: string, content: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -71,14 +61,6 @@ function downloadTextFile(fileName: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
-function buildCredentialCsv(credentials: AdminRosterImportCredential[]): string {
-  const header = ["username", "displayName", "initialPassword"].join(",");
-  const rows = credentials.map((item) =>
-    [csvCell(item.username), csvCell(item.displayName), csvCell(item.initialPassword)].join(","),
-  );
-  return `${[header, ...rows].join("\n")}\n`;
-}
-
 export function UserRosterImportDialog({
   open,
   pending,
@@ -87,6 +69,7 @@ export function UserRosterImportDialog({
   onPreviewReset,
   onSubmit,
 }: UserRosterImportDialogProps) {
+  const exportFile = useStudentCredentialsExport();
   const t = useTranslations("adminUsers.rosterImport");
   const [file, setFile] = React.useState<File | null>(null);
   const [phase, setPhase] = React.useState<RosterImportPhase>("select");
@@ -224,9 +207,8 @@ export function UserRosterImportDialog({
                         size="sm"
                         variant="outline"
                         className="h-9 shrink-0 gap-1 px-2 text-sm"
-                        onClick={() =>
-                          downloadTextFile("student-initial-passwords.csv", buildCredentialCsv(credentials))
-                        }
+                        disabled={exportFile.pending}
+                        onClick={() => void exportFile.download(credentials)}
                       >
                         <Download className="size-3.5 stroke-[1.6]" />
                         {t("downloadCredentials")}

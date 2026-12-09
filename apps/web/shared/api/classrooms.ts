@@ -1,4 +1,4 @@
-import type { ClassroomExperimentRequest } from "@deeix/api-contract";
+import type { ClassroomExperimentRequest, ResetClassroomStudentPasswordRequest } from "@deeix/api-contract";
 import { authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
 import type {
@@ -120,6 +120,19 @@ export async function removeClassroomStudent(
   return authedRequest<ClassroomMutationData>(
     `${CLASSROOMS_PATH}/${pathParam(classroomID)}/students/${pathParam(studentID)}`,
     { method: "DELETE", accessToken },
+    true,
+  );
+}
+
+export async function resetClassroomStudentPassword(
+  accessToken: string,
+  classroomID: string,
+  studentID: string,
+  newPassword: string,
+): Promise<ClassroomMutationData> {
+  return authedRequest<ClassroomMutationData>(
+    `${CLASSROOMS_PATH}/${pathParam(classroomID)}/students/${pathParam(studentID)}/reset-password`,
+    { method: "POST", accessToken, body: { newPassword } satisfies ResetClassroomStudentPasswordRequest },
     true,
   );
 }

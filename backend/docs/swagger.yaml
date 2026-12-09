@@ -9543,6 +9543,15 @@ definitions:
     required:
     - modelIDs
     type: object
+  ResetClassroomStudentPasswordRequest:
+    properties:
+      newPassword:
+        maxLength: 128
+        minLength: 8
+        type: string
+    required:
+    - newPassword
+    type: object
   ResetUpstreamCircuitResponseDoc:
     properties:
       data:
@@ -9945,6 +9954,33 @@ definitions:
     - updatedAt
     - usedBytes
     - userID
+    type: object
+  StudentCredentialExportRequest:
+    properties:
+      credentials:
+        items:
+          $ref: '#/definitions/StudentCredentialExportRow'
+        maxItems: 5000
+        minItems: 1
+        type: array
+    required:
+    - credentials
+    type: object
+  StudentCredentialExportRow:
+    properties:
+      displayName:
+        maxLength: 128
+        type: string
+      initialPassword:
+        maxLength: 128
+        type: string
+      username:
+        maxLength: 16
+        type: string
+    required:
+    - displayName
+    - initialPassword
+    - username
     type: object
   StudentHomeworksResponse:
     properties:
@@ -18562,6 +18598,56 @@ paths:
       summary: Read mastery for a current student in an authorized classroom
       tags:
       - classrooms
+  /classrooms/{id}/students/{student_id}/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: 仅限班级所属教师，且目标必须是本班学生。重置后吊销学生全部会话，并要求下次登录修改密码；记录教师和班级信息用于追溯。
+      parameters:
+      - description: 班级公开 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 学生公开 ID
+        in: path
+        name: student_id
+        required: true
+        type: string
+      - description: 新密码，至少 8 位且不能为纯数字
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/ResetClassroomStudentPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 教师重置本班学生密码
+      tags:
+      - classrooms
   /classrooms/{id}/students/accounts:
     post:
       consumes:
@@ -22805,6 +22891,42 @@ paths:
       summary: 查询模型 options 透传策略
       tags:
       - settings
+  /student-credentials/export:
+    post:
+      consumes:
+      - application/json
+      description: 教师或管理员将本次创建、导入返回的初始凭据导出为 XLSX；所有单元格保存为文本，不查询或修改任何账号密码，也不保存上传的初始凭据。
+      parameters:
+      - description: 本次创建或导入返回的初始凭据
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/StudentCredentialExportRequest'
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 导出初始密码 Excel 表
+      tags:
+      - classrooms
   /student/ai-activity:
     get:
       produces:

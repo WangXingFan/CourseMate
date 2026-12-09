@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -24,6 +25,44 @@ type StudentAccountInput struct {
 	Username    string
 	DisplayName string
 	Email       string
+}
+
+type StudentPasswordResetInput struct {
+	ClassroomID string
+	StudentID   string
+	NewPassword string
+	RequestID   string
+	IP          string
+	UserAgent   string
+}
+
+func (s *Service) ResetStudentPassword(ctx context.Context, actor uint, input StudentPasswordResetInput) error {
+	classroom, err := s.owned(ctx, actor, input.ClassroomID)
+	if err != nil {
+		return err
+	}
+	password, err := userapp.NormalizePassword(input.NewPassword)
+	if err != nil {
+		return err
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), 12)
+	if err != nil {
+		return err
+	}
+	detail, err := json.Marshal(map[string]any{
+		"actor_user_id": actor, "classroom_id": classroom.PublicID, "must_reset_password": true,
+	})
+	if err != nil {
+		return err
+	}
+	err = s.repo.ResetClassroomStudentPassword(ctx, classroom.ID, actor, strings.TrimSpace(input.StudentID), string(hash), repository.AuthEventInput{
+		RequestID: input.RequestID, EventType: "password_reset", Result: "success", Reason: "teacher_reset_password",
+		ClientIP: input.IP, UserAgent: input.UserAgent, DetailJSON: string(detail),
+	})
+	if errors.Is(err, repository.ErrNotFound) {
+		return ErrStudentNotFound
+	}
+	return err
 }
 
 type StudentCredential struct {

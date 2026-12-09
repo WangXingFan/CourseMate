@@ -16,6 +16,7 @@ import { ClassroomAttendance } from "@/features/classrooms/components/sections/c
 import { ClassroomHomeworks } from "@/features/classrooms/components/sections/classroom-homeworks";
 import { ClassroomOverview } from "./classroom-overview";
 import { ClassroomPracticeAssignments } from "./classroom-practice-assignments";
+import { ClassroomStudentPasswordDialog } from "./classroom-student-password-dialog";
 import type { ClassroomDetailTab } from "@/features/classrooms/types/classrooms";
 import { cn } from "@/lib/utils";
 import type { ClassroomDTO, ClassroomStudentDTO } from "@/shared/api/classroom-types";
@@ -58,6 +59,7 @@ export function ClassroomDetail({
   const locale = useLocale();
   const [tab, setTab] = React.useState<ClassroomDetailTab>("overview");
   const [taskID, setTaskID] = React.useState("");
+  const [passwordTarget, setPasswordTarget] = React.useState<{ classroomID: string; student: ClassroomStudentDTO } | null>(null);
   const navigate = (next: ClassroomDetailTab, id = "") => { setTaskID(id); setTab(next); };
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -213,6 +215,7 @@ export function ClassroomDetail({
                     canManage={canManage}
                     removing={removingStudentID === student.id}
                     onRemove={onRemoveStudent}
+                    onResetPassword={() => setPasswordTarget({ classroomID: selected.id, student })}
                   />
                 ))}
               </div>
@@ -228,6 +231,7 @@ export function ClassroomDetail({
       ) : (
         <CenteredEmptyState title={t("selectHint")} />
       )}
+      {canManage && selected && passwordTarget?.classroomID === selected.id && <ClassroomStudentPasswordDialog key={`${accessToken}:${selected.id}:${passwordTarget.student.id}`} accessToken={accessToken} classroomID={selected.id} student={passwordTarget.student} onClose={() => setPasswordTarget(null)} />}
     </section>
   );
 }
@@ -260,11 +264,13 @@ function StudentRow({
   canManage,
   removing,
   onRemove,
+  onResetPassword,
 }: {
   student: ClassroomStudentDTO;
   canManage: boolean;
   removing: boolean;
   onRemove: (studentID: string) => Promise<void>;
+  onResetPassword: () => void;
 }) {
   const t = useTranslations("classrooms");
   const name = student.displayName.trim() || student.username.trim() || t("studentFallback");
@@ -279,18 +285,23 @@ function StudentRow({
         <p className="truncate text-xs text-muted-foreground">@{student.username}</p>
       </div>
       {canManage ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="size-8 shrink-0 text-muted-foreground opacity-100 hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
-          disabled={removing}
-          onClick={() => void onRemove(student.id)}
-          aria-label={t("removeStudentAria", { name })}
-          title={t("removeStudent")}
-        >
-          {removing ? <Spinner className="size-3.5" /> : <X className="size-4" strokeWidth={1.6} />}
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" disabled={removing} onClick={onResetPassword} aria-label={t("studentPassword.actionAria", { name })}>
+            {t("studentPassword.action")}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="size-8 shrink-0 text-muted-foreground opacity-100 hover:bg-destructive/10 hover:text-destructive md:opacity-0 md:group-hover:opacity-100"
+            disabled={removing}
+            onClick={() => void onRemove(student.id)}
+            aria-label={t("removeStudentAria", { name })}
+            title={t("removeStudent")}
+          >
+            {removing ? <Spinner className="size-3.5" /> : <X className="size-4" strokeWidth={1.6} />}
+          </Button>
+        </div>
       ) : null}
     </div>
   );

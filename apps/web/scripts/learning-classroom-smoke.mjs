@@ -55,10 +55,14 @@ let directSubmissions = 0;
 let lessonLoadFailures = 1;
 const rosterUploadBytes = Buffer.from("PK\x03\x04binary-roster-upload-fixture\x00\xff", "binary");
 const rosterImports = [];
+const passwordResets = [];
+const credentialExports = [];
+const workbookBytes = Buffer.from("PK\x03\x04credential-workbook-fixture", "binary");
+let passwordResetFailures = 1;
 function rosterImportResult(line) {
   return { total: 2, created: 1, skipped: 1, failed: 0,
     rows: [{ line, username: "00123456789", status: "created" }, { line: line + 1, username: "00123456789", status: "duplicate" }],
-    credentials: [{ username: "00123456789", displayName: "示例学生", initialPassword: "TestPassword2026" }] };
+    credentials: [{ username: "00123456789", displayName: "示例学生", initialPassword: "-Fixture_ABC123xy" }] };
 }
 let browser;
 const pages = [];
@@ -73,6 +77,24 @@ async function session(role, width) {
     if (path.endsWith("/classrooms")) data = { classrooms: [classroom] };
     else if (path.endsWith("/attendance") || path.endsWith("/practice-assignments") || path.endsWith("/homeworks") || path.endsWith("/lab-assessments")) data = { items: [], serverTime: now };
     else if (path.endsWith("/students")) data = { students: [{ id: "student_one", username: "student", displayName: "student" }] };
+    else if (path.endsWith("/student-credentials/export")) {
+      assert.equal(role, "teacher");
+      assert.equal(request.method(), "POST");
+      credentialExports.push(request.postDataJSON());
+      assert.deepEqual(request.postDataJSON(), { credentials: rosterImportResult(8).credentials });
+      await route.fulfill({ body: workbookBytes, contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      return;
+    }
+    else if (path.endsWith("/students/student_one/reset-password")) {
+      assert.equal(role, "teacher");
+      assert.equal(request.method(), "POST");
+      passwordResets.push({ path, body: request.postDataJSON() });
+      if (passwordResetFailures-- > 0) {
+        await route.fulfill({ status: 503, json: { errorMsg: "暂时无法重置，请重试。", data: null } });
+        return;
+      }
+      data = { updated: true };
+    }
     else if (path.endsWith("/students/accounts/import/file")) {
       assert.equal(role, "teacher");
       assert.match(request.headers()["content-type"], /^multipart\/form-data; boundary=/);
@@ -145,6 +167,37 @@ try {
   const student = await session("student", 390);
   await teacher.goto(`${base}/classrooms`);
   await teacher.getByRole("button", { name: "学生名单", exact: true }).click();
+  await teacher.getByRole("button", { name: "重置 student 的密码", exact: true }).click();
+  const passwordDialog = teacher.getByRole("dialog");
+  const newPassword = passwordDialog.getByLabel("新密码", { exact: true });
+  const resetPassword = passwordDialog.getByRole("button", { name: "确认重置", exact: true });
+  await newPassword.fill("123456789");
+  assert.equal(await resetPassword.isDisabled(), true);
+  await newPassword.fill("NewStudentPassword42");
+  await resetPassword.click();
+  await passwordDialog.getByRole("alert").waitFor();
+  assert.equal(await newPassword.inputValue(), "NewStudentPassword42", "failed reset lost the input");
+  for (const width of [1440, 390]) {
+    await teacher.setViewportSize({ width, height: 950 });
+    for (const dark of [false, true]) {
+      await teacher.evaluate((value) => document.documentElement.classList.toggle("dark", value), dark);
+      assert.ok(await teacher.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "password dialog overflow");
+      const bounds = await passwordDialog.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, "password dialog exceeds the viewport");
+      await teacher.screenshot({ path: join(artifacts, `teacher-password-${width}-${dark ? "dark" : "light"}.png`), animations: "disabled" });
+    }
+  }
+  await resetPassword.click();
+  await passwordDialog.waitFor({ state: "hidden" });
+  await teacher.getByText("学生密码已重置", { exact: true }).waitFor();
+  assert.deepEqual(passwordResets, Array.from({ length: 2 }, () => ({ path: "/api/v1/classrooms/class_one/students/student_one/reset-password", body: { newPassword: "NewStudentPassword42" } })));
+  await teacher.setViewportSize({ width: 1360, height: 950 });
+  await teacher.getByRole("button", { name: "重置 student 的密码", exact: true }).click();
+  assert.equal(await teacher.getByRole("dialog").getByLabel("新密码", { exact: true }).inputValue(), "", "closed dialog retained the password");
+  await teacher.getByRole("dialog").getByRole("button", { name: "取消", exact: true }).click();
+  assert.equal(passwordResets.length, 2, "cancel sent a reset request");
+  await teacher.evaluate(() => document.documentElement.classList.remove("dark"));
+  await teacher.setViewportSize({ width: 1360, height: 950 });
   await teacher.getByRole("button", { name: "导入学生名单", exact: true }).click();
   const rosterDialog = teacher.getByRole("dialog");
   const rosterFileInput = rosterDialog.locator('input[type="file"]');
@@ -173,7 +226,9 @@ try {
   const downloaded = teacher.waitForEvent("download");
   await teacher.getByRole("button", { name: "下载密码表（1）", exact: true }).click();
   const passwordDownload = await downloaded;
-  assert.match(await readFile(await passwordDownload.path(), "utf8"), /00123456789,示例学生,TestPassword2026/);
+  assert.equal(passwordDownload.suggestedFilename(), "student-accounts-initial-passwords.xlsx");
+  assert.deepEqual(await readFile(await passwordDownload.path()), workbookBytes);
+  assert.equal(credentialExports.length, 1);
   await teacher.getByRole("button", { name: "完成", exact: true }).click();
   await teacher.getByRole("button", { name: "导入学生名单", exact: true }).click();
   await teacher.getByRole("dialog").locator("textarea").fill("学号,姓名\n00123456789,示例学生");
@@ -278,7 +333,7 @@ try {
   await teacher.setViewportSize({width:1360,height:950});
   await verifyClassroomRollCall({ teacher, student, base, artifacts });
   assert.deepEqual(errors, []);
-  console.log("PASS: generated student password export, Excel roster upload, CSV fallback, row results and password download, course preview and matched retest, paired statistics and transitions, random roll call with no repeats, class switching, reset, empty roster, retry, stale response isolation, teacher-only navigation, desktop and mobile");
+  console.log("PASS: teacher student-password reset, validation, failed-request retry, cancel, cleared secrets, desktop/mobile light/dark; generated student password export, Excel roster upload, CSV fallback, row results and password download, course preview and matched retest, paired statistics and transitions, random roll call with no repeats, class switching, reset, empty roster, retry, stale response isolation, teacher-only navigation, desktop and mobile");
 } catch (error) {
   for (const [index, page] of pages.entries()) await page.screenshot({ path: join(artifacts, `failure-${index}.png`) }).catch(() => {});
   throw error;

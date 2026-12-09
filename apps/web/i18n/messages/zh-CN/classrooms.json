@@ -36,6 +36,18 @@
   "studentFallback": "学生",
   "removeStudent": "移出班级",
   "removeStudentAria": "将 {name} 移出班级",
+  "studentPassword": {
+    "action": "重置密码",
+    "actionAria": "重置 {name} 的密码",
+    "title": "重置学生密码",
+    "consequence": "重置后，该学生的所有登录会话将退出，下次登录必须修改密码。",
+    "newPassword": "新密码",
+    "placeholder": "至少 8 位，不能为纯数字",
+    "cancel": "取消",
+    "confirm": "确认重置",
+    "resetting": "重置中",
+    "success": "学生密码已重置"
+  },
   "readOnly": "只读",
   "accessDeniedTitle": "班级由教师管理",
   "accessDeniedDescription": "学生账号不能访问班级管理。",

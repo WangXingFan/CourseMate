@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	appclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
+	appuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/user"
 	domainclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
@@ -248,6 +249,8 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 	case errors.Is(err, appclassroom.ErrNotFound):
 		response.ErrorFrom(c, http.StatusNotFound, err)
 	case errors.Is(err, appclassroom.ErrInvalid):
+		response.ErrorFrom(c, http.StatusBadRequest, err)
+	case errors.Is(err, appuser.ErrInvalidPassword):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
 	case errors.Is(err, appclassroom.ErrStudentInvalid), errors.Is(err, appclassroom.ErrStudentCSV):
 		response.ErrorFrom(c, http.StatusBadRequest, err)

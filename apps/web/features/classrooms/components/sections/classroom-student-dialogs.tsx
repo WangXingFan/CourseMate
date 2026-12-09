@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SpinnerLabel } from "@/components/ui/spinner";
 import type { StudentCredentialDTO, StudentImportResultDTO } from "@/shared/api/classroom-types";
+import { useStudentCredentialsExport } from "@/shared/hooks/use-student-credentials-export";
 
 type StudentFields = { username: string; displayName: string; email: string };
 
@@ -93,11 +94,6 @@ function downloadCSV(filename: string, csv: string) {
   URL.revokeObjectURL(url);
 }
 
-function quoteCSV(value: string) {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
 export function ImportClassroomStudentsDialog({
   open,
   pending,
@@ -112,6 +108,7 @@ export function ImportClassroomStudentsDialog({
   onSubmit: (roster: string | File) => Promise<void>;
 }) {
   const t = useTranslations("classrooms.studentAccounts");
+  const exportFile = useStudentCredentialsExport();
   const [csv, setCSV] = React.useState("");
   const [rosterFile, setRosterFile] = React.useState<File | null>(null);
   const [readError, setReadError] = React.useState("");
@@ -142,10 +139,7 @@ export function ImportClassroomStudentsDialog({
 
   function exportCredentials() {
     if (!result?.credentials.length) return;
-    const rows = ["username,displayName,initialPassword", ...result.credentials.map((item) =>
-      [item.username, item.displayName, item.initialPassword].map(quoteCSV).join(","),
-    )];
-    downloadCSV("student-accounts-initial-passwords.csv", rows.join("\n"));
+    void exportFile.download(result.credentials);
   }
 
   return (
@@ -177,7 +171,7 @@ export function ImportClassroomStudentsDialog({
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs leading-5 text-muted-foreground">{t("passwordNote")}</p>
               {result.credentials.length > 0 && (
-                <Button type="button" size="sm" className="shrink-0" onClick={exportCredentials}>
+                <Button type="button" size="sm" className="shrink-0" onClick={exportCredentials} disabled={exportFile.pending}>
                   <Download className="size-3.5" />{t("downloadCredentials", { count: result.credentials.length })}
                 </Button>
               )}
@@ -232,6 +226,7 @@ export function ClassroomStudentCredentialsDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("classrooms.studentAccounts");
+  const exportFile = useStudentCredentialsExport();
   return (
     <Dialog open={credentials.length > 0 || result !== null} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="gap-0 p-0 sm:max-w-[520px]">
@@ -271,12 +266,7 @@ export function ClassroomStudentCredentialsDialog({
           </div> : result && <p className="py-3 text-xs text-muted-foreground">{t("noNewCredentials")}</p>}
         </div>
         <DialogFooter className="px-4 pb-4">
-          {credentials.length > 0 && <Button type="button" variant="outline" onClick={() => downloadCSV(
-            "student-accounts-initial-passwords.csv",
-            ["username,displayName,initialPassword", ...credentials.map((item) =>
-              [item.username, item.displayName, item.initialPassword].map(quoteCSV).join(","),
-            )].join("\n"),
-          )}><Download className="size-3.5" />{t("downloadCredentials", { count: credentials.length })}</Button>}
+          {credentials.length > 0 && <Button type="button" variant="outline" disabled={exportFile.pending} onClick={() => void exportFile.download(credentials)}><Download className="size-3.5" />{t("downloadCredentials", { count: credentials.length })}</Button>}
           <Button type="button" onClick={onClose}>{t("close")}</Button>
         </DialogFooter>
       </DialogContent>

@@ -36,6 +36,18 @@
   "studentFallback": "Student",
   "removeStudent": "Remove from class",
   "removeStudentAria": "Remove {name} from the class",
+  "studentPassword": {
+    "action": "Reset password",
+    "actionAria": "Reset password for {name}",
+    "title": "Reset student password",
+    "consequence": "This will sign the student out of all sessions and require a password change at their next sign-in.",
+    "newPassword": "New password",
+    "placeholder": "At least 8 characters, not digits only",
+    "cancel": "Cancel",
+    "confirm": "Reset password",
+    "resetting": "Resetting",
+    "success": "Student password reset"
+  },
   "readOnly": "Read only",
   "accessDeniedTitle": "Classes are managed by teachers",
   "accessDeniedDescription": "Student accounts cannot access class management.",

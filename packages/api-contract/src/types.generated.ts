@@ -4083,6 +4083,14 @@ export interface ReorderModelsRequest {
   modelIDs: number[];
 }
 
+export interface ResetClassroomStudentPasswordRequest {
+  /**
+   * @minLength 8
+   * @maxLength 128
+   */
+  newPassword: string;
+}
+
 export interface ResetUpstreamCircuitResponseDoc {
   data: CircuitResetResponse;
   errorMsg: string;
@@ -4273,6 +4281,23 @@ export interface StorageQuotaResponse {
   updatedAt: string;
   usedBytes: number;
   userID: number;
+}
+
+export interface StudentCredentialExportRequest {
+  /**
+   * @maxItems 5000
+   * @minItems 1
+   */
+  credentials: StudentCredentialExportRow[];
+}
+
+export interface StudentCredentialExportRow {
+  /** @maxLength 128 */
+  displayName: string;
+  /** @maxLength 128 */
+  initialPassword: string;
+  /** @maxLength 16 */
+  username: string;
 }
 
 export interface StudentHomeworksResponse {
@@ -9053,6 +9078,27 @@ export namespace Classrooms {
     export type RequestHeaders = {};
     export type ResponseBody = LearningMasteryResponse;
   }
+
+  /**
+   * @description 仅限班级所属教师，且目标必须是本班学生。重置后吊销学生全部会话，并要求下次登录修改密码；记录教师和班级信息用于追溯。
+   * @tags classrooms
+   * @name StudentsResetPasswordCreate
+   * @summary 教师重置本班学生密码
+   * @request POST:/classrooms/{id}/students/{student_id}/reset-password
+   * @secure
+   */
+  export namespace StudentsResetPasswordCreate {
+    export type RequestParams = {
+      /** 班级公开 ID */
+      id: string;
+      /** 学生公开 ID */
+      studentId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = ResetClassroomStudentPasswordRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
+  }
 }
 
 export namespace ContextArtifacts {
@@ -11513,6 +11559,24 @@ export namespace Settings {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = Envelope;
+  }
+}
+
+export namespace StudentCredentials {
+  /**
+   * @description 教师或管理员将本次创建、导入返回的初始凭据导出为 XLSX；所有单元格保存为文本，不查询或修改任何账号密码，也不保存上传的初始凭据。
+   * @tags classrooms
+   * @name ExportCreate
+   * @summary 导出初始密码 Excel 表
+   * @request POST:/student-credentials/export
+   * @secure
+   */
+  export namespace ExportCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = StudentCredentialExportRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
   }
 }
 

@@ -41,3 +41,31 @@ func (r *Repo) CreateClassroomStudentAccount(ctx context.Context, classroomID, t
 		return tx.Create(&models.ClassroomStudent{ClassroomID: classroom.ID, StudentID: record.User.ID}).Error
 	}))
 }
+
+// ResetClassroomStudentPassword keeps the membership check, password update,
+// session revocation and authentication audit in one transaction.
+func (r *Repo) ResetClassroomStudentPassword(ctx context.Context, classroomID, teacherID uint, studentPublicID, passwordHash string, event repository.AuthEventInput) error {
+	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var classroom models.Classroom
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("id = ? AND teacher_id = ?", classroomID, teacherID).First(&classroom).Error; err != nil {
+			return err
+		}
+		var student models.User
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("public_id = ? AND role = ?", studentPublicID, domainuser.RoleStudent).
+			Where("id IN (?)", tx.Model(&models.ClassroomStudent{}).Select("student_id").Where("classroom_id = ?", classroom.ID)).
+			First(&student).Error; err != nil {
+			return err
+		}
+		users := userrepo.NewRepo(tx)
+		if err := users.ResetPasswordByAdmin(ctx, student.ID, passwordHash, true); err != nil {
+			return err
+		}
+		if err := users.RevokeAllSessions(ctx, student.ID, "teacher_reset_password"); err != nil {
+			return err
+		}
+		event.UserID = student.ID
+		return users.RecordAuthEvent(ctx, event)
+	}))
+}
