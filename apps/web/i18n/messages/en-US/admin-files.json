@@ -13,7 +13,7 @@
       "description": "Controls whether extracted file text can be injected directly into context instead of using RAG."
     },
     "embedding": {
-      "title": "Vector retrieval",
+      "title": "Chunks and indexing",
       "description": "Configures whether the external Embedding service is enabled. Changing the model marks old vectors stale."
     },
     "rag": {
@@ -26,7 +26,7 @@
     "testConnection": "Test connection"
   },
   "embeddingStatus": {
-    "title": "Vector index status",
+    "title": "Document index status",
     "noSignature": "No signature yet. It is computed automatically after the first save.",
     "reindex": "Rebuild index",
     "reindexing": "Rebuilding...",
@@ -36,8 +36,8 @@
     "pending": "Pending",
     "noText": "No text",
     "failed": "Failed",
-    "empty": "No index data yet. This appears after the embedding service is configured.",
-    "needsReindex": "Stale vectors detected. Rebuild the index to restore retrieval quality."
+    "empty": "No index status available.",
+    "needsReindex": "Stale chunks detected. Rebuild the index to restore retrieval."
   },
   "toast": {
     "sessionExpired": "Your session has expired.",
@@ -450,6 +450,11 @@
       }
     },
     "chat": {
+      "rag_retrieval_mode": {
+        "label": "Retrieval method",
+        "description": "Local text search uses stored chunks without an external embedding API.",
+        "options": { "full_text": "Local text search", "vector": "Vector search" }
+      },
       "rag_answer_policy": {
         "label": "Answer policy",
         "description": "Choose whether answers may use general model knowledge or must rely on selected knowledge bases.",
@@ -460,7 +465,7 @@
       },
       "rag_enabled": {
         "label": "RAG",
-        "description": "Allow files to enter the retrieval-augmented pipeline. Requires an available Embedding service."
+        "description": "Enable retrieval from document chunks. Local text search needs no Embedding service."
       },
       "rag_min_similarity": {
         "label": "Similarity threshold",
@@ -478,9 +483,9 @@
         "placeholder": "Fetch multiplier"
       },
       "rag_wait_ready_ms": {
-        "label": "Ready wait",
-        "description": "Maximum time to wait for vectorization before sending a request, in milliseconds.",
-        "placeholder": "Wait time (ms)"
+        "label": "Retrieval timeout (ms)",
+        "description": "Maximum retrieval duration in milliseconds.",
+        "placeholder": "Timeout (ms)"
       },
       "rag_query_history_turns": {
         "label": "Query history turns",

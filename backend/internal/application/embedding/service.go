@@ -189,6 +189,9 @@ func (s *Service) IndexingAvailable(ctx context.Context) (bool, string) {
 }
 
 func (s *Service) indexingAvailable(ctx context.Context, cfg config.Config) (bool, string, error) {
+	if cfg.LocalTextRetrieval() && s.repo != nil {
+		return true, "available", nil
+	}
 	if !cfg.EmbeddingEnabled {
 		return false, "embedding_disabled", nil
 	}
@@ -238,6 +241,9 @@ func (s *Service) cachedVectorStoreAvailable(ctx context.Context) (bool, error) 
 // ShouldTrigger 判断当前文件是否应触发 embedding。
 func (s *Service) ShouldTrigger(fileObj domainconversation.FileObject) bool {
 	cfg := s.snapshot()
+	if cfg.LocalTextRetrieval() {
+		return canEmbedFile(cfg, fileObj)
+	}
 	if !cfg.EmbeddingEnabled || strings.TrimSpace(cfg.RAGModel) == "" || strings.TrimSpace(cfg.EmbeddingHost) == "" {
 		return false
 	}
@@ -477,7 +483,7 @@ func embeddingAvailabilityError(reason string, cause error) error {
 func (s *Service) ProcessFile(ctx context.Context, fileObj domainconversation.FileObject) error {
 	cfg := s.snapshot()
 	embeddingSignature := configuredModelSignature(cfg)
-	if !cfg.EmbeddingEnabled || strings.TrimSpace(cfg.RAGModel) == "" || strings.TrimSpace(cfg.EmbeddingHost) == "" {
+	if !cfg.LocalTextRetrieval() && (!cfg.EmbeddingEnabled || strings.TrimSpace(cfg.RAGModel) == "" || strings.TrimSpace(cfg.EmbeddingHost) == "") {
 		return nil
 	}
 	if s.repo == nil {
@@ -545,7 +551,7 @@ func (s *Service) buildFileChunks(
 	embeddingSignature string,
 ) ([]domainconversation.FileChunk, [][]float32, error) {
 	now := time.Now()
-	if canEmbedImagePixels(cfg, fileObj) {
+	if !cfg.LocalTextRetrieval() && canEmbedImagePixels(cfg, fileObj) {
 		data, mimeType, err := s.loadImageForEmbedding(ctx, fileObj)
 		if err != nil {
 			return nil, nil, err
@@ -580,9 +586,12 @@ func (s *Service) buildFileChunks(
 	if len(chunks) == 0 {
 		return nil, nil, errEmptyChunks
 	}
-	embeddings, err := s.embedTextsWithConfig(ctx, chunks, cfg)
-	if err != nil {
-		return nil, nil, err
+	var embeddings [][]float32
+	if !cfg.LocalTextRetrieval() {
+		embeddings, err = s.embedTextsWithConfig(ctx, chunks, cfg)
+		if err != nil {
+			return nil, nil, err
+		}
 	}
 	fileChunks := make([]domainconversation.FileChunk, 0, len(chunks))
 	for i, chunk := range chunks {
@@ -675,7 +684,7 @@ func (s *Service) completeFileEmbedding(ctx context.Context, fileObj domainconve
 func (s *Service) embeddingConfigurationCurrent(expectedSignature string, expectedHost string) bool {
 	cfg := s.snapshot()
 	return configuredModelSignature(cfg) == expectedSignature &&
-		strings.TrimRight(strings.TrimSpace(cfg.EmbeddingHost), "/") == strings.TrimRight(strings.TrimSpace(expectedHost), "/")
+		(cfg.LocalTextRetrieval() || strings.TrimRight(strings.TrimSpace(cfg.EmbeddingHost), "/") == strings.TrimRight(strings.TrimSpace(expectedHost), "/"))
 }
 
 // markFileEmpty 将无文本文件记为终态 empty。这不是失败，不向调用方返回错误。
@@ -899,6 +908,9 @@ func ComputeSpaceSignature(model string, outputDimensions int, endpoint string) 
 }
 
 func configuredModelSignature(cfg config.Config) string {
+	if cfg.LocalTextRetrieval() {
+		return fmt.Sprintf("local-text-v1:%d:%d", cfg.EmbedChunkSizeTokens, cfg.EmbedChunkOverlapTokens)
+	}
 	if signature := strings.TrimSpace(cfg.EmbeddingModelSignature); signature != "" {
 		return signature
 	}
@@ -953,7 +965,11 @@ func (s *Service) MarkFilesStale(ctx context.Context, activeSignature string) (i
 
 // ReconcileIndex 对账当前运行时配置与文件索引状态，用于启动恢复和失败补偿。
 func (s *Service) ReconcileIndex(ctx context.Context) (int64, error) {
-	return s.MarkFilesStale(ctx, configuredModelSignature(s.snapshot()))
+	count, err := s.MarkFilesStale(ctx, configuredModelSignature(s.snapshot()))
+	if err == nil && s.snapshot().LocalTextRetrieval() {
+		_, err = s.ReindexStaleFiles(ctx, false)
+	}
+	return count, err
 }
 
 // ReindexStaleFiles 提交一次去重的后台重建任务，返回本次纳入重建的文件数。
@@ -1092,7 +1108,7 @@ func supportsEmbeddingSource(fileObj domainconversation.FileObject, cfg config.C
 	case "video":
 		return false
 	case "image":
-		return cfg.ExtractImageOCREnabled || canEmbedImagePixels(cfg, fileObj)
+		return cfg.ExtractImageOCREnabled || (!cfg.LocalTextRetrieval() && canEmbedImagePixels(cfg, fileObj))
 	}
 	mime := strings.ToLower(strings.TrimSpace(fileObj.MimeType))
 	name := strings.TrimSpace(fileObj.FileName)

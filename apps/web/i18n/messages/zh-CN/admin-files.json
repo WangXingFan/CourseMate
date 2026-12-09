@@ -13,7 +13,7 @@
       "description": "控制提取后的文件文本是否可以直接注入上下文，而不是走 RAG。"
     },
     "embedding": {
-      "title": "向量化检索",
+      "title": "切片与索引",
       "description": "配置外部 Embedding 服务是否启用；变更模型会将旧向量标记为失效。"
     },
     "rag": {
@@ -26,7 +26,7 @@
     "testConnection": "测试连接"
   },
   "embeddingStatus": {
-    "title": "向量索引状态",
+    "title": "资料索引状态",
     "noSignature": "尚未生成签名（首次保存配置后自动计算）",
     "reindex": "重建索引",
     "reindexing": "重建中...",
@@ -36,8 +36,8 @@
     "pending": "待处理",
     "noText": "无文本",
     "failed": "失败",
-    "empty": "暂无数据（配置 Embedding 服务后可用）",
-    "needsReindex": "检测到失效向量，请点击「重建索引」以恢复检索能力。"
+    "empty": "暂无索引状态",
+    "needsReindex": "检测到失效切片，请点击「重建索引」以恢复检索能力。"
   },
   "toast": {
     "sessionExpired": "登录状态已失效",
@@ -81,7 +81,7 @@
     "knowledgebase": {
       "default_knowledge_base_ids": {
         "label": "默认知识库",
-        "description": "新会话默认检索的平台知识库 public_id 列表，逗号分隔，最多 8 个；留空表示不预置默认检索范围。",
+        "description": "选择默认检索的知识库，最多 8 个；教师知识库仍按班级权限提供给学生。",
         "placeholder": "逗号分隔的知识库 ID"
       }
     },
@@ -450,6 +450,11 @@
       }
     },
     "chat": {
+      "rag_retrieval_mode": {
+        "label": "检索方式",
+        "description": "本地全文检索使用已保存的切片，无需外部向量接口。",
+        "options": { "full_text": "本地全文检索", "vector": "向量检索" }
+      },
       "rag_answer_policy": {
         "label": "回答策略",
         "description": "选择是否允许模型使用通用知识，或只依据所选知识库回答。",
@@ -460,7 +465,7 @@
       },
       "rag_enabled": {
         "label": "RAG 开关",
-        "description": "开启后允许文件进入检索增强链路，依赖可用的 Embedding 服务。"
+        "description": "开启后从资料切片中检索内容；本地全文检索无需 Embedding 服务。"
       },
       "rag_min_similarity": {
         "label": "相似度阈值",
@@ -478,8 +483,8 @@
         "placeholder": "抓取倍数"
       },
       "rag_wait_ready_ms": {
-        "label": "就绪等待时长",
-        "description": "用于设置发送请求时等待向量化结果就绪的最长时间，单位为毫秒。",
+        "label": "检索超时（毫秒）",
+        "description": "限制问题向量化和资料检索的总耗时，单位为毫秒。",
         "placeholder": "等待时长（毫秒）"
       },
       "rag_query_history_turns": {

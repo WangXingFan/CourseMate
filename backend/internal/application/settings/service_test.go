@@ -48,7 +48,8 @@ func (r *testSettingsRepo) Delete(ctx context.Context, namespace, key string) er
 func TestApplyEmbeddingDependentCascadesDisablesRAG(t *testing.T) {
 	repo := &testSettingsRepo{byNamespace: map[string][]domainsettings.SystemSetting{
 		"chat": {
-			{Key: "rag_enabled", Value: "true"},
+			{Namespace: "chat", Key: "rag_enabled", Value: "true"},
+			{Namespace: "chat", Key: "rag_retrieval_mode", Value: "vector"},
 		},
 		"file": {
 			{Key: "embedding_enabled", Value: "true"},
@@ -81,7 +82,7 @@ func TestApplyEmbeddingDependentCascadesDisablesRAG(t *testing.T) {
 
 func TestValidateEmbeddingDependentSettingsRejectsRAGWithoutEmbedding(t *testing.T) {
 	repo := &testSettingsRepo{byNamespace: map[string][]domainsettings.SystemSetting{
-		"chat": {},
+		"chat": {{Namespace: "chat", Key: "rag_retrieval_mode", Value: "vector"}},
 		"file": {
 			{Key: "embedding_enabled", Value: "false"},
 			{Key: "embedding_host", Value: ""},
@@ -98,10 +99,39 @@ func TestValidateEmbeddingDependentSettingsRejectsRAGWithoutEmbedding(t *testing
 	}
 }
 
+func TestLocalTextRetrievalDoesNotRequireEmbeddingOrVectorStore(t *testing.T) {
+	service := NewService(&testSettingsRepo{byNamespace: map[string][]domainsettings.SystemSetting{
+		"chat": {{Namespace: "chat", Key: "rag_retrieval_mode", Value: "full_text"}},
+		"file": {{Namespace: "file", Key: "embedding_enabled", Value: "false"}},
+	}}, "test-key")
+	service.SetVectorStoreAvailabilityService(testVectorStore{available: false})
+	if err := service.validateEmbeddingDependentSettings(context.Background(), []PatchItem{{Namespace: "chat", Key: "rag_enabled", Value: "true"}}); err != nil {
+		t.Fatalf("local RAG must not depend on a provider or vector extension: %v", err)
+	}
+	runtimeSettings := NewRuntimeSettings(nil, nil, "test-key")
+	cfg := config.Config{RAGEnabled: true, RAGRetrievalMode: config.RAGRetrievalModeFullText}
+	runtimeSettings.normalizeConfig(&cfg)
+	if !cfg.RAGEnabled {
+		t.Fatal("runtime normalization disabled local retrieval")
+	}
+	// Missing mode settings use the same local default as runtime startup.
+	service = NewService(&testSettingsRepo{}, "test-key")
+	service.SetVectorStoreAvailabilityService(testVectorStore{available: false})
+	patches := []PatchItem{{Namespace: "chat", Key: "rag_enabled", Value: "true"}, {Namespace: "file", Key: "embedding_enabled", Value: "false"}}
+	if err := service.validateEmbeddingDependentSettings(t.Context(), patches); err != nil {
+		t.Fatalf("default local retrieval requires an embedding provider: %v", err)
+	}
+	next, err := service.applyEmbeddingDependentCascades(t.Context(), patches)
+	if err != nil || !patchValueIsTrue(next, "chat", "rag_enabled") {
+		t.Fatalf("embedding cascade disabled default local retrieval: %v, %v", next, err)
+	}
+}
+
 func TestValidateEmbeddingDependentSettingsRejectsEmbeddingWithoutVectorStore(t *testing.T) {
 	repo := &testSettingsRepo{byNamespace: map[string][]domainsettings.SystemSetting{
 		"chat": {
 			{Namespace: "chat", Key: "rag_enabled", Value: "false"},
+			{Namespace: "chat", Key: "rag_retrieval_mode", Value: "vector"},
 		},
 		"file": {
 			{Namespace: "file", Key: "embedding_enabled", Value: "false"},
@@ -124,6 +154,7 @@ func TestValidateEmbeddingDependentSettingsAllowsEmbeddingWithVectorStore(t *tes
 	repo := &testSettingsRepo{byNamespace: map[string][]domainsettings.SystemSetting{
 		"chat": {
 			{Namespace: "chat", Key: "rag_enabled", Value: "false"},
+			{Namespace: "chat", Key: "rag_retrieval_mode", Value: "vector"},
 		},
 		"file": {
 			{Namespace: "file", Key: "embedding_enabled", Value: "false"},

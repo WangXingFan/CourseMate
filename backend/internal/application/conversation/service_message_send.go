@@ -471,7 +471,7 @@ func (s *Service) sendMessageInternal(
 	promptMessages := promptScope.activeMessages()
 	strictKnowledgeBasePolicy := cfg.RAGAnswerPolicy == config.RAGAnswerPolicyKnowledgeBase
 	ragQuery := strings.TrimSpace(input.Content)
-	if !strictKnowledgeBasePolicy {
+	if !strictKnowledgeBasePolicy && !cfg.LocalTextRetrieval() {
 		ragQuery = buildRAGQuery(promptMessages, input.Content, cfg.RAGQueryHistoryTurns)
 	}
 	historicalScope := promptScope.historicalMessageScope(input.ConversationID, input.UserID, userMessage.ID)
@@ -512,13 +512,13 @@ func (s *Service) sendMessageInternal(
 	input.KnowledgeBaseIDs = knowledgeBaseIDs
 	var knowledgeBaseFiles []model.FileObject
 	strictRetrievalUnavailable := strictKnowledgeBasePolicy &&
-		(!cfg.RAGEnabled || !cfg.EmbeddingEnabled || !capability.RAGAvailable)
+		(!cfg.RAGEnabled || !capability.RAGAvailable)
 	if !strictRetrievalUnavailable {
 		knowledgeBaseFiles, err = s.resolveKnowledgeBaseRAGFiles(
 			ctx,
 			input.UserID,
 			knowledgeBaseIDs,
-			cfg.RAGEnabled && cfg.EmbeddingEnabled && capability.RAGAvailable,
+			cfg.RAGEnabled && capability.RAGAvailable,
 		)
 		if err != nil {
 			if strictKnowledgeBasePolicy && (errors.Is(err, ErrKnowledgeBaseUnavailable) || errors.Is(err, ErrKnowledgeBaseNotReady)) {

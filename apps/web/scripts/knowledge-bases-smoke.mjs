@@ -29,7 +29,17 @@ let files = Array.from({ length: 105 }, (_, i) => ({
   processingReady: true, processing: false, extractStatus: "ready", embedStatus: "ready",
   chunkCount: 2, canVectorize: false, vectorizationReason: "ready", createdAt: now, updatedAt: now,
 }));
-const originalCount = files.length, deletes = [], errors = [];
+const originalCount = files.length, deletes = [], errors = [], settingsPatches = [];
+const settings = {
+  knowledgebase: [{ key: "enabled", value: "true" }, { key: "default_knowledge_base_ids", value: "" }],
+  chat: [{ key: "rag_enabled", value: "true" }, { key: "rag_retrieval_mode", value: "full_text" }],
+  file: [{ key: "embedding_enabled", value: "false" }],
+};
+const defaultBases = Array.from({ length: 51 }, (_, i) => ({
+  publicID: `teacher-kb-${i}`, name: `教师课程-${String(i + 1).padStart(2, "0")}`,
+  scope: "user", enabled: true, canManage: false, fileCount: 1, readyFileCount: 1,
+  createdAt: now, updatedAt: now,
+}));
 let failFile = "file-1", scope = "builtin";
 const kb = () => ({ publicID: "signals", name: "信号与系统", description: "", scope, enabled: true, canManage: scope === "builtin" ? user.role === "superadmin" : user.role === "teacher",
   fileCount: files.length, readyFileCount: files.length, processingFileCount: 0, createdAt: now, updatedAt: now });
@@ -41,6 +51,7 @@ let browser;
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
   const context = await browser.newContext({ locale: "zh-CN", viewport: { width: 1440, height: 950 } });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await context.route("**/api/v1/**", async (route) => {
     const req = route.request(), url = new URL(req.url());
     let data = {};
@@ -61,12 +72,33 @@ try {
         const page = Number(url.searchParams.get("page") || 1), size = Number(url.searchParams.get("page_size") || 100);
         data = { total: files.length, results: files.slice((page - 1) * size, page * size) };
       }
-    } else if (/\/(?:admin\/)?knowledge-bases$/.test(url.pathname)) data = { total: 1, results: [kb()] };
+    } else if (/\/(?:admin\/)?knowledge-bases$/.test(url.pathname)) {
+      if (url.searchParams.get("enabled") === "true") {
+        const query = url.searchParams.get("q") ?? "";
+        const matches = defaultBases.filter((base) => base.name.includes(query));
+        const page = Number(url.searchParams.get("page") || 1), size = Number(url.searchParams.get("page_size") || 50);
+        data = { total: matches.length, results: matches.slice((page - 1) * size, page * size) };
+      } else data = { total: 1, results: [kb()] };
+    }
     else if (url.pathname.endsWith("/knowledge-bases/signals")) data = { knowledgeBase: kb() };
     else if (url.pathname.endsWith("/auth/refresh")) data = { accessToken: "qa-admin", sessionID: "qa" };
     else if (url.pathname.endsWith("/me")) data = { user };
     else if (url.pathname.endsWith("/user/settings")) data = { settings: {} };
-    else if (url.pathname.endsWith("/admin/settings")) data = {};
+    else if (url.pathname.endsWith("/admin/settings/knowledgebase")) data = settings.knowledgebase;
+    else if (url.pathname.endsWith("/admin/settings/embedding/status")) data = { modelSignature: "local-text-v1:512:64", readyCount: 1, staleCount: 0, pendingCount: 0, failedCount: 0, emptyCount: 0 };
+    else if (url.pathname.endsWith("/admin/settings")) {
+      if (req.method() === "PATCH") {
+        for (const item of req.postDataJSON().items) {
+          settingsPatches.push(item);
+          settings[item.namespace] ??= [];
+          const group = settings[item.namespace];
+          const current = group.find((entry) => entry.key === item.key);
+          if (current) current.value = item.value;
+          else group.push({ key: item.key, value: item.value });
+        }
+      }
+      data = settings;
+    }
     else if (url.pathname.endsWith("/capabilities")) data = { features: { knowledgeBases: true, classrooms: true } };
     else if (url.pathname.endsWith("/branding")) data = { title: "CourseMate", shortName: "CourseMate", description: "", logoURL: "", faviconURL: "/favicon.ico" };
     else if (url.pathname.endsWith("/version")) { await route.fulfill({ json: { version: "0.4.4-beta.3", buildID: "" } }); return; }
@@ -77,6 +109,39 @@ try {
   page.setDefaultTimeout(15000);
   page.on("pageerror", (error) => { errors.push(error.message); console.error(error.stack); });
   await page.goto(`${base}/admin/knowledge-bases`);
+  const picker = page.locator("[data-default-knowledge-picker]");
+  await picker.getByRole("checkbox", { name: "教师课程-01", exact: true }).waitFor();
+  await picker.getByText("teacher-kb-0", { exact: true }).waitFor();
+  for (let i = 1; i <= 8; i++) await picker.getByRole("checkbox", { name: `教师课程-${String(i).padStart(2, "0")}`, exact: true }).click();
+  assert.equal(await picker.getByRole("checkbox", { name: "教师课程-09", exact: true }).isDisabled(), true);
+  await picker.getByRole("checkbox", { name: "教师课程-08", exact: true }).click();
+  await picker.getByRole("button", { name: "加载更多", exact: true }).click();
+  await picker.getByRole("checkbox", { name: "教师课程-51", exact: true }).click();
+  await picker.getByRole("textbox", { name: "搜索默认知识库", exact: true }).fill("课程-01");
+  await picker.getByRole("checkbox", { name: "教师课程-51", exact: true }).waitFor({ state: "hidden" });
+  assert.equal(await picker.getByRole("checkbox").count(), 1);
+  assert.equal(await picker.getByRole("checkbox", { name: "教师课程-01", exact: true }).isChecked(), true);
+  await picker.getByRole("textbox", { name: "搜索默认知识库", exact: true }).fill("");
+  await picker.getByRole("checkbox", { name: "教师课程-02", exact: true }).waitFor();
+  const ragSection = page.locator("section").filter({ has: picker });
+  await ragSection.getByRole("button", { name: "保存", exact: true }).click();
+  await page.getByText("RAG已更新", { exact: true }).waitFor();
+  const savedDefault = settingsPatches.find((item) => item.key === "default_knowledge_base_ids");
+  assert.equal(savedDefault?.value, [...Array.from({ length: 7 }, (_, i) => `teacher-kb-${i}`), "teacher-kb-50"].join(","));
+  assert.equal(settings.file[0].value, "false", "local defaults can be saved without embedding configuration");
+  await page.getByRole("row").filter({ hasText: "信号与系统" }).getByRole("button", { name: "更多操作" }).click();
+  await page.getByRole("menuitem", { name: "复制知识库编号", exact: true }).click();
+  await page.getByText("知识库编号已复制", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "signals");
+  for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+    await page.setViewportSize({ width, height: 950 });
+    await page.evaluate((value) => { document.documentElement.classList.toggle("dark", value === "dark"); document.documentElement.style.colorScheme = value; }, theme);
+    await picker.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(artifacts, `default-picker-${width}-${theme}.png`), animations: "disabled" });
+    await picker.screenshot({ path: join(artifacts, `default-picker-detail-${width}-${theme}.png`), animations: "disabled" });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  }
+  await page.setViewportSize({ width: 1440, height: 950 });
   await page.getByRole("row").filter({ hasText: "信号与系统" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("checkbox", { name: "全选已加载文件", exact: true }).waitFor();
@@ -86,7 +151,7 @@ try {
   await first.click();
   await second.click();
   await dialog.getByText("已选择 2 个", { exact: true }).waitFor();
-  assert.equal(await dialog.getByRole("button", { name: "向量化", exact: true }).isDisabled(), true, "ready files can be removed but not re-vectorized");
+  assert.equal(await dialog.getByRole("button", { name: "建立索引", exact: true }).isDisabled(), true, "ready files can be removed but not re-vectorized");
   await dialog.getByRole("button", { name: "移除所选", exact: true }).click();
   const confirmation = page.getByRole("alertdialog");
   await confirmation.getByText(/原文件将保留/).waitFor();
@@ -146,7 +211,7 @@ try {
     await page.getByText("本班学生可以阅读这份资料。", { exact: true }).waitFor();
   }
   assert.deepEqual(errors, []);
-  console.log("PASS: ready-file selection, confirmation, partial failure/retry, pagination, 103-file removal, teacher ownership, student/admin read-only access, file previews and responsive light/dark layouts");
+  console.log("PASS: named teacher default selection, search/pagination, 8-library limit, ID persistence/copy, local mode without embedding, ready-file selection, confirmation, partial failure/retry, pagination, 103-file removal, teacher ownership, student/admin read-only access, file previews and responsive light/dark layouts");
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));

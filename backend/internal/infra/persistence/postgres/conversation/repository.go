@@ -2644,7 +2644,8 @@ func (r *Repo) CloneFileEmbeddingArtifacts(ctx context.Context, source *domainco
 // ReplaceFileChunks 仅在文件任务仍属于指定向量空间时替换全部分片。
 // 文件行锁使配置切换后的新任务领取与旧任务发布按顺序完成，避免旧向量覆盖新向量。
 func (r *Repo) ReplaceFileChunks(ctx context.Context, fileObjID uint, embeddingSignature string, chunks []domainconversation.FileChunk, embeddings [][]float32) (bool, error) {
-	if len(chunks) != len(embeddings) {
+	textOnly := strings.HasPrefix(embeddingSignature, "local-text-v1:")
+	if !textOnly && len(chunks) != len(embeddings) {
 		return false, fmt.Errorf("embedding count mismatch: chunks=%d embeddings=%d", len(chunks), len(embeddings))
 	}
 	embeddingSignature = strings.TrimSpace(embeddingSignature)
@@ -2671,7 +2672,7 @@ func (r *Repo) ReplaceFileChunks(ctx context.Context, fileObjID uint, embeddingS
 			}
 			entities = append(entities, toFileChunkModel(&chunks[i]))
 		}
-		if r.sqliteDialect() {
+		if r.sqliteDialect() && tx.Migrator().HasTable(sqlitevec.FileChunkVectorTable) {
 			if err := deleteSQLiteFileChunkVectorsByFile(tx, fileObjID); err != nil {
 				return err
 			}
@@ -2687,6 +2688,10 @@ func (r *Repo) ReplaceFileChunks(ctx context.Context, fileObjID uint, embeddingS
 		// 插入新分片
 		if err := tx.Create(&entities).Error; err != nil {
 			return dberror.Translate(err)
+		}
+		if textOnly {
+			published = true
+			return nil
 		}
 		if r.sqliteDialect() {
 			if err := insertSQLiteFileChunkVectors(tx, entities, embeddings); err != nil {
@@ -3006,8 +3011,7 @@ func (r *Repo) SearchFileChunks(ctx context.Context, userID uint, fileObjIDs []u
 	return results, nil
 }
 
-// BM25SearchFileChunks 使用 PostgreSQL tsvector 全文检索文件分片，中文字符以空格切字作为后备分词策略。
-// 返回结果按 ts_rank 降序，Similarity 字段存放归一化后的排名得分（0-1）。
+// BM25SearchFileChunks 在有权访问的文档切片中执行本地全文检索。
 func (r *Repo) BM25SearchFileChunks(ctx context.Context, userID uint, fileObjIDs []uint, query string, topK int) ([]domainconversation.FileChunkSearchResult, error) {
 	if userID == 0 || len(fileObjIDs) == 0 || strings.TrimSpace(query) == "" {
 		return nil, nil
@@ -3015,144 +3019,7 @@ func (r *Repo) BM25SearchFileChunks(ctx context.Context, userID uint, fileObjIDs
 	if topK <= 0 {
 		topK = 5
 	}
-	if r.sqliteDialect() {
-		return r.keywordSearchFileChunks(ctx, userID, fileObjIDs, query, topK)
-	}
-	// 中文字符逐字切开，空格分隔后拼成 OR 查询，提高中文召回率
-	tsQuery := buildTSQuery(query)
-	if tsQuery == "" {
-		return nil, nil
-	}
-	rawQuery := `
-		SELECT id, file_obj_id, user_id, chunk_index, page_num, char_offset, modality, content, token_count, created_at,
-		       ts_rank(to_tsvector('simple', content), to_tsquery('simple', ?)) AS similarity
-		FROM file_chunks
-		WHERE file_obj_id IN ?
-		  AND (
-			  file_chunks.user_id = ?
-			  OR EXISTS (
-				  SELECT 1
-				  FROM knowledge_base_files AS kbf
-				  JOIN knowledge_bases AS kb ON kb.id = kbf.knowledge_base_id
-				  WHERE kbf.file_object_id = file_chunks.file_obj_id
-					AND kb.scope = ?
-					AND kb.enabled = ?
-			  )
-		  )
-		  AND to_tsvector('simple', content) @@ to_tsquery('simple', ?)
-		ORDER BY similarity DESC
-		LIMIT ?`
-	var rows []fileChunkSearchRow
-	if err := r.db.WithContext(ctx).Raw(
-		rawQuery,
-		tsQuery,
-		fileObjIDs,
-		userID,
-		domainknowledgebase.ScopeBuiltin,
-		true,
-		tsQuery,
-		topK,
-	).Scan(&rows).Error; err != nil {
-		return nil, dberror.Translate(err)
-	}
-	results := make([]domainconversation.FileChunkSearchResult, 0, len(rows))
-	for _, row := range rows {
-		results = append(results, domainconversation.FileChunkSearchResult{
-			FileChunk: domainconversation.FileChunk{
-				ID:         row.ID,
-				FileObjID:  row.FileObjID,
-				UserID:     row.UserID,
-				ChunkIndex: row.ChunkIndex,
-				PageNum:    row.PageNum,
-				CharOffset: row.CharOffset,
-				Modality:   row.Modality,
-				Content:    row.Content,
-				TokenCount: row.TokenCount,
-				CreatedAt:  row.CreatedAt,
-			},
-			Similarity: row.Similarity,
-		})
-	}
-	return results, nil
-}
-
-func (r *Repo) keywordSearchFileChunks(ctx context.Context, userID uint, fileObjIDs []uint, query string, topK int) ([]domainconversation.FileChunkSearchResult, error) {
-	terms := strings.Fields(strings.ToLower(strings.TrimSpace(query)))
-	if len(terms) == 0 {
-		terms = []string{strings.ToLower(strings.TrimSpace(query))}
-	}
-	dbq := r.db.WithContext(ctx).
-		Model(&models.FileChunk{}).
-		Where("file_obj_id IN ?", fileObjIDs).
-		Where(`
-			file_chunks.user_id = ?
-			OR EXISTS (
-				SELECT 1
-				FROM knowledge_base_files AS kbf
-				JOIN knowledge_bases AS kb ON kb.id = kbf.knowledge_base_id
-				WHERE kbf.file_object_id = file_chunks.file_obj_id
-					AND kb.scope = ?
-					AND kb.enabled = ?
-			)`, userID, domainknowledgebase.ScopeBuiltin, true)
-	for _, term := range terms {
-		if strings.TrimSpace(term) == "" {
-			continue
-		}
-		dbq = dbq.Where("LOWER(content) LIKE ?", "%"+term+"%")
-	}
-	rows := make([]models.FileChunk, 0, topK)
-	if err := dbq.Order("id ASC").Limit(topK).Find(&rows).Error; err != nil {
-		return nil, dberror.Translate(err)
-	}
-	results := make([]domainconversation.FileChunkSearchResult, 0, len(rows))
-	for _, row := range rows {
-		results = append(results, domainconversation.FileChunkSearchResult{
-			FileChunk: domainconversation.FileChunk{
-				ID:         row.ID,
-				FileObjID:  row.FileObjID,
-				UserID:     row.UserID,
-				ChunkIndex: row.ChunkIndex,
-				PageNum:    row.PageNum,
-				CharOffset: row.CharOffset,
-				Modality:   row.Modality,
-				Content:    row.Content,
-				TokenCount: row.TokenCount,
-				CreatedAt:  row.CreatedAt,
-			},
-			Similarity: 0.5,
-		})
-	}
-	return results, nil
-}
-
-// buildTSQuery 将查询字符串转换为 PostgreSQL tsquery 格式。
-// 中文字符逐字展开，ASCII 单词保留，用 | 连接（OR 语义）。
-func buildTSQuery(query string) string {
-	var tokens []string
-	var wordBuf strings.Builder
-	for _, r := range strings.TrimSpace(query) {
-		if r > 0x2E7F { // CJK 及更宽字符：单字为 token
-			if wordBuf.Len() > 0 {
-				tokens = append(tokens, wordBuf.String())
-				wordBuf.Reset()
-			}
-			tokens = append(tokens, string(r))
-		} else if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			wordBuf.WriteRune(r)
-		} else {
-			if wordBuf.Len() > 0 {
-				tokens = append(tokens, wordBuf.String())
-				wordBuf.Reset()
-			}
-		}
-	}
-	if wordBuf.Len() > 0 {
-		tokens = append(tokens, wordBuf.String())
-	}
-	if len(tokens) == 0 {
-		return ""
-	}
-	return strings.Join(tokens, " | ")
+	return r.localTextSearch(ctx, userID, fileObjIDs, query, topK)
 }
 
 // GetUserSettingValue 查询指定用户的单个配置值，不存在时返回 ""。

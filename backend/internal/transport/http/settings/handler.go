@@ -394,11 +394,14 @@ func normalizeEmbeddingEndpoint(value string) string {
 
 func touchesEmbeddingSpace(items []PatchItem) bool {
 	for _, item := range items {
+		if item.Namespace == "chat" && item.Key == "rag_retrieval_mode" {
+			return true
+		}
 		if item.Namespace != "file" {
 			continue
 		}
 		switch item.Key {
-		case "rag_model", "embedding_output_dimensions", "embedding_host", "embedding_enabled":
+		case "rag_model", "embedding_output_dimensions", "embedding_host", "embedding_enabled", "embed_chunk_size_tokens", "embed_chunk_overlap_tokens":
 			return true
 		}
 	}

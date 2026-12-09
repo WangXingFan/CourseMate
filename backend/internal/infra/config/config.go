@@ -44,6 +44,8 @@ const (
 	RAGAnswerPolicyBalanced = "balanced"
 	// RAGAnswerPolicyKnowledgeBase 要求回答以所选知识库证据为唯一依据。
 	RAGAnswerPolicyKnowledgeBase = "knowledge_base"
+	RAGRetrievalModeFullText     = "full_text"
+	RAGRetrievalModeVector       = "vector"
 
 	// DefaultContextWindowFallbackTokens 是无法从模型能力配置或内置目录识别窗口时的默认值。
 	DefaultContextWindowFallbackTokens = 128_000
@@ -492,6 +494,7 @@ type Config struct {
 	// chat（补充）
 	RAGEnabled                      bool    // 全局开关：是否允许 RAG 功能
 	RAGAnswerPolicy                 string  // balanced 或 knowledge_base
+	RAGRetrievalMode                string  // full_text 或 vector
 	RAGMinSimilarity                float64 // RAG 最低相似度阈值
 	RAGTokenBudget                  int     // RAG 注入 token 预算
 	RAGFetchMultiplier              int     // 检索阶段额外抓取倍数，用于过滤后留足候选
@@ -719,6 +722,7 @@ func Load() Config {
 		RAGModel:                          "sentence-transformers/all-MiniLM-L6-v2",
 		RAGEnabled:                        false,
 		RAGAnswerPolicy:                   RAGAnswerPolicyBalanced,
+		RAGRetrievalMode:                  RAGRetrievalModeFullText,
 		RAGMinSimilarity:                  0.45,
 		RAGTokenBudget:                    2000,
 		RAGFetchMultiplier:                3,

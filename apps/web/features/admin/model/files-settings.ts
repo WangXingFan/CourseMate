@@ -872,7 +872,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         description: "Document vectorization chunk size, estimated by tokens.",
         type: "int",
         placeholder: "Chunk size (tokens)",
-        visibleWhen: { field: "file.embedding_enabled", equals: EMBEDDING_MODES.ON },
+        visibleWhen: { any: [{ field: "file.embedding_enabled", equals: EMBEDDING_MODES.ON }, { field: "chat.rag_retrieval_mode", equals: "full_text" }] },
       },
       {
         namespace: "file",
@@ -881,7 +881,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         description: "Token overlap between adjacent chunks.",
         type: "int",
         placeholder: "Chunk overlap (tokens)",
-        visibleWhen: { field: "file.embedding_enabled", equals: EMBEDDING_MODES.ON },
+        visibleWhen: { any: [{ field: "file.embedding_enabled", equals: EMBEDDING_MODES.ON }, { field: "chat.rag_retrieval_mode", equals: "full_text" }] },
       },
     ],
   },
@@ -890,17 +890,18 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     title: "RAG",
     description: "Controls retrieval, similarity thresholds, injection budget, and readiness wait strategy.",
     fields: [
-      { namespace: "chat", key: "rag_enabled", label: "RAG", description: "Allow files to enter the retrieval-augmented pipeline. Requires an available Embedding service.", type: "bool" },
-      { namespace: "chat", key: "rag_answer_policy", label: "Answer policy", description: "Choose whether answers may use general model knowledge or must rely on selected knowledge bases.", type: "select", options: [{ label: "Balanced", value: "balanced" }, { label: "Knowledge bases only", value: "knowledge_base" }], visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "knowledgebase", key: "default_knowledge_base_ids", label: "Default knowledge bases", description: "Public IDs of the platform knowledge bases new conversations search by default. Comma separated, up to 8. Leave empty to start without a default scope.", type: "string", placeholder: "Comma separated knowledge base IDs", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "file", key: "rag_top_k", label: "Retrieved chunks", description: "Number of RAG chunks returned and injected.", type: "int", placeholder: "Chunk count", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_min_similarity", label: "Similarity threshold", description: "Minimum similarity threshold for injecting retrieved chunks.", type: "string", placeholder: "Similarity threshold", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_token_budget", label: "Injected token budget", description: "Token budget available for injecting retrieved chunks into context.", type: "int", placeholder: "Token budget", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_fetch_multiplier", label: "Fetch multiplier", description: "Candidate fetch multiplier. The system fetches more candidates before reranking and filtering.", type: "int", placeholder: "Fetch multiplier", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_wait_ready_ms", label: "Ready wait", description: "Maximum wait time for vectorization readiness before sending a request, in milliseconds.", type: "int", placeholder: "Wait time (ms)", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_query_history_turns", label: "Query history turns", description: "Recent user turns included when generating the retrieval query.", type: "int", placeholder: "History turns", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_retrieval_cache_ttl_seconds", label: "Retrieval cache TTL", description: "RAG retrieval result cache duration, in seconds.", type: "int", placeholder: "Cache duration (seconds)", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
-      { namespace: "chat", key: "rag_hybrid_enabled", label: "Hybrid retrieval (BM25 + vector)", description: "Run vector retrieval and full-text retrieval in parallel, then merge results with RRF.", type: "bool", visibleWhen: { all: [EMBEDDING_READY_RULE, { field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "chat", key: "rag_enabled", label: "RAG", description: "Enable retrieval from document chunks.", type: "bool" },
+      { namespace: "chat", key: "rag_retrieval_mode", label: "Retrieval method", description: "Local text search needs no external embedding requests.", type: "select", options: [{ label: "Local text search", value: "full_text" }, { label: "Vector search", value: "vector" }] },
+      { namespace: "chat", key: "rag_answer_policy", label: "Answer policy", description: "Choose whether answers may use general model knowledge or must rely on selected knowledge bases.", type: "select", options: [{ label: "Balanced", value: "balanced" }, { label: "Knowledge bases only", value: "knowledge_base" }], visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "knowledgebase", key: "default_knowledge_base_ids", label: "Default knowledge bases", description: "Public IDs of the platform knowledge bases new conversations search by default. Comma separated, up to 8. Leave empty to start without a default scope.", type: "string", placeholder: "Comma separated knowledge base IDs", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "file", key: "rag_top_k", label: "Retrieved chunks", description: "Number of RAG chunks returned and injected.", type: "int", placeholder: "Chunk count", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "chat", key: "rag_min_similarity", label: "Similarity threshold", description: "Minimum similarity threshold for injecting retrieved chunks.", type: "string", placeholder: "Similarity threshold", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }, { field: "chat.rag_retrieval_mode", equals: "vector" }] } },
+      { namespace: "chat", key: "rag_token_budget", label: "Injected token budget", description: "Token budget available for injecting retrieved chunks into context.", type: "int", placeholder: "Token budget", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "chat", key: "rag_fetch_multiplier", label: "Fetch multiplier", description: "Candidate fetch multiplier. The system fetches more candidates before reranking and filtering.", type: "int", placeholder: "Fetch multiplier", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "chat", key: "rag_wait_ready_ms", label: "Ready wait", description: "Maximum wait time for vectorization readiness before sending a request, in milliseconds.", type: "int", placeholder: "Wait time (ms)", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "chat", key: "rag_query_history_turns", label: "Query history turns", description: "Recent user turns included when generating the retrieval query.", type: "int", placeholder: "History turns", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }, { field: "chat.rag_retrieval_mode", equals: "vector" }] } },
+      { namespace: "chat", key: "rag_retrieval_cache_ttl_seconds", label: "Retrieval cache TTL", description: "RAG retrieval result cache duration, in seconds.", type: "int", placeholder: "Cache duration (seconds)", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }] } },
+      { namespace: "chat", key: "rag_hybrid_enabled", label: "Hybrid retrieval (BM25 + vector)", description: "Run vector retrieval and full-text retrieval in parallel, then merge results with RRF.", type: "bool", visibleWhen: { all: [{ field: "chat.rag_enabled", equals: "true" }, { field: "chat.rag_retrieval_mode", equals: "vector" }] } },
     ],
   },
 ];
@@ -1148,6 +1149,7 @@ export function isEmbeddingServiceConfigured(settings: Record<string, string>): 
 
 export function applySettingsDefaults(next: Record<string, string>): Record<string, string> {
   const result = { ...next };
+  if (!["full_text", "vector"].includes(result["chat.rag_retrieval_mode"] ?? "")) result["chat.rag_retrieval_mode"] = "full_text";
   if (!["balanced", "knowledge_base"].includes(result["chat.rag_answer_policy"] ?? "")) {
     result["chat.rag_answer_policy"] = "balanced";
   }
@@ -1263,7 +1265,7 @@ export function applySettingsDefaults(next: Record<string, string>): Record<stri
       result["file.embed_chunk_overlap_tokens"] = "64";
     }
   }
-  if (!isEmbeddingServiceConfigured(result)) {
+  if (result["chat.rag_retrieval_mode"] !== "full_text" && !isEmbeddingServiceConfigured(result)) {
     result["chat.rag_enabled"] = "false";
   }
   if (result["chat.rag_enabled"] === "true") {

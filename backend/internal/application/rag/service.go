@@ -97,7 +97,7 @@ func (s *Service) Retrieve(ctx context.Context, input RetrieveInput) ([]domainco
 // RetrieveWithStatus 对查询文本做向量检索，并返回可观测的稳定状态。
 func (s *Service) RetrieveWithStatus(ctx context.Context, input RetrieveInput) (RetrieveResult, error) {
 	cfg := s.snapshot()
-	if !cfg.RAGEnabled || !cfg.EmbeddingEnabled || cfg.RAGModel == "" {
+	if !cfg.RAGEnabled || (!cfg.LocalTextRetrieval() && (!cfg.EmbeddingEnabled || cfg.RAGModel == "")) {
 		return RetrieveResult{Status: RetrieveStatusUnavailable, Reason: "rag_or_embedding_disabled"}, nil
 	}
 	if len(input.FileObjs) == 0 || strings.TrimSpace(input.Query) == "" {
@@ -126,13 +126,17 @@ func (s *Service) RetrieveWithStatus(ctx context.Context, input RetrieveInput) (
 		idToFileID[fo.ID] = fo.FileID
 	}
 
-	embeddings, err := s.embedTexts(ctx, []string{input.Query}, cfg)
-	if err != nil {
-		return ragErrorResult(ctx, err), fmt.Errorf("embedding query failed: %w", err)
-	}
-	if len(embeddings) == 0 || len(embeddings[0]) == 0 {
-		err := fmt.Errorf("embedding provider returned empty result")
-		return ragErrorResult(ctx, err), err
+	var embeddings [][]float32
+	if !cfg.LocalTextRetrieval() {
+		var err error
+		embeddings, err = s.embedTexts(ctx, []string{input.Query}, cfg)
+		if err != nil {
+			return ragErrorResult(ctx, err), fmt.Errorf("embedding query failed: %w", err)
+		}
+		if len(embeddings) == 0 || len(embeddings[0]) == 0 {
+			err := fmt.Errorf("embedding provider returned empty result")
+			return ragErrorResult(ctx, err), err
+		}
 	}
 
 	topK := cfg.RAGTopK
@@ -155,7 +159,13 @@ func (s *Service) RetrieveWithStatus(ctx context.Context, input RetrieveInput) (
 
 	var chunks []domainconversation.FileChunkSearchResult
 	var searchErr error
-	if cfg.RAGHybridEnabled {
+	useRankScore := cfg.LocalTextRetrieval() || cfg.RAGHybridEnabled
+	if cfg.LocalTextRetrieval() {
+		chunks, searchErr = s.repo.BM25SearchFileChunks(ctx, input.UserID, fileObjIDs, input.Query, fetchK)
+		for i := range chunks {
+			chunks[i].RankScore = 1 / float32(i+1)
+		}
+	} else if cfg.RAGHybridEnabled {
 		chunks, searchErr = s.hybridRetrieve(ctx, hybridRetrieveInput{
 			UserID:              input.UserID,
 			FileObjectIDs:       fileObjIDs,
@@ -175,14 +185,14 @@ func (s *Service) RetrieveWithStatus(ctx context.Context, input RetrieveInput) (
 		return RetrieveResult{Status: RetrieveStatusEmpty, Reason: "no_candidates"}, nil
 	}
 
-	filtered := filterRAGCandidates(chunks, float32(minSimilarity), cfg.RAGHybridEnabled)
+	filtered := filterRAGCandidates(chunks, float32(minSimilarity), useRankScore)
 	if len(filtered) == 0 {
 		return RetrieveResult{
 			Status:         RetrieveStatusLowScore,
 			Reason:         "below_min_similarity",
 			CandidateCount: len(chunks),
 			FilteredCount:  0,
-			MaxScore:       maxRetrievalScore(chunks, cfg.RAGHybridEnabled),
+			MaxScore:       maxRetrievalScore(chunks, useRankScore),
 		}, nil
 	}
 
@@ -190,14 +200,14 @@ func (s *Service) RetrieveWithStatus(ctx context.Context, input RetrieveInput) (
 	if tokenBudget <= 0 {
 		tokenBudget = 2000
 	}
-	selected := selectRAGCandidatesForContext(filtered, topK, tokenBudget, cfg.RAGHybridEnabled)
+	selected := selectRAGCandidatesForContext(filtered, topK, tokenBudget, useRankScore)
 	if len(selected) == 0 {
 		return RetrieveResult{
 			Status:         RetrieveStatusEmpty,
 			Reason:         "token_budget_exhausted",
 			CandidateCount: len(chunks),
 			FilteredCount:  len(filtered),
-			MaxScore:       maxRetrievalScore(filtered, cfg.RAGHybridEnabled),
+			MaxScore:       maxRetrievalScore(filtered, useRankScore),
 		}, nil
 	}
 
@@ -209,7 +219,7 @@ func (s *Service) RetrieveWithStatus(ctx context.Context, input RetrieveInput) (
 			FileID:     idToFileID[c.FileObjID],
 			ChunkIndex: c.ChunkIndex,
 			Modality:   c.Modality,
-			Score:      retrievalScore(c, cfg.RAGHybridEnabled),
+			Score:      retrievalScore(c, useRankScore),
 		})
 	}
 	if !input.Ephemeral {
@@ -250,6 +260,7 @@ func buildRAGCacheKey(userID uint, query string, ragFileObjs []domainconversatio
 	sort.Strings(fileSignatures)
 
 	var builder strings.Builder
+	builder.WriteString("mode=" + cfg.RAGRetrievalMode + "|")
 	builder.WriteString(fmt.Sprintf("v=%s|u=%d|q=%s|provider=%s|m=%s|hybrid=%t|k=%d|sim=%.4f|budget=%d|fm=%d|dim=%d|files=",
 		ragCacheVersion,
 		userID,

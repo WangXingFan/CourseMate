@@ -117,7 +117,7 @@ export function useAdminKnowledgeBasesSettings({
       setSettingsMap(flattened);
       setSavedMap(flattened);
       setServiceStates(INITIAL_SERVICE_STATES);
-      if (flattened["file.embedding_enabled"] === EMBEDDING_MODES.ON) {
+      if (flattened["file.embedding_enabled"] === EMBEDDING_MODES.ON || flattened["chat.rag_retrieval_mode"] === "full_text") {
         void loadEmbeddingStatus();
       } else {
         clearEmbeddingStatus();
@@ -169,13 +169,13 @@ export function useAdminKnowledgeBasesSettings({
           next["extract.mistral_ocr_timeout_seconds"] = "60";
         }
       }
-      if ((fieldID === "file.embedding_enabled" || fieldID === "file.embedding_host" || fieldID === "file.rag_model") && !isEmbeddingServiceConfigured(next)) {
+      if (next["chat.rag_retrieval_mode"] !== "full_text" && (fieldID === "file.embedding_enabled" || fieldID === "file.embedding_host" || fieldID === "file.rag_model") && !isEmbeddingServiceConfigured(next)) {
         next = {
           ...next,
           "chat.rag_enabled": "false",
         };
       }
-      if (fieldID === "chat.rag_enabled" && value === "true" && !isEmbeddingServiceConfigured(next)) {
+      if (next["chat.rag_retrieval_mode"] !== "full_text" && fieldID === "chat.rag_enabled" && value === "true" && !isEmbeddingServiceConfigured(next)) {
         toast.error(t("toast.cannotEnable"), { description: t("validation.embeddingRequired") });
         return prev;
       }
@@ -271,16 +271,16 @@ export function useAdminKnowledgeBasesSettings({
         toast.error(t("toast.saveFailed"), { description: t("validation.llmOCRModelRequired") });
         return;
       }
-      if (draftSettingsMap["file.embedding_enabled"] === EMBEDDING_MODES.ON && !draftSettingsMap["file.rag_model"]?.trim()) {
+      if (draftSettingsMap["chat.rag_retrieval_mode"] !== "full_text" && draftSettingsMap["file.embedding_enabled"] === EMBEDDING_MODES.ON && !draftSettingsMap["file.rag_model"]?.trim()) {
         toast.error(t("toast.saveFailed"), { description: t("validation.embeddingModelRequired") });
         return;
       }
-      if (draftSettingsMap["file.embedding_enabled"] === EMBEDDING_MODES.ON && !draftSettingsMap["file.embedding_host"]?.trim()) {
+      if (draftSettingsMap["chat.rag_retrieval_mode"] !== "full_text" && draftSettingsMap["file.embedding_enabled"] === EMBEDDING_MODES.ON && !draftSettingsMap["file.embedding_host"]?.trim()) {
         toast.error(t("toast.saveFailed"), { description: t("validation.embeddingHostRequired") });
         return;
       }
       const savingRAG = group.fields.some((field) => field.namespace === "chat" && field.key === "rag_enabled");
-      if (savingRAG && draftSettingsMap["chat.rag_enabled"] === "true" && !isEmbeddingServiceConfigured(draftSettingsMap)) {
+      if (savingRAG && draftSettingsMap["chat.rag_enabled"] === "true" && draftSettingsMap["chat.rag_retrieval_mode"] !== "full_text" && !isEmbeddingServiceConfigured(draftSettingsMap)) {
         toast.error(t("toast.saveFailed"), { description: t("validation.embeddingRequired") });
         return;
       }
@@ -296,7 +296,7 @@ export function useAdminKnowledgeBasesSettings({
             ? denormalizeMBValue(nextSettingsMap[resolveFieldID(field)] ?? "")
             : (nextSettingsMap[resolveFieldID(field)] ?? ""),
         }));
-      if (group.fields.some((field) => field.namespace === "file" && (field.key === "embedding_enabled" || field.key === "embedding_host" || field.key === "rag_model")) && !isEmbeddingServiceConfigured(nextSettingsMap)) {
+      if (nextSettingsMap["chat.rag_retrieval_mode"] !== "full_text" && group.fields.some((field) => field.namespace === "file" && (field.key === "embedding_enabled" || field.key === "embedding_host" || field.key === "rag_model")) && !isEmbeddingServiceConfigured(nextSettingsMap)) {
         const existingKeys = new Set(items.map((item) => `${item.namespace}.${item.key}`));
         for (const item of [
           { namespace: "chat", key: "rag_enabled", value: "false" },
@@ -413,12 +413,13 @@ export function useAdminKnowledgeBasesSettings({
         }
         if (
           embeddingModelWillChange ||
+          group.key === "rag" ||
           group.fields.some((field) =>
             field.namespace === "file" &&
             (field.key === "embedding_enabled" || field.key === "rag_model" || field.key === "embedding_host")
           )
         ) {
-          if (flattened["file.embedding_enabled"] === EMBEDDING_MODES.ON) {
+          if (flattened["file.embedding_enabled"] === EMBEDDING_MODES.ON || flattened["chat.rag_retrieval_mode"] === "full_text") {
             void loadEmbeddingStatus();
           } else {
             clearEmbeddingStatus();

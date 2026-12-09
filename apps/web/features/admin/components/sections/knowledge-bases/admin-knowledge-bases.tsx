@@ -3,6 +3,8 @@
 import { BookOpen, FolderOpen, HardDrive, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
+import { toast } from "sonner";
+import { writeClipboardText } from "@/shared/lib/clipboard";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -222,6 +224,13 @@ export function AdminKnowledgeBasesPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => {
+                              void writeClipboardText(item.publicID)
+                                .then(() => toast.success(t("idCopied")))
+                                .catch(() => toast.error(t("copyIDFailed")));
+                            }}>
+                              {t("copyID")}
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => openDetail(item.publicID)}>
                               <FolderOpen className="size-3.5 stroke-[1.6]" />
                               {t("manage")}

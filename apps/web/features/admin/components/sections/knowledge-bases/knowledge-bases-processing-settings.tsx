@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { DefaultKnowledgeBasesPicker } from "./knowledge-bases-default-picker";
 import { useAdminKnowledgeBasesEmbeddingStatus } from "@/features/admin/hooks/use-admin-knowledge-bases-embedding-status";
 import { useAdminKnowledgeBasesSettings } from "@/features/admin/hooks/use-admin-knowledge-bases-settings";
 import {
@@ -145,7 +146,7 @@ export function KnowledgeBasesProcessingSettings() {
     );
   }, [handleSaveAllowedMIMETypes, loading, saving, settingsMap, t]);
 
-  const embeddingEnabled = settingsMap["file.embedding_enabled"] === EMBEDDING_MODES.ON;
+  const embeddingEnabled = settingsMap["file.embedding_enabled"] === EMBEDDING_MODES.ON || settingsMap["chat.rag_retrieval_mode"] === "full_text";
 
   return (
     <>
@@ -172,6 +173,17 @@ export function KnowledgeBasesProcessingSettings() {
                     {visibleBlocks.map((block, blockIndex) => {
                       if (block.kind === "field") {
                         const fieldID = resolveFieldID(block.field);
+                        if (fieldID === "knowledgebase.default_knowledge_base_ids") {
+                          return (
+                            <SettingsFieldItem key={fieldID} index={blockIndex}>
+                              <DefaultKnowledgeBasesPicker
+                                value={settingsMap[fieldID] ?? ""}
+                                disabled={loading || saving}
+                                onChange={(value) => handleFieldChange(fieldID, value)}
+                              />
+                            </SettingsFieldItem>
+                          );
+                        }
                         return (
                           <SettingsFieldItem key={fieldID} index={blockIndex}>
                             <SettingsFieldEditor

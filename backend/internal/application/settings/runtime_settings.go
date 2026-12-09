@@ -108,7 +108,7 @@ func (r *RuntimeSettings) normalizeConfig(cfg *config.Config) {
 	if !cfg.EmailVerificationEnabled || (!cfg.UsernameLoginEnabled && !cfg.EmailLoginEnabled) {
 		cfg.PasswordResetEnabled = false
 	}
-	if !cfg.EmbeddingEnabled || strings.TrimSpace(cfg.EmbeddingHost) == "" || strings.TrimSpace(cfg.RAGModel) == "" {
+	if !cfg.LocalTextRetrieval() && (!cfg.EmbeddingEnabled || strings.TrimSpace(cfg.EmbeddingHost) == "" || strings.TrimSpace(cfg.RAGModel) == "") {
 		cfg.RAGEnabled = false
 	}
 	if cfg.TokenTTLHours <= 0 {

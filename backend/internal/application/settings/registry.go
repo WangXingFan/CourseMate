@@ -131,7 +131,7 @@ var settingSpecs = []settingSpec{
 	// 知识库配置
 	{Namespace: "knowledgebase", Key: "enabled", ValueType: "bool", Default: "true", Description: "是否启用知识库功能；关闭后隐藏用户侧入口并拒绝知识库请求",
 		Validate: boolValue(), Apply: applyField(func(c *config.Config) *bool { return &c.KnowledgeBaseEnabled }, toBool)},
-	{Namespace: "knowledgebase", Key: "default_knowledge_base_ids", ValueType: "string", Default: "", Description: "学生新会话默认检索的平台知识库 public_id 列表（逗号分隔，最多 8 个）；留空表示不预置默认检索范围",
+	{Namespace: "knowledgebase", Key: "default_knowledge_base_ids", ValueType: "string", Default: "", Description: "新会话默认检索的知识库 public_id 列表（逗号分隔，最多 8 个）；教师知识库仍受班级访问限制；留空表示不预置默认范围",
 		Validate: validateKnowledgeBaseIDList, Apply: applyField(func(c *config.Config) *string { return &c.KnowledgeBaseDefaultIDs }, rawText)},
 
 	// 桌面端下载入口配置：仅影响网页端用户菜单入口，桌面端内始终不展示。
@@ -289,10 +289,12 @@ var settingSpecs = []settingSpec{
 		Validate: intRange(1, 50), Apply: applyField(func(c *config.Config) *int { return &c.RAGTopK }, toInt)},
 	{Namespace: "file", Key: "rag_model", ValueType: "string", Default: defaultRAGModel, Description: "Embedding使用的模型名",
 		Apply: applyField(func(c *config.Config) *string { return &c.RAGModel }, rawText)},
-	{Namespace: "chat", Key: "rag_enabled", ValueType: "bool", Default: "false", Description: "全局开关：是否允许RAG功能（需 Embedding 服务就绪）",
+	{Namespace: "chat", Key: "rag_enabled", ValueType: "bool", Default: "false", Description: "全局开关：是否允许RAG功能；本地全文检索无需 Embedding 服务",
 		Validate: boolValue(), Apply: applyField(func(c *config.Config) *bool { return &c.RAGEnabled }, toBool)},
 	{Namespace: "chat", Key: "rag_answer_policy", ValueType: "string", Default: config.RAGAnswerPolicyBalanced, Description: "知识库问答策略：balanced=允许通用知识补充，knowledge_base=仅依据所选知识库",
 		Validate: oneOf(config.RAGAnswerPolicyBalanced, config.RAGAnswerPolicyKnowledgeBase), Apply: applyField(func(c *config.Config) *string { return &c.RAGAnswerPolicy }, trimmedText)},
+	{Namespace: "chat", Key: "rag_retrieval_mode", ValueType: "string", Default: config.RAGRetrievalModeFullText, Description: "检索方式：full_text=本地全文检索，无需 Embedding；vector=向量检索",
+		Validate: oneOf(config.RAGRetrievalModeFullText, config.RAGRetrievalModeVector), Apply: applyField(func(c *config.Config) *string { return &c.RAGRetrievalMode }, trimmedText)},
 	{Namespace: "chat", Key: "rag_min_similarity", ValueType: "string", Default: "0.45", Description: "RAG最低相似度阈值",
 		Validate: floatRange(0.000001, 1), Apply: applyField(func(c *config.Config) *float64 { return &c.RAGMinSimilarity }, toFloat)},
 	{Namespace: "chat", Key: "rag_token_budget", ValueType: "int", Default: "2000", Description: "RAG注入token预算",

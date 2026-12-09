@@ -16,16 +16,38 @@ type testRAGCache struct {
 }
 
 type testRAGRepository struct {
-	vector []domainconversation.FileChunkSearchResult
-	bm25   []domainconversation.FileChunkSearchResult
+	vector      []domainconversation.FileChunkSearchResult
+	bm25        []domainconversation.FileChunkSearchResult
+	vectorCalls int
+	textCalls   int
 }
 
 func (r *testRAGRepository) SearchFileChunks(context.Context, uint, []uint, []float32, string, int) ([]domainconversation.FileChunkSearchResult, error) {
+	r.vectorCalls++
 	return append([]domainconversation.FileChunkSearchResult(nil), r.vector...), nil
 }
 
 func (r *testRAGRepository) BM25SearchFileChunks(context.Context, uint, []uint, string, int) ([]domainconversation.FileChunkSearchResult, error) {
+	r.textCalls++
 	return append([]domainconversation.FileChunkSearchResult(nil), r.bm25...), nil
+}
+
+func TestLocalTextRetrievalNeedsNoEmbeddingClient(t *testing.T) {
+	repo := &testRAGRepository{bm25: []domainconversation.FileChunkSearchResult{{FileChunk: domainconversation.FileChunk{ID: 1, FileObjID: 10, Content: "卷积描述线性时不变系统的输出。", TokenCount: 12}}}}
+	cfg := config.Config{RAGEnabled: true, RAGRetrievalMode: config.RAGRetrievalModeFullText}
+	service := NewServiceWithRuntime(config.NewRuntime(cfg), repo, nil, nil)
+	result, err := service.RetrieveWithStatus(t.Context(), RetrieveInput{UserID: 7, Query: "卷积", FileObjs: []domainconversation.FileObject{{ID: 10, FileID: "notes", FileName: "课堂讲义"}}})
+	if err != nil || result.Status != RetrieveStatusHit || len(result.Chunks) != 1 || result.Chunks[0].FileID != "notes" {
+		t.Fatalf("local retrieval: %+v %v", result, err)
+	}
+	if repo.vectorCalls != 0 || repo.textCalls != 1 {
+		t.Fatal("local retrieval called vector search")
+	}
+	vectorCfg := cfg
+	vectorCfg.RAGRetrievalMode = config.RAGRetrievalModeVector
+	if buildRAGCacheKey(7, "卷积", nil, cfg) == buildRAGCacheKey(7, "卷积", nil, vectorCfg) {
+		t.Fatal("retrieval modes share cached evidence")
+	}
 }
 
 func (c *testRAGCache) GetRAGCache(ctx context.Context, key string) ([]domainconversation.RAGChunk, bool) {

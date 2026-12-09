@@ -645,7 +645,7 @@ func (s *Service) applyEmbeddingDependentCascades(ctx context.Context, patches [
 		return nil, err
 	}
 	applyPatchesToEffectiveSettings(next, patches, "chat", "file")
-	if embeddingServiceReady(next) {
+	if localTextRetrievalSettings(next) || embeddingServiceReady(next) {
 		return patches, nil
 	}
 
@@ -696,7 +696,7 @@ func (s *Service) validateEmbeddingDependentSettings(ctx context.Context, patche
 		}
 		if item.Namespace == "chat" {
 			switch item.Key {
-			case "rag_enabled":
+			case "rag_enabled", "rag_retrieval_mode":
 				requiresValidation = true
 			}
 		}
@@ -710,6 +710,9 @@ func (s *Service) validateEmbeddingDependentSettings(ctx context.Context, patche
 		return err
 	}
 	applyPatchesToEffectiveSettings(next, patches, "chat", "file")
+	if localTextRetrievalSettings(next) {
+		return nil
+	}
 
 	embeddingEnabled, _ := strconv.ParseBool(next["file:embedding_enabled"])
 	ragEnabled, _ := strconv.ParseBool(next["chat:rag_enabled"])
@@ -739,4 +742,9 @@ func embeddingServiceReady(settings map[string]string) bool {
 	return embeddingEnabled &&
 		strings.TrimSpace(settings["file:rag_model"]) != "" &&
 		strings.TrimSpace(settings["file:embedding_host"]) != ""
+}
+
+func localTextRetrievalSettings(settings map[string]string) bool {
+	mode := settings["chat:rag_retrieval_mode"]
+	return mode == "" || mode == config.RAGRetrievalModeFullText
 }
