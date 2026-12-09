@@ -186,6 +186,25 @@ test("predictions have explicit models and input-only plots independent of saved
   assert.equal(labObservationPlotKey("L2-2", "shift"), "phase");
 });
 
+test("audio predictions keep the unfiltered source and expose the current low-pass calculation", () => {
+  const engine = createVirtualLabEngine(), id = "L2-4";
+  for (const filterOrder of ["1", "2", "3"]) {
+    for (const filterCutoff of [200, 1000]) {
+      const params = { ...engine.defaults(id), mode: "audio", antiAlias: "on", filterOrder, filterCutoff };
+      const source = labPredictionPlot(engine, id, params);
+      assert.deepEqual(source, labPredictionPlot(engine, id, { ...params, antiAlias: "off" }), "The given source stays at unit amplitude before filtering");
+      assert.equal(Math.max(...source.series[0].points.map(([, value]) => value)), 1);
+      const formulas = labObservationFormulas(id, params);
+      assert.ok(formulas.some((formula) => formula.includes("0.05")), "The requirement is visible before prediction");
+      assert.ok(formulas.some((formula) => formula.includes(`(3000/${filterCutoff})^{${2 * Number(filterOrder)}}`)));
+      for (const formula of formulas) assert.doesNotThrow(() => katex.renderToString(formula, { throwOnError: true }));
+      const scene = engine.scene(id, params, {});
+      assert.ok(Math.abs(scene.readings.aliasedAmplitude - 1 / Math.sqrt(1 + (3000 / filterCutoff) ** (2 * Number(filterOrder)))) < 1e-12);
+    }
+  }
+  assert.equal(labObservationFormulas(id, { ...engine.defaults(id), mode: "audio", antiAlias: "off" }).length, 1);
+});
+
 test("revisiting a task preserves the current setup and summaries use the most recent matching trial", () => {
   const e = createVirtualLabEngine(), flow = LAB_FLOWS["L1-1"], record = e.records.data.tasks["L1-1"];
   record.params = { ...e.defaults("L1-1"), ...flow.steps[1].params };

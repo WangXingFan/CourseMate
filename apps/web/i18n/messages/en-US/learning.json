@@ -556,7 +556,9 @@
       "clearWarning": "Clear all three experiments for this account and sync the change. Download a JSON backup first.",
       "legacyRecords": "Historical records",
       "cursorX": "Horizontal axis",
-      "cursorY": "Vertical axis"
+      "cursorY": "Vertical axis",
+      "locateMaximum": "Locate maximum of {series}",
+      "locateMinimum": "Locate minimum of {series}"
     },
     "ecg": {
       "title": "Choose an averaging window for ECG",
@@ -1082,12 +1084,26 @@
             "sample2": "fs=15 Hz: compare original and reconstruction",
             "candidate": "Find a lower-frequency cosine matching all samples",
             "audio": "3 kHz input, 4 kHz sampling",
-            "filtered": "Set an anti-alias low-pass before sampling, compare amplitudes, and explain why post-sampling filtering cannot restore the original frequency"
+            "filtered": "Set a pre-sampling anti-alias low-pass for alias amplitude ≤0.05; compare amplitudes and sounds before and after filtering"
           },
           "given": "Original signal: a cosine of amplitude 1 and frequency 10 Hz.",
           "objective": "Compare candidate signals, audio aliasing and antialias filtering.",
           "target": "Keep adjusting: the candidate must be below 7.5 Hz and pass through all samples.",
-          "audioGiven": "Input: a unit-amplitude 3 kHz cosine."
+          "audioGiven": "Input: a unit-amplitude 3 kHz cosine.",
+          "filterTarget": "Alias amplitude must be ≤0.05. Increase the low-pass order or lower its cutoff, then recalculate and check the plot.",
+          "filterGuide": {
+            "predictionTitle": "Calculate your prediction",
+            "target": "Target: alias amplitude after filtering ≤0.05. The input amplitude is 1, so at most 5% may remain. The value 0.05 is a given design requirement; calculate whether your current filter meets it.",
+            "symbols": "Use the Butterworth low-pass amplitude formula provided for this comparison. n is the filter order, fc is the cutoff, and f₀=3000 Hz is the input frequency. The formula gives the amplitude remaining after filtering, which is also the reconstructed alias amplitude in this comparison.",
+            "calculate": "With the current parameters, calculate: 3000÷fc → raise to the power 2n → add 1 → take the square root → take the reciprocal. For fc=200 Hz, start with 15; for n=2, the next step is 15 to the fourth power.",
+            "predict": "Use a calculator, enter your result as the prediction, then show the curves to check it. If it exceeds 0.05, increase the order or lower the cutoff and recalculate. You need to substitute the values, not derive the formula.",
+            "readingTitle": "Read the amplitude from the plot",
+            "readMaximum": "Click the button to locate the reconstruction maximum. In the readings below, find the reconstruction amplitude (or normalized amplitude) and record it as ymax.",
+            "readMinimum": "Locate the reconstruction minimum and read the same item as ymin, keeping its minus sign.",
+            "readAmplitude": "Calculate (ymax−ymin)÷2 and enter it as the alias amplitude after filtering. Read vertical amplitude, not horizontal time, frequency, or an arbitrary instantaneous value.",
+            "scale": "The vertical axis scales with amplitude. Compare its tick values and readings rather than just the curve height on screen. The buttons locate extrema among the actual plotted points, so the measured amplitude is approximate.",
+            "sound": "Original audio always plays the unfiltered 3 kHz reference; reconstructed audio remains at 1 kHz. Keep your computer volume fixed and compare with the unfiltered reconstruction in comparison 4: the filtered sound becomes quieter or almost inaudible because its amplitude is smaller. Frequency determines pitch, while amplitude affects loudness. The 200 Hz cutoff does not generate a new 200 Hz tone."
+          }
         },
         "L3-1": {
           "explanation": {

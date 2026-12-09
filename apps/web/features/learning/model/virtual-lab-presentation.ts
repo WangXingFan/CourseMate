@@ -79,6 +79,8 @@ export function labPredictionPlot(engine: VirtualLabEngine, id: string, current?
     series: [{ label: "r(t)", points: [[-0.5, 0], [0, 0], [0, 1], [1, 1], [1, 0], [2, 0]], fill: true }],
   };
   const params = { ...engine.defaults(id), ...current };
+  // The given is the unit-amplitude source, before the student's anti-alias filter.
+  if (id === "L2-4" && params.mode === "audio") params.antiAlias = "off";
   if (id === "L1-1") Object.assign(params, { mode: "transform", A: 1, a: 1, shift: 0 });
   if (id === "L3-1") { params.mode = "step"; params.T = 1; }
   const plots = engine.scene(id, params, engine.defaultAnswers(id)).plots;
@@ -133,7 +135,13 @@ export function labObservationFormulas(id: string, p: LabParameters): string[] {
   if (id === "L2-1") return [String.raw`x_K(t)=\sum_{\substack{k=1\\k\text{ odd}}}^{K}\frac{4}{\pi k}\sin(2\pi kf_0t)`, String.raw`A_k=\frac{4}{\pi k}`];
   if (id === "L2-2") return [`x(t)=A[u(t-t_0+T/2)-u(t-t_0-T/2)]`, String.raw`X(f)=AT\,\operatorname{sinc}(fT)e^{-j2\pi ft_0}`, String.raw`\operatorname{sinc}(z)=\frac{\sin(\pi z)}{\pi z}`, String.raw`f_1=\frac{1}{T},\quad \Delta f_{\mathrm{main}}=\frac{2}{T}`, String.raw`A=${p.A},\quad T=${p.T}\,\mathrm{s},\quad t_0=${p.center}\,\mathrm{s}`];
   if (id === "L2-3") return [String.raw`R(f)=\frac{A_{\mathrm{out}}(f)}{A_{\mathrm{in}}(f)}`, String.raw`R(10)\ge0.95,\quad R(50)\le0.05`, p.filterType === "lowpass" ? String.raw`H(s)=\frac{2\pi f_c}{s+2\pi f_c},\quad f_c=${p.fc}\,\mathrm{Hz}` : String.raw`H(s)=\frac{s^2+(2\pi f_0)^2}{(s+\alpha)^2+(2\pi f_0)^2},\quad f_0=${p.center},\quad\alpha=${p.alpha}`];
-  if (id === "L2-4" && p.mode === "audio") return [String.raw`f_0=3000\,\mathrm{Hz},\quad f_s=4000\,\mathrm{Hz}`];
+  if (id === "L2-4" && p.mode === "audio") return [
+    String.raw`A_{\mathrm{in}}=1,\quad f_0=3000\,\mathrm{Hz},\quad f_s=4000\,\mathrm{Hz}`,
+    ...(p.antiAlias === "on" ? [
+      String.raw`A_{\mathrm{alias}}=\frac{A_{\mathrm{in}}}{\sqrt{1+(f_0/f_c)^{2n}}},\quad A_{\mathrm{alias}}\le0.05`,
+      String.raw`n=${p.filterOrder},\quad f_c=${p.filterCutoff}\,\mathrm{Hz},\quad A_{\mathrm{alias}}=\frac{1}{\sqrt{1+(3000/${p.filterCutoff})^{${2 * Number(p.filterOrder)}}}}`,
+    ] : []),
+  ];
   if (id === "L3-1") {
     const begin = p.mode === "delayed" ? Number(p.start) : p.mode === "step" ? Number(p.T) : 0;
     return [p.mode === "exp" ? `x(t)=${p.A}e^{-${p.a}t}u(t)` : p.mode === "step"

@@ -280,7 +280,13 @@ for(let i=0;i<=4;i++){const v=low+(high-low)*i/4;out+='<path d="M62 '+y(v)+'H877
 out+='<path d="M62 '+y(0)+'H877" stroke="#bdbcb0"/><text x="877" y="280" font-size="11" text-anchor="end" fill="#77766c">'+e(p.xLabel||'时间 t / s')+'</text>';
 p.series.forEach((s,i)=>{const color=s.color||colors[i%colors.length],dash=s.dash?' stroke-dasharray="'+s.dash+'"':'';const groups=[];let g=[],last=null;for(const q of s.points){if(!Number.isFinite(q[1])){if(g.length)groups.push(g);g=[];last=null;continue;}if(last&&p.breakJump&&Math.abs(q[1]-last[1])>p.breakJump){if(g.length)groups.push(g);g=[];}g.push(q);last=q;}if(g.length)groups.push(g);
 for(const group of groups){const points=group.map(q=>x(q[0]).toFixed(3)+','+y(q[1]).toFixed(3)).join(' ');if(s.fill)out+='<polygon points="'+x(group[0][0])+','+y(0)+' '+points+' '+x(group[group.length-1][0])+','+y(0)+'" fill="'+color+'" fill-opacity=".13" clip-path="url(#'+clip+')"/>';if(!s.pointsOnly)out+='<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="2.3"'+dash+' clip-path="url(#'+clip+')"/>';if(s.pointsOnly||s.stems)for(const q of group){if(s.stems)out+='<path d="M'+x(q[0])+' '+y(0)+'V'+y(q[1])+'" stroke="'+color+'" stroke-width="2"/>';out+='<circle cx="'+x(q[0])+'" cy="'+y(q[1])+'" r="4" fill="#fffefa" stroke="'+color+'" stroke-width="2"/>';}}
-const lx=62+(i%3)*265,ly=height-15-(rows-1-Math.floor(i/3))*19;out+='<path d="M'+lx+' '+(ly-4)+'h21" stroke="'+color+'" stroke-width="2"'+dash+'/><text x="'+(lx+27)+'" y="'+ly+'" font-size="11" fill="#514f46">'+e(s.label)+'</text>';});
+const lx=62+(i%3)*265,ly=height-15-(rows-1-Math.floor(i/3))*19;
+out+='<g data-legend="'+e(s.label)+'">';
+if(s.fill)out+='<rect x="'+lx+'" y="'+(ly-9)+'" width="21" height="10" fill="'+color+'" fill-opacity=".13"/>';
+if(!s.pointsOnly)out+='<path d="M'+lx+' '+(ly-4)+'h21" stroke="'+color+'" stroke-width="'+(s.width??2.3)+'"'+dash+'/>';
+if(s.stems)out+='<path d="M'+(lx+10.5)+' '+(ly+2)+'v-10" stroke="'+color+'" stroke-width="2"/>';
+if(s.pointsOnly||s.stems)out+='<circle cx="'+(lx+10.5)+'" cy="'+(ly-(s.stems?8:4))+'" r="4" fill="#fffefa" stroke="'+color+'" stroke-width="2"/>';
+out+='</g><text x="'+(lx+27)+'" y="'+ly+'" font-size="11" fill="#514f46">'+e(s.label)+'</text>';});
 if(cursor!=null&&cursor>=p.range[0]&&cursor<=p.range[1]){out+='<path d="M'+x(cursor)+' 46V241" stroke="#282d28" stroke-dasharray="3 3"/>';p.series.forEach((s,i)=>{const v=read(s,cursor,p.breakJump);if(Number.isFinite(v))out+='<circle cx="'+x(cursor)+'" cy="'+y(v)+'" r="4" fill="'+(s.color||colors[i%colors.length])+'"/>';});out+='<text x="'+Math.min(x(cursor)+8,760)+'" y="60" font-size="11">'+f(cursor,4)+' '+e(p.xUnit||'s')+'</text>';}
 return out+'</g></svg>';}
 L.plot.svg=svg;L.plot.read=read;

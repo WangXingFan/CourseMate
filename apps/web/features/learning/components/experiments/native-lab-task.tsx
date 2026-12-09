@@ -23,6 +23,7 @@ import { NativeLabPlot } from "./native-lab-plot";
 import { NativeLabParameter } from "./native-lab-parameter";
 import { NativeLabTrials } from "./native-lab-records";
 import { NativeLabResponse, NativeLabResponseControls } from "./native-lab-response";
+import { NativeLabSamplingGuide } from "./native-lab-sampling-guide";
 
 const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
@@ -163,7 +164,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     if (scene.answerFeedback?.some((item) => item.status !== "correct")) throw new Error(f("reviewCoefficients"));
     if (step.predictedReadingKey && !readingEstimateRevealed) throw new Error(f("enterEstimate"));
     if (!validLabObservation(step, scene.readings, observationText)) throw new Error(f("checkReading"));
-    if (!hasLabStepEvidence(step, { params: record.params, answers: sceneAnswers, measurements: { ...scene.readings, exerciseStep: step.key, observation: { step: step.key, value: observationValue } } })) throw new Error(f(`tasks.${taskID}.target`));
+    if (!hasLabStepEvidence(step, { params: record.params, answers: sceneAnswers, measurements: { ...scene.readings, exerciseStep: step.key, observation: { step: step.key, value: observationValue } } })) throw new Error(f(taskID === "L2-4" && step.key === "filtered" ? "tasks.L2-4.filterTarget" : `tasks.${taskID}.target`));
     saveCurrent();
     const nextMissing = firstMissingLabStep(flow, record);
     if (nextMissing < 0) { setObservation({ signature: "", text: "" }); go("conclude"); }
@@ -171,7 +172,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   };
   const plotFigure = (plot: typeof plotted) => <figure key={plot.key} className="min-w-0">
     <figcaption className="mb-2 text-sm">{taskID === "L1-2" ? f(plot.key === "difference" ? "tasks.L1-2.differencePlotTitle" : "tasks.L1-2.outputPlotTitle") : plot.title}</figcaption>
-    <NativeLabPlot engine={engine} taskID={taskID} plot={systemPropertyReadout ? { ...plot, marker: systemPropertyReadout.time } : plot} cursor={systemPropertyReadout?.time ?? (cursor?.chart === plot.key ? cursor.value : taskID === "L1-3" ? 1 : null)} onCursor={systemPropertyReadout ? undefined : (value) => setCursor({ chart: plot.key, value })} yRange={taskID === "L1-3" ? [-1.1, 3.1] : undefined} yTicks={taskID === "L1-3" ? [-1, 0, 1, 2, 3] : undefined} />
+    <NativeLabPlot engine={engine} taskID={taskID} plot={systemPropertyReadout ? { ...plot, marker: systemPropertyReadout.time } : plot} cursor={systemPropertyReadout?.time ?? (cursor?.chart === plot.key ? cursor.value : taskID === "L1-3" ? 1 : null)} onCursor={systemPropertyReadout ? undefined : (value) => setCursor({ chart: plot.key, value })} yRange={taskID === "L1-3" ? [-1.1, 3.1] : undefined} yTicks={taskID === "L1-3" ? [-1, 0, 1, 2, 3] : undefined} extremaSeries={taskID === "L2-4" && record.params.mode === "audio" && plot.key === "main" ? "重建信号" : undefined} />
   </figure>;
   return <div className="space-y-6" data-native-task={taskID}>
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
@@ -226,6 +227,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
         </ol>
         <p className="border-l-2 border-primary pl-4 text-base leading-7">{f("tasks.L1-2.differenceRule")}</p>
       </section>}
+      {taskID === "L2-4" && step.key === "filtered" && <NativeLabSamplingGuide />}
       {taskID === "L1-2" && step.controls?.length ? <details className="border-y border-border py-3" data-optional-parameters>
         <summary className="cursor-pointer text-base font-medium">{f("tasks.L1-2.exploreParametersTitle")}</summary>
         <div className="mt-4 space-y-4">
@@ -268,6 +270,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
         const alpha = Math.max(-20, Math.min(80, -point.re));
         model.updateParams(taskID, { center: Math.round(center * 10) / 10, alpha: Math.round(alpha) });
       } : undefined} /></div>}
+      {taskID === "L2-4" && step.key === "filtered" && <NativeLabSamplingGuide reading />}
       <div className="min-w-0">{plotFigure(plotted)}</div>
       {taskID === "L1-3" && ["total", "lower", "amplitude"].includes(step.key) && <NativeLabResponse engine={engine} readings={scene.readings} />}
       {taskID === "L1-2" && differencePlot && <div className="space-y-2 border-t border-border pt-4" data-system-property-difference>

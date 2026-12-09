@@ -270,14 +270,10 @@ export function SignalPlot({
           {series.map((item) =>
             item.label ? (
               <span key={`legend-${item.id}`} className="flex items-center gap-1.5">
-                <span
-                  aria-hidden
-                  className="inline-block h-0.5 w-5 rounded-full"
-                  style={{
-                    background: item.color ?? "var(--chart-1)",
-                    opacity: item.dashed ? 0.75 : 1,
-                  }}
-                />
+                <svg aria-hidden="true" viewBox="0 0 24 14" className="h-3.5 w-6 shrink-0">
+                  {item.fill && <rect x="1" y="3" width="22" height="10" fill={item.color ?? "var(--chart-1)"} fillOpacity={0.12} />}
+                  <path d="M1 7H23" fill="none" stroke={item.color ?? "var(--chart-1)"} strokeWidth={item.width ?? 2.25} strokeLinecap="round" strokeDasharray={item.dashed ? "6 5" : undefined} />
+                </svg>
                 {item.label}
               </span>
             ) : null,
