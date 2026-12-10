@@ -16,6 +16,27 @@ export const LAB_PREDICTION_FORMULAS: Record<string, string[]> = {
   "L3-4": [String.raw`y'+y=x(t),\quad y(0^-)=0`, `x(t)=u(t)-u(t-T)`],
 };
 
+const LAB_ASSESSMENT_HIDDEN_METRICS: Record<string, readonly string[]> = {
+  "L2-1": ["最大奇次序号", "实际叠加项数", "最高频率", "合成最大值"],
+  "L2-2": ["第一正零点", "X(0)", "主瓣零点间宽度", "f=0.25 Hz 相位"],
+  "L2-3": ["10 Hz 幅度比", "50 Hz 幅度比", "双项指标"],
+  "L2-4": ["采样率", "候选频率", "全部样本最大差", "重建对原信号最大差", "混叠频率", "混叠幅度"],
+};
+
+export function labAssessmentMetrics(id: string, metrics: LabScene["metrics"]): LabScene["metrics"] {
+  const hidden = new Set(LAB_ASSESSMENT_HIDDEN_METRICS[id] ?? []);
+  return metrics.filter((metric) => metric.label !== "已填写模板项" && !hidden.has(metric.label));
+}
+
+export function labWorkbenchParameterChange(id: string, current: LabParameters, changes: LabParameters): LabParameters {
+  const next = { ...current, ...changes };
+  if (id !== "L2-4") return next;
+  if (changes.mode === "audio") next.fs = "4000";
+  else if (changes.mode === "base" && current.fs === "4000") next.fs = "100";
+  if (changes.fs !== undefined) next.mode = changes.fs === "4000" ? "audio" : "base";
+  return next;
+}
+
 export const LAB_SYSTEM_PROPERTY_SYSTEMS = [
   `T_1[x](t)=x(t)+1`,
   `T_2[x](t)=x(2t)`,

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import katex from "katex";
 import { createVirtualLabEngine } from "../public/vendor/signal-lab/core.mjs";
 import { LAB_FLOWS, firstMissingLabStep, hasLabStepEvidence, labMeasurementAt, labPredictionDiffers, labReading, labStepTrials, labTrialPrediction, matchesLabStep, resumeLabStep, validLabObservation } from "../features/learning/model/virtual-lab-flow.ts";
-import { LAB_PREDICTION_FORMULAS, labAnswerFormulas, labObservationFormulas, labObservationPlotKey, labPredictionPlot, labSystemPropertyReadout } from "../features/learning/model/virtual-lab-presentation.ts";
+import { LAB_PREDICTION_FORMULAS, labAnswerFormulas, labAssessmentMetrics, labObservationFormulas, labObservationPlotKey, labPredictionPlot, labSystemPropertyReadout, labWorkbenchParameterChange } from "../features/learning/model/virtual-lab-presentation.ts";
 import { labAnswers } from "./virtual-lab-fixtures.mjs";
 
 function explanationHasFormula(explanation) {
@@ -17,6 +17,73 @@ function observedScene(engine, id, step) {
   if (step.observation) scene.readings.observation = { step: step.key, value: labReading(scene.readings, step.observation.reading) };
   return scene;
 }
+
+test("L2-2 assessment workbench hides graded readings", () => {
+  const engine = createVirtualLabEngine();
+  for (const params of [{ A: 1, T: 0.5, center: 0 }, { A: 2, T: 1.5, center: 0.75 }]) {
+    const scene = engine.scene("L2-2", { ...engine.defaults("L2-2"), ...params }, {});
+    const labels = scene.metrics.map((metric) => metric.label);
+    for (const label of ["第一正零点", "X(0)", "主瓣零点间宽度", "f=0.25 Hz 相位"]) assert.ok(labels.includes(label));
+    assert.deepEqual(labAssessmentMetrics("L2-2", scene.metrics), []);
+  }
+});
+
+test("L2-1 assessment workbench hides harmonic counts and peak values", () => {
+  const engine = createVirtualLabEngine();
+  for (const K of ["3", "7", "15"]) {
+    const scene = engine.scene("L2-1", { ...engine.defaults("L2-1"), K }, {});
+    const labels = scene.metrics.map((metric) => metric.label);
+    for (const label of ["实际叠加项数", "最高频率", "合成最大值"]) assert.ok(labels.includes(label));
+    assert.deepEqual(labAssessmentMetrics("L2-1", scene.metrics), []);
+  }
+});
+
+test("L2-3 assessment workbench hides probe ratios and the pass flag", () => {
+  const engine = createVirtualLabEngine();
+  for (const params of [{ filterType: "lowpass", fc: 2 }, { filterType: "notch", center: 50, alpha: 10 }]) {
+    const scene = engine.scene("L2-3", { ...engine.defaults("L2-3"), ...params }, {});
+    const labels = scene.metrics.map((metric) => metric.label);
+    for (const label of ["10 Hz 幅度比", "50 Hz 幅度比", "双项指标"]) assert.ok(labels.includes(label));
+    assert.deepEqual(labAssessmentMetrics("L2-3", scene.metrics), []);
+  }
+});
+
+test("L2-4 assessment workbench hides numeric readouts for the sampling checkpoints", () => {
+  const engine = createVirtualLabEngine();
+  const setups = [
+    { mode: "base", fs: "15", candidate: 5 },
+    { mode: "audio", fs: "4000", antiAlias: "off" },
+    { mode: "audio", fs: "4000", antiAlias: "on", filterOrder: "2", filterCutoff: 200 },
+  ];
+  for (const params of setups) {
+    const scene = engine.scene("L2-4", { ...engine.defaults("L2-4"), ...params }, {});
+    assert.ok(scene.metrics.length > 0);
+    assert.deepEqual(labAssessmentMetrics("L2-4", scene.metrics), []);
+  }
+});
+
+test("L2-4 workbench keeps the audio mode and 4 kHz sampling rate selectable", () => {
+  const engine = createVirtualLabEngine();
+  const defaults = engine.defaults("L2-4");
+  const audioMode = labWorkbenchParameterChange("L2-4", defaults, { mode: "audio" });
+  assert.equal(audioMode.mode, "audio");
+  assert.equal(audioMode.fs, "4000");
+  assert.equal(engine.validParams("L2-4", audioMode), true);
+
+  const fourKilohertz = labWorkbenchParameterChange("L2-4", defaults, { fs: "4000" });
+  assert.equal(fourKilohertz.mode, "audio");
+  assert.equal(engine.validParams("L2-4", fourKilohertz), true);
+
+  const baseMode = labWorkbenchParameterChange("L2-4", audioMode, { mode: "base" });
+  assert.equal(baseMode.mode, "base");
+  assert.equal(baseMode.fs, "100");
+  assert.equal(engine.validParams("L2-4", baseMode), true);
+
+  const alternateRate = labWorkbenchParameterChange("L2-4", audioMode, { fs: "25" });
+  assert.equal(alternateRate.mode, "base");
+  assert.equal(alternateRate.fs, "25");
+  assert.equal(engine.validParams("L2-4", alternateRate), true);
+});
 
 test("all guided comparisons have valid setups, bilingual prompts and portable evidence", async () => {
   const messages = await Promise.all(["zh-CN", "en-US"].map(async (locale) => JSON.parse(await readFile(new URL(`../i18n/messages/${locale}/learning.json`, import.meta.url), "utf8")).virtualLab.flow));

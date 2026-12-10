@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
 import { PoleZeroPlot } from "@/features/learning/components/shared/pole-zero-plot";
 import { useLearningLabAccess } from "@/features/learning/hooks/use-learning-lab-access";
-import { labObservationFormulas } from "@/features/learning/model/virtual-lab-presentation";
+import { labAssessmentMetrics, labObservationFormulas, labWorkbenchParameterChange } from "@/features/learning/model/virtual-lab-presentation";
 import { createVirtualLabEngine, type LabParameters } from "@/public/vendor/signal-lab/core.mjs";
 import { NativeLabClosed } from "./native-lab-closed";
 import { NativeLabParameter } from "./native-lab-parameter";
@@ -28,12 +28,13 @@ function InteractiveWorkbench({ taskID }: { taskID: string }) {
   const [cursor, setCursor] = useState<number | null>(null);
   const scene = useMemo(() => engine.scene(taskID, params, engine.defaultAnswers(taskID)), [engine, taskID, params]);
   const formulas = labObservationFormulas(taskID, params);
+  const metrics = labAssessmentMetrics(taskID, scene.metrics);
   const selected = view === "poles" && scene.poles ? "poles" : scene.plots.find((plot) => plot.key === view)?.key ?? scene.plots[0].key;
   const rawPlot = scene.plots.find((plot) => plot.key === selected) ?? scene.plots[0];
   const plot = taskID === "L1-1" && params.mode === "transform"
     ? { ...rawPlot, title: f("waveform"), series: rawPlot.series.filter((series) => series.label !== "目标波形") } : rawPlot;
   const update = (changes: LabParameters) => {
-    const next = { ...params, ...changes };
+    const next = labWorkbenchParameterChange(taskID, params, changes);
     if (!engine.validParams(taskID, next)) return false;
     setParams(next); setCursor(null); return true;
   };
@@ -67,6 +68,6 @@ function InteractiveWorkbench({ taskID }: { taskID: string }) {
       <NativeLabPlot engine={engine} taskID={taskID} plot={plot} cursor={cursor ?? plot.marker ?? null} onCursor={setCursor} />
     </figure>}
     {taskID === "L2-4" && params.mode === "audio" && <NativeLabAudio engine={engine} params={params} />}
-    <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">{scene.metrics.filter((metric) => metric.label !== "已填写模板项").map((metric) => <div key={metric.label} className="border-l-2 border-border pl-3"><dt className="text-sm text-muted-foreground">{metric.label}</dt><dd className="mt-1 break-words font-mono text-lg">{metric.value} {metric.unit}</dd></div>)}</dl>
+    {!!metrics.length && <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">{metrics.map((metric) => <div key={metric.label} className="border-l-2 border-border pl-3"><dt className="text-sm text-muted-foreground">{metric.label}</dt><dd className="mt-1 break-words font-mono text-lg">{metric.value} {metric.unit}</dd></div>)}</dl>}
   </section>;
 }
