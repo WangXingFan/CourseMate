@@ -1083,7 +1083,7 @@
             "sample1": "fs=25 Hz: compare original and reconstruction",
             "sample2": "fs=15 Hz: compare original and reconstruction",
             "candidate": "Find a lower-frequency cosine matching all samples",
-            "audio": "3 kHz input, 4 kHz sampling",
+            "audio": "Calculate the fold frequency first, then inspect 3 kHz sampled at 4 kHz",
             "filtered": "Set a pre-sampling anti-alias low-pass for alias amplitude ≤0.05; compare amplitudes and sounds before and after filtering"
           },
           "given": "Original signal: a cosine of amplitude 1 and frequency 10 Hz.",
@@ -1102,7 +1102,21 @@
             "readMinimum": "Locate the reconstruction minimum and read the same item as ymin, keeping its minus sign.",
             "readAmplitude": "Calculate (ymax−ymin)÷2 and enter it as the alias amplitude after filtering. Read vertical amplitude, not horizontal time, frequency, or an arbitrary instantaneous value.",
             "scale": "The vertical axis scales with amplitude. Compare its tick values and readings rather than just the curve height on screen. The buttons locate extrema among the actual plotted points, so the measured amplitude is approximate.",
-            "sound": "Original audio always plays the unfiltered 3 kHz reference; reconstructed audio remains at 1 kHz. Keep your computer volume fixed and compare with the unfiltered reconstruction in comparison 4: the filtered sound becomes quieter or almost inaudible because its amplitude is smaller. Frequency determines pitch, while amplitude affects loudness. The 200 Hz cutoff does not generate a new 200 Hz tone."
+            "sound": "Original audio always plays the unfiltered 3 kHz reference; reconstructed audio remains at 1 kHz. Keep your computer volume fixed and compare with the unfiltered reconstruction in comparison 4: the filtered sound becomes quieter or almost inaudible because its amplitude is smaller. Frequency determines pitch, while amplitude affects loudness. The 200 Hz cutoff does not generate a new 200 Hz tone.",
+            "practice": {
+              "title": "Calculation practice before the assessment",
+              "aliasTitle": "Practice 1: Fold frequency",
+              "aliasPrompt": "An 18 Hz cosine is sampled at 25 Hz. Calculate its folded frequency in [0, fs/2].",
+              "amplitudeTitle": "Practice 2: Filtered amplitude",
+              "amplitudePrompt": "A unit-amplitude 1200 Hz cosine passes through a second-order Butterworth low-pass with fc=300 Hz. Use the amplitude formula above and enter the decimal output amplitude.",
+              "aliasAnswerLabel": "Folded frequency (Hz)",
+              "amplitudeAnswerLabel": "Filtered amplitude (unitless)",
+              "check": "Check",
+              "aliasCorrect": "Correct: r=18 mod 25=18, so the folded frequency is min(18, 25−18)=7 Hz.",
+              "aliasReview": "Apply the formula: r=18 mod 25=18, so the folded frequency is min(18, 25−18)=7 Hz.",
+              "amplitudeCorrect": "Correct: 1200/300=4, so the amplitude is 1/√(1+4⁴)=1/√257≈0.06238.",
+              "amplitudeReview": "First calculate 1200/300=4, then use the second-order formula: 1/√(1+4⁴)=1/√257≈0.06238."
+            }
           }
         },
         "L3-1": {

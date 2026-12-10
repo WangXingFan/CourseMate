@@ -158,6 +158,7 @@ export function labObservationFormulas(id: string, p: LabParameters): string[] {
   if (id === "L2-3") return [String.raw`R(f)=\frac{A_{\mathrm{out}}(f)}{A_{\mathrm{in}}(f)}`, String.raw`R(10)\ge0.95,\quad R(50)\le0.05`, p.filterType === "lowpass" ? String.raw`H(s)=\frac{2\pi f_c}{s+2\pi f_c},\quad f_c=${p.fc}\,\mathrm{Hz}` : String.raw`H(s)=\frac{s^2+(2\pi f_0)^2}{(s+\alpha)^2+(2\pi f_0)^2},\quad f_0=${p.center},\quad\alpha=${p.alpha}`];
   if (id === "L2-4" && p.mode === "audio") return [
     String.raw`A_{\mathrm{in}}=1,\quad f_0=3000\,\mathrm{Hz},\quad f_s=4000\,\mathrm{Hz}`,
+    String.raw`r=f_0\bmod f_s,\quad f_{\mathrm{alias}}=\min(r,f_s-r)\in[0,f_s/2]`,
     ...(p.antiAlias === "on" ? [
       String.raw`A_{\mathrm{alias}}=\frac{A_{\mathrm{in}}}{\sqrt{1+(f_0/f_c)^{2n}}},\quad A_{\mathrm{alias}}\le0.05`,
       String.raw`n=${p.filterOrder},\quad f_c=${p.filterCutoff}\,\mathrm{Hz},\quad A_{\mathrm{alias}}=\frac{1}{\sqrt{1+(3000/${p.filterCutoff})^{${2 * Number(p.filterOrder)}}}}`,

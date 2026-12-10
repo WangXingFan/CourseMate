@@ -23,6 +23,7 @@ import { NativeLabPlot } from "./native-lab-plot";
 import { NativeLabParameter } from "./native-lab-parameter";
 import { NativeLabTrials } from "./native-lab-records";
 import { NativeLabResponse, NativeLabResponseControls } from "./native-lab-response";
+import { NativeLabSamplingPractice } from "./native-lab-sampling-practice";
 import { NativeLabSamplingGuide } from "./native-lab-sampling-guide";
 
 const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive";
@@ -272,6 +273,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       } : undefined} /></div>}
       {taskID === "L2-4" && step.key === "filtered" && <NativeLabSamplingGuide reading />}
       <div className="min-w-0">{plotFigure(plotted)}</div>
+      {taskID === "L2-4" && step.key === "filtered" && <NativeLabSamplingPractice />}
       {taskID === "L1-3" && ["total", "lower", "amplitude"].includes(step.key) && <NativeLabResponse engine={engine} readings={scene.readings} />}
       {taskID === "L1-2" && differencePlot && <div className="space-y-2 border-t border-border pt-4" data-system-property-difference>
         {plotFigure(differencePlot)}

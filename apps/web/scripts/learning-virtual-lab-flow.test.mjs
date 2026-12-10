@@ -263,13 +263,14 @@ test("audio predictions keep the unfiltered source and expose the current low-pa
       assert.equal(Math.max(...source.series[0].points.map(([, value]) => value)), 1);
       const formulas = labObservationFormulas(id, params);
       assert.ok(formulas.some((formula) => formula.includes("0.05")), "The requirement is visible before prediction");
+      assert.ok(formulas.some((formula) => formula.includes("f_{\\mathrm{alias}}=\\min(r,f_s-r)")), "The general fold-frequency calculation is visible before prediction");
       assert.ok(formulas.some((formula) => formula.includes(`(3000/${filterCutoff})^{${2 * Number(filterOrder)}}`)));
       for (const formula of formulas) assert.doesNotThrow(() => katex.renderToString(formula, { throwOnError: true }));
       const scene = engine.scene(id, params, {});
       assert.ok(Math.abs(scene.readings.aliasedAmplitude - 1 / Math.sqrt(1 + (3000 / filterCutoff) ** (2 * Number(filterOrder)))) < 1e-12);
     }
   }
-  assert.equal(labObservationFormulas(id, { ...engine.defaults(id), mode: "audio", antiAlias: "off" }).length, 1);
+  assert.equal(labObservationFormulas(id, { ...engine.defaults(id), mode: "audio", antiAlias: "off" }).length, 2);
 });
 
 test("revisiting a task preserves the current setup and summaries use the most recent matching trial", () => {
