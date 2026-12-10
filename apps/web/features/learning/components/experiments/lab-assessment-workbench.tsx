@@ -65,7 +65,7 @@ function InteractiveWorkbench({ taskID }: { taskID: string }) {
       <PoleZeroPlot poles={scene.poles} zeros={scene.zeros} roc={{ kind: "right", boundary: Math.max(...scene.poles.map((pole) => pole.re)) }} xDomain={[-85, 25]} yDomain={[-400, 400]} />
     </div> : <figure className="min-w-0">
       <figcaption className="mb-3 text-sm">{plot.title}</figcaption>
-      <NativeLabPlot engine={engine} taskID={taskID} plot={plot} cursor={cursor ?? plot.marker ?? null} onCursor={setCursor} />
+      <NativeLabPlot engine={engine} taskID={taskID} plot={plot} cursor={cursor ?? plot.marker ?? null} onCursor={setCursor} extremaSeries={taskID === "L2-4" && params.mode === "audio" && plot.key === "main" ? "重建信号" : undefined} />
     </figure>}
     {taskID === "L2-4" && params.mode === "audio" && <NativeLabAudio engine={engine} params={params} />}
     {!!metrics.length && <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">{metrics.map((metric) => <div key={metric.label} className="border-l-2 border-border pl-3"><dt className="text-sm text-muted-foreground">{metric.label}</dt><dd className="mt-1 break-words font-mono text-lg">{metric.value} {metric.unit}</dd></div>)}</dl>}
