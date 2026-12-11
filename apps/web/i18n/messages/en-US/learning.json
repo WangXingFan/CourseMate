@@ -1533,7 +1533,7 @@
     "blankDescription": "Blank fields receive zero. Submission uses this attempt. You may return to complete the answers.",
     "confirmSubmit": "Submit current answers",
     "focusWarningTitle": "Stay on the assessment page",
-    "focusWarning": "The assessment page lost focus. Please stay on this page; leaving again will result in a score of zero.",
+    "focusWarning": "The assessment page lost focus. You may leave the page up to 3 times per attempt. Leaving a fourth time will end this attempt and record a score of zero.",
     "focusTerminatedTitle": "This attempt has ended",
     "focusTerminated": "This attempt was stopped after repeated departures from the assessment page and scored zero.",
     "disqualified": "Ended after leaving the page",

@@ -207,6 +207,18 @@ func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
 	if err != nil || len(state.Task("L1-1").CurrentAttempts()) != 2 {
 		t.Fatalf("second attempt in reset cycle: %v", err)
 	}
+	second := state.Task("L1-1").CurrentAttempts()[1]
+	state, err = s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil {
+		t.Fatal("resume second attempt in reset cycle", err)
+	}
+	current = state.Task("L1-1").CurrentAttempts()
+	if len(current) != 2 || current[1].ID != second.ID || current[1].SubmittedAt != nil {
+		t.Fatalf("resuming the second attempt changed the current paper: %+v", current)
+	}
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", second.ID, uuid.NewString(), key(second.Paper), false); err != nil {
+		t.Fatal("submit second attempt in reset cycle", err)
+	}
 	if _, err = s.Start(ctx, 2, a.ID, "L1-1"); !errors.Is(err, domain.ErrLimit) {
 		t.Fatal("reset cycle allowed more than two attempts", err)
 	}

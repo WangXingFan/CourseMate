@@ -1533,7 +1533,7 @@
     "blankDescription": "空白项按 0 分计入，提交会使用本次验收机会。可以返回继续填写。",
     "confirmSubmit": "按当前答案提交",
     "focusWarningTitle": "请留在答题页面",
-    "focusWarning": "已检测到答题页面失去焦点。请勿离开答题页面，再次离开将按 0 分处理。",
+    "focusWarning": "已检测到答题页面失去焦点。本次答题最多允许离开页面 3 次，第 4 次离开将终止本次答题并记 0 分。",
     "focusTerminatedTitle": "本次答题已终止",
     "focusTerminated": "因多次离开答题页面，本次答题已停止，成绩记为 0 分。",
     "disqualified": "因离开页面终止",
