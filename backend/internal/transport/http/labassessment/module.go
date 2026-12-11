@@ -19,6 +19,7 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.PATCH("/lab-assessments/:id", m.SetOpen)
 	g.GET("/lab-assessments/:id/report", m.Report)
 	g.GET("/lab-assessments/:id/preview", m.Preview)
+	g.POST("/lab-assessments/:id/preview", m.GradePreview)
 	g.PUT("/lab-assessments/:id/students/:student_id/tasks/:task/correction", m.Correct)
 	g.POST("/lab-assessments/:id/students/:student_id/tasks/:task/attempts/reset", m.ResetAttempts)
 	g.GET("/learning/lab-assessments", m.StudentList)
@@ -300,6 +301,31 @@ func (m *Module) Preview(c *gin.Context) {
 	}
 	r, _ := domain.Grade(p, map[string]string{})
 	success(c, LabPreviewResponse{paperView(p), resultView(r, true)})
+}
+
+// GradePreview godoc
+// @Summary Grade a teacher sample without saving a student attempt or grade
+// @Tags lab-assessments
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param task query string true "Task ID"
+// @Param body body LabAnswersRequest true "Sample answers"
+// @Success 200 {object} LabResultResponse
+// @Router /lab-assessments/{id}/preview [post]
+func (m *Module) GradePreview(c *gin.Context) {
+	var in LabAnswersRequest
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	r, err := m.service.GradePreview(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Query("task"), in.Answers)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, resultView(r, true))
 }
 
 // Correct godoc

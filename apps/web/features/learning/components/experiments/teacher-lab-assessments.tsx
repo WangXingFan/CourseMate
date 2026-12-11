@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
+import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
 import { TeacherLabReportOverview } from "@/features/learning/components/experiments/teacher-lab-report-overview";
 import { useLearningTeacherAssessments } from "@/features/learning/hooks/use-learning-teacher-assessments";
 
@@ -21,6 +21,7 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
   const [start, setStart] = useState("");
   const [deadline, setDeadline] = useState("");
   const exists = model.items.some((item) => item.courseId === course);
+  const preview = model.preview;
   return <section className="min-w-0 border-t border-border pt-8" data-lab-teacher>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{t("teacherTitle")}</h2><div className="flex flex-wrap gap-2"><Dialog><DialogTrigger asChild><Button variant="outline">{managementT("rules")}</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{managementT("rules")}</DialogTitle><DialogDescription>{t("teacherRules")}</DialogDescription></DialogHeader><p className="text-sm leading-relaxed">{managementT("averageRules")}</p></DialogContent></Dialog><Button variant="ghost" onClick={model.refresh} disabled={model.pending || model.loading}>{t("refresh")}</Button></div></div>
     {model.error && <p role="alert" className="mb-5 text-sm text-destructive">{model.error}</p>}
@@ -38,7 +39,12 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
         <h3 className="font-display text-2xl font-normal">{t(model.report.assignment.courseId)} · {t("report")}</h3>
         <TeacherLabReportOverview key={model.report.assignment.id} report={model.report} onSelectStudent={setStudentID} />
         <div className="space-y-3"><div className="flex flex-wrap gap-2">{[1, 2, 3, 4].map((n) => <Button key={n} variant="outline" disabled={model.pending} onClick={() => void model.showPreview(model.selected, `${model.report?.assignment.courseId}-${n}`)}>{t("previewTask", { count: n })}</Button>)}</div></div>
-        {model.preview && <details open className="rounded-lg border border-border p-5"><summary className="mb-4 cursor-pointer text-base">{t("sample")} · {model.preview.paper.title}</summary><LabAssessmentPaper paper={model.preview.paper} /><LabAssessmentResult paper={model.preview.paper} result={model.preview.result} referenceOnly /></details>}
+        {preview && <section key={`${model.selected}:${preview.paper.taskId}`} className="space-y-5 rounded-lg border border-border p-5" data-teacher-assessment-preview>
+          <h4 className="font-display text-xl font-normal">{t("tryAssessment")} · {preview.paper.title}</h4>
+          <LabAssessmentForm paper={preview.paper} initial={{}} draftKey={`lab-teacher-preview:${classroomID}:${model.selected}:${preview.paper.taskId}`} pending={model.pending} disabled={false} practice onSubmit={(answers) => model.submitPreview(preview.paper.taskId, answers)} />
+          {model.previewResult && <div className="space-y-4" data-teacher-preview-result><p className="font-mono text-lg">{t("tryScore", { score: model.previewResult.score })}</p><LabAssessmentResult paper={preview.paper} result={model.previewResult} /></div>}
+          <details><summary className="cursor-pointer text-sm">{t("referenceAnswer")}</summary><LabAssessmentResult paper={preview.paper} result={preview.result} referenceOnly /></details>
+        </section>}
         {model.report.students.length === 0 && <p className="text-sm">{t("noStudents")}</p>}
         <Dialog open={!!studentID} onOpenChange={(open) => { if (!open) setStudentID(""); }}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl"><DialogHeader><DialogTitle>{managementT("studentAnswerSheet")}</DialogTitle><DialogDescription>{model.report.students.find((student) => student.id === studentID)?.username}</DialogDescription></DialogHeader>
         {model.report.students.filter((student) => student.id === studentID).map((student) => <details open key={student.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-base">{student.name || student.username} <span className="ml-3 font-mono">{student.grade.total}/100</span></summary><div className="mt-5 divide-y divide-border">

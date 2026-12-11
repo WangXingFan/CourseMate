@@ -20652,6 +20652,38 @@ paths:
       summary: Preview a teacher sample with answers; creates no grade
       tags:
       - lab-assessments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task ID
+        in: query
+        name: task
+        required: true
+        type: string
+      - description: Sample answers
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabAnswersRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabResultResponse'
+      security:
+      - BearerAuth: []
+      summary: Grade a teacher sample without saving a student attempt or grade
+      tags:
+      - lab-assessments
   /lab-assessments/{id}/report:
     get:
       parameters:

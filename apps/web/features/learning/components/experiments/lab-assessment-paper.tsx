@@ -55,8 +55,8 @@ export function LabAssessmentResult({ paper, result, conditionsOnly = false, ref
   </div>;
 }
 
-export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled, checkpoint = false, onSubmit }: {
-  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; pending: boolean; disabled: boolean; checkpoint?: boolean;
+export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled, checkpoint = false, practice = false, onSubmit }: {
+  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; pending: boolean; disabled: boolean; checkpoint?: boolean; practice?: boolean;
   onSubmit: (answers: Record<string, string>, requestID: string, confirmBlank: boolean) => Promise<void>;
 }) {
   const t = useTranslations("learning.assessment");
@@ -108,6 +108,6 @@ export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled,
       </div>
       <Button type="submit" disabled={pending || disabled || !blackBoxReady || blackBoxProbes.length > 0 && paper.fields.some((field) => !answers[field.id]?.trim()) || ecgMode !== null && (!ecgReady || paper.fields.some((field) => !answers[field.id])) || operation && (!hasRun || !answers.observation)}>{t(pending ? "saving" : checkpoint ? "check" : "submit")}</Button>
     </form>
-    <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("blankTitle")}</AlertDialogTitle><AlertDialogDescription>{t("blankDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirm(false); void submit(true); }}>{t("confirmSubmit")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("blankTitle")}</AlertDialogTitle><AlertDialogDescription>{t(practice ? "practiceBlankDescription" : "blankDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirm(false); void submit(true); }}>{t("confirmSubmit")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;
 }

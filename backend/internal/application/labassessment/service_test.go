@@ -57,6 +57,48 @@ func key(p domain.Paper) map[string]string {
 	}
 	return a
 }
+func TestTeacherPreviewGradesWithoutCreatingAttempts(t *testing.T) {
+	s, db := setup(t)
+	ctx := context.Background()
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.SetOpen(ctx, 1, a.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	paper, err := s.Preview(ctx, 1, a.ID, "L1-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 3 {
+		result, err := s.GradePreview(ctx, 1, a.ID, "L1-1", key(paper))
+		if err != nil || result.Score != 20 {
+			t.Fatalf("teacher sample: score=%v err=%v", result.Score, err)
+		}
+	}
+	result, err := s.GradePreview(ctx, 1, a.ID, "L1-1", map[string]string{})
+	if err != nil || result.Score != 0 || len(result.Fields) != len(paper.Fields) || result.Fields[0].Expected == "" {
+		t.Fatalf("blank sample must receive feedback: %+v %v", result, err)
+	}
+	if _, err = s.GradePreview(ctx, 2, a.ID, "L1-1", key(paper)); !errors.Is(err, domain.ErrForbidden) {
+		t.Fatal("student accessed teacher grading", err)
+	}
+	if err = db.Create(&models.User{BaseModel: models.BaseModel{ID: 4}, PublicID: "other-teacher", Username: "other-teacher", Role: "teacher"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.GradePreview(ctx, 4, a.ID, "L1-1", key(paper)); err == nil {
+		t.Fatal("another teacher accessed this classroom's sample")
+	}
+	if _, err = s.GradePreview(ctx, 1, a.ID, "L2-1", map[string]string{}); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("sample accepted a task from a different experiment", err)
+	}
+	var states int64
+	if err = db.Model(&models.LabAssessmentState{}).Count(&states).Error; err != nil || states != 0 {
+		t.Fatalf("teacher sample created assessment state: count=%d err=%v", states, err)
+	}
+}
+
 func TestSubmitWithSingleDatabaseConnection(t *testing.T) {
 	s, db := setup(t)
 	sqlDB, err := db.DB()

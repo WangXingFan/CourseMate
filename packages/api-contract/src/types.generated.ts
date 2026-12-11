@@ -10217,6 +10217,28 @@ export namespace LabAssessments {
   /**
    * No description
    * @tags lab-assessments
+   * @name PreviewCreate
+   * @summary Grade a teacher sample without saving a student attempt or grade
+   * @request POST:/lab-assessments/{id}/preview
+   * @secure
+   */
+  export namespace PreviewCreate {
+    export type RequestParams = {
+      /** Assessment ID */
+      id: string;
+    };
+    export type RequestQuery = {
+      /** Task ID */
+      task: string;
+    };
+    export type RequestBody = LabAnswersRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabResultResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
    * @name ReportList
    * @summary Read classroom lab grades and original submissions
    * @request GET:/lab-assessments/{id}/report

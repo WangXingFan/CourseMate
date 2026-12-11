@@ -36,6 +36,10 @@ engine.records.data.tasks["L1-1"].analysis = "由观测数据可见：压缩后�
 engine.records.trial("L1-1", engine.scene("L1-1", engine.defaults("L1-1")), null);
 let document = JSON.stringify(engine.records.data);
 const classroom = { id: "class-a", name: "测试班级", teacherName: "测试教师", experiments: { L1: true, L2: true, L3: true }, studentCount: 1, createdAt: now };
+const teacherAssignment = { id: "teacher-lab", courseId: "L1", classroomId: "class-a", open: false, active: false, startsAt: now, deadline: null, version: "v1" };
+const teacherPaper = { taskId: "L1-1", title: "信号变换验收", prompt: "输入信号的周期读数。", formula: "", reference: [], fields: [{ id: "period", label: "周期读数", unit: "s", kind: "number", points: 20, options: [] }] };
+const teacherResult = (answer = "") => ({ score: answer === "2" ? 20 : 0, independent: answer === "2" ? 20 : 0, concepts: 0, fields: [{ id: "period", submitted: answer, correct: answer === "2", points: answer === "2" ? 20 : 0, maximum: 20, expected: "2", explanation: "周期为 2 s。" }] });
+const teacherTrials = [], focusRequests = [];
 const user = () => ({ id: role === "student" ? 1 : 10, publicID: role, username: "2026001", displayName: "报告测试学生", role, status: "active", locale: "zh-CN", timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, appearancePreferences: "", profilePreferences: "", identityProviders: [], email: "", phone: "", passwordEnabled: true });
 let browser, page;
 try {
@@ -43,6 +47,7 @@ try {
   const context = await browser.newContext({ locale: "zh-CN", timezoneId: "Asia/Shanghai", viewport: { width: 1440, height: 960 } });
   await context.route("**/api/v1/**", async (route) => {
     const req = route.request(), url = new URL(req.url()), path = url.pathname;
+    if (path.endsWith("/focus")) focusRequests.push(path);
     let data = { total: 0, results: [], models: [], groups: [], conversations: [], knowledgeBases: [], settings: {} };
     if (path.endsWith("/auth/refresh")) data = { accessToken: `qa-${role}`, expiresIn: 3600, user: user() };
     else if (path.endsWith("/me")) data = { user: user() };
@@ -66,7 +71,15 @@ try {
     }
     else if (path.endsWith("/learning/lab-assessments")) data = { items: joined ? [{ id: "graded-lab", courseId: "L1", classroomId: "class-a", active: false, open: false, startsAt: now, version: "v1" }] : [] };
     else if (path.endsWith("/learning/lab-assessments/graded-lab")) data = { assignment: { id: "graded-lab", courseId: "L1" }, total: 88.5, tasks: [1, 2, 3, 4].map(i => ({ id: `L1-${i}`, attempts: [{ submittedAt: now, result: { score: 20 } }], checkpoints: [], corrections: [] })) };
-    else if (path.endsWith("/lab-assessments")) data = { items: [] };
+    else if (path.endsWith("/lab-assessments/teacher-lab/report")) data = { assignment: teacherAssignment, students: [] };
+    else if (path.endsWith("/lab-assessments/teacher-lab/preview")) {
+      assert.equal(url.searchParams.get("task"), "L1-1");
+      if (req.method() === "POST") {
+        teacherTrials.push(req.postDataJSON());
+        data = teacherResult(req.postDataJSON().answers.period);
+      } else data = { paper: teacherPaper, result: teacherResult() };
+    }
+    else if (path.endsWith("/lab-assessments")) data = { items: [teacherAssignment] };
     else if (path.endsWith("/learning/virtual-lab/access")) data = { courses: joined ? classroom.experiments : { L1: false, L2: false, L3: false } };
     else if (path.endsWith("/learning/virtual-lab")) {
       if (req.method() === "PUT") document = req.postDataJSON().document;
@@ -149,6 +162,34 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   role = "teacher";
   await page.goto(`${base}/learn/experiments`);
+  await page.getByRole("button", { name: "提交情况与成绩", exact: true }).click();
+  await page.getByRole("button", { name: "任务 1 试做", exact: true }).click();
+  const teacherPreview = page.locator("[data-teacher-assessment-preview]");
+  await teacherPreview.getByRole("heading", { name: "试做验收 · 信号变换验收", exact: true }).waitFor();
+  await teacherPreview.getByRole("button", { name: "提交评分", exact: true }).click();
+  await page.getByRole("alertdialog").getByText(/试做不限次数，不计入班级成绩/).waitFor();
+  await page.getByRole("button", { name: "返回", exact: true }).click();
+  for (const answer of ["0", "2", "0"]) {
+    await teacherPreview.getByLabel("周期读数", { exact: true }).fill(answer);
+    await teacherPreview.getByRole("button", { name: "提交评分", exact: true }).click();
+    await teacherPreview.locator("[data-teacher-preview-result]").getByText(`本次试做：${answer === "2" ? 20 : 0}/20 分`, { exact: true }).waitFor();
+  }
+  assert.equal(teacherTrials.length, 3);
+  await page.evaluate(() => { for (let i = 0; i < 4; i++) { window.dispatchEvent(new Event("blur")); window.dispatchEvent(new Event("focus")); } });
+  await teacherPreview.getByLabel("周期读数", { exact: true }).fill("2");
+  await teacherPreview.getByRole("button", { name: "提交评分", exact: true }).click();
+  await teacherPreview.locator("[data-teacher-preview-result]").getByText("本次试做：20/20 分", { exact: true }).waitFor();
+  assert.equal(teacherTrials.length, 4);
+  assert.deepEqual(focusRequests, []);
+  assert.equal(await page.getByRole("alertdialog").count(), 0);
+  for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
+    await teacherPreview.scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.screenshot({ path: join(artifacts, `teacher-assessment-${width}-${theme}.png`), animations: "disabled" });
+  }
+  await page.setViewportSize({ width: 1440, height: 960 });
   await page.getByRole("button", { name: "查看与评阅", exact: true }).click();
   await page.locator("#teacher-report-comment").fill("教师确认：请在结论中注明实验参数。");
   await page.getByRole("button", { name: "保存评语", exact: true }).click();
@@ -226,7 +267,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Report UI passed: failure/retry, full snapshot, teacher edit/reexport, export-center download and review, model setting, lab materials and downloads, 1440/390 light/dark.");
+  console.log("Report UI passed: teacher assessment trials without attempt or focus limits, failure/retry, full snapshot, teacher edit/reexport, export-center download and review, model setting, lab materials and downloads, 1440/390 light/dark.");
 } catch (error) {
   if (page) { await page.screenshot({ path: join(artifacts, "failure.png") }).catch(() => {}); console.error(errors, (await page.locator("body").innerText()).slice(-5000)); }
   throw error;

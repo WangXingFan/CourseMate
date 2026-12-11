@@ -469,6 +469,13 @@ func (s *Service) Preview(ctx context.Context, actor uint, id, task string) (dom
 	}
 	return domain.PaperFor(task, 0)
 }
+func (s *Service) GradePreview(ctx context.Context, actor uint, id, task string, answers map[string]string) (domain.Result, error) {
+	paper, err := s.Preview(ctx, actor, id, task)
+	if err != nil {
+		return domain.Result{}, err
+	}
+	return domain.Grade(paper, answers)
+}
 func (s *Service) Correct(ctx context.Context, actor uint, id, studentID, task string, score float64, reason string) error {
 	r, err := s.Report(ctx, actor, id)
 	if err != nil {
