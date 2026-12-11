@@ -39,7 +39,7 @@ const content = samples.map(([component, props], i) => `\`\`\`deeix-ui\n${JSON.s
 const conversation = { publicID: "output-test", title: "信号与系统交互输出", model: "test-model", userID: 7, status: "active", labelsJSON: "[]", contextPolicyJSON: "{}", messageCount: 1, createdAt: now, updatedAt: now };
 const message = { id: 1, publicID: "output-message", userID: 7, conversationID: 1, role: "assistant", content, contentType: "markdown", status: "completed", createdAt: now, updatedAt: now, attachments: "[]", parentPublicID: "", sourcePublicID: "", parentMessageID: null, branchReason: "default", platformModelName: "test-model", runID: "", myFeedback: "", knowledgeSources: [] };
 const user = { id: 7, publicID: "student-output", username: "student7", displayName: "测试学生", role: "user", status: "active", locale: "zh-CN", timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, identityProviders: [], appearancePreferences: "", profilePreferences: "", passwordEnabled: true };
-const errors = [], submissions = [];
+const errors = [];
 let browser;
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
@@ -52,7 +52,6 @@ try {
     else if (url.pathname.endsWith("/ui-components")) data = { results: catalog, total: catalog.length };
     else if (url.pathname.endsWith("/models")) data = [{ platformModelName: "test-model", displayName: "测试模型", capabilitiesJSON: "{}", protocolsJSON: '["openai_chat_completions"]', kindsJSON: '["text"]', vendor: "openai", description: "", icon: "", sortOrder: 1 }];
     else if (url.pathname.endsWith("/messages/stream")) {
-      submissions.push(req.postDataJSON());
       await route.fulfill({ status: 400, json: { errorMsg: "test stream stopped", errorCode: "request.invalid_input" } }); return;
     } else if (url.pathname.endsWith("/messages")) data = { results: [message], total: 1 };
     else if (url.pathname.endsWith("/conversations/output-test")) data = { conversation };
@@ -93,10 +92,10 @@ try {
   await page.getByRole("button", { name: "导出 CSV", exact: true }).click();
   assert.match((await downloadEvent).suggestedFilename(), /\.csv$/);
   await page.locator("textarea").fill("请比较两个正弦信号");
-  const submissionEvent = page.waitForRequest((req) => req.url().includes("/messages/stream"));
+  const submissionEvent = page.waitForRequest((req) => req.method() === "POST" && new URL(req.url()).pathname.endsWith("/messages/stream"));
   await page.getByRole("button", { name: "发送", exact: true }).click();
-  await submissionEvent;
-  assert.deepEqual(submissions.at(-1).uiComponentIDs, [1]);
+  const submission = await submissionEvent;
+  assert.deepEqual(submission.postDataJSON().uiComponentIDs, [1]);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/chat?conversation_id=output-test`);
   await page.getByText("正弦信号比较", { exact: true }).waitFor();
