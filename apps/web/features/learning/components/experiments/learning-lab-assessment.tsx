@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -40,6 +40,53 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
   const scheduled = !!model.data?.assignment.open && Date.parse(model.data.assignment.startsAt) > Date.now();
   const latest = task?.attempts.at(-1);
   const unfinished = latest && !latest.submittedAt;
+  const [focusAway, setFocusAway] = useState<{ taskID: string; attemptID: string } | null>(null);
+  const monitoredTaskID = focusAway?.taskID ?? taskID;
+  const focusAttemptID = focusAway?.attemptID ?? (unfinished ? latest.id : "");
+  const focusRecorder = useRef(model.recordFocus);
+  focusRecorder.current = model.recordFocus;
+  const focusQueue = useRef<Promise<void>>(Promise.resolve());
+  const [focusNotice, setFocusNotice] = useState<"warning" | "terminated" | null>(null);
+  useEffect(() => {
+    if (!active || !focusAttemptID) return;
+    let away = false;
+    let eventID = "";
+    const enqueue = (phase: "leave" | "return", id: string) => {
+      const request = focusQueue.current.then(() => focusRecorder.current(monitoredTaskID, focusAttemptID, id, phase));
+      focusQueue.current = request.then(() => undefined, () => undefined);
+      void request.then((next) => {
+        if (next?.tasks.find((item) => item.id === monitoredTaskID)?.attempts.find((item) => item.id === focusAttemptID)?.disqualified) setFocusNotice("terminated");
+      });
+    };
+    const leave = () => {
+      if (away) return;
+      away = true;
+      eventID = crypto.randomUUID();
+      setFocusAway({ taskID: monitoredTaskID, attemptID: focusAttemptID });
+      setFocusNotice("warning");
+      enqueue("leave", eventID);
+    };
+    const returnToPage = () => {
+      if (!away) return;
+      const returnedEventID = eventID;
+      away = false;
+      eventID = "";
+      enqueue("return", returnedEventID);
+      setFocusAway(null);
+    };
+    const syncFocus = () => {
+      if (document.visibilityState === "hidden" || !document.hasFocus()) leave();
+      else returnToPage();
+    };
+    document.addEventListener("visibilitychange", syncFocus);
+    window.addEventListener("blur", leave);
+    window.addEventListener("focus", syncFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", syncFocus);
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("focus", syncFocus);
+    };
+  }, [active, focusAttemptID, monitoredTaskID]);
   return <LessonShell title={t("title")}>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <nav className="flex flex-wrap gap-2" aria-label={t("course")}>{["L1", "L2", "L3"].map((id) => <Button asChild key={id} variant={course === id ? "default" : "outline"}><a href={`#${id}-1`}>{t(id)}</a></Button>)}</nav>
@@ -68,16 +115,18 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
         </div>
         <section className="space-y-5 border-t border-border pt-6"><h3 className="font-display text-xl font-normal">{t("formalTitle")}</h3>
           <p className="text-sm text-muted-foreground">{t("attemptRule", { count: task.remaining })}</p>
+          {latest?.disqualified && <p role="alert" className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}
           {unfinished ? <div key={latest.id} className="space-y-5"><p className="font-mono text-sm">{t("attempt", { count: task.attempts.length })}</p><LabAssessmentForm paper={latest.paper} initial={latest.answers} draftKey={`lab:${accountID}:${model.data.assignment.id}:${latest.id}`} pending={model.pending} disabled={!active || task.explained} onSubmit={(answers, requestID, blank) => model.submit(taskID, latest.id, answers, requestID, blank)} /></div> : <div className="flex flex-wrap gap-3">
             <Button disabled={!active || model.pending || task.remaining === 0} onClick={() => void model.start(taskID)}>{t(latest ? "retry" : "start")}</Button>
             {latest && !task.explained && <Button variant="outline" disabled={model.pending} onClick={() => setExplain(true)}>{t("explain")}</Button>}
           </div>}
           {task.explained && <p className="text-sm text-muted-foreground">{t("explanationOpen")}</p>}
-          {task.attempts.filter((a) => a.result).map((a, index) => <details key={a.id} open={a.id === latest?.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-sm">{t("attempt", { count: index + 1 })} · {a.result?.score}/20</summary>{a.result && <LabAssessmentResult paper={a.paper} result={a.result} />}</details>)}
+          {task.attempts.filter((a) => a.result).map((a, index) => <details key={a.id} open={a.id === latest?.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-sm">{t("attempt", { count: index + 1 })} · {a.result?.score}/20{a.disqualified ? ` · ${t("disqualified")}` : ""}</summary>{a.result && <LabAssessmentResult paper={a.paper} result={a.result} />}</details>)}
         </section>
         {task.corrections.map((item) => <p key={item.at} className="border-l-2 border-seal pl-4 text-sm leading-7">{t("correction", { score: item.score, reason: item.reason })}</p>)}
       </section>}
     </>}
+    <AlertDialog open={focusNotice !== null} onOpenChange={(open) => { if (!open) setFocusNotice(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t(focusNotice === "terminated" ? "focusTerminatedTitle" : "focusWarningTitle")}</AlertDialogTitle><AlertDialogDescription>{t(focusNotice === "terminated" ? "focusTerminated" : "focusWarning")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogAction onClick={() => setFocusNotice(null)}>{t("back")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={explain} onOpenChange={setExplain}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("explainTitle")}</AlertDialogTitle><AlertDialogDescription>{t("explainDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setExplain(false); void model.explain(taskID); }}>{t("confirmExplain")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </LessonShell>;
 }

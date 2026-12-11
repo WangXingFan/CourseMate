@@ -5100,16 +5100,40 @@ definitions:
     required:
     - items
     type: object
+  LabAttemptResetResponse:
+    properties:
+      at:
+        type: string
+      cycle:
+        type: integer
+    required:
+    - at
+    - cycle
+    type: object
   LabAttemptResponse:
     properties:
       answers:
         additionalProperties:
           type: string
         type: object
+      cycle:
+        type: integer
+      disqualified:
+        type: boolean
+      focusCount:
+        type: integer
+      focusEvents:
+        items:
+          $ref: '#/definitions/LabFocusEventResponse'
+        type: array
+      focusSeconds:
+        type: integer
       id:
         type: string
       paper:
         $ref: '#/definitions/LabPaperResponse'
+      reset:
+        type: boolean
       result:
         allOf:
         - $ref: '#/definitions/LabResultResponse'
@@ -5121,6 +5145,7 @@ definitions:
         x-nullable: true
     required:
     - answers
+    - cycle
     - id
     - paper
     - result
@@ -5224,6 +5249,30 @@ definitions:
     - maximum
     - points
     - submitted
+    type: object
+  LabFocusEventResponse:
+    properties:
+      durationSeconds:
+        type: integer
+      leftAt:
+        type: string
+      returnedAt:
+        type: string
+        x-nullable: true
+    required:
+    - durationSeconds
+    - leftAt
+    - returnedAt
+    type: object
+  LabFocusRequest:
+    properties:
+      eventId:
+        type: string
+      phase:
+        type: string
+    required:
+    - eventId
+    - phase
     type: object
   LabObservationResponse:
     properties:
@@ -5519,6 +5568,10 @@ definitions:
     type: object
   LabTaskResponse:
     properties:
+      attemptResets:
+        items:
+          $ref: '#/definitions/LabAttemptResetResponse'
+        type: array
       attempts:
         items:
           $ref: '#/definitions/LabAttemptResponse'
@@ -20619,6 +20672,36 @@ paths:
       summary: Read classroom lab grades and original submissions
       tags:
       - lab-assessments
+  /lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset:
+    post:
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Student public ID
+        in: path
+        name: student_id
+        required: true
+        type: string
+      - description: Task ID
+        in: path
+        name: task
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabUpdatedResponse'
+      security:
+      - BearerAuth: []
+      summary: Reset a student's formal assessment attempts for one task
+      tags:
+      - lab-assessments
   /lab-assessments/{id}/students/{student_id}/tasks/{task}/correction:
     put:
       consumes:
@@ -20834,6 +20917,44 @@ paths:
       security:
       - BearerAuth: []
       summary: Start or resume an immutable assessment attempt
+      tags:
+      - lab-assessments
+  /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/focus:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task ID
+        in: path
+        name: task
+        required: true
+        type: string
+      - description: Attempt ID
+        in: path
+        name: attempt
+        required: true
+        type: string
+      - description: Focus event
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabFocusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabAssessmentResponse'
+      security:
+      - BearerAuth: []
+      summary: Record leaving or returning to an active formal assessment
       tags:
       - lab-assessments
   /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/submit:

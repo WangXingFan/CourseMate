@@ -68,12 +68,27 @@ type LabResultResponse struct {
 	Fields      []LabFieldResultResponse `json:"fields"`
 }
 type LabAttemptResponse struct {
-	ID          string             `json:"id"`
-	Paper       LabPaperResponse   `json:"paper"`
-	StartedAt   time.Time          `json:"startedAt"`
-	SubmittedAt *time.Time         `json:"submittedAt" extensions:"x-nullable"`
-	Answers     map[string]string  `json:"answers"`
-	Result      *LabResultResponse `json:"result" extensions:"x-nullable"`
+	ID           string                  `json:"id"`
+	Cycle        int                     `json:"cycle"`
+	Paper        LabPaperResponse        `json:"paper"`
+	StartedAt    time.Time               `json:"startedAt"`
+	SubmittedAt  *time.Time              `json:"submittedAt" extensions:"x-nullable"`
+	Answers      map[string]string       `json:"answers"`
+	Result       *LabResultResponse      `json:"result" extensions:"x-nullable"`
+	Disqualified bool                    `json:"disqualified,omitempty"`
+	FocusCount   int                     `json:"focusCount,omitempty"`
+	FocusSeconds int64                   `json:"focusSeconds,omitempty"`
+	FocusEvents  []LabFocusEventResponse `json:"focusEvents,omitempty"`
+	Reset        bool                    `json:"reset,omitempty"`
+}
+type LabFocusEventResponse struct {
+	LeftAt          time.Time  `json:"leftAt"`
+	ReturnedAt      *time.Time `json:"returnedAt" extensions:"x-nullable"`
+	DurationSeconds int64      `json:"durationSeconds"`
+}
+type LabAttemptResetResponse struct {
+	Cycle int       `json:"cycle"`
+	At    time.Time `json:"at"`
 }
 type LabCheckpointResponse struct {
 	ResultPaper *LabPaperResponse  `json:"resultPaper,omitempty"`
@@ -90,18 +105,19 @@ type LabCorrectionResponse struct {
 	At     time.Time `json:"at"`
 }
 type LabTaskResponse struct {
-	Status      string                  `json:"status"`
-	ID          string                  `json:"id"`
-	Title       string                  `json:"title"`
-	Operations  float64                 `json:"operations"`
-	Independent float64                 `json:"independent"`
-	Concepts    float64                 `json:"concepts"`
-	Total       float64                 `json:"total"`
-	Explained   bool                    `json:"explained"`
-	Remaining   int                     `json:"remaining"`
-	Attempts    []LabAttemptResponse    `json:"attempts"`
-	Checkpoints []LabCheckpointResponse `json:"checkpoints"`
-	Corrections []LabCorrectionResponse `json:"corrections"`
+	Status        string                    `json:"status"`
+	ID            string                    `json:"id"`
+	Title         string                    `json:"title"`
+	Operations    float64                   `json:"operations"`
+	Independent   float64                   `json:"independent"`
+	Concepts      float64                   `json:"concepts"`
+	Total         float64                   `json:"total"`
+	Explained     bool                      `json:"explained"`
+	Remaining     int                       `json:"remaining"`
+	Attempts      []LabAttemptResponse      `json:"attempts"`
+	AttemptResets []LabAttemptResetResponse `json:"attemptResets,omitempty"`
+	Checkpoints   []LabCheckpointResponse   `json:"checkpoints"`
+	Corrections   []LabCorrectionResponse   `json:"corrections"`
 }
 type LabAssessmentResponse struct {
 	Assignment LabAssignmentResponse `json:"assignment"`
@@ -134,6 +150,10 @@ type LabAnswersRequest struct {
 	Answers      map[string]string `json:"answers" binding:"required"`
 	RequestID    string            `json:"requestId"`
 	ConfirmBlank bool              `json:"confirmBlank"`
+}
+type LabFocusRequest struct {
+	EventID string `json:"eventId" binding:"required"`
+	Phase   string `json:"phase" binding:"required"`
 }
 type LabCorrectionRequest struct {
 	Score  *float64 `json:"score" binding:"required"`
@@ -186,11 +206,12 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 	out := LabAssessmentResponse{Assignment: assignmentView(a), Tasks: []LabTaskResponse{}}
 	for _, id := range domain.TaskIDs(a.CourseID) {
 		t := s.Task(id)
+		currentAttempts := t.CurrentAttempts()
 		o, i, c, total := t.Scores()
-		reveal := teacher || t.Explained || len(t.Attempts) == 2 && t.Attempts[1].SubmittedAt != nil
-		row := LabTaskResponse{ID: id, Title: domain.Titles[id], Operations: o, Independent: i, Concepts: c, Total: total, Explained: reveal, Remaining: 2 - len(t.Attempts), Attempts: []LabAttemptResponse{}, Checkpoints: []LabCheckpointResponse{}, Corrections: []LabCorrectionResponse{}}
+		reveal := teacher || t.Explained || len(currentAttempts) == 2 && currentAttempts[1].SubmittedAt != nil
+		row := LabTaskResponse{ID: id, Title: domain.Titles[id], Operations: o, Independent: i, Concepts: c, Total: total, Explained: reveal, Remaining: 2 - len(currentAttempts), Attempts: []LabAttemptResponse{}, AttemptResets: []LabAttemptResetResponse{}, Checkpoints: []LabCheckpointResponse{}, Corrections: []LabCorrectionResponse{}}
 		row.Status = "awaiting"
-		for _, at := range t.Attempts {
+		for _, at := range currentAttempts {
 			if at.SubmittedAt != nil {
 				row.Status = "graded"
 			}
@@ -201,10 +222,33 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 		if t.Explained {
 			row.Remaining = 0
 		}
-		for _, at := range t.Attempts {
-			v := LabAttemptResponse{ID: at.ID, Paper: paperView(at.Paper), StartedAt: at.StartedAt, SubmittedAt: at.SubmittedAt, Answers: at.Answers}
+		attempts := currentAttempts
+		if teacher {
+			attempts = t.Attempts
+			for _, reset := range t.AttemptResets {
+				row.AttemptResets = append(row.AttemptResets, LabAttemptResetResponse{Cycle: reset.Cycle, At: reset.At})
+			}
+		}
+		for _, at := range attempts {
+			v := LabAttemptResponse{ID: at.ID, Cycle: at.Cycle, Paper: paperView(at.Paper), StartedAt: at.StartedAt, SubmittedAt: at.SubmittedAt, Answers: at.Answers, Disqualified: at.Disqualified, Reset: at.Reset}
 			if v.Answers == nil {
 				v.Answers = map[string]string{}
+			}
+			if teacher {
+				v.FocusCount = len(at.FocusEvents)
+				v.FocusEvents = []LabFocusEventResponse{}
+				for _, event := range at.FocusEvents {
+					end := time.Now().UTC()
+					if event.ReturnedAt != nil {
+						end = *event.ReturnedAt
+					}
+					seconds := int64(end.Sub(event.LeftAt).Seconds())
+					if seconds < 0 {
+						seconds = 0
+					}
+					v.FocusSeconds += seconds
+					v.FocusEvents = append(v.FocusEvents, LabFocusEventResponse{LeftAt: event.LeftAt, ReturnedAt: event.ReturnedAt, DurationSeconds: seconds})
+				}
 			}
 			if at.Result != nil {
 				r := resultView(*at.Result, reveal)

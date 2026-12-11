@@ -7,6 +7,8 @@ import (
 
 const Version = "lab-grade-2026-11-v1"
 
+const MaxFocusLeaves = 3
+
 var (
 	ErrInvalid   = apperr.New("lab.invalid", "invalid assessment input")
 	ErrClosed    = apperr.New("lab.closed", "assessment is closed")
@@ -48,13 +50,27 @@ type Result struct {
 	Fields                       []FieldResult
 }
 type Attempt struct {
-	ID          string
-	Paper       Paper
-	StartedAt   time.Time
-	SubmittedAt *time.Time
-	RequestID   string
-	Answers     map[string]string
-	Result      *Result
+	ID           string
+	Cycle        int
+	Paper        Paper
+	StartedAt    time.Time
+	SubmittedAt  *time.Time
+	RequestID    string
+	Answers      map[string]string
+	Result       *Result
+	FocusEvents  []FocusEvent
+	Disqualified bool
+	Reset        bool
+}
+type FocusEvent struct {
+	ID         string
+	LeftAt     time.Time
+	ReturnedAt *time.Time
+}
+type AttemptReset struct {
+	Cycle     int
+	TeacherID uint
+	At        time.Time
 }
 type Checkpoint struct {
 	Paper   Paper
@@ -68,13 +84,26 @@ type CheckpointResult struct {
 	Result  Result
 }
 type TaskState struct {
-	TaskID      string
-	Attempts    []Attempt
-	Checkpoints map[string]CheckpointResult
-	Explained   bool
-	Correction  *Correction
-	Corrections []Correction
+	TaskID        string
+	AttemptCycle  int
+	Attempts      []Attempt
+	AttemptResets []AttemptReset
+	Checkpoints   map[string]CheckpointResult
+	Explained     bool
+	Correction    *Correction
+	Corrections   []Correction
 }
+
+func (t TaskState) CurrentAttempts() []Attempt {
+	current := []Attempt{}
+	for _, attempt := range t.Attempts {
+		if attempt.Cycle == t.AttemptCycle {
+			current = append(current, attempt)
+		}
+	}
+	return current
+}
+
 type Correction struct {
 	Score     float64
 	Reason    string

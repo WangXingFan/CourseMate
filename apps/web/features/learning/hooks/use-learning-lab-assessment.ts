@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { listLabAssessments, readLabAssessment, mutateLabAssessment, type LabAssessmentResponse } from "@/shared/api/lab-assessments";
+import { listLabAssessments, readLabAssessment, mutateLabAssessment, type LabAssessmentResponse, type LabFocusRequest } from "@/shared/api/lab-assessments";
 import { ApiError, pathParam } from "@/shared/api/http-client";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 
@@ -34,12 +34,31 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
       const next = await mutateLabAssessment(accessToken, data.assignment.id, task, action, answers ? { answers, requestId: requestID, confirmBlank } : undefined);
       if (stamp === generation.current) setData(next);
     } catch (cause) {
-      if (stamp === generation.current) setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
+      if (stamp === generation.current) {
+        setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
+        if (cause instanceof ApiError && cause.errorCode === "lab.conflict") setRevision((value) => value + 1);
+      }
     } finally { if (stamp === generation.current) setPending(false); }
+  };
+  const recordFocus = async (task: string, attempt: string, eventID: string, phase: LabFocusRequest["phase"]) => {
+    if (!data) return undefined;
+    const stamp = generation.current;
+    try {
+      const next = await mutateLabAssessment(accessToken, data.assignment.id, task, `attempts/${pathParam(attempt)}/focus`, { eventId: eventID, phase });
+      if (stamp === generation.current) { setData(next); setError(""); }
+      return next;
+    } catch (cause) {
+      if (stamp === generation.current) {
+        setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
+        if (cause instanceof ApiError && cause.errorCode === "lab.conflict") setRevision((value) => value + 1);
+      }
+      return undefined;
+    }
   };
   return { data, loading, pending, error, refresh: () => setRevision((v) => v + 1),
     start: (task: string) => run(task, "attempts"),
     checkpoint: (task: string, key: string, answers: Record<string, string>) => run(task, `checkpoints/${pathParam(key)}`, answers),
     submit: (task: string, id: string, answers: Record<string, string>, requestID: string, confirmBlank: boolean) => run(task, `attempts/${pathParam(id)}/submit`, answers, requestID, confirmBlank),
+    recordFocus,
     explain: (task: string) => run(task, "explanations") };
 }

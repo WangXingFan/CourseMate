@@ -112,7 +112,11 @@ func (s *Service) StudentPendingTask(ctx context.Context, actor uint, id string)
 		if task != nil && (len(task.Attempts) > 0 || len(task.Checkpoints) > 0) {
 			inProgress = true
 		}
-		if task == nil || len(task.Attempts) == 0 || task.Attempts[len(task.Attempts)-1].SubmittedAt == nil || !task.Checkpoints["O1"].Passed || !task.Checkpoints["O2"].Passed {
+		attempts := []domain.Attempt{}
+		if task != nil {
+			attempts = task.CurrentAttempts()
+		}
+		if task == nil || len(attempts) == 0 || attempts[len(attempts)-1].SubmittedAt == nil || !task.Checkpoints["O1"].Passed || !task.Checkpoints["O2"].Passed {
 			if pending == "" {
 				pending = taskID
 			}
@@ -172,7 +176,7 @@ func (s *Service) Read(ctx context.Context, actor uint, id string) (domain.Assig
 			a = current
 			if current.Final(s.now()) {
 				for _, t := range state.Tasks {
-					if len(t.Attempts) > 0 {
+					if len(t.CurrentAttempts()) > 0 {
 						t.Explained = true
 					}
 				}
@@ -207,12 +211,13 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 		if t.Explained {
 			return domain.ErrLimit
 		}
-		for _, a := range t.Attempts {
+		attempts := t.CurrentAttempts()
+		for _, a := range attempts {
 			if a.SubmittedAt == nil {
 				return nil
 			}
 		}
-		if len(t.Attempts) >= 2 {
+		if len(attempts) >= 2 {
 			return domain.ErrLimit
 		}
 		seed, err := rand.Int(rand.Reader, big.NewInt(64))
@@ -226,10 +231,10 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 			if err != nil {
 				return err
 			}
-			if len(t.Attempts) == 0 {
+			if len(attempts) == 0 {
 				break
 			}
-			previous := t.Attempts[0].Paper
+			previous := attempts[0].Paper
 			if previous.Variant%2 != paper.Variant%2 && !reflect.DeepEqual(previous.Parameters, paper.Parameters) {
 				break
 			}
@@ -237,10 +242,78 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 				return domain.ErrConflict
 			}
 		}
-		t.Attempts = append(t.Attempts, domain.Attempt{ID: uuid.NewString(), Paper: paper, StartedAt: s.now().UTC()})
+		t.Attempts = append(t.Attempts, domain.Attempt{ID: uuid.NewString(), Cycle: t.AttemptCycle, Paper: paper, StartedAt: s.now().UTC()})
 		return nil
 	})
 }
+
+func (s *Service) RecordFocus(ctx context.Context, actor uint, id, task, attemptID, eventID, phase string) (domain.State, error) {
+	if _, err := uuid.Parse(eventID); err != nil {
+		return domain.State{}, domain.ErrInvalid
+	}
+	if phase != "leave" && phase != "return" {
+		return domain.State{}, domain.ErrInvalid
+	}
+	a, c, err := s.student(ctx, actor, id)
+	if err != nil {
+		return domain.State{}, err
+	}
+	if !validTask(a, task) {
+		return domain.State{}, domain.ErrInvalid
+	}
+	return s.repo.Mutate(ctx, id, actor, func(current domain.Assignment, state *domain.State) error {
+		attempt := findAttempt(state.Task(task), attemptID)
+		if attempt == nil {
+			return domain.ErrNotFound
+		}
+		now := s.now().UTC()
+		if phase == "leave" {
+			for _, event := range attempt.FocusEvents {
+				if event.ID == eventID {
+					return nil
+				}
+			}
+			if attempt.SubmittedAt != nil {
+				return domain.ErrConflict
+			}
+			if attempt.Cycle != state.Task(task).AttemptCycle {
+				return domain.ErrConflict
+			}
+			if !current.Active(now) || !classOpen(c, current.CourseID) {
+				return domain.ErrClosed
+			}
+			attempt.FocusEvents = append(attempt.FocusEvents, domain.FocusEvent{ID: eventID, LeftAt: now})
+			if len(attempt.FocusEvents) > domain.MaxFocusLeaves {
+				attempt.Disqualified = true
+				attempt.SubmittedAt = &now
+				attempt.Result = &domain.Result{Score: 0}
+				attempt.Answers = map[string]string{}
+			}
+			return nil
+		}
+		for index := range attempt.FocusEvents {
+			event := &attempt.FocusEvents[index]
+			if event.ID != eventID {
+				continue
+			}
+			if event.ReturnedAt == nil {
+				event.ReturnedAt = &now
+			}
+			return nil
+		}
+		return domain.ErrNotFound
+	})
+}
+
+func findAttempt(task *domain.TaskState, id string) *domain.Attempt {
+	for index := range task.Attempts {
+		if task.Attempts[index].ID == id {
+			return &task.Attempts[index]
+		}
+	}
+	return nil
+}
+
 func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, requestID string, answers map[string]string, confirmBlank bool) (domain.State, error) {
 	if _, err := uuid.Parse(requestID); err != nil {
 		return domain.State{}, domain.ErrInvalid
@@ -266,6 +339,9 @@ func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, req
 				}
 				return domain.ErrConflict
 			}
+			if at.Cycle != t.AttemptCycle {
+				return domain.ErrConflict
+			}
 			// Membership is already checked before opening the state transaction.
 			// Querying the outer repositories here can exhaust a one-connection pool.
 			if !current.Active(s.now()) || !classOpen(c, current.CourseID) {
@@ -284,6 +360,11 @@ func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, req
 				return err
 			}
 			now := s.now().UTC()
+			for index := range at.FocusEvents {
+				if at.FocusEvents[index].ReturnedAt == nil {
+					at.FocusEvents[index].ReturnedAt = &now
+				}
+			}
 			at.SubmittedAt = &now
 			at.RequestID = requestID
 			at.Answers = answers
@@ -327,10 +408,11 @@ func (s *Service) Explain(ctx context.Context, actor uint, id, task string) (dom
 	}
 	return s.repo.Mutate(ctx, id, actor, func(_ domain.Assignment, state *domain.State) error {
 		t := state.Task(task)
-		if len(t.Attempts) == 0 {
+		attempts := t.CurrentAttempts()
+		if len(attempts) == 0 {
 			return domain.ErrInvalid
 		}
-		for _, a := range t.Attempts {
+		for _, a := range attempts {
 			if a.SubmittedAt == nil {
 				return domain.ErrInvalid
 			}
@@ -410,6 +492,48 @@ func (s *Service) Correct(ctx context.Context, actor uint, id, studentID, task s
 		correction := domain.Correction{Score: score, Reason: reason, TeacherID: actor, At: s.now().UTC()}
 		t.Correction = &correction
 		t.Corrections = append(t.Corrections, correction)
+		return nil
+	})
+	return err
+}
+
+func (s *Service) ResetAttempts(ctx context.Context, actor uint, id, studentID, task string) error {
+	r, err := s.Report(ctx, actor, id)
+	if err != nil {
+		return err
+	}
+	if !validTask(r.Assignment, task) {
+		return domain.ErrInvalid
+	}
+	var target uint
+	for _, student := range r.Students {
+		if student.PublicID == studentID {
+			target = student.ID
+			break
+		}
+	}
+	if target == 0 {
+		return domain.ErrNotFound
+	}
+	_, err = s.repo.Mutate(ctx, id, target, func(_ domain.Assignment, state *domain.State) error {
+		t := state.Task(task)
+		now := s.now().UTC()
+		t.AttemptCycle++
+		t.Explained = false
+		for index := range t.Attempts {
+			attempt := &t.Attempts[index]
+			if attempt.Cycle != t.AttemptCycle-1 || attempt.SubmittedAt != nil {
+				continue
+			}
+			attempt.SubmittedAt = &now
+			attempt.Reset = true
+			for eventIndex := range attempt.FocusEvents {
+				if attempt.FocusEvents[eventIndex].ReturnedAt == nil {
+					attempt.FocusEvents[eventIndex].ReturnedAt = &now
+				}
+			}
+		}
+		t.AttemptResets = append(t.AttemptResets, domain.AttemptReset{Cycle: t.AttemptCycle, TeacherID: actor, At: now})
 		return nil
 	})
 	return err

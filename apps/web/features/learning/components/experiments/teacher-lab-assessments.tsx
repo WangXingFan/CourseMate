@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
 import { TeacherLabReportOverview } from "@/features/learning/components/experiments/teacher-lab-report-overview";
@@ -15,6 +16,7 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
   const model = useLearningTeacherAssessments(accessToken, classroomID);
   const managementT = useTranslations("learning.teacherExperiments");
   const [studentID, setStudentID] = useState("");
+  const [resetTaskID, setResetTaskID] = useState("");
   const [course, setCourse] = useState("L1");
   const [start, setStart] = useState("");
   const [deadline, setDeadline] = useState("");
@@ -40,13 +42,15 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
         {model.report.students.length === 0 && <p className="text-sm">{t("noStudents")}</p>}
         <Dialog open={!!studentID} onOpenChange={(open) => { if (!open) setStudentID(""); }}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl"><DialogHeader><DialogTitle>{managementT("studentAnswerSheet")}</DialogTitle><DialogDescription>{model.report.students.find((student) => student.id === studentID)?.username}</DialogDescription></DialogHeader>
         {model.report.students.filter((student) => student.id === studentID).map((student) => <details open key={student.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-base">{student.name || student.username} <span className="ml-3 font-mono">{student.grade.total}/100</span></summary><div className="mt-5 divide-y divide-border">
-          {student.grade.tasks.map((task) => <div key={task.id} className="space-y-4 py-5"><h4 className="font-display text-xl font-normal">{task.id} · {task.title} <span className="font-mono text-base">{task.total}/25</span></h4><p className="text-sm text-muted-foreground">{t(`status.${task.status}`)}</p><p className="text-sm text-muted-foreground">{t("operations")} {task.operations}/5 · {t("independent")} {task.independent}/15 · {t("concepts")} {task.concepts}/5</p>
-            {task.attempts.map((attempt, index) => <details key={attempt.id}><summary className="cursor-pointer text-sm">{t("attempt", { count: index + 1 })} · {attempt.result ? `${attempt.result.score}/20` : t("inProgress")}</summary><div className="mt-4"><LabAssessmentPaper paper={attempt.paper} />{attempt.result && <LabAssessmentResult paper={attempt.paper} result={attempt.result} />}</div></details>)}
+          {student.grade.tasks.map((task) => <div key={task.id} className="space-y-4 py-5"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-display text-xl font-normal">{task.id} · {task.title} <span className="font-mono text-base">{task.total}/25</span></h4><Button variant="outline" disabled={model.pending} onClick={() => setResetTaskID(task.id)}>{t("resetAttempts")}</Button></div><p className="text-sm text-muted-foreground">{t(`status.${task.status}`)}</p><p className="text-sm text-muted-foreground">{t("operations")} {task.operations}/5 · {t("independent")} {task.independent}/15 · {t("concepts")} {task.concepts}/5</p>
+            {task.attemptResets?.map((reset, resetIndex) => <p key={`${reset.at}:${resetIndex}`} className="text-sm text-muted-foreground">{t("attemptResetRecord", { cycle: reset.cycle + 1, at: new Date(reset.at).toLocaleString() })}</p>)}
+            {task.attempts.map((attempt) => { const cycleAttempt = task.attempts.filter((item) => item.cycle === attempt.cycle).findIndex((item) => item.id === attempt.id) + 1; return <details key={attempt.id}><summary className="cursor-pointer text-sm">{t("attemptCycle", { cycle: attempt.cycle + 1, attempt: cycleAttempt })} · {attempt.result ? `${attempt.result.score}/20` : t(attempt.reset ? "resetAttempt" : "inProgress")}</summary><div className="mt-4 space-y-4">{attempt.disqualified && <p className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}{(attempt.focusCount ?? 0) > 0 && <div className="space-y-2 border-l-2 border-border pl-4"><p className="text-sm">{t("focusSummary", { count: attempt.focusCount ?? 0, seconds: attempt.focusSeconds ?? 0 })}</p>{attempt.focusEvents?.map((event, eventIndex) => <p key={`${event.leftAt}:${eventIndex}`} className="text-sm text-muted-foreground">{t("focusEvent", { leftAt: new Date(event.leftAt).toLocaleString(), returnedAt: event.returnedAt ? new Date(event.returnedAt).toLocaleString() : t("focusNotReturned"), seconds: event.durationSeconds })}</p>)}</div>}<LabAssessmentPaper paper={attempt.paper} />{attempt.result && <LabAssessmentResult paper={attempt.paper} result={attempt.result} />}</div></details>; })}
             {task.corrections.map((item) => <p key={item.at} className="text-sm">{t("correction", { score: item.score, reason: item.reason })}</p>)}
             <details><summary className="cursor-pointer text-sm text-muted-foreground">{t("correctGrade")}</summary><CorrectionForm key={task.corrections.length} score={task.total} pending={model.pending} onSave={(score, reason) => model.correct(student.id, task.id, score, reason)} /></details>
           </div>)}
         </div></details>)}
         </DialogContent></Dialog>
+        <AlertDialog open={!!resetTaskID} onOpenChange={(open) => { if (!open) setResetTaskID(""); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("resetAttemptsTitle")}</AlertDialogTitle><AlertDialogDescription>{t("resetAttemptsDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction disabled={model.pending} onClick={() => { const task = resetTaskID; setResetTaskID(""); void model.resetAttempts(studentID, task); }}>{t("confirmResetAttempts")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
       </div>}
     </>}
   </section>;

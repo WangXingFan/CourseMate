@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { ApiError } from "@/shared/api/http-client";
-import { listLabAssessments, publishLabAssessment, setLabAssessmentOpen, getLabReport, getLabPreview, correctLabGrade, type LabAssignmentResponse, type LabReportResponse, type LabPreviewResponse } from "@/shared/api/lab-assessments";
+import { listLabAssessments, publishLabAssessment, setLabAssessmentOpen, getLabReport, getLabPreview, correctLabGrade, resetLabAttempts, type LabAssignmentResponse, type LabReportResponse, type LabPreviewResponse } from "@/shared/api/lab-assessments";
 
 export function useLearningTeacherAssessments(accessToken: string, classroomID: string) {
   const t = useTranslations("learning.assessment");
@@ -43,5 +43,6 @@ export function useLearningTeacherAssessments(accessToken: string, classroomID: 
     publish: (courseId: string, startsAt: string, deadline: string) => run(async () => { const a = await publishLabAssessment(accessToken, classroomID, { courseId, startsAt: startsAt ? new Date(startsAt).toISOString() : new Date().toISOString(), ...(deadline ? { deadline: new Date(deadline).toISOString() } : {}) }); if (alive.current) { setSelected(a.id); setRevision((v) => v + 1); } }),
     setOpen: (id: string, open: boolean) => run(async () => { await setLabAssessmentOpen(accessToken, id, open); if (alive.current) setRevision((v) => v + 1); }),
     showPreview: (id: string, task: string) => run(async () => { const sample = await getLabPreview(accessToken, id, task); if (alive.current) setPreview(sample); }),
-    correct: (student: string, task: string, score: number, reason: string) => run(async () => { await correctLabGrade(accessToken, selected, student, task, score, reason); if (alive.current) setRevision((v) => v + 1); }) };
+    correct: (student: string, task: string, score: number, reason: string) => run(async () => { await correctLabGrade(accessToken, selected, student, task, score, reason); if (alive.current) setRevision((v) => v + 1); }),
+    resetAttempts: (student: string, task: string) => run(async () => { await resetLabAttempts(accessToken, selected, student, task); if (alive.current) setRevision((v) => v + 1); }) };
 }

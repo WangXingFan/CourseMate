@@ -13162,6 +13162,53 @@ const docTemplate = `{
                 }
             }
         },
+        "/lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Reset a student's formal assessment attempts for one task",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student public ID",
+                        "name": "student_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Task ID",
+                        "name": "task",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabUpdatedResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/lab-assessments/{id}/students/{student_id}/tasks/{task}/correction": {
             "put": {
                 "security": [
@@ -13499,6 +13546,65 @@ const docTemplate = `{
                         "name": "task",
                         "in": "path",
                         "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabAssessmentResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/focus": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Record leaving or returning to an active formal assessment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Task ID",
+                        "name": "task",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Attempt ID",
+                        "name": "attempt",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Focus event",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LabFocusRequest"
+                        }
                     }
                 ],
                 "responses": {
@@ -25940,10 +26046,26 @@ const docTemplate = `{
                 }
             }
         },
+        "LabAttemptResetResponse": {
+            "type": "object",
+            "required": [
+                "at",
+                "cycle"
+            ],
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "cycle": {
+                    "type": "integer"
+                }
+            }
+        },
         "LabAttemptResponse": {
             "type": "object",
             "required": [
                 "answers",
+                "cycle",
                 "id",
                 "paper",
                 "result",
@@ -25957,11 +26079,32 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
+                "cycle": {
+                    "type": "integer"
+                },
+                "disqualified": {
+                    "type": "boolean"
+                },
+                "focusCount": {
+                    "type": "integer"
+                },
+                "focusEvents": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabFocusEventResponse"
+                    }
+                },
+                "focusSeconds": {
+                    "type": "integer"
+                },
                 "id": {
                     "type": "string"
                 },
                 "paper": {
                     "$ref": "#/definitions/LabPaperResponse"
+                },
+                "reset": {
+                    "type": "boolean"
                 },
                 "result": {
                     "allOf": [
@@ -26119,6 +26262,41 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "submitted": {
+                    "type": "string"
+                }
+            }
+        },
+        "LabFocusEventResponse": {
+            "type": "object",
+            "required": [
+                "durationSeconds",
+                "leftAt",
+                "returnedAt"
+            ],
+            "properties": {
+                "durationSeconds": {
+                    "type": "integer"
+                },
+                "leftAt": {
+                    "type": "string"
+                },
+                "returnedAt": {
+                    "type": "string",
+                    "x-nullable": true
+                }
+            }
+        },
+        "LabFocusRequest": {
+            "type": "object",
+            "required": [
+                "eventId",
+                "phase"
+            ],
+            "properties": {
+                "eventId": {
+                    "type": "string"
+                },
+                "phase": {
                     "type": "string"
                 }
             }
@@ -26555,6 +26733,12 @@ const docTemplate = `{
                 "total"
             ],
             "properties": {
+                "attemptResets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabAttemptResetResponse"
+                    }
+                },
                 "attempts": {
                     "type": "array",
                     "items": {

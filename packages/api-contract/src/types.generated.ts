@@ -2194,10 +2194,21 @@ export interface LabAssignmentsResponse {
   items: LabAssignmentResponse[];
 }
 
+export interface LabAttemptResetResponse {
+  at: string;
+  cycle: number;
+}
+
 export interface LabAttemptResponse {
   answers: Record<string, string>;
+  cycle: number;
+  disqualified?: boolean;
+  focusCount?: number;
+  focusEvents?: LabFocusEventResponse[];
+  focusSeconds?: number;
   id: string;
   paper: LabPaperResponse;
+  reset?: boolean;
   result?: LabResultResponse | null;
   startedAt: string;
   submittedAt?: string | null;
@@ -2241,6 +2252,17 @@ export interface LabFieldResultResponse {
   maximum: number;
   points: number;
   submitted: string;
+}
+
+export interface LabFocusEventResponse {
+  durationSeconds: number;
+  leftAt: string;
+  returnedAt?: string | null;
+}
+
+export interface LabFocusRequest {
+  eventId: string;
+  phase: string;
 }
 
 export interface LabObservationResponse {
@@ -2365,6 +2387,7 @@ export interface LabStudentGradeResponse {
 }
 
 export interface LabTaskResponse {
+  attemptResets?: LabAttemptResetResponse[];
   attempts: LabAttemptResponse[];
   checkpoints: LabCheckpointResponse[];
   concepts: number;
@@ -10213,6 +10236,29 @@ export namespace LabAssessments {
   /**
    * No description
    * @tags lab-assessments
+   * @name StudentsTasksAttemptsResetCreate
+   * @summary Reset a student's formal assessment attempts for one task
+   * @request POST:/lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset
+   * @secure
+   */
+  export namespace StudentsTasksAttemptsResetCreate {
+    export type RequestParams = {
+      /** Assessment ID */
+      id: string;
+      /** Student public ID */
+      studentId: string;
+      /** Task ID */
+      task: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabUpdatedResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
    * @name StudentsTasksCorrectionUpdate
    * @summary Correct a task total, preserving the original score and audit history
    * @request PUT:/lab-assessments/{id}/students/{student_id}/tasks/{task}/correction
@@ -10370,6 +10416,29 @@ export namespace Learning {
     };
     export type RequestQuery = {};
     export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabAssessmentResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
+   * @name LabAssessmentsTasksAttemptsFocusCreate
+   * @summary Record leaving or returning to an active formal assessment
+   * @request POST:/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/focus
+   * @secure
+   */
+  export namespace LabAssessmentsTasksAttemptsFocusCreate {
+    export type RequestParams = {
+      /** Attempt ID */
+      attempt: string;
+      /** Assessment ID */
+      id: string;
+      /** Task ID */
+      task: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = LabFocusRequest;
     export type RequestHeaders = {};
     export type ResponseBody = LabAssessmentResponse;
   }

@@ -116,6 +116,102 @@ func TestDashboardProgressDoesNotForfeitAttempts(t *testing.T) {
 	}
 }
 
+func TestFocusLeavesRecordDurationAndZeroTheFourthLeave(t *testing.T) {
+	s, _ := setup(t)
+	ctx := context.Background()
+	now := time.Date(2026, time.December, 11, 10, 0, 0, 0, time.UTC)
+	s.now = func() time.Time { return now }
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	attempt := state.Task("L1-1").Attempts[0]
+	for index := 0; index <= domain.MaxFocusLeaves; index++ {
+		eventID := uuid.NewString()
+		state, err = s.RecordFocus(ctx, 2, a.ID, "L1-1", attempt.ID, eventID, "leave")
+		if err != nil {
+			t.Fatal("record leave", err)
+		}
+		if index == 0 {
+			state, err = s.RecordFocus(ctx, 2, a.ID, "L1-1", attempt.ID, eventID, "leave")
+			if err != nil || len(state.Task("L1-1").Attempts[0].FocusEvents) != 1 {
+				t.Fatalf("duplicate leave was not idempotent: %v", err)
+			}
+		}
+		now = now.Add(17 * time.Second)
+		state, err = s.RecordFocus(ctx, 2, a.ID, "L1-1", attempt.ID, eventID, "return")
+		if err != nil {
+			t.Fatal("record return", err)
+		}
+		current := state.Task("L1-1").Attempts[0]
+		if index < domain.MaxFocusLeaves && current.SubmittedAt != nil {
+			t.Fatal("attempt ended before exceeding the leave limit")
+		}
+		if index == domain.MaxFocusLeaves {
+			if !current.Disqualified || current.SubmittedAt == nil || current.Result == nil || current.Result.Score != 0 {
+				t.Fatalf("fourth leave did not terminate at zero: %+v", current)
+			}
+			if len(current.FocusEvents) != domain.MaxFocusLeaves+1 || current.FocusEvents[index].ReturnedAt == nil {
+				t.Fatalf("missing focus audit events: %+v", current.FocusEvents)
+			}
+			_, _, _, total := state.Task("L1-1").Scores()
+			if total != 0 {
+				t.Fatalf("disqualified attempt score = %v, want 0", total)
+			}
+		}
+	}
+	state, err = s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil || len(state.Task("L1-1").Attempts) != 2 {
+		t.Fatalf("second attempt after a disqualified attempt: %v", err)
+	}
+}
+
+func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
+	s, _ := setup(t)
+	ctx := context.Background()
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := state.Task("L1-1").Attempts[0]
+	if err = s.ResetAttempts(ctx, 1, a.ID, "student", "L1-1"); err != nil {
+		t.Fatal("teacher reset", err)
+	}
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, uuid.NewString(), key(first.Paper), false); !errors.Is(err, domain.ErrConflict) {
+		t.Fatal("old unfinished attempt remained submittable after reset", err)
+	}
+	state, err = s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil {
+		t.Fatal("start after reset", err)
+	}
+	current := state.Task("L1-1").CurrentAttempts()
+	if len(state.Task("L1-1").Attempts) != 2 || !state.Task("L1-1").Attempts[0].Reset || len(current) != 1 || current[0].Cycle != 1 {
+		t.Fatalf("reset did not preserve history and grant a new cycle: %+v", state.Task("L1-1"))
+	}
+	if len(state.Task("L1-1").AttemptResets) != 1 || state.Task("L1-1").AttemptResets[0].TeacherID != 1 {
+		t.Fatalf("reset audit was not saved: %+v", state.Task("L1-1").AttemptResets)
+	}
+	state, err = s.Submit(ctx, 2, a.ID, "L1-1", current[0].ID, uuid.NewString(), key(current[0].Paper), false)
+	if err != nil {
+		t.Fatal("submit first attempt in reset cycle", err)
+	}
+	state, err = s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil || len(state.Task("L1-1").CurrentAttempts()) != 2 {
+		t.Fatalf("second attempt in reset cycle: %v", err)
+	}
+	if _, err = s.Start(ctx, 2, a.ID, "L1-1"); !errors.Is(err, domain.ErrLimit) {
+		t.Fatal("reset cycle allowed more than two attempts", err)
+	}
+}
+
 func TestAssessmentLifecycle(t *testing.T) {
 	s, _ := setup(t)
 	ctx := context.Background()

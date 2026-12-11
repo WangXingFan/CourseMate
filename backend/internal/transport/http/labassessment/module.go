@@ -20,10 +20,12 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.GET("/lab-assessments/:id/report", m.Report)
 	g.GET("/lab-assessments/:id/preview", m.Preview)
 	g.PUT("/lab-assessments/:id/students/:student_id/tasks/:task/correction", m.Correct)
+	g.POST("/lab-assessments/:id/students/:student_id/tasks/:task/attempts/reset", m.ResetAttempts)
 	g.GET("/learning/lab-assessments", m.StudentList)
 	g.GET("/learning/lab-assessments/:id", m.Read)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/checkpoints/:key", m.Checkpoint)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts", m.Start)
+	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts/:attempt/focus", m.Focus)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts/:attempt/submit", m.Submit)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/explanations", m.Explain)
 }
@@ -176,6 +178,28 @@ func (m *Module) Start(c *gin.Context) {
 	m.changed(c, err)
 }
 
+// Focus godoc
+// @Summary Record leaving or returning to an active formal assessment
+// @Tags lab-assessments
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param task path string true "Task ID"
+// @Param attempt path string true "Attempt ID"
+// @Param body body LabFocusRequest true "Focus event"
+// @Success 200 {object} LabAssessmentResponse
+// @Router /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/focus [post]
+func (m *Module) Focus(c *gin.Context) {
+	var in LabFocusRequest
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	_, err := m.service.RecordFocus(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("task"), c.Param("attempt"), in.EventID, in.Phase)
+	m.changed(c, err)
+}
+
 // Submit godoc
 // @Summary Grade a formal attempt once, with idempotent retries
 // @Tags lab-assessments
@@ -297,6 +321,24 @@ func (m *Module) Correct(c *gin.Context) {
 		return
 	}
 	if err := m.service.Correct(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("student_id"), c.Param("task"), *in.Score, in.Reason); err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, LabUpdatedResponse{true})
+}
+
+// ResetAttempts godoc
+// @Summary Reset a student's formal assessment attempts for one task
+// @Tags lab-assessments
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param student_id path string true "Student public ID"
+// @Param task path string true "Task ID"
+// @Success 200 {object} LabUpdatedResponse
+// @Router /lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset [post]
+func (m *Module) ResetAttempts(c *gin.Context) {
+	if err := m.service.ResetAttempts(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("student_id"), c.Param("task")); err != nil {
 		fail(c, err)
 		return
 	}
