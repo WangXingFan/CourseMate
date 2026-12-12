@@ -13660,6 +13660,119 @@
                 }
             }
         },
+        "/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Save an assessment answer and unlock the next question",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Task ID",
+                        "name": "task",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Attempt ID",
+                        "name": "attempt",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Question answer",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LabQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabAssessmentResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions/{index}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Read one currently available assessment question",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Task ID",
+                        "name": "task",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Attempt ID",
+                        "name": "attempt",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Question index",
+                        "name": "index",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabQuestionResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/submit": {
             "post": {
                 "security": [
@@ -26111,6 +26224,8 @@
                 "cycle",
                 "id",
                 "paper",
+                "questionIndex",
+                "questionTotal",
                 "result",
                 "startedAt",
                 "submittedAt"
@@ -26145,6 +26260,12 @@
                 },
                 "paper": {
                     "$ref": "#/definitions/LabPaperResponse"
+                },
+                "questionIndex": {
+                    "type": "integer"
+                },
+                "questionTotal": {
+                    "type": "integer"
                 },
                 "reset": {
                     "type": "boolean"
@@ -26484,6 +26605,49 @@
                 },
                 "startsAt": {
                     "type": "string"
+                }
+            }
+        },
+        "LabQuestionRequest": {
+            "type": "object",
+            "required": [
+                "answer",
+                "index"
+            ],
+            "properties": {
+                "answer": {
+                    "type": "string"
+                },
+                "index": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "LabQuestionResponse": {
+            "type": "object",
+            "required": [
+                "answer",
+                "answered",
+                "index",
+                "paper",
+                "total"
+            ],
+            "properties": {
+                "answer": {
+                    "type": "string"
+                },
+                "answered": {
+                    "type": "boolean"
+                },
+                "index": {
+                    "type": "integer"
+                },
+                "paper": {
+                    "$ref": "#/definitions/LabPaperResponse"
+                },
+                "total": {
+                    "type": "integer"
                 }
             }
         },

@@ -8,6 +8,7 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 	"log/slog"
+	"strconv"
 )
 
 type Module struct{ service *app.Service }
@@ -26,6 +27,8 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.GET("/learning/lab-assessments/:id", m.Read)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/checkpoints/:key", m.Checkpoint)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts", m.Start)
+	g.GET("/learning/lab-assessments/:id/tasks/:task/attempts/:attempt/questions/:index", m.Question)
+	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts/:attempt/questions", m.AnswerQuestion)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts/:attempt/focus", m.Focus)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/attempts/:attempt/submit", m.Submit)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/explanations", m.Explain)
@@ -176,6 +179,58 @@ func (m *Module) changed(c *gin.Context, err error) {
 // @Router /learning/lab-assessments/{id}/tasks/{task}/attempts [post]
 func (m *Module) Start(c *gin.Context) {
 	_, err := m.service.Start(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("task"))
+	m.changed(c, err)
+}
+
+// Question godoc
+// @Summary Read one currently available assessment question
+// @Tags lab-assessments
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param task path string true "Task ID"
+// @Param attempt path string true "Attempt ID"
+// @Param index path int true "Question index"
+// @Success 200 {object} LabQuestionResponse
+// @Router /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions/{index} [get]
+func (m *Module) Question(c *gin.Context) {
+	index, err := strconv.Atoi(c.Param("index"))
+	if err != nil {
+		fail(c, domain.ErrInvalid)
+		return
+	}
+	attempt, err := m.service.Question(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("task"), c.Param("attempt"), index)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	paper, answer, answered, err := questionView(attempt, index)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, LabQuestionResponse{Index: index, Total: len(attempt.Paper.Fields), Paper: paper, Answered: answered, Answer: answer})
+}
+
+// AnswerQuestion godoc
+// @Summary Save an assessment answer and unlock the next question
+// @Tags lab-assessments
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param task path string true "Task ID"
+// @Param attempt path string true "Attempt ID"
+// @Param body body LabQuestionRequest true "Question answer"
+// @Success 200 {object} LabAssessmentResponse
+// @Router /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions [post]
+func (m *Module) AnswerQuestion(c *gin.Context) {
+	var in LabQuestionRequest
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	_, err := m.service.AnswerQuestion(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("task"), c.Param("attempt"), in.Index, in.Answer)
 	m.changed(c, err)
 }
 

@@ -5132,6 +5132,10 @@ definitions:
         type: string
       paper:
         $ref: '#/definitions/LabPaperResponse'
+      questionIndex:
+        type: integer
+      questionTotal:
+        type: integer
       reset:
         type: boolean
       result:
@@ -5148,6 +5152,8 @@ definitions:
     - cycle
     - id
     - paper
+    - questionIndex
+    - questionTotal
     - result
     - startedAt
     - submittedAt
@@ -5370,6 +5376,36 @@ definitions:
     - courseId
     - deadline
     - startsAt
+    type: object
+  LabQuestionRequest:
+    properties:
+      answer:
+        type: string
+      index:
+        minimum: 0
+        type: integer
+    required:
+    - answer
+    - index
+    type: object
+  LabQuestionResponse:
+    properties:
+      answer:
+        type: string
+      answered:
+        type: boolean
+      index:
+        type: integer
+      paper:
+        $ref: '#/definitions/LabPaperResponse'
+      total:
+        type: integer
+    required:
+    - answer
+    - answered
+    - index
+    - paper
+    - total
     type: object
   LabReportCommentRequest:
     properties:
@@ -20987,6 +21023,79 @@ paths:
       security:
       - BearerAuth: []
       summary: Record leaving or returning to an active formal assessment
+      tags:
+      - lab-assessments
+  /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task ID
+        in: path
+        name: task
+        required: true
+        type: string
+      - description: Attempt ID
+        in: path
+        name: attempt
+        required: true
+        type: string
+      - description: Question answer
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabAssessmentResponse'
+      security:
+      - BearerAuth: []
+      summary: Save an assessment answer and unlock the next question
+      tags:
+      - lab-assessments
+  /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions/{index}:
+    get:
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task ID
+        in: path
+        name: task
+        required: true
+        type: string
+      - description: Attempt ID
+        in: path
+        name: attempt
+        required: true
+        type: string
+      - description: Question index
+        in: path
+        name: index
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabQuestionResponse'
+      security:
+      - BearerAuth: []
+      summary: Read one currently available assessment question
       tags:
       - lab-assessments
   /learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/submit:

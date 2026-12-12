@@ -20,7 +20,7 @@ function diagnosisSetup(paper: LabPaperResponse) {
 export function LabAssessmentPaper({ paper, onObservationView }: { paper: LabPaperResponse; onObservationView?: (id: string) => void }) {
   const t = useTranslations("learning.assessment");
   const points = paper.reference;
-  const setup = diagnosisSetup(paper);
+  const setup = paper.taskId === "L1-3" ? responseSetupFromPoints(paper.reference) : null;
   const minX = Math.min(...points.map((p) => p.x)), maxX = Math.max(...points.map((p) => p.x));
   const maxY = Math.max(1, ...points.map((p) => p.y));
   const x = (v: number) => 50 + (v - minX) / (maxX - minX || 1) * 500;
@@ -55,8 +55,8 @@ export function LabAssessmentResult({ paper, result, conditionsOnly = false, ref
   </div>;
 }
 
-export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled, checkpoint = false, practice = false, onSubmit }: {
-  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; pending: boolean; disabled: boolean; checkpoint?: boolean; practice?: boolean;
+export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, checkpoint = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit }: {
+  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; legacyDraftKey?: string; pending: boolean; disabled: boolean; checkpoint?: boolean; practice?: boolean; confirmBlankSubmission?: boolean; submitLabel?: string;
   onSubmit: (answers: Record<string, string>, requestID: string, confirmBlank: boolean) => Promise<void>;
 }) {
   const t = useTranslations("learning.assessment");
@@ -68,7 +68,9 @@ export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled,
     if (checkpoint && disabled) return recorded;
     try {
       const draft = sessionStorage.getItem(draftKey);
-      return draft ? { ...recorded, ...labPaperAnswers(paper.fields, JSON.parse(draft)) } : recorded;
+      if (draft) return { ...recorded, ...labPaperAnswers(paper.fields, JSON.parse(draft)) };
+      const legacyDraft = legacyDraftKey ? sessionStorage.getItem(legacyDraftKey) : null;
+      return legacyDraft ? { ...labPaperAnswers(paper.fields, JSON.parse(legacyDraft)), ...recorded } : recorded;
     } catch { return recorded; }
   });
   const [requestID, setRequestID] = useState(() => crypto.randomUUID());
@@ -93,7 +95,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled,
   };
   const submit = (confirmBlank: boolean) => onSubmit(labPaperAnswers(paper.fields, answers), requestID, confirmBlank);
   return <>
-    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (!checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
+    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (confirmBlankSubmission && !checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
       <LabAssessmentPaper paper={paper} onObservationView={(id) => setBlackBoxSeen((seen) => seen.includes(id) ? seen : [...seen, id])} />
       {!blackBoxReady && !disabled && <p className="text-base leading-7">{b("compareFirst")}</p>}
       {ecgMode && <div className="space-y-5" data-ecg-operation={ecgMode}><div className="flex flex-wrap gap-3">{ecgWidths.map((width) => <Button key={width} type="button" variant={width === ecgWidth ? "default" : "outline"} aria-pressed={width === ecgWidth} data-ecg-width={width} onClick={() => { setEcgWidth(width); setEcgSeen((seen) => seen.includes(width) ? seen : [...seen, width]); }}>{width} ms</Button>)}</div><EcgObservationPlot station={ecgMode} widthMs={ecgWidth} timeMs={ecgTime} onTime={setEcgTime} />{!ecgReady && !disabled && <p className="text-base leading-7">{e(ecgMode === "timing" ? "moveFirst" : "compareFirst")}</p>}</div>}
@@ -106,7 +108,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, pending, disabled,
           </select> : <Input id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady} autoComplete="off" />}
         </label>{operation && f.id === "test" && <div className="mt-4 space-y-4"><Button type="button" variant="outline" data-response-test-run disabled={!answers.test || pending || disabled} onClick={() => setTested(answers.test)}>{d("runTest")}</Button>{hasRun && <div className="space-y-3" data-response-operation-result><p className="text-base leading-7">{paper.fields.find((field) => field.id === "test")?.options.find((option) => option.id === tested)?.label}</p><ResponseComparisonPlot setup={setup} test={tested} /></div>}</div>}</div>)}
       </div>
-      <Button type="submit" disabled={pending || disabled || !blackBoxReady || blackBoxProbes.length > 0 && paper.fields.some((field) => !answers[field.id]?.trim()) || ecgMode !== null && (!ecgReady || paper.fields.some((field) => !answers[field.id])) || operation && (!hasRun || !answers.observation)}>{t(pending ? "saving" : checkpoint ? "check" : "submit")}</Button>
+      <Button type="submit" disabled={pending || disabled || !blackBoxReady || blackBoxProbes.length > 0 && paper.fields.some((field) => !answers[field.id]?.trim()) || ecgMode !== null && (!ecgReady || paper.fields.some((field) => !answers[field.id])) || operation && (!hasRun || !answers.observation)}>{pending ? t("saving") : submitLabel ?? t(checkpoint ? "check" : "submit")}</Button>
     </form>
     <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("blankTitle")}</AlertDialogTitle><AlertDialogDescription>{t(practice ? "practiceBlankDescription" : "blankDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirm(false); void submit(true); }}>{t("confirmSubmit")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;

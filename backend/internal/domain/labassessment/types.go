@@ -57,6 +57,7 @@ type Attempt struct {
 	SubmittedAt  *time.Time
 	RequestID    string
 	Answers      map[string]string
+	DraftAnswers map[string]string
 	Result       *Result
 	FocusEvents  []FocusEvent
 	Disqualified bool

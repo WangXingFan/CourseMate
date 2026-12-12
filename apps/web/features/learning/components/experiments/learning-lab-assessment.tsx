@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { LessonShell } from "@/features/learning/components/shared/lesson-shell";
 import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
+import { LabAssessmentSequence } from "@/features/learning/components/experiments/lab-assessment-sequence";
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
 import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -116,7 +117,23 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
         <section className="space-y-5 border-t border-border pt-6"><h3 className="font-display text-xl font-normal">{t("formalTitle")}</h3>
           <p className="text-sm text-muted-foreground">{t("attemptRule", { count: task.remaining })}</p>
           {latest?.disqualified && <p role="alert" className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}
-          {unfinished ? <div key={latest.id} className="space-y-5"><p className="font-mono text-sm">{t("attempt", { count: task.attempts.length })}</p><LabAssessmentForm paper={latest.paper} initial={latest.answers} draftKey={`lab:${accountID}:${model.data.assignment.id}:${latest.id}`} pending={model.pending} disabled={!active || task.explained} onSubmit={(answers, requestID, blank) => model.submit(taskID, latest.id, answers, requestID, blank)} /></div> : <div className="flex flex-wrap gap-3">
+          {unfinished ? <div key={latest.id} className="space-y-5">
+            <p className="font-mono text-sm">{t("attempt", { count: task.attempts.length })}</p>
+            {task.explained ? <LabAssessmentForm paper={latest.paper} initial={latest.answers} draftKey={`lab:${accountID}:${model.data.assignment.id}:${latest.id}`} pending={false} disabled onSubmit={async () => {}} /> : <LabAssessmentSequence
+              assignmentID={model.data.assignment.id}
+              taskID={taskID}
+              attemptID={latest.id}
+              questionIndex={latest.questionIndex}
+              questionTotal={latest.questionTotal}
+              answers={latest.answers}
+              accountID={accountID}
+              disabled={!active}
+              pending={model.pending}
+              loadQuestion={model.question}
+              answerQuestion={model.answerQuestion}
+              submitAttempt={model.submit}
+            />}
+          </div> : <div className="flex flex-wrap gap-3">
             <Button disabled={!active || model.pending || task.remaining === 0} onClick={() => void model.start(taskID)}>{t(latest ? "retry" : "start")}</Button>
             {latest && !task.explained && <Button variant="outline" disabled={model.pending} onClick={() => setExplain(true)}>{t("explain")}</Button>}
           </div>}

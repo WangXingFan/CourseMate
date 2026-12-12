@@ -233,6 +233,10 @@ jobs:
         env:
           PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/learning-browser/node_modules/playwright/package.json
         run: node apps/web/scripts/learning-lab-report-smoke.mjs
+      - name: Lab assessment question sequence UI smoke
+        env:
+          PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/learning-browser/node_modules/playwright/package.json
+        run: node apps/web/scripts/learning-lab-assessment-smoke.mjs
       - name: Interactive output UI smoke (all ten renderers)
         env:
           PLAYWRIGHT_PACKAGE_JSON: ${{ runner.temp }}/learning-browser/node_modules/playwright/package.json

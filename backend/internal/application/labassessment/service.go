@@ -247,6 +247,71 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 	})
 }
 
+func (s *Service) AnswerQuestion(ctx context.Context, actor uint, id, task, attemptID string, index int, answer string) (domain.State, error) {
+	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
+		attempt := findAttempt(t, attemptID)
+		if attempt == nil {
+			return domain.ErrNotFound
+		}
+		if attempt.Cycle != t.AttemptCycle || attempt.SubmittedAt != nil {
+			return domain.ErrConflict
+		}
+		if t.Explained {
+			return domain.ErrLimit
+		}
+		if attempt.DraftAnswers == nil {
+			attempt.DraftAnswers = map[string]string{}
+		}
+		if index < 0 || index >= len(attempt.Paper.Fields) {
+			return domain.ErrInvalid
+		}
+		progress := len(attempt.DraftAnswers)
+		if index > progress {
+			return domain.ErrConflict
+		}
+		field := attempt.Paper.Fields[index]
+		answers := make(map[string]string, len(attempt.DraftAnswers)+1)
+		for key, value := range attempt.DraftAnswers {
+			answers[key] = value
+		}
+		answers[field.ID] = answer
+		if _, err := domain.Grade(attempt.Paper, answers); err != nil {
+			return err
+		}
+		attempt.DraftAnswers[field.ID] = answer
+		return nil
+	})
+}
+
+func (s *Service) Question(ctx context.Context, actor uint, id, task, attemptID string, index int) (domain.Attempt, error) {
+	a, c, err := s.student(ctx, actor, id)
+	if err != nil {
+		return domain.Attempt{}, err
+	}
+	if !validTask(a, task) {
+		return domain.Attempt{}, domain.ErrInvalid
+	}
+	if !classOpen(c, a.CourseID) || !a.Active(s.now()) {
+		return domain.Attempt{}, domain.ErrClosed
+	}
+	state, err := s.repo.ReadState(ctx, id, actor)
+	if err != nil {
+		return domain.Attempt{}, err
+	}
+	t := state.Task(task)
+	attempt := findAttempt(t, attemptID)
+	if attempt == nil {
+		return domain.Attempt{}, domain.ErrNotFound
+	}
+	if t.Explained || attempt.Cycle != t.AttemptCycle || attempt.SubmittedAt != nil {
+		return domain.Attempt{}, domain.ErrConflict
+	}
+	if index < 0 || index >= len(attempt.Paper.Fields) || index > len(attempt.DraftAnswers) {
+		return domain.Attempt{}, domain.ErrConflict
+	}
+	return *attempt, nil
+}
+
 func (s *Service) RecordFocus(ctx context.Context, actor uint, id, task, attemptID, eventID, phase string) (domain.State, error) {
 	if _, err := uuid.Parse(eventID); err != nil {
 		return domain.State{}, domain.ErrInvalid
@@ -333,8 +398,12 @@ func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, req
 			if at.ID != attempt {
 				continue
 			}
+			combined := make(map[string]string, len(at.DraftAnswers))
+			for key, value := range at.DraftAnswers {
+				combined[key] = value
+			}
 			if at.SubmittedAt != nil {
-				if at.RequestID == requestID && reflect.DeepEqual(at.Answers, answers) {
+				if at.RequestID == requestID && (len(answers) == 0 || reflect.DeepEqual(at.Answers, answers)) {
 					return nil
 				}
 				return domain.ErrConflict
@@ -350,12 +419,18 @@ func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, req
 			if t.Explained {
 				return domain.ErrLimit
 			}
+			if len(at.DraftAnswers) < len(at.Paper.Fields) {
+				return domain.ErrConflict
+			}
+			if len(answers) > 0 && !reflect.DeepEqual(answers, combined) {
+				return domain.ErrConflict
+			}
 			for _, f := range at.Paper.Fields {
-				if strings.TrimSpace(answers[f.ID]) == "" && !confirmBlank {
+				if strings.TrimSpace(combined[f.ID]) == "" && !confirmBlank {
 					return domain.ErrInvalid
 				}
 			}
-			result, err := domain.Grade(at.Paper, answers)
+			result, err := domain.Grade(at.Paper, combined)
 			if err != nil {
 				return err
 			}
@@ -367,7 +442,7 @@ func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, req
 			}
 			at.SubmittedAt = &now
 			at.RequestID = requestID
-			at.Answers = answers
+			at.Answers = combined
 			at.Result = &result
 			return nil
 		}

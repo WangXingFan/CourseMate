@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { listLabAssessments, readLabAssessment, mutateLabAssessment, type LabAssessmentResponse, type LabFocusRequest } from "@/shared/api/lab-assessments";
+import { listLabAssessments, readLabAssessment, mutateLabAssessment, readLabAssessmentQuestion, answerLabAssessmentQuestion, type LabAssessmentResponse, type LabFocusRequest } from "@/shared/api/lab-assessments";
 import { ApiError, pathParam } from "@/shared/api/http-client";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 
@@ -57,6 +57,24 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
   };
   return { data, loading, pending, error, refresh: () => setRevision((v) => v + 1),
     start: (task: string) => run(task, "attempts"),
+    question: (task: string, attempt: string, index: number) => data ? readLabAssessmentQuestion(accessToken, data.assignment.id, task, attempt, index) : Promise.reject(new Error("assessment is not loaded")),
+    answerQuestion: async (task: string, attempt: string, index: number, answer: string) => {
+      if (!data || pending) return undefined;
+      const stamp = generation.current;
+      setPending(true); setError("");
+      try {
+        const next = await answerLabAssessmentQuestion(accessToken, data.assignment.id, task, attempt, index, answer);
+        if (stamp !== generation.current) return undefined;
+        setData(next);
+        return next;
+      } catch (cause) {
+        if (stamp === generation.current) {
+          setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
+          if (cause instanceof ApiError && cause.errorCode === "lab.conflict") setRevision((value) => value + 1);
+        }
+        return undefined;
+      } finally { if (stamp === generation.current) setPending(false); }
+    },
     checkpoint: (task: string, key: string, answers: Record<string, string>) => run(task, `checkpoints/${pathParam(key)}`, answers),
     submit: (task: string, id: string, answers: Record<string, string>, requestID: string, confirmBlank: boolean) => run(task, `attempts/${pathParam(id)}/submit`, answers, requestID, confirmBlank),
     recordFocus,

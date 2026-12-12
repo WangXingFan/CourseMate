@@ -117,7 +117,12 @@ func TestSubmitWithSingleDatabaseConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	attempt := state.Task("L1-1").Attempts[0]
-	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", attempt.ID, uuid.NewString(), key(attempt.Paper), false); err != nil {
+	for index, field := range attempt.Paper.Fields {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", attempt.ID, index, key(attempt.Paper)[field.ID]); err != nil {
+			t.Fatal("save question", err)
+		}
+	}
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", attempt.ID, uuid.NewString(), map[string]string{}, false); err != nil {
 		t.Fatal("submit with a single connection", err)
 	}
 	_, state, err = s.Read(ctx, 2, a.ID)
@@ -241,7 +246,12 @@ func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
 	if len(state.Task("L1-1").AttemptResets) != 1 || state.Task("L1-1").AttemptResets[0].TeacherID != 1 {
 		t.Fatalf("reset audit was not saved: %+v", state.Task("L1-1").AttemptResets)
 	}
-	state, err = s.Submit(ctx, 2, a.ID, "L1-1", current[0].ID, uuid.NewString(), key(current[0].Paper), false)
+	for index, field := range current[0].Paper.Fields {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", current[0].ID, index, key(current[0].Paper)[field.ID]); err != nil {
+			t.Fatal("save reset-cycle question", err)
+		}
+	}
+	state, err = s.Submit(ctx, 2, a.ID, "L1-1", current[0].ID, uuid.NewString(), map[string]string{}, false)
 	if err != nil {
 		t.Fatal("submit first attempt in reset cycle", err)
 	}
@@ -258,7 +268,12 @@ func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
 	if len(current) != 2 || current[1].ID != second.ID || current[1].SubmittedAt != nil {
 		t.Fatalf("resuming the second attempt changed the current paper: %+v", current)
 	}
-	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", second.ID, uuid.NewString(), key(second.Paper), false); err != nil {
+	for index, field := range second.Paper.Fields {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", second.ID, index, key(second.Paper)[field.ID]); err != nil {
+			t.Fatal("save second reset-cycle question", err)
+		}
+	}
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", second.ID, uuid.NewString(), map[string]string{}, false); err != nil {
 		t.Fatal("submit second attempt in reset cycle", err)
 	}
 	if _, err = s.Start(ctx, 2, a.ID, "L1-1"); !errors.Is(err, domain.ErrLimit) {
@@ -299,16 +314,44 @@ func TestAssessmentLifecycle(t *testing.T) {
 	first := task.Attempts[0]
 	bad := key(first.Paper)
 	bad["peakTime"] = "wrong format"
-	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, uuid.NewString(), bad, false); !errors.Is(err, domain.ErrInvalid) {
-		t.Fatal(err)
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, bad["peakTime"]); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("invalid format should be rejected", err)
 	}
 	answers := key(first.Paper)
+	if _, err = s.Question(ctx, 2, a.ID, "L1-1", first.ID, 1); !errors.Is(err, domain.ErrConflict) {
+		t.Fatal("unopened question was readable", err)
+	}
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 1, answers["height"]); !errors.Is(err, domain.ErrConflict) {
+		t.Fatal("unopened question was answerable", err)
+	}
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, uuid.NewString(), answers, false); !errors.Is(err, domain.ErrConflict) {
+		t.Fatal("attempt was submittable before completing the sequence", err)
+	}
+	for index, field := range first.Paper.Fields {
+		if _, err = s.Question(ctx, 2, a.ID, "L1-1", first.ID, index); err != nil {
+			t.Fatalf("read question %d: %v", index, err)
+		}
+		state, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, index, answers[field.ID])
+		if err != nil {
+			t.Fatalf("save question %d: %v", index, err)
+		}
+	}
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, "wrong format"); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("an invalid edited answer was saved", err)
+	}
+	state, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, "99")
+	if err != nil || len(state.Task("L1-1").Attempts[0].DraftAnswers) != len(first.Paper.Fields) || state.Task("L1-1").Attempts[0].DraftAnswers[first.Paper.Fields[1].ID] != answers[first.Paper.Fields[1].ID] {
+		t.Fatal("editing an earlier answer lost later answers", err)
+	}
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, answers[first.Paper.Fields[0].ID]); err != nil {
+		t.Fatal("restore edited answer", err)
+	}
 	request := uuid.NewString()
-	state, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, request, answers, false)
+	state, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, request, map[string]string{}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, request, answers, false); err != nil {
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, request, map[string]string{}, false); err != nil {
 		t.Fatal("idempotent retry", err)
 	}
 	changed := key(first.Paper)
@@ -323,6 +366,11 @@ func TestAssessmentLifecycle(t *testing.T) {
 	second := state.Task("L1-1").Attempts[1]
 	if reflect.DeepEqual(first.Paper.Parameters, second.Paper.Parameters) || first.Paper.Variant%2 == second.Paper.Variant%2 {
 		t.Fatal("replacement did not change parameters and concept variant")
+	}
+	for index := range second.Paper.Fields {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", second.ID, index, ""); err != nil {
+			t.Fatalf("save blank question %d: %v", index, err)
+		}
 	}
 	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", second.ID, uuid.NewString(), map[string]string{}, false); !errors.Is(err, domain.ErrInvalid) {
 		t.Fatal("blank confirmation missing", err)
@@ -377,16 +425,21 @@ func TestClosureExplanationAndDeadline(t *testing.T) {
 		t.Fatal(err)
 	}
 	at := st.Task("L2-1").Attempts[0]
+	for index, field := range at.Paper.Fields {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L2-1", at.ID, index, key(at.Paper)[field.ID]); err != nil {
+			t.Fatal("save question before closure", err)
+		}
+	}
 	if err = db.Model(&models.Classroom{}).Where("public_id = ?", "class").Update("lab2_open", false).Error; err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Submit(ctx, 2, a.ID, "L2-1", at.ID, uuid.NewString(), key(at.Paper), false); !errors.Is(err, domain.ErrClosed) {
+	if _, err = s.Submit(ctx, 2, a.ID, "L2-1", at.ID, uuid.NewString(), map[string]string{}, false); !errors.Is(err, domain.ErrClosed) {
 		t.Fatal("experiment gate", err)
 	}
 	if err = db.Model(&models.Classroom{}).Where("public_id = ?", "class").Update("lab2_open", true).Error; err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Submit(ctx, 2, a.ID, "L2-1", at.ID, uuid.NewString(), key(at.Paper), false); err != nil {
+	if _, err = s.Submit(ctx, 2, a.ID, "L2-1", at.ID, uuid.NewString(), map[string]string{}, false); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = s.Explain(ctx, 2, a.ID, "L2-1"); err != nil {

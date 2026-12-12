@@ -30,6 +30,27 @@ func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 	}
 }
 
+func TestStudentAttemptProjectionHidesUnopenedQuestions(t *testing.T) {
+	p, err := domain.PaperFor("L1-1", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	taskState := domain.TaskState{TaskID: "L1-1", Attempts: []domain.Attempt{{ID: "active", Paper: p, DraftAnswers: map[string]string{p.Fields[0].ID: "1"}}}}
+	state := domain.State{Tasks: map[string]*domain.TaskState{"L1-1": &taskState}}
+	view := assessmentView(domain.Assignment{CourseID: "L1", Open: true}, state, false)
+	attempt := view.Tasks[0].Attempts[0]
+	if len(attempt.Paper.Fields) != 0 || attempt.QuestionIndex != 1 || attempt.QuestionTotal != len(p.Fields) || len(attempt.Answers) != 1 {
+		t.Fatalf("ordinary student response exposed the paper or lost progress: %+v", attempt)
+	}
+	paper, answer, answered, err := questionView(taskState.Attempts[0], 1)
+	if err != nil || len(paper.Fields) != 1 || answered || answer != "" || paper.Fields[0].ID != p.Fields[1].ID {
+		t.Fatalf("next question projection: fields=%d answered=%v answer=%q err=%v", len(paper.Fields), answered, answer, err)
+	}
+	if _, _, _, err := questionView(taskState.Attempts[0], 2); err == nil {
+		t.Fatal("question projection allowed skipping the current question")
+	}
+}
+
 func TestResponseDiagnosisPublicPaper(t *testing.T) {
 	p, _ := domain.PaperFor("L1-3", 18)
 	view := paperView(p)

@@ -68,18 +68,27 @@ type LabResultResponse struct {
 	Fields      []LabFieldResultResponse `json:"fields"`
 }
 type LabAttemptResponse struct {
-	ID           string                  `json:"id"`
-	Cycle        int                     `json:"cycle"`
-	Paper        LabPaperResponse        `json:"paper"`
-	StartedAt    time.Time               `json:"startedAt"`
-	SubmittedAt  *time.Time              `json:"submittedAt" extensions:"x-nullable"`
-	Answers      map[string]string       `json:"answers"`
-	Result       *LabResultResponse      `json:"result" extensions:"x-nullable"`
-	Disqualified bool                    `json:"disqualified,omitempty"`
-	FocusCount   int                     `json:"focusCount,omitempty"`
-	FocusSeconds int64                   `json:"focusSeconds,omitempty"`
-	FocusEvents  []LabFocusEventResponse `json:"focusEvents,omitempty"`
-	Reset        bool                    `json:"reset,omitempty"`
+	ID            string                  `json:"id"`
+	Cycle         int                     `json:"cycle"`
+	Paper         LabPaperResponse        `json:"paper"`
+	QuestionIndex int                     `json:"questionIndex"`
+	QuestionTotal int                     `json:"questionTotal"`
+	StartedAt     time.Time               `json:"startedAt"`
+	SubmittedAt   *time.Time              `json:"submittedAt" extensions:"x-nullable"`
+	Answers       map[string]string       `json:"answers"`
+	Result        *LabResultResponse      `json:"result" extensions:"x-nullable"`
+	Disqualified  bool                    `json:"disqualified,omitempty"`
+	FocusCount    int                     `json:"focusCount,omitempty"`
+	FocusSeconds  int64                   `json:"focusSeconds,omitempty"`
+	FocusEvents   []LabFocusEventResponse `json:"focusEvents,omitempty"`
+	Reset         bool                    `json:"reset,omitempty"`
+}
+type LabQuestionResponse struct {
+	Index    int              `json:"index"`
+	Total    int              `json:"total"`
+	Paper    LabPaperResponse `json:"paper"`
+	Answered bool             `json:"answered"`
+	Answer   string           `json:"answer"`
 }
 type LabFocusEventResponse struct {
 	LeftAt          time.Time  `json:"leftAt"`
@@ -150,6 +159,10 @@ type LabAnswersRequest struct {
 	Answers      map[string]string `json:"answers" binding:"required"`
 	RequestID    string            `json:"requestId"`
 	ConfirmBlank bool              `json:"confirmBlank"`
+}
+type LabQuestionRequest struct {
+	Index  int    `json:"index" binding:"min=0"`
+	Answer string `json:"answer"`
 }
 type LabFocusRequest struct {
 	EventID string `json:"eventId" binding:"required"`
@@ -230,7 +243,15 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 			}
 		}
 		for _, at := range attempts {
-			v := LabAttemptResponse{ID: at.ID, Cycle: at.Cycle, Paper: paperView(at.Paper), StartedAt: at.StartedAt, SubmittedAt: at.SubmittedAt, Answers: at.Answers, Disqualified: at.Disqualified, Reset: at.Reset}
+			paper := at.Paper
+			if !teacher && !reveal && (at.SubmittedAt == nil || at.Disqualified) {
+				paper = domain.Paper{TaskID: at.Paper.TaskID, Title: at.Paper.Title, Fields: []domain.Field{}, Reference: []domain.Point{}}
+			}
+			answers := at.Answers
+			if at.SubmittedAt == nil && at.DraftAnswers != nil {
+				answers = at.DraftAnswers
+			}
+			v := LabAttemptResponse{ID: at.ID, Cycle: at.Cycle, Paper: paperView(paper), QuestionIndex: len(at.DraftAnswers), QuestionTotal: len(at.Paper.Fields), StartedAt: at.StartedAt, SubmittedAt: at.SubmittedAt, Answers: answers, Disqualified: at.Disqualified, Reset: at.Reset}
 			if v.Answers == nil {
 				v.Answers = map[string]string{}
 			}
@@ -287,4 +308,14 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 		out.Total += total
 	}
 	return out
+}
+
+func questionView(attempt domain.Attempt, index int) (LabPaperResponse, string, bool, error) {
+	if index < 0 || index >= len(attempt.Paper.Fields) || index > len(attempt.DraftAnswers) {
+		return LabPaperResponse{}, "", false, domain.ErrConflict
+	}
+	paper := attempt.Paper
+	paper.Fields = []domain.Field{attempt.Paper.Fields[index]}
+	answer, answered := attempt.DraftAnswers[paper.Fields[0].ID]
+	return paperView(paper), answer, answered, nil
 }

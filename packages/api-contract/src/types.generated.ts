@@ -2208,6 +2208,8 @@ export interface LabAttemptResponse {
   focusSeconds?: number;
   id: string;
   paper: LabPaperResponse;
+  questionIndex: number;
+  questionTotal: number;
   reset?: boolean;
   result?: LabResultResponse | null;
   startedAt: string;
@@ -2304,6 +2306,20 @@ export interface LabPublishRequest {
   courseId: string;
   deadline: string;
   startsAt: string;
+}
+
+export interface LabQuestionRequest {
+  answer: string;
+  /** @min 0 */
+  index: number;
+}
+
+export interface LabQuestionResponse {
+  answer: string;
+  answered: boolean;
+  index: number;
+  paper: LabPaperResponse;
+  total: number;
 }
 
 export interface LabReportCommentRequest {
@@ -10463,6 +10479,54 @@ export namespace Learning {
     export type RequestBody = LabFocusRequest;
     export type RequestHeaders = {};
     export type ResponseBody = LabAssessmentResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
+   * @name LabAssessmentsTasksAttemptsQuestionsCreate
+   * @summary Save an assessment answer and unlock the next question
+   * @request POST:/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions
+   * @secure
+   */
+  export namespace LabAssessmentsTasksAttemptsQuestionsCreate {
+    export type RequestParams = {
+      /** Attempt ID */
+      attempt: string;
+      /** Assessment ID */
+      id: string;
+      /** Task ID */
+      task: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = LabQuestionRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabAssessmentResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
+   * @name LabAssessmentsTasksAttemptsQuestionsDetail
+   * @summary Read one currently available assessment question
+   * @request GET:/learning/lab-assessments/{id}/tasks/{task}/attempts/{attempt}/questions/{index}
+   * @secure
+   */
+  export namespace LabAssessmentsTasksAttemptsQuestionsDetail {
+    export type RequestParams = {
+      /** Attempt ID */
+      attempt: string;
+      /** Assessment ID */
+      id: string;
+      /** Question index */
+      index: number;
+      /** Task ID */
+      task: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabQuestionResponse;
   }
 
   /**
