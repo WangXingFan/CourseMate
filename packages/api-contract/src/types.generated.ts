@@ -2172,6 +2172,7 @@ export interface LabAnswersRequest {
 }
 
 export interface LabAssessmentResponse {
+  adjustments?: LabScoreAdjustmentResponse[];
   assignment: LabAssignmentResponse;
   tasks: LabTaskResponse[];
   total: number;
@@ -2265,6 +2266,11 @@ export interface LabFocusEventResponse {
 export interface LabFocusRequest {
   eventId: string;
   phase: string;
+}
+
+export interface LabGradeAdjustmentRequest {
+  delta: number;
+  reason: string;
 }
 
 export interface LabObservationResponse {
@@ -2393,6 +2399,12 @@ export interface LabResultResponse {
   fields: LabFieldResultResponse[];
   independent: number;
   score: number;
+}
+
+export interface LabScoreAdjustmentResponse {
+  at: string;
+  delta: number;
+  reason: string;
 }
 
 export interface LabStudentGradeResponse {
@@ -10211,6 +10223,25 @@ export namespace LabAssessments {
   /**
    * No description
    * @tags lab-assessments
+   * @name GradesAdjustCreate
+   * @summary Adjust every student's total grade for one experiment
+   * @request POST:/lab-assessments/{id}/grades/adjust
+   * @secure
+   */
+  export namespace GradesAdjustCreate {
+    export type RequestParams = {
+      /** Assessment ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = LabGradeAdjustmentRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabUpdatedResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
    * @name PreviewList
    * @summary Preview a teacher sample with answers; creates no grade
    * @request GET:/lab-assessments/{id}/preview
@@ -10269,6 +10300,27 @@ export namespace LabAssessments {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = LabReportResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
+   * @name StudentsAttemptsResetAllCreate
+   * @summary Reset all formal assessment attempts for one student in an experiment
+   * @request POST:/lab-assessments/{id}/students/{student_id}/attempts/reset-all
+   * @secure
+   */
+  export namespace StudentsAttemptsResetAllCreate {
+    export type RequestParams = {
+      /** Assessment ID */
+      id: string;
+      /** Student public ID */
+      studentId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabUpdatedResponse;
   }
 
   /**

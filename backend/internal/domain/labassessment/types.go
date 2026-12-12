@@ -1,8 +1,10 @@
 package labassessment
 
 import (
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
+	"math"
 	"time"
+
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 )
 
 const Version = "lab-grade-2026-11-v1"
@@ -111,11 +113,26 @@ type Correction struct {
 	TeacherID uint
 	At        time.Time
 }
-type State struct {
-	AssignmentID string
-	UserID       uint
-	Tasks        map[string]*TaskState
+type ScoreAdjustment struct {
+	Delta     float64
+	Reason    string
+	TeacherID uint
+	At        time.Time
 }
+type State struct {
+	AssignmentID     string
+	UserID           uint
+	Tasks            map[string]*TaskState
+	TotalAdjustments []ScoreAdjustment
+}
+
+func (s State) AdjustedTotal(total float64) float64 {
+	for _, adjustment := range s.TotalAdjustments {
+		total = math.Max(0, math.Min(100, total+adjustment.Delta))
+	}
+	return total
+}
+
 type Assignment struct {
 	ID, ClassroomID, CourseID, Version string
 	TeacherID                          uint

@@ -39,3 +39,9 @@ export function correctLabGrade(accessToken: string, id: string, student: string
 export function resetLabAttempts(accessToken: string, id: string, student: string, task: string): Promise<{ updated: boolean }> {
   return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/students/${pathParam(student)}/tasks/${pathParam(task)}/attempts/reset`, { accessToken, method: "POST" });
 }
+export function resetAllLabAttempts(accessToken: string, id: string, student: string): Promise<{ updated: boolean }> {
+  return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/students/${pathParam(student)}/attempts/reset-all`, { accessToken, method: "POST" });
+}
+export function adjustLabClassGrades(accessToken: string, id: string, delta: number, reason: string): Promise<{ updated: boolean }> {
+  return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/grades/adjust`, { accessToken, method: "POST", body: { delta, reason } });
+}

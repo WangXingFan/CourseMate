@@ -23,6 +23,8 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.POST("/lab-assessments/:id/preview", m.GradePreview)
 	g.PUT("/lab-assessments/:id/students/:student_id/tasks/:task/correction", m.Correct)
 	g.POST("/lab-assessments/:id/students/:student_id/tasks/:task/attempts/reset", m.ResetAttempts)
+	g.POST("/lab-assessments/:id/students/:student_id/attempts/reset-all", m.ResetAllAttempts)
+	g.POST("/lab-assessments/:id/grades/adjust", m.AdjustClassGrades)
 	g.GET("/learning/lab-assessments", m.StudentList)
 	g.GET("/learning/lab-assessments/:id", m.Read)
 	g.POST("/learning/lab-assessments/:id/tasks/:task/checkpoints/:key", m.Checkpoint)
@@ -420,6 +422,46 @@ func (m *Module) Correct(c *gin.Context) {
 // @Router /lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset [post]
 func (m *Module) ResetAttempts(c *gin.Context) {
 	if err := m.service.ResetAttempts(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("student_id"), c.Param("task")); err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, LabUpdatedResponse{true})
+}
+
+// ResetAllAttempts godoc
+// @Summary Reset all formal assessment attempts for one student in an experiment
+// @Tags lab-assessments
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param student_id path string true "Student public ID"
+// @Success 200 {object} LabUpdatedResponse
+// @Router /lab-assessments/{id}/students/{student_id}/attempts/reset-all [post]
+func (m *Module) ResetAllAttempts(c *gin.Context) {
+	if err := m.service.ResetAllAttempts(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("student_id")); err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, LabUpdatedResponse{true})
+}
+
+// AdjustClassGrades godoc
+// @Summary Adjust every student's total grade for one experiment
+// @Tags lab-assessments
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param body body LabGradeAdjustmentRequest true "Signed adjustment and reason"
+// @Success 200 {object} LabUpdatedResponse
+// @Router /lab-assessments/{id}/grades/adjust [post]
+func (m *Module) AdjustClassGrades(c *gin.Context) {
+	var in LabGradeAdjustmentRequest
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	if err := m.service.AdjustClassGrades(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), *in.Delta, in.Reason); err != nil {
 		fail(c, err)
 		return
 	}

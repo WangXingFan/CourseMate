@@ -28,7 +28,7 @@ func (a *Assessment) AddScore(score float64) {
 }
 
 // A complete lab report has a graded submission for each of its four tasks.
-// Scores match the teacher report, including the latest teacher correction.
+// Scores match the teacher report, including corrections and total adjustments.
 func LabCompletion(state lab.State, course string) (float64, bool) {
 	ids := lab.TaskIDs(course)
 	if len(ids) == 0 {
@@ -53,7 +53,7 @@ func LabCompletion(state lab.State, course string) (float64, bool) {
 		_, _, _, score := task.Scores()
 		total += score
 	}
-	return total, true
+	return state.AdjustedTotal(total), true
 }
 
 type LessonStats struct {

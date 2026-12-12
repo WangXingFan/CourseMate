@@ -113,6 +113,11 @@ type LabCorrectionResponse struct {
 	Reason string    `json:"reason"`
 	At     time.Time `json:"at"`
 }
+type LabScoreAdjustmentResponse struct {
+	Delta  float64   `json:"delta"`
+	Reason string    `json:"reason"`
+	At     time.Time `json:"at"`
+}
 type LabTaskResponse struct {
 	Status        string                    `json:"status"`
 	ID            string                    `json:"id"`
@@ -129,9 +134,10 @@ type LabTaskResponse struct {
 	Corrections   []LabCorrectionResponse   `json:"corrections"`
 }
 type LabAssessmentResponse struct {
-	Assignment LabAssignmentResponse `json:"assignment"`
-	Tasks      []LabTaskResponse     `json:"tasks"`
-	Total      float64               `json:"total"`
+	Assignment  LabAssignmentResponse        `json:"assignment"`
+	Tasks       []LabTaskResponse            `json:"tasks"`
+	Total       float64                      `json:"total"`
+	Adjustments []LabScoreAdjustmentResponse `json:"adjustments,omitempty"`
 }
 type LabStudentGradeResponse struct {
 	ID       string                `json:"id"`
@@ -170,6 +176,10 @@ type LabFocusRequest struct {
 }
 type LabCorrectionRequest struct {
 	Score  *float64 `json:"score" binding:"required"`
+	Reason string   `json:"reason" binding:"required"`
+}
+type LabGradeAdjustmentRequest struct {
+	Delta  *float64 `json:"delta" binding:"required"`
 	Reason string   `json:"reason" binding:"required"`
 }
 type LabUpdatedResponse struct {
@@ -217,6 +227,9 @@ func resultView(r domain.Result, reveal bool) LabResultResponse {
 }
 func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssessmentResponse {
 	out := LabAssessmentResponse{Assignment: assignmentView(a), Tasks: []LabTaskResponse{}}
+	for _, adjustment := range s.TotalAdjustments {
+		out.Adjustments = append(out.Adjustments, LabScoreAdjustmentResponse{Delta: adjustment.Delta, Reason: adjustment.Reason, At: adjustment.At})
+	}
 	for _, id := range domain.TaskIDs(a.CourseID) {
 		t := s.Task(id)
 		currentAttempts := t.CurrentAttempts()
@@ -307,6 +320,7 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 		out.Tasks = append(out.Tasks, row)
 		out.Total += total
 	}
+	out.Total = s.AdjustedTotal(out.Total)
 	return out
 }
 

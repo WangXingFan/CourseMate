@@ -133,4 +133,45 @@ func (r *Repo) Mutate(ctx context.Context, id string, user uint, fn func(domain.
 	return state, err
 }
 
+func (r *Repo) MutateMany(ctx context.Context, id string, users []uint, fn func(domain.Assignment, *domain.State) error) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		lock := tx.Model(&models.LabAssessment{}).Where("id = ?", id).UpdateColumn("updated_at", time.Now().UTC())
+		if lock.Error != nil {
+			return lock.Error
+		}
+		if lock.RowsAffected == 0 {
+			return domain.ErrNotFound
+		}
+		var row models.LabAssessment
+		if err := tx.First(&row, "id = ?", id).Error; err != nil {
+			return err
+		}
+		inner := NewRepo(tx)
+		for _, user := range users {
+			state, err := inner.ReadState(ctx, id, user)
+			if err != nil {
+				return err
+			}
+			previousAdjustments := len(state.TotalAdjustments)
+			if err = fn(assignment(row), &state); err != nil {
+				return err
+			}
+			if len(state.TotalAdjustments) > previousAdjustments {
+				change := state.TotalAdjustments[len(state.TotalAdjustments)-1]
+				if err := tx.Create(&models.TeachingMessage{ID: uuid.NewString(), StudentID: user, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: row.CourseID, Title: row.CourseID, CreatedAt: change.At}).Error; err != nil {
+					return err
+				}
+			}
+			payload, err := json.Marshal(state)
+			if err != nil {
+				return err
+			}
+			if err = tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "assignment_id"}, {Name: "user_id"}}, DoUpdates: clause.AssignmentColumns([]string{"payload", "updated_at"})}).Create(&models.LabAssessmentState{AssignmentID: id, UserID: user, Payload: string(payload), UpdatedAt: time.Now().UTC()}).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 var _ repository.LabAssessmentRepository = (*Repo)(nil)

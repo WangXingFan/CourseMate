@@ -281,6 +281,86 @@ func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
 	}
 }
 
+func TestTeacherCanResetAllFourTaskAttemptCycles(t *testing.T) {
+	s, _ := setup(t)
+	ctx := context.Background()
+	a, err := s.Publish(ctx, 1, "class", "L2", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, task := range domain.TaskIDs("L2") {
+		if _, err = s.Start(ctx, 2, a.ID, task); err != nil {
+			t.Fatalf("start %s: %v", task, err)
+		}
+	}
+	if err = s.ResetAllAttempts(ctx, 1, a.ID, "student"); err != nil {
+		t.Fatal("reset all attempts", err)
+	}
+	state, err := s.repo.ReadState(ctx, a.ID, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, task := range domain.TaskIDs("L2") {
+		current := state.Task(task).CurrentAttempts()
+		if len(current) != 0 || state.Task(task).AttemptCycle != 1 || len(state.Task(task).AttemptResets) != 1 || !state.Task(task).Attempts[0].Reset {
+			t.Fatalf("task %s was not reset independently: %+v", task, state.Task(task))
+		}
+	}
+	if _, err = s.Start(ctx, 2, a.ID, "L2-1"); err != nil {
+		t.Fatal("start after full reset", err)
+	}
+	state, err = s.repo.ReadState(ctx, a.ID, 2)
+	if err != nil || len(state.Task("L2-1").CurrentAttempts()) != 1 || len(state.Task("L2-2").CurrentAttempts()) != 0 {
+		t.Fatalf("reset was not limited to this student's experiment tasks: %v", err)
+	}
+}
+
+func TestClassGradeAdjustmentIsRecordedAndClampedPerStudent(t *testing.T) {
+	s, db := setup(t)
+	ctx := context.Background()
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Create(&models.User{BaseModel: models.BaseModel{ID: 4}, PublicID: "student-two", Username: "student-two", Role: "student"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err = db.Create(&models.ClassroomStudent{StudentID: 4, ClassroomID: 1}).Error; err != nil {
+		t.Fatal(err)
+	}
+	for student, score := range map[uint]float64{2: 90, 4: 98} {
+		if _, err = s.repo.Mutate(ctx, a.ID, student, func(_ domain.Assignment, state *domain.State) error {
+			state.Task("L1-1").Correction = &domain.Correction{Score: score}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err = s.AdjustClassGrades(ctx, 1, a.ID, 20, "统一加分"); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.AdjustClassGrades(ctx, 1, a.ID, -10, "恢复部分分值"); err != nil {
+		t.Fatal(err)
+	}
+	for student, expected := range map[uint]float64{2: 90, 4: 90} {
+		state, readErr := s.repo.ReadState(ctx, a.ID, student)
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		var taskTotal float64
+		for _, task := range domain.TaskIDs("L1") {
+			_, _, _, score := state.Task(task).Scores()
+			taskTotal += score
+		}
+		if got := state.AdjustedTotal(taskTotal); got != expected || len(state.TotalAdjustments) != 2 {
+			t.Fatalf("student %d adjusted total=%v records=%+v, want %v", student, got, state.TotalAdjustments, expected)
+		}
+	}
+	if err = s.AdjustClassGrades(ctx, 1, a.ID, 0, "no change"); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("zero adjustment was accepted", err)
+	}
+}
+
 func TestAssessmentLifecycle(t *testing.T) {
 	s, _ := setup(t)
 	ctx := context.Background()

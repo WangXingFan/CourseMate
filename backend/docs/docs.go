@@ -13089,6 +13089,51 @@ const docTemplate = `{
                 }
             }
         },
+        "/lab-assessments/{id}/grades/adjust": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Adjust every student's total grade for one experiment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Signed adjustment and reason",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LabGradeAdjustmentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabUpdatedResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/lab-assessments/{id}/preview": {
             "get": {
                 "security": [
@@ -13207,6 +13252,46 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/LabReportResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/lab-assessments/{id}/students/{student_id}/attempts/reset-all": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Reset all formal assessment attempts for one student in an experiment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student public ID",
+                        "name": "student_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabUpdatedResponse"
                         }
                     }
                 }
@@ -26135,6 +26220,12 @@ const docTemplate = `{
                 "total"
             ],
             "properties": {
+                "adjustments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabScoreAdjustmentResponse"
+                    }
+                },
                 "assignment": {
                     "$ref": "#/definitions/LabAssignmentResponse"
                 },
@@ -26468,6 +26559,21 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "phase": {
+                    "type": "string"
+                }
+            }
+        },
+        "LabGradeAdjustmentRequest": {
+            "type": "object",
+            "required": [
+                "delta",
+                "reason"
+            ],
+            "properties": {
+                "delta": {
+                    "type": "number"
+                },
+                "reason": {
                     "type": "string"
                 }
             }
@@ -26904,6 +27010,25 @@ const docTemplate = `{
                 },
                 "score": {
                     "type": "number"
+                }
+            }
+        },
+        "LabScoreAdjustmentResponse": {
+            "type": "object",
+            "required": [
+                "at",
+                "delta",
+                "reason"
+            ],
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "delta": {
+                    "type": "number"
+                },
+                "reason": {
+                    "type": "string"
                 }
             }
         },

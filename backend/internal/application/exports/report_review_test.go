@@ -124,8 +124,8 @@ func TestBatchReportSelectedAnswersAndReview(t *testing.T) {
 			text := homeworkPDFTextForTest(t, pdf)
 			score, _ := labScore(reportState(d, d.students[0], course), course)
 			cover := strings.SplitN(text, "实验目的", 2)[0]
-			if !strings.Contains(cover, fmt.Sprintf("%.2f/100", score)) {
-				t.Fatalf("cover must include the official score with teacher correction: %s", cover)
+			if !strings.Contains(cover, fmt.Sprintf("%.2f", score)) || strings.Contains(cover, fmt.Sprintf("%.2f/100", score)) || strings.Contains(cover, "已提交") {
+				t.Fatalf("cover must show only the official score without a denominator: %s", cover)
 			}
 			for _, expected := range []string{"广东东软学院", "学生实验报告", "王老师", "A301实验室", "2026001", "教师签名", "教师评语", courseNames[course], "学生作答", "判定", "未作答", "复核后按答卷更正", "整体表现良好", "建议逐项核对作答"} {
 				if !strings.Contains(text, expected) {

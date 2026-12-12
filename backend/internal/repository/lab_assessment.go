@@ -14,4 +14,5 @@ type LabAssessmentRepository interface {
 	States(context.Context, string) ([]domain.State, error)
 	// Assignment lock serializes publication closure, checkpoints and attempts.
 	Mutate(context.Context, string, uint, func(domain.Assignment, *domain.State) error) (domain.State, error)
+	MutateMany(context.Context, string, []uint, func(domain.Assignment, *domain.State) error) error
 }

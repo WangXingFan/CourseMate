@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { ApiError } from "@/shared/api/http-client";
-import { listLabAssessments, publishLabAssessment, setLabAssessmentOpen, getLabReport, getLabPreview, gradeLabPreview, correctLabGrade, resetLabAttempts, type LabAssignmentResponse, type LabReportResponse, type LabPreviewResponse, type LabResultResponse } from "@/shared/api/lab-assessments";
+import { listLabAssessments, publishLabAssessment, setLabAssessmentOpen, getLabReport, getLabPreview, gradeLabPreview, correctLabGrade, resetLabAttempts, resetAllLabAttempts, adjustLabClassGrades, type LabAssignmentResponse, type LabReportResponse, type LabPreviewResponse, type LabResultResponse } from "@/shared/api/lab-assessments";
 
 export function useLearningTeacherAssessments(accessToken: string, classroomID: string) {
   const t = useTranslations("learning.assessment");
@@ -34,17 +34,20 @@ export function useLearningTeacherAssessments(accessToken: string, classroomID: 
     return () => controller.abort();
   }, [accessToken, selected, revision, resolveError]);
   const run = async (work: () => Promise<void>) => {
-    if (pending) return; setPending(true); setError("");
-    try { await work(); } catch (cause) { if (alive.current) setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause)); }
+    if (pending) return false; setPending(true); setError("");
+    try { await work(); return true; } catch (cause) { if (alive.current) setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause)); return false; }
     finally { if (alive.current) setPending(false); }
   };
   return { items, selected, report, preview, previewResult, error, pending, loading, reportLoading,
     select: (id: string) => { setSelected(id); setPreview(undefined); setError(""); },
+    closePreview: () => { setPreview(undefined); setPreviewResult(undefined); },
     refresh: () => { setError(""); setRevision((v) => v + 1); },
     publish: (courseId: string, startsAt: string, deadline: string) => run(async () => { const a = await publishLabAssessment(accessToken, classroomID, { courseId, startsAt: startsAt ? new Date(startsAt).toISOString() : new Date().toISOString(), ...(deadline ? { deadline: new Date(deadline).toISOString() } : {}) }); if (alive.current) { setSelected(a.id); setRevision((v) => v + 1); } }),
     setOpen: (id: string, open: boolean) => run(async () => { await setLabAssessmentOpen(accessToken, id, open); if (alive.current) setRevision((v) => v + 1); }),
     showPreview: (id: string, task: string) => run(async () => { const sample = await getLabPreview(accessToken, id, task); if (alive.current) { setPreview(sample); setPreviewResult(undefined); } }),
-    submitPreview: (task: string, answers: Record<string, string>) => run(async () => { const result = await gradeLabPreview(accessToken, selected, task, answers); if (alive.current) setPreviewResult(result); }),
-    correct: (student: string, task: string, score: number, reason: string) => run(async () => { await correctLabGrade(accessToken, selected, student, task, score, reason); if (alive.current) setRevision((v) => v + 1); }),
-    resetAttempts: (student: string, task: string) => run(async () => { await resetLabAttempts(accessToken, selected, student, task); if (alive.current) setRevision((v) => v + 1); }) };
+    submitPreview: async (task: string, answers: Record<string, string>) => { await run(async () => { const result = await gradeLabPreview(accessToken, selected, task, answers); if (alive.current) setPreviewResult(result); }); },
+    correct: async (student: string, task: string, score: number, reason: string) => { await run(async () => { await correctLabGrade(accessToken, selected, student, task, score, reason); if (alive.current) setRevision((v) => v + 1); }); },
+    resetAttempts: (student: string, task: string) => run(async () => { await resetLabAttempts(accessToken, selected, student, task); if (alive.current) setRevision((v) => v + 1); }),
+    resetAllAttempts: (student: string) => run(async () => { await resetAllLabAttempts(accessToken, selected, student); if (alive.current) setRevision((v) => v + 1); }),
+    adjustGrades: (delta: number, reason: string) => run(async () => { await adjustLabClassGrades(accessToken, selected, delta, reason); if (alive.current) setRevision((v) => v + 1); }) };
 }

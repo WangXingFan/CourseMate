@@ -5045,6 +5045,10 @@ definitions:
     type: object
   LabAssessmentResponse:
     properties:
+      adjustments:
+        items:
+          $ref: '#/definitions/LabScoreAdjustmentResponse'
+        type: array
       assignment:
         $ref: '#/definitions/LabAssignmentResponse'
       tasks:
@@ -5279,6 +5283,16 @@ definitions:
     required:
     - eventId
     - phase
+    type: object
+  LabGradeAdjustmentRequest:
+    properties:
+      delta:
+        type: number
+      reason:
+        type: string
+    required:
+    - delta
+    - reason
     type: object
   LabObservationResponse:
     properties:
@@ -5585,6 +5599,19 @@ definitions:
     - fields
     - independent
     - score
+    type: object
+  LabScoreAdjustmentResponse:
+    properties:
+      at:
+        type: string
+      delta:
+        type: number
+      reason:
+        type: string
+    required:
+    - at
+    - delta
+    - reason
     type: object
   LabStudentGradeResponse:
     properties:
@@ -20663,6 +20690,34 @@ paths:
       summary: Open or close a lab assessment
       tags:
       - lab-assessments
+  /lab-assessments/{id}/grades/adjust:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Signed adjustment and reason
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabGradeAdjustmentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabUpdatedResponse'
+      security:
+      - BearerAuth: []
+      summary: Adjust every student's total grade for one experiment
+      tags:
+      - lab-assessments
   /lab-assessments/{id}/preview:
     get:
       parameters:
@@ -20738,6 +20793,31 @@ paths:
       security:
       - BearerAuth: []
       summary: Read classroom lab grades and original submissions
+      tags:
+      - lab-assessments
+  /lab-assessments/{id}/students/{student_id}/attempts/reset-all:
+    post:
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Student public ID
+        in: path
+        name: student_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabUpdatedResponse'
+      security:
+      - BearerAuth: []
+      summary: Reset all formal assessment attempts for one student in an experiment
       tags:
       - lab-assessments
   /lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset:

@@ -302,6 +302,7 @@ func labScore(state lab.State, course string) (score float64, completed int) {
 			}
 		}
 	}
+	score = state.AdjustedTotal(score)
 	return
 }
 
