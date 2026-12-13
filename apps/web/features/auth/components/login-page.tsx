@@ -24,7 +24,7 @@ function LoginBrandMark() {
       width={32}
       height={32}
       priority
-      className="h-8 w-auto"
+      className="h-9 w-auto"
     />
   );
 }
@@ -112,13 +112,13 @@ export function LoginPage({ nextPath }: LoginPageProps) {
         : t("hero.welcome");
 
   return (
-    <main className="grid min-h-screen text-foreground lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" aria-busy={!configReady}>
+    <main className="campus grid min-h-svh grid-rows-[auto_1fr] bg-card text-foreground lg:grid-cols-2 lg:grid-rows-1" aria-busy={!configReady}>
       <LoginHero />
-      <div className="flex min-h-screen flex-col px-6 py-8 sm:px-10">
-      <LoginBrandMark />
-      <div className="mx-auto my-auto w-full max-w-[380px] py-10">
-        <header>
-          <h2 className="font-display text-[2.125rem] leading-tight font-normal tracking-[-0.01em]">{headingTitle}</h2>
+      <div className="flex min-w-0 flex-col px-6 py-8 sm:px-10">
+        <div className="mx-auto w-full max-w-[380px] pb-8 lg:my-auto lg:py-10">
+        <LoginBrandMark />
+        <header className="mt-7 lg:mt-10">
+          <h1 className="font-display text-3xl leading-tight font-semibold tracking-[-0.025em]">{headingTitle}</h1>
         </header>
 
         <div

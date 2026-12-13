@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Inbox } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,18 +12,24 @@ export function StudentFeedback({ accessToken, refreshVersion }: { accessToken: 
   const t = useTranslations("classrooms.feedback");
   const locale = useLocale();
   const model = useClassroomFeedback(accessToken, refreshVersion);
-  return <section aria-labelledby="student-feedback" className="mt-8 border-y border-border py-6" data-student-feedback>
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <h2 id="student-feedback" className="font-display text-2xl font-normal">{t("title")} <span className="font-mono text-base">{model.data?.unreadCount ?? 0}</span></h2>
-      <label className="flex items-center gap-3 text-sm">{t("filter")}<select className="h-9 rounded-md border border-input bg-background px-3" value={model.unread ? "unread" : "all"} onChange={(event) => model.filter(event.target.value === "unread")}><option value="unread">{t("unread")}</option><option value="all">{t("all")}</option></select></label>
+  return <section aria-labelledby="student-feedback" className="min-w-0 rounded-lg border bg-card p-5 shadow-sm" data-student-feedback>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="student-feedback" className="flex items-center gap-2 font-display text-lg font-semibold">
+        {t("title")}
+        <span className="rounded-md bg-secondary px-2 py-0.5 font-mono text-sm font-medium text-secondary-foreground">{model.data?.unreadCount ?? 0}</span>
+      </h2>
+      <select aria-label={t("filter")} className="h-9 cursor-pointer rounded-md border bg-card px-2 text-sm focus-visible:outline-ring" value={model.unread ? "unread" : "all"} onChange={(event) => model.filter(event.target.value === "unread")}>
+        <option value="unread">{t("unread")}</option>
+        <option value="all">{t("all")}</option>
+      </select>
     </div>
     {model.error && <p role="alert" className="mt-4 text-sm text-destructive">{model.error}</p>}
     {model.loading ? <div className="mt-4" role="status"><SpinnerLabel>{t("loading")}</SpinnerLabel></div> : <>
-      {model.data?.items.map((item) => <article key={item.id} className="flex flex-wrap items-center gap-4 border-b border-border py-5 last:border-0">
-        <div className="min-w-0 flex-1 space-y-2"><p className="text-sm">{t(`kinds.${item.kind}`)} · {t(item.readAt ? "read" : "unread")}</p><h3 className="break-words font-display text-xl font-normal">{item.title}</h3><time className="text-xs text-muted-foreground" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(locale)}</time></div>
-        {item.targetKind !== "lab_report" ? <Button asChild variant="outline"><Link href={`${item.targetKind === "homework" ? "/homeworks" : "/learn/experiments/assessment"}?message=${encodeURIComponent(item.id)}#${encodeURIComponent(item.targetId)}`}>{t(item.kind === "makeup_opened" || item.kind === "deadline_changed" ? "homework" : "view")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden /></Link></Button> : <Button variant="outline" disabled={model.pending} onClick={() => void model.openReport(item)}>{t("view")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden /></Button>}
+      {model.data?.items.map((item) => <article key={item.id} className="flex flex-wrap items-center gap-3 border-b py-4 last:border-0 last:pb-0">
+        <div className="min-w-0 basis-44 grow space-y-1"><p className="text-sm text-primary">{t(`kinds.${item.kind}`)} · {t(item.readAt ? "read" : "unread")}</p><h3 className="font-display text-base font-semibold wrap-anywhere">{item.title}</h3><time className="text-xs text-muted-foreground" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(locale)}</time></div>
+        {item.targetKind !== "lab_report" ? <Button asChild variant="outline"><Link prefetch={false} href={`${item.targetKind === "homework" ? "/homeworks" : "/learn/experiments/assessment"}?message=${encodeURIComponent(item.id)}#${encodeURIComponent(item.targetId)}`}>{t(item.kind === "makeup_opened" || item.kind === "deadline_changed" ? "homework" : "view")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden /></Link></Button> : <Button variant="outline" disabled={model.pending} onClick={() => void model.openReport(item)}>{t("view")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden /></Button>}
       </article>)}
-      {!model.data?.items.length && !model.error && <p className="pt-5 text-sm">{t("empty")}</p>}
+      {!model.data?.items.length && !model.error && <p className="flex items-center justify-center gap-2 pt-5 pb-2 text-sm text-muted-foreground"><Inbox className="size-5" strokeWidth={1.5} aria-hidden />{t("empty")}</p>}
       {(model.offset > 0 || model.data?.items.length === 30) && <div className="mt-4 flex justify-end gap-3"><Button variant="ghost" disabled={!model.offset} onClick={() => model.setOffset(Math.max(0, model.offset - 30))}>{t("previous")}</Button><Button variant="ghost" disabled={model.data?.items.length !== 30} onClick={() => model.setOffset(model.offset + 30)}>{t("next")}</Button></div>}
     </>}
     <Dialog open={!!model.report || model.pending} onOpenChange={(open) => { if (!open) model.close(); }}><DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{model.report?.project ?? t("loading")}</DialogTitle></DialogHeader>

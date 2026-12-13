@@ -659,6 +659,7 @@
   "dashboard": {
     "profileError": "Unable to load your account. Please try again.",
     "title": "My learning",
+    "start": "Start learning",
     "tasks": "To do",
     "refresh": "Refresh",
     "loading": "Syncing tasks",
@@ -667,8 +668,9 @@
     "startsAt": "Opens {time}",
     "deadline": "Due {time}",
     "labTitle": "Lab {course} · Assessment",
-    "reviewCount": "{count} questions due for review",
+    "reviewCount": "{count, plural, one {# question due for review} other {# questions due for review}}",
     "resources": "Learning resources",
+    "studentTasks": "Projects",
     "knowledge": "Course notes",
     "preview": "Before class",
     "experiments": "Experiments",
@@ -827,7 +829,7 @@
     "copyDraft": "Copy as draft"
   },
   "feedback": {
-    "title": "Feedback to review",
+    "title": "Feedback",
     "filter": "Messages",
     "unread": "Unread",
     "read": "Read",

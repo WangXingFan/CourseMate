@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -31,6 +32,7 @@ export function NavMain({
   onCreateConversation: () => void;
 }) {
   const t = useTranslations("common.navigation");
+  const pathname = usePathname();
   const { knowledgeBaseEnabled } = useFeaturePolicy();
   const sessionUser = useOptionalAuthSession()?.user;
   const canSeeClassrooms =
@@ -64,8 +66,8 @@ export function NavMain({
 
   return (
     <>
-      <SidebarGroup className="px-2 py-2">
-        <SidebarMenu className="gap-0.5">
+      <SidebarGroup className="px-3 py-2 group-data-[collapsible=icon]:px-2">
+        <SidebarMenu className="gap-1">
           {NAVIGATION_ITEMS.filter((item) => item.group === "primary").map((item) => (
             <NavMainItem
               key={item.id}
@@ -80,7 +82,7 @@ export function NavMain({
           ))}
         </SidebarMenu>
 
-        <SidebarMenu className="mt-4 gap-0.5">
+        <SidebarMenu className="mt-3 gap-1 border-t border-sidebar-border pt-3">
           {NAVIGATION_ITEMS.filter(
             (item) =>
               item.group === "secondary" &&
@@ -98,6 +100,7 @@ export function NavMain({
               key={item.id}
               item={item}
               title={t(item.id)}
+              active={item.kind === "link" && item.href === pathname}
               isCollapsed={isCollapsed}
               isMobile={isMobile}
               onCreateConversation={onCreateConversation}

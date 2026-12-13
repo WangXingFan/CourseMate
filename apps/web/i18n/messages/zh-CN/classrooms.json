@@ -659,6 +659,7 @@
   "dashboard": {
     "profileError": "无法读取账户信息，请重试。",
     "title": "我的学习",
+    "start": "开始学习",
     "tasks": "待办任务",
     "refresh": "刷新",
     "loading": "正在同步任务",
@@ -669,6 +670,7 @@
     "labTitle": "实验{course} · 正式验收",
     "reviewCount": "{count} 道错题到期复习",
     "resources": "学习入口",
+    "studentTasks": "测量实践",
     "knowledge": "课程讲义",
     "preview": "课前预习",
     "experiments": "学习实验",
@@ -685,7 +687,7 @@
     "notJoined": "你还没有加入班级，请联系任课教师添加你的账号。",
     "joinClass": "查看班级状态",
     "selfStudy": "可以先阅读讲义或进行自主练习。",
-    "unassigned": "教师尚未布置学习任务，可以先从右侧资源开始。",
+    "unassigned": "老师暂时还没布置任务，可以先看看课程讲义。",
     "states": {
       "all": "全部任务",
       "open": "待完成",
@@ -827,7 +829,7 @@
     "copyDraft": "复制为草稿"
   },
   "feedback": {
-    "title": "待查看反馈",
+    "title": "课程反馈",
     "filter": "消息范围",
     "unread": "未读",
     "read": "已读",

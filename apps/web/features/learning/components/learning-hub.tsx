@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, BookOpen, Calculator, Code2, Gamepad2, Lightbulb, SlidersHorizontal, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Calculator, Code2, ChartNoAxesCombined, Gamepad2, Lightbulb, SlidersHorizontal } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 
 import { LEARNING_TOPICS, type LearningTopic } from "@/features/learning/model/learning-topics";
 import { cn } from "@/lib/utils";
+import { FourierCanvas } from "./shared/fourier-canvas";
 import { ContinueLearning } from "./shared/continue-learning";
 
 type LearningPath = "concepts" | "practice" | "tools";
@@ -21,7 +22,7 @@ const PATHS = [
 const PRACTICE_LINKS = [
   { id: "mastery", href: "/learn/mastery", icon: Lightbulb },
   { id: "quiz", href: "/learn/quiz", icon: Gamepad2 },
-  { id: "progress", href: "/learn/progress", icon: Trophy },
+  { id: "progress", href: "/learn/progress", icon: ChartNoAxesCombined },
 ] as const;
 
 const TOOL_LINKS = [
@@ -38,21 +39,26 @@ export function LearningHub() {
   return (
     <div
       ref={scrollRef}
-      className="h-full min-h-0 w-full overflow-y-auto bg-background [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="campus h-full min-h-0 w-full overflow-y-auto bg-background"
     >
-      <div className="mx-auto w-full max-w-5xl px-5 pt-10 pb-16 md:px-10 md:pt-16">
-        <header className="space-y-8 border-b border-border">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <h1 className="font-display text-3xl leading-tight font-normal tracking-[-0.015em] text-foreground md:text-4xl">
+      <div className="mx-auto max-w-6xl px-4 pt-3 pb-10 md:px-5 md:pt-7 xl:px-7">
+        <header className="space-y-4 border-b border-border">
+          <div className="relative isolate flex min-h-44 flex-col justify-center gap-5 overflow-hidden rounded-lg bg-campus-sky p-5 sm:min-h-48 sm:px-9 lg:min-h-56">
+            <div aria-hidden className="absolute right-0 bottom-0 -z-10 h-[55%] w-[45%] [mask-image:linear-gradient(to_right,transparent,black_38%)] sm:h-full sm:w-[53%]">
+              <div className="absolute inset-0 opacity-10 [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:32px_32px]" />
+              <FourierCanvas />
+            </div>
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] sm:max-w-[70%] sm:text-3xl xl:text-4xl">
               {t("hub.title")}
             </h1>
-            <Link href="/learn/preview" prefetch={false} className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35">
-              <BookOpen className="size-4" strokeWidth={1.6} aria-hidden />{t("preview.title")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
-            </Link>
+            <div className="flex max-w-[65%] flex-wrap items-center gap-3">
+              <Link href="/learn/preview" prefetch={false} className="inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-ring">
+                <BookOpen className="size-4" strokeWidth={1.6} aria-hidden />{t("preview.title")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
+              </Link>
+              <ContinueLearning />
+            </div>
           </div>
-
-          <ContinueLearning />
-          <div role="tablist" aria-label={t("hub.paths.label")} className="flex gap-5 sm:gap-8">
+          <div role="tablist" aria-label={t("hub.paths.label")} className="flex justify-between gap-2 sm:justify-start sm:gap-8">
             {PATHS.map((path) => {
               const Icon = path.icon;
               const active = activePath === path.id;
@@ -81,12 +87,12 @@ export function LearningHub() {
                   }}
                   className={cn(
                     "group relative -mb-px py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35",
-                    "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-foreground after:transition-transform after:duration-300",
-                    active ? "text-foreground after:scale-x-100" : "text-muted-foreground after:scale-x-0 hover:text-foreground",
+                    "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-300",
+                    active ? "text-primary after:scale-x-100" : "text-muted-foreground after:scale-x-0 hover:text-foreground",
                   )}
                 >
-                  <span className="flex items-center gap-2 text-base font-medium">
-                    <Icon className="size-4" strokeWidth={1.6} aria-hidden />
+                  <span className="flex items-center gap-2 text-sm font-semibold sm:text-base">
+                    <Icon className="hidden size-4.5 sm:block" strokeWidth={1.6} aria-hidden />
                     {t(`hub.paths.${path.id}.title`)}
                   </span>
                 </button>
@@ -115,7 +121,7 @@ function ConceptPanel({ concepts }: { concepts: LearningTopic[] }) {
   return (
     <>
       <SectionHeader title={t("hub.sections.concepts")} count={concepts.length} />
-      <ol className="border-t border-border">
+      <ol className="grid gap-3 xl:grid-cols-2 xl:gap-4">
         {concepts.map((topic, index) => (
           <TopicRow
             key={topic.id}
@@ -126,7 +132,6 @@ function ConceptPanel({ concepts }: { concepts: LearningTopic[] }) {
           />
         ))}
       </ol>
-
     </>
   );
 }
@@ -173,10 +178,10 @@ function PracticePanel() {
 
 function SectionHeader({ title, count }: { title: string; count?: number }) {
   return (
-    <div className="mt-12 mb-4 flex items-baseline justify-between gap-3">
-      <h2 className="font-display text-2xl font-normal text-foreground">{title}</h2>
+    <div className="mt-6 mb-4 flex items-center gap-2">
+      <h2 className="font-display text-xl font-semibold text-foreground">{title}</h2>
       {typeof count === "number" ? (
-        <span className="font-mono text-xs text-muted-foreground tabular-nums">{String(count).padStart(2, "0")}</span>
+        <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm text-primary tabular-nums">{count}</span>
       ) : null}
     </div>
   );
@@ -194,27 +199,26 @@ function TopicRow({
 }) {
   const Icon = topic.icon;
   return (
-    <li className="border-b border-border">
+    <li className="min-w-0">
       <Link
         href={topic.href}
         prefetch={false}
-        className="group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 py-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 md:grid-cols-[3.5rem_minmax(0,1fr)_9rem_auto] md:py-6"
+        className="group flex h-full items-center gap-3 rounded-lg border border-border bg-card px-4 py-4 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-md focus-visible:outline-ring sm:gap-4 sm:px-5 sm:py-5"
       >
         <span className="font-mono text-sm text-muted-foreground tabular-nums">
           {String(index).padStart(2, "0")}
         </span>
-        <span className="min-w-0">
-          <span className="block font-display text-xl leading-snug text-foreground transition-colors group-hover:text-primary md:text-[1.375rem]">
-            {title}
-          </span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-11">
+          <Icon className="size-6" strokeWidth={1.6} aria-hidden />
         </span>
-        <span className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-          <Icon className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />
-          {tag}
+        <span className="min-w-0 flex-1 text-base font-semibold wrap-anywhere transition-colors group-hover:text-primary">
+          {title}
         </span>
+        <span className="hidden text-xs text-muted-foreground sm:block">{tag}</span>
         <ArrowRight
           aria-hidden
-          className="size-4 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-primary"
+          strokeWidth={1.6}
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary"
         />
       </Link>
     </li>

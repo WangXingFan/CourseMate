@@ -34,15 +34,16 @@ function ShortcutGlyph({
     if (modifierLabel === "Command") {
       return <CommandIcon strokeWidth={1.6} className="size-3.5 shrink-0" />;
     }
-    return <span className="text-xs leading-none font-medium text-sidebar-foreground/60">Ctrl</span>;
+    return <span className="text-xs leading-none font-medium">Ctrl</span>;
   }
 
-  return <span className="text-xs leading-none font-medium text-sidebar-foreground/60">{value}</span>;
+  return <span className="text-xs leading-none font-medium">{value}</span>;
 }
 
 export function NavMainItem({
   item,
   title,
+  active,
   isCollapsed,
   isMobile,
   onCreateConversation,
@@ -51,6 +52,7 @@ export function NavMainItem({
 }: {
   item: NavigationItem;
   title: string;
+  active?: boolean;
   isCollapsed: boolean;
   isMobile: boolean;
   onCreateConversation: () => void;
@@ -67,36 +69,18 @@ export function NavMainItem({
   }, []);
 
   const itemClassName = cn(
-    "group/item h-8 gap-0 overflow-hidden rounded-md px-0 text-left text-sm font-normal text-sidebar-foreground transition-colors",
+    "group/item h-9 gap-0 overflow-hidden rounded-md px-0 text-left text-sm font-normal text-sidebar-foreground transition-colors duration-200",
     isCollapsed
       ? "w-8 justify-center hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-      : "w-full justify-start hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+      : "w-full justify-start px-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+    isPrimary && "bg-sidebar-primary font-medium text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground",
+    active && "bg-sidebar-accent font-semibold text-sidebar-primary shadow-[inset_2px_0_0_var(--sidebar-primary)] hover:text-sidebar-primary",
   );
 
   const itemContent = (
     <>
       <span className="flex w-8 items-center justify-center">
-        {isPrimary ? (
-          <span
-            className={cn(
-              "flex size-6 items-center justify-center rounded-full bg-muted transition-[width,height,transform,background-color] duration-200",
-              isHovered && "size-6 scale-105 bg-background",
-            )}
-          >
-            <Icon
-              aria-hidden
-              strokeWidth={1.6}
-              className={cn("size-4 text-current", isHovered && "scale-105")}
-              animate={isHovered ? "default" : undefined}
-            />
-          </span>
-        ) : isCollapsed ? (
-          <span className="flex size-8 items-center justify-center rounded-md transition-colors hover:bg-accent">
-            <Icon aria-hidden strokeWidth={1.6} className="size-4 text-current" animate={isHovered ? "default" : undefined} />
-          </span>
-        ) : (
-          <Icon aria-hidden strokeWidth={1.6} className="size-4 text-current" animate={isHovered ? "default" : undefined} />
-        )}
+        <Icon aria-hidden size={18} strokeWidth={1.6} className="size-4.5 text-current" animate={isHovered ? "default" : undefined} />
       </span>
 
       <SidebarTransitionContent asChild>
@@ -108,11 +92,11 @@ export function NavMainItem({
         >
           <span className="flex-1 truncate">{title}</span>
           {item.shortcut && !isCollapsed ? (
-            <KbdGroup className="mr-2 shrink-0 opacity-0 transition-opacity duration-150 group-hover/item:opacity-100">
+            <KbdGroup className="mr-2 shrink-0 text-current opacity-0 transition-opacity duration-200 group-hover/item:opacity-100">
               {item.shortcut.map((value) => (
                 <Kbd
                   key={value}
-                  className="h-auto min-w-0 bg-transparent px-0"
+                  className="h-auto min-w-0 bg-transparent px-0 text-current"
                 >
                   <ShortcutGlyph value={value} modifierLabel={modifierLabel} />
                 </Kbd>
@@ -158,6 +142,7 @@ export function NavMainItem({
             >
               <Link
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 prefetch={false}
                 onClick={() => {
                   if (isMobile) onCloseMobileSidebar();

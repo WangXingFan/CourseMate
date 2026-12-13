@@ -5,7 +5,7 @@
 ## 1. 定位
 
 - 用户：高校学生与高校教师。场景是课程学习、课堂管理、知识问答，单次使用时间长。
-- 气质：教材与学术期刊式的编辑排版。克制、清晰、可信，信息层级靠字号、字重、留白和细线建立，不靠颜色和装饰。
+- 登录、我的学习和学习实验室以明亮的校园插画、清晰的无衬线标题和蓝色操作入口为主。课程正文、图表和批阅页面保留教材式排版，便于长时间阅读。
 - 不要做成：儿童教育产品、游戏化 App、营销落地页、通用 shadcn 模板。
 
 ## 2. 设计 Token
@@ -16,9 +16,10 @@
 
 | Token | 用途 |
 | --- | --- |
-| `background` / `foreground` | 纸白底、墨蓝字 |
+| `background` / `foreground` | 浅蓝灰底、墨蓝字 |
+| `campus-sky` | 校园插画和实验室波形的底色，随明暗模式切换 |
 | `card` / `pure` | 卡片面、输入框底 |
-| `primary` | 墨蓝，主按钮、选中态、链接、强调数值 |
+| `primary` | 蓝色，主按钮、选中态、链接、强调数值 |
 | `seal` | 印章红，只用于极少量强调：眉题、公式边线、"预测"标签、点名结果标签。单屏不超过 2 处 |
 | `muted-foreground` | 次要文字 |
 | `border` | 所有分隔线、卡片边框 |
@@ -30,6 +31,7 @@
 ### 2.2 字体
 
 - `font-display`：Newsreader + 思源宋体/宋体回退。用于页面标题、区块标题、大号数字、人名、问题题干。字重固定 `font-normal`。
+- 登录、我的学习和学习实验室的入口页使用 `.campus`，在这三个页面内 `font-display` 使用界面无衬线字体，标题用 `font-semibold`。学院主题在这些页面的圆角为 0.875rem。
 - `font-sans`（默认）：Inter + 苹方/微软雅黑。用于所有正文和控件。
 - `font-mono`：JetBrains Mono。用于编号、学号、坐标刻度、计数、代码。
 
@@ -89,8 +91,9 @@ SVG 按容器宽度缩放，`viewBox` 里的字号不等于屏幕字号。规则
 
 | 页面 | 文件 |
 | --- | --- |
-| 登录页（左右分栏 + 傅里叶动画） | `features/auth/components/login-page.tsx`、`shared/login-hero.tsx` |
-| 学习中心（目录式章节索引） | `features/learning/components/learning-hub.tsx` |
+| 登录页（桌面左右分栏、手机横幅） | `features/auth/components/login-page.tsx`、`shared/login-hero.tsx` |
+| 我的学习（校园日夜插画、待办和学习入口） | `features/classrooms/components/student-dashboard.tsx`、`public/campus/` |
+| 学习实验室（傅里叶波形和实验目录） | `features/learning/components/learning-hub.tsx`、`shared/fourier-canvas.tsx` |
 | 实验页外壳、预测卡、滑块 | `features/learning/components/shared/` |
 | 课堂列表与详情 | `features/classrooms/components/sections/classroom-sidebar.tsx`、`classroom-detail.tsx` |
 | 点名 | `features/classrooms/components/classroom-roll-call*.tsx` |

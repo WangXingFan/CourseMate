@@ -31,25 +31,25 @@ html[data-branding-pending] body {
   }
 }
 
-/* Default "Academy" theme: paper + ink, a restrained ink-blue primary and a
- * seal-red accent used sparingly. Tuned for long reading sessions. */
+/* Academy: cool paper, blue links and a white navigation surface. */
 :root {
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.235 0.022 262);
+  --background: oklch(0.98 0.007 250);
+  --foreground: oklch(0.255 0.045 259);
   --pure: oklch(1 0 0);
   --pure-foreground: oklch(0.18 0.02 262);
-  --card: oklch(0.995 0.002 85);
-  --card-foreground: oklch(0.235 0.022 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.255 0.045 259);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.235 0.022 262);
-  --primary: oklch(0.415 0.118 262);
-  --primary-foreground: oklch(0.985 0.004 85);
-  --secondary: oklch(0.955 0.008 255);
+  --primary: oklch(0.525 0.195 259);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.958 0.012 250);
   --secondary-foreground: oklch(0.33 0.05 262);
-  --muted: oklch(0.958 0.006 85);
-  --muted-foreground: oklch(0.49 0.018 262);
-  --accent: oklch(0.948 0.012 255);
-  --accent-foreground: oklch(0.3 0.06 262);
+  --muted: oklch(0.96 0.009 250);
+  --muted-foreground: oklch(0.5 0.035 255);
+  --accent: oklch(0.949 0.026 255);
+  --accent-foreground: oklch(0.42 0.16 259);
+  --campus-sky: oklch(0.949 0.035 233);
   --destructive: oklch(0.55 0.19 27);
   --destructive-foreground: oklch(0.985 0 0);
   /* Status colours: correct answers, healthy services, cautions. Optional themes inherit these. */
@@ -57,22 +57,22 @@ html[data-branding-pending] body {
   --warning: oklch(0.56 0.13 65);
   --seal: oklch(0.56 0.17 30);
   --seal-foreground: oklch(0.985 0 0);
-  --border: oklch(0.905 0.008 85);
+  --border: oklch(0.921 0.012 253);
   --input: oklch(0.86 0.01 262);
-  --ring: oklch(0.415 0.118 262);
+  --ring: var(--primary);
   --chart-1: oklch(0.415 0.118 262);
   --chart-2: oklch(0.6 0.11 200);
   --chart-3: oklch(0.56 0.17 30);
   --chart-4: oklch(0.7 0.12 85);
   --chart-5: oklch(0.55 0.1 150);
-  --sidebar: oklch(0.972 0.005 85);
-  --sidebar-foreground: oklch(0.3 0.02 262);
-  --sidebar-primary: oklch(0.415 0.118 262);
-  --sidebar-primary-foreground: oklch(0.985 0.004 85);
-  --sidebar-accent: oklch(0.935 0.01 255);
-  --sidebar-accent-foreground: oklch(0.22 0.03 262);
-  --sidebar-border: oklch(0.91 0.008 85);
-  --sidebar-ring: oklch(0.415 0.118 262);
+  --sidebar: var(--card);
+  --sidebar-foreground: oklch(0.36 0.039 259);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   --font-sans: var(--font-inter, "Inter"), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-newsreader, "Newsreader"), "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-serif: var(--font-newsreader, "Newsreader"), "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
@@ -105,15 +105,16 @@ html[data-branding-pending] body {
 }
 
 .dark {
-  --background: oklch(0.175 0.012 262);
-  --foreground: oklch(0.925 0.008 85);
+  --background: oklch(0.18 0.027 261);
+  --foreground: oklch(0.95 0.009 251);
   --pure: oklch(0.215 0.014 262);
   --pure-foreground: oklch(0.96 0.006 85);
-  --card: oklch(0.205 0.014 262);
-  --card-foreground: oklch(0.925 0.008 85);
+  --card: oklch(0.232 0.032 261);
+  --card-foreground: oklch(0.95 0.009 251);
   --popover: oklch(0.225 0.015 262);
   --popover-foreground: oklch(0.925 0.008 85);
-  --primary: oklch(0.74 0.1 258);
+  --primary: oklch(0.765 0.123 252);
+  --campus-sky: oklch(0.286 0.083 260);
   --primary-foreground: oklch(0.18 0.03 262);
   --secondary: oklch(0.26 0.02 262);
   --secondary-foreground: oklch(0.9 0.01 85);
@@ -135,11 +136,11 @@ html[data-branding-pending] body {
   --chart-3: oklch(0.68 0.16 32);
   --chart-4: oklch(0.8 0.11 85);
   --chart-5: oklch(0.72 0.1 150);
-  --sidebar: oklch(0.16 0.012 262);
+  --sidebar: oklch(0.207 0.029 261);
   --sidebar-foreground: oklch(0.86 0.01 85);
   --sidebar-primary: oklch(0.74 0.1 258);
   --sidebar-primary-foreground: oklch(0.18 0.03 262);
-  --sidebar-accent: oklch(0.245 0.018 262);
+  --sidebar-accent: oklch(0.31 0.068 260);
   --sidebar-accent-foreground: oklch(0.95 0.008 85);
   --sidebar-border: oklch(0.26 0.014 262);
   --sidebar-ring: oklch(0.74 0.1 258);
@@ -155,6 +156,15 @@ html[data-branding-pending] body {
   --shadow-lg: 0 12px 28px -8px oklch(0 0 0 / 0.44);
   --shadow-xl: 0 24px 48px -12px oklch(0 0 0 / 0.5);
   --shadow-2xl: 0 32px 64px -16px oklch(0 0 0 / 0.6);
+}
+
+/* Keep the serif typeface for long-form reading and equations. */
+.campus {
+  --font-display: var(--font-sans);
+}
+
+:root[data-theme="default"] .campus {
+  --radius: 0.875rem;
 }
 
 :root[data-theme="azure"] {
@@ -918,6 +928,7 @@ html[data-branding-pending] body {
 }
 
 @theme inline {
+  --color-campus-sky: var(--campus-sky);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-pure: var(--pure);

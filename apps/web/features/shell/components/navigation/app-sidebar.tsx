@@ -47,10 +47,10 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="icon" expandOnHover {...props}>
-      <SidebarHeader className="group-data-[collapsible=icon]:bg-background">
+      <SidebarHeader className="pt-4 pb-3 group-data-[collapsible=icon]:bg-background">
         <NavControl />
       </SidebarHeader>
-      <SidebarContent className="min-h-0 gap-0 overflow-hidden group-data-[collapsible=icon]:bg-background">
+      <SidebarContent className="min-h-0 gap-0 overflow-x-hidden group-data-[collapsible=icon]:bg-background">
         <NavMain onCreateConversation={onCreateConversation} />
         <SidebarTransitionContent asChild>
           <motion.div
@@ -65,7 +65,7 @@ export function AppSidebar({
           </motion.div>
         </SidebarTransitionContent>
       </SidebarContent>
-      <SidebarFooter className="group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:bg-background">
+      <SidebarFooter className="border-t border-sidebar-border group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:bg-background">
         <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
