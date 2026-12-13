@@ -75,6 +75,18 @@ func newValidateAccessSessionWithGeo(now time.Time) *domainuser.Session {
 	}
 }
 
+func TestNormalizeAppearancePreferencesInterfaceStyle(t *testing.T) {
+	for _, style := range []string{"campus", "classic"} {
+		payload := `{"interfaceStyle":"` + style + `","preset":"lagoon"}`
+		if got, err := normalizeAppearancePreferences(payload); err != nil || got != payload {
+			t.Fatalf("expected style and preset %s, got %q, %v", payload, got, err)
+		}
+	}
+	if _, err := normalizeAppearancePreferences(`{"interfaceStyle":"lagoon"}`); err == nil {
+		t.Fatal("expected a color preset to be rejected as an interface style")
+	}
+}
+
 func TestNormalizeAppearancePreferencesAllowsFontSize(t *testing.T) {
 	for _, fontSize := range []string{"small", "standard", "medium", "large"} {
 		payload := `{"preset":"default","chatFont":"default","chatFontWeight":"regular","fontSize":"` + fontSize + `"}`

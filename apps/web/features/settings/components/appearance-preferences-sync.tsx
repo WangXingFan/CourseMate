@@ -18,7 +18,7 @@ import { useTheme } from "@/shared/components/theme-provider";
 
 export function AppearancePreferencesSync(): null {
   const { user, userStatus } = useAuthSession();
-  const { setPreset } = useTheme();
+  const { setPreset, setInterfaceStyle } = useTheme();
   const syncedAppearanceRef = React.useRef<string>("");
 
   React.useEffect(() => {
@@ -35,6 +35,7 @@ export function AppearancePreferencesSync(): null {
     syncedAppearanceRef.current = syncKey;
 
     const next = resolveAppearancePreferences(raw);
+    setInterfaceStyle(next.interfaceStyle);
     setPreset(next.preset);
     if (next.chatFont !== readChatFontPreference()) {
       writeChatFontPreference(next.chatFont);
@@ -45,7 +46,7 @@ export function AppearancePreferencesSync(): null {
     if (next.fontSize !== readFontSizePreference()) {
       writeFontSizePreference(next.fontSize);
     }
-  }, [setPreset, user, userStatus]);
+  }, [setInterfaceStyle, setPreset, user, userStatus]);
 
   return null;
 }

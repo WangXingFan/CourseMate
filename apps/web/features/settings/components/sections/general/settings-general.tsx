@@ -31,7 +31,7 @@ import { GeneralProfileSection } from "./general-profile";
 
 export function SettingsGeneral() {
   const t = useTranslations("settings");
-  const { preset, resolvedTheme, setPreset, setTheme, theme } = useTheme();
+  const { interfaceStyle, setInterfaceStyle, preset, resolvedTheme, setPreset, setTheme, theme } = useTheme();
   const {
     viewer,
     draft,
@@ -200,6 +200,11 @@ export function SettingsGeneral() {
       <SettingsSectionSeparator />
 
       <GeneralAppearanceSection
+        interfaceStyle={interfaceStyle}
+        onInterfaceStyleChange={(style) => {
+          setInterfaceStyle(style);
+          persistAppearancePreferences({ interfaceStyle: style });
+        }}
         resolvedTheme={resolvedTheme}
         activeThemeMode={activeThemeMode}
         activeThemePreset={activeThemePreset}

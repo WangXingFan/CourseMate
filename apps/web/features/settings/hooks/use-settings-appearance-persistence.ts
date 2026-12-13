@@ -16,49 +16,38 @@ import { useAuthSession } from "@/shared/auth/auth-session-context";
 export function useSettingsAppearancePersistence() {
   const t = useTranslations("settings");
   const { accessToken } = useAuthSession();
-  const appearanceSaveTimerRef = React.useRef<number | null>(null);
-  const pendingAppearancePatchRef = React.useRef<AppearancePreferencePatch>({});
+  const pending = React.useRef<{ timer: number; save: () => void } | null>(null);
 
   React.useEffect(() => {
     return () => {
-      if (appearanceSaveTimerRef.current !== null) {
-        window.clearTimeout(appearanceSaveTimerRef.current);
+      // A quick return to the dashboard should not cancel the last selection.
+      if (pending.current) {
+        window.clearTimeout(pending.current.timer);
+        pending.current.save();
       }
     };
   }, []);
 
   return React.useCallback(
     (patch: AppearancePreferencePatch) => {
-      if (!accessToken) {
-        return;
-      }
+      if (!accessToken) return;
+      if (pending.current) window.clearTimeout(pending.current.timer);
 
-      pendingAppearancePatchRef.current = {
-        ...pendingAppearancePatchRef.current,
+      // Capture the user's local settings now, before navigation or a sign-out.
+      const appearancePreferences = serializeAppearancePreferences({
+        ...readLocalAppearancePreferences(),
         ...patch,
-      };
-      if (appearanceSaveTimerRef.current !== null) {
-        window.clearTimeout(appearanceSaveTimerRef.current);
-      }
-
-      appearanceSaveTimerRef.current = window.setTimeout(() => {
-        void (async () => {
-          const pendingPatch = pendingAppearancePatchRef.current;
-          pendingAppearancePatchRef.current = {};
-          appearanceSaveTimerRef.current = null;
-          const appearancePreferences = serializeAppearancePreferences({
-            ...readLocalAppearancePreferences(),
-            ...pendingPatch,
+      });
+      const save = () => {
+        pending.current = null;
+        void patchMe(accessToken, { appearancePreferences }).catch((error: unknown) => {
+          toast.error(t("generalPage.toast.saveProfileFailed"), {
+            description: resolveLocalizedErrorMessage(error),
           });
-          try {
-            await patchMe(accessToken, { appearancePreferences });
-          } catch (error) {
-            toast.error(t("generalPage.toast.saveProfileFailed"), {
-              description: resolveLocalizedErrorMessage(error),
-            });
-          }
-        })();
-      }, 300);
+        });
+      };
+      if (patch.interfaceStyle) save();
+      else pending.current = { timer: window.setTimeout(save, 300), save };
     },
     [accessToken, t],
   );

@@ -68,13 +68,17 @@ const errors = [];
 let browser;
 
 async function session(role, locale = "zh-CN") {
+  let appearancePreferences = "";
   const context = await browser.newContext({ locale, timezoneId: "Asia/Shanghai", colorScheme: "light", reducedMotion: "reduce", viewport: { width: 1360, height: 950 } });
   await context.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     let data = {};
     if (path.endsWith("/auth/refresh")) data = { accessToken: `qa-${role}`, sessionID: `qa-${role}` };
-    else if (path.endsWith("/me")) data = { user: { id: role === "teacher" ? 1 : 2, publicID: role === "teacher" ? "teacher" : studentID, username: role, displayName: role, role, status: "active", locale, timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, appearancePreferences: "", profilePreferences: "", identityProviders: [], email: "", phone: "", passwordEnabled: true } };
+    else if (path.endsWith("/me")) {
+      if (request.method() === "PATCH") appearancePreferences = request.postDataJSON().appearancePreferences ?? appearancePreferences;
+      data = { user: { id: role === "teacher" ? 1 : 2, publicID: role === "teacher" ? "teacher" : studentID, username: role, displayName: role, role, status: "active", locale, timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, appearancePreferences, profilePreferences: "", identityProviders: [], email: "", phone: "", passwordEnabled: true } };
+    }
     else if (path.endsWith("/capabilities")) data = { features: { classrooms: true, knowledgeBases: true } };
     else if (path.endsWith("/branding")) data = { title: "CourseMate", shortName: "CourseMate", description: "", logoURL: "", faviconURL: "/favicon.ico" };
     else if (path.endsWith("/version")) { await route.fulfill({ json: { version: "0.4.4-beta.3", buildID: "" } }); return; }
@@ -433,6 +437,19 @@ try {
   await english.goto(`${base}/dashboard`);
   await english.getByRole("heading", { name: "My learning", exact: true }).waitFor();
   await screenshot(english, "dashboard-english");
+  await english.goto(`${base}/settings/general`);
+  const campus = english.getByRole("button", { name: "Campus", exact: true });
+  assert.equal(await campus.getAttribute("aria-pressed"), "true");
+  await english.getByRole("button", { name: "Lagoon", exact: true }).click();
+  await english.getByRole("button", { name: "Dark", exact: true }).click();
+  const saved = english.waitForResponse((res) => res.url().endsWith("/me") && res.request().method() === "PATCH" &&
+    JSON.parse(res.request().postDataJSON().appearancePreferences).interfaceStyle === "classic");
+  await english.getByRole("button", { name: "Classic", exact: true }).click();
+  await saved;
+  await english.evaluate(() => localStorage.removeItem("interface-style"));
+  await english.goto(`${base}/dashboard`);
+  await english.locator('html.dark[data-theme="lagoon"][data-interface-style="classic"] #dashboard-tasks').waitFor();
+  await english.getByRole("link", { name: /今日课堂签到/ }).waitFor();
   }
   assert.deepEqual(errors, []);
   console.log(process.env.EXPORT_PROFILE_ONLY ? "PASS: required archive headers, save/reload, dirty export guard, save/load failures, class isolation, Excel download, bilingual UI and mobile/desktop light/dark layouts." : process.env.HOMEWORK_EXPORT_ONLY ? "PASS: homework selection, ZIP download, classroom isolation, errors, filename validation, bilingual UI and mobile/desktop light/dark layouts." : process.env.TEACHER_CONTINUITY_ONLY ? "PASS: teacher remediation selection, recipients, publication, results and cross-class copying; mobile/desktop." : "PASS: dashboard, read-only drafts, account isolation, submission, remediation, cross-class copying, homework exports and grade records.");

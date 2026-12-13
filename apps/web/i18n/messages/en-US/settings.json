@@ -148,8 +148,13 @@
       "grantedHelp": "Browser notifications are enabled. When a model reply finishes, a notification will appear."
     },
     "appearance": {
-      "colorMode": "Color mode",
-      "themePreset": "Theme",
+      "interfaceStyle": "Interface style",
+      "style": {
+        "campus": "Campus",
+        "classic": "Classic"
+      },
+      "colorMode": "Appearance mode",
+      "themePreset": "Color theme",
       "fontSize": "Font size",
       "preset": {
         "default": "Default",

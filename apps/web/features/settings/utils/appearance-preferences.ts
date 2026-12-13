@@ -14,6 +14,10 @@ import {
   type FontSizeOption,
 } from "@/features/settings/utils/font-size";
 import {
+  DEFAULT_INTERFACE_STYLE,
+  INTERFACE_STYLE_STORAGE_KEY,
+  INTERFACE_STYLES,
+  type InterfaceStyle,
   THEME_PRESET_STORAGE_KEY,
   THEME_PRESETS,
   type ThemePreset,
@@ -21,6 +25,7 @@ import {
 import { isOneOf, isRecord, parseJSON } from "@/shared/lib/type-guards";
 
 export type AppearancePreferences = {
+  interfaceStyle: InterfaceStyle;
   preset: ThemePreset;
   chatFont: ChatFontOption;
   chatFontWeight: ChatFontWeightOption;
@@ -30,6 +35,7 @@ export type AppearancePreferences = {
 export type AppearancePreferencePatch = Partial<AppearancePreferences>;
 
 const isThemePreset = isOneOf(THEME_PRESETS);
+const isInterfaceStyle = isOneOf(INTERFACE_STYLES);
 
 export function parseAppearancePreferences(raw: string | null | undefined): AppearancePreferencePatch {
   if (!raw) {
@@ -42,6 +48,9 @@ export function parseAppearancePreferences(raw: string | null | undefined): Appe
   }
 
   const result: AppearancePreferencePatch = {};
+  if (isInterfaceStyle(parsed.interfaceStyle)) {
+    result.interfaceStyle = parsed.interfaceStyle;
+  }
   if (isThemePreset(parsed.preset)) {
     result.preset = parsed.preset;
   }
@@ -60,6 +69,7 @@ export function parseAppearancePreferences(raw: string | null | undefined): Appe
 export function readLocalAppearancePreferences(): AppearancePreferences {
   if (typeof window === "undefined") {
     return {
+      interfaceStyle: DEFAULT_INTERFACE_STYLE,
       preset: "default",
       chatFont: "default",
       chatFontWeight: "regular",
@@ -67,11 +77,13 @@ export function readLocalAppearancePreferences(): AppearancePreferences {
     };
   }
 
+  const storedStyle = window.localStorage.getItem(INTERFACE_STYLE_STORAGE_KEY);
   const storedPreset = window.localStorage.getItem(THEME_PRESET_STORAGE_KEY);
   const storedChatFont = window.localStorage.getItem(CHAT_FONT_STORAGE_KEY);
   const storedChatFontWeight = window.localStorage.getItem(CHAT_FONT_WEIGHT_STORAGE_KEY);
   const storedFontSize = window.localStorage.getItem(FONT_SIZE_STORAGE_KEY);
   return {
+    interfaceStyle: isInterfaceStyle(storedStyle) ? storedStyle : DEFAULT_INTERFACE_STYLE,
     preset: isThemePreset(storedPreset) ? storedPreset : "default",
     chatFont: isChatFontOption(storedChatFont) ? storedChatFont : "default",
     chatFontWeight: isChatFontWeightOption(storedChatFontWeight) ? storedChatFontWeight : "regular",
@@ -84,12 +96,15 @@ export function resolveAppearancePreferences(
 ): AppearancePreferences {
   return {
     ...readLocalAppearancePreferences(),
+    // An account with no saved style must not inherit another user's layout.
+    interfaceStyle: DEFAULT_INTERFACE_STYLE,
     ...parseAppearancePreferences(accountPreferences),
   };
 }
 
 export function serializeAppearancePreferences(preferences: AppearancePreferences): string {
   return JSON.stringify({
+    interfaceStyle: preferences.interfaceStyle,
     preset: preferences.preset,
     chatFont: preferences.chatFont,
     chatFontWeight: preferences.chatFontWeight,

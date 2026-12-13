@@ -148,8 +148,13 @@
       "grantedHelp": "已启用浏览器通知。开启后，模型回复完成时会弹出提醒。"
     },
     "appearance": {
-      "colorMode": "颜色模式",
-      "themePreset": "主题",
+      "interfaceStyle": "界面风格",
+      "style": {
+        "campus": "青春校园版",
+        "classic": "经典学院版"
+      },
+      "colorMode": "外观模式",
+      "themePreset": "颜色主题",
       "fontSize": "字体大小",
       "preset": {
         "default": "默认",

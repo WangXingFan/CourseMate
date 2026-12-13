@@ -27,8 +27,8 @@ export function FourierCanvas() {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const style = getComputedStyle(canvas);
-      const ink = style.getPropertyValue("--primary").trim();
-      const line = style.getPropertyValue("--chart-2").trim();
+      const ink = style.getPropertyValue("--wave-ink").trim() || style.getPropertyValue("--primary").trim();
+      const line = style.getPropertyValue("--wave-line").trim() || style.getPropertyValue("--chart-2").trim();
       ctx.clearRect(0, 0, w, h);
 
       const mid = h / 2;

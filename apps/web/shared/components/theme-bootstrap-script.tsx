@@ -1,4 +1,7 @@
 import {
+  DEFAULT_INTERFACE_STYLE,
+  INTERFACE_STYLE_STORAGE_KEY,
+  INTERFACE_STYLES,
   THEME_PRESET_STORAGE_KEY,
   THEME_PRESETS,
   THEME_STORAGE_KEY,
@@ -12,6 +15,8 @@ import {
 const THEME_BOOTSTRAP_SCRIPT = [
   "(function(){try{",
   "var d=document.documentElement,s=window.localStorage;",
+  `var ui=s.getItem(${JSON.stringify(INTERFACE_STYLE_STORAGE_KEY)});`,
+  `d.dataset.interfaceStyle=${JSON.stringify(INTERFACE_STYLES)}.includes(ui)?ui:${JSON.stringify(DEFAULT_INTERFACE_STYLE)};`,
   `var t=s.getItem(${JSON.stringify(THEME_STORAGE_KEY)}),p=s.getItem(${JSON.stringify(THEME_PRESET_STORAGE_KEY)});`,
   `if(${JSON.stringify(THEMES)}.indexOf(t)<0)t="system";`,
   `if(${JSON.stringify(THEME_PRESETS)}.indexOf(p)<0)p="default";`,

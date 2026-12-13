@@ -72,15 +72,15 @@ export function NavMainItem({
     "group/item h-9 gap-0 overflow-hidden rounded-md px-0 text-left text-sm font-normal text-sidebar-foreground transition-colors duration-200",
     isCollapsed
       ? "w-8 justify-center hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-      : "w-full justify-start px-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-    isPrimary && "bg-sidebar-primary font-medium text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground",
+      : "w-full justify-start px-1.5 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground classic:px-0",
+    isPrimary && "bg-sidebar-primary font-medium text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground classic:bg-transparent classic:font-normal classic:text-sidebar-foreground classic:hover:bg-sidebar-accent",
     active && "bg-sidebar-accent font-semibold text-sidebar-primary shadow-[inset_2px_0_0_var(--sidebar-primary)] hover:text-sidebar-primary",
   );
 
   const itemContent = (
     <>
       <span className="flex w-8 items-center justify-center">
-        <Icon aria-hidden size={18} strokeWidth={1.6} className="size-4.5 text-current" animate={isHovered ? "default" : undefined} />
+        <Icon aria-hidden size={18} strokeWidth={1.6} className={cn("size-4.5 text-current classic:size-4", isPrimary && "classic:grid classic:size-6 classic:place-items-center classic:rounded-full classic:bg-muted")} animate={isHovered ? "default" : undefined} />
       </span>
 
       <SidebarTransitionContent asChild>

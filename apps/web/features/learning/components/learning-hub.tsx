@@ -8,7 +8,8 @@ import { useRef, useState } from "react";
 
 import { LEARNING_TOPICS, type LearningTopic } from "@/features/learning/model/learning-topics";
 import { cn } from "@/lib/utils";
-import { FourierCanvas } from "./shared/fourier-canvas";
+import { FourierCanvas } from "@/shared/components/fourier-canvas";
+import { useTheme } from "@/shared/components/theme-provider";
 import { ContinueLearning } from "./shared/continue-learning";
 
 type LearningPath = "concepts" | "practice" | "tools";
@@ -32,6 +33,7 @@ const TOOL_LINKS = [
 
 export function LearningHub() {
   const t = useTranslations("learning");
+  const classic = useTheme().interfaceStyle === "classic";
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activePath, setActivePath] = useState<LearningPath>("concepts");
   const concepts = LEARNING_TOPICS.filter((topic) => topic.group === "concept");
@@ -41,18 +43,18 @@ export function LearningHub() {
       ref={scrollRef}
       className="campus h-full min-h-0 w-full overflow-y-auto bg-background"
     >
-      <div className="mx-auto max-w-6xl px-4 pt-3 pb-10 md:px-5 md:pt-7 xl:px-7">
-        <header className="space-y-4 border-b border-border">
-          <div className="relative isolate flex min-h-44 flex-col justify-center gap-5 overflow-hidden rounded-lg bg-campus-sky p-5 sm:min-h-48 sm:px-9 lg:min-h-56">
-            <div aria-hidden className="absolute right-0 bottom-0 -z-10 h-[55%] w-[45%] [mask-image:linear-gradient(to_right,transparent,black_38%)] sm:h-full sm:w-[53%]">
+      <div className="mx-auto max-w-6xl px-4 pt-3 pb-10 md:px-5 md:pt-7 xl:px-7 classic:max-w-5xl classic:px-5 classic:pt-10 classic:md:px-10 classic:md:pt-16">
+        <header className="space-y-4 border-b border-border classic:space-y-8">
+          <div className="relative isolate flex min-h-44 flex-col justify-center gap-5 overflow-hidden rounded-lg bg-campus-sky p-5 sm:min-h-48 sm:px-9 lg:min-h-56 classic:min-h-0 classic:flex-row classic:flex-wrap classic:items-center classic:justify-between classic:overflow-visible classic:bg-transparent classic:p-0">
+            {!classic && <div aria-hidden className="absolute right-0 bottom-0 -z-10 h-[55%] w-[45%] [mask-image:linear-gradient(to_right,transparent,black_38%)] sm:h-full sm:w-[53%]">
               <div className="absolute inset-0 opacity-10 [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:32px_32px]" />
               <FourierCanvas />
-            </div>
-            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] sm:max-w-[70%] sm:text-3xl xl:text-4xl">
+            </div>}
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] sm:max-w-[70%] sm:text-3xl xl:text-4xl classic:max-w-none classic:text-3xl classic:font-normal classic:md:text-4xl">
               {t("hub.title")}
             </h1>
-            <div className="flex max-w-[65%] flex-wrap items-center gap-3">
-              <Link href="/learn/preview" prefetch={false} className="inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-ring">
+            <div className="flex max-w-[65%] flex-wrap items-center gap-3 classic:contents">
+              <Link href="/learn/preview" prefetch={false} className="inline-flex min-h-9 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-ring classic:border classic:bg-transparent classic:text-primary classic:hover:bg-accent">
                 <BookOpen className="size-4" strokeWidth={1.6} aria-hidden />{t("preview.title")}<ArrowRight className="size-4" strokeWidth={1.6} aria-hidden />
               </Link>
               <ContinueLearning />
@@ -121,7 +123,7 @@ function ConceptPanel({ concepts }: { concepts: LearningTopic[] }) {
   return (
     <>
       <SectionHeader title={t("hub.sections.concepts")} count={concepts.length} />
-      <ol className="grid gap-3 xl:grid-cols-2 xl:gap-4">
+      <ol className="grid gap-3 xl:grid-cols-2 xl:gap-4 classic:block classic:border-t">
         {concepts.map((topic, index) => (
           <TopicRow
             key={topic.id}
@@ -178,10 +180,10 @@ function PracticePanel() {
 
 function SectionHeader({ title, count }: { title: string; count?: number }) {
   return (
-    <div className="mt-6 mb-4 flex items-center gap-2">
-      <h2 className="font-display text-xl font-semibold text-foreground">{title}</h2>
+    <div className="mt-6 mb-4 flex items-center gap-2 classic:mt-12 classic:justify-between">
+      <h2 className="font-display text-xl font-semibold text-foreground classic:text-2xl classic:font-normal">{title}</h2>
       {typeof count === "number" ? (
-        <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm text-primary tabular-nums">{count}</span>
+        <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm text-primary tabular-nums classic:bg-transparent classic:text-muted-foreground">{count}</span>
       ) : null}
     </div>
   );
@@ -203,18 +205,21 @@ function TopicRow({
       <Link
         href={topic.href}
         prefetch={false}
-        className="group flex h-full items-center gap-3 rounded-lg border border-border bg-card px-4 py-4 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-md focus-visible:outline-ring sm:gap-4 sm:px-5 sm:py-5"
+        className="group flex h-full items-center gap-3 rounded-lg border border-border bg-card px-4 py-4 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-md focus-visible:outline-ring sm:gap-4 sm:px-5 sm:py-5 classic:rounded-none classic:border-x-0 classic:border-t-0 classic:bg-transparent classic:px-0 classic:py-5 classic:shadow-none classic:md:py-6"
       >
-        <span className="font-mono text-sm text-muted-foreground tabular-nums">
+        <span className="font-mono text-sm text-muted-foreground tabular-nums classic:w-8 classic:md:w-12">
           {String(index).padStart(2, "0")}
         </span>
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-11">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-11 classic:hidden">
           <Icon className="size-6" strokeWidth={1.6} aria-hidden />
         </span>
-        <span className="min-w-0 flex-1 text-base font-semibold wrap-anywhere transition-colors group-hover:text-primary">
+        <span className="min-w-0 flex-1 text-base font-semibold wrap-anywhere transition-colors group-hover:text-primary classic:font-display classic:text-xl classic:font-normal">
           {title}
         </span>
-        <span className="hidden text-xs text-muted-foreground sm:block">{tag}</span>
+        <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex classic:w-32">
+          <Icon className="hidden size-4 shrink-0 classic:block" strokeWidth={1.5} aria-hidden />
+          {tag}
+        </span>
         <ArrowRight
           aria-hidden
           strokeWidth={1.6}

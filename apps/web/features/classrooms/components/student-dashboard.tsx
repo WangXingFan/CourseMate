@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookOpen, BrainCircuit, CalendarDays, CalendarCheck, ChartNoAxesCombined, ChevronRight,
+  ArrowRight, BookOpen, BrainCircuit, CalendarDays, CalendarCheck, ChartNoAxesCombined, ChevronRight,
   ClipboardList, Clock3, FlaskConical, ListChecks, MessagesSquare, NotebookPen, RefreshCw, RotateCcw, Target, Video,
 } from "lucide-react";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { SpinnerLabel } from "@/components/ui/spinner";
 import { StudentFeedback } from "./sections/student-feedback";
 import { useClassroomDashboard } from "@/features/classrooms/hooks/use-classroom-dashboard";
+import { useTheme } from "@/shared/components/theme-provider";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 import { ContinueLearning, RecommendedPractice } from "@/features/learning";
 
@@ -56,6 +57,7 @@ export function StudentDashboardEntry() {
 function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: string }) {
   const t = useTranslations("classrooms.dashboard");
   const locale = useLocale();
+  const classic = useTheme().interfaceStyle === "classic";
   const model = useClassroomDashboard(accessToken, owner);
   const [filter, setFilter] = useState("all");
   const visible = model.tasks.filter((item) => filter === "all" || (item.state ?? "open") === filter);
@@ -65,30 +67,48 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
     { key: "overdue", items: visible.filter((item) => item.state === "overdue") },
   ];
   const date = (value: string) => new Date(value).toLocaleString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const feedback = <StudentFeedback accessToken={accessToken} refreshVersion={model.revision} />;
+  const refresh = (
+    <Button variant="ghost" size={classic ? "default" : "icon"} aria-label={t("refresh")} title={t("refresh")} onClick={model.refresh} disabled={model.loading} className="text-muted-foreground">
+      <RefreshCw className="size-4" strokeWidth={1.6} aria-hidden />
+      {classic && t("refresh")}
+    </Button>
+  );
   return (
     <main className="campus h-full min-h-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto max-w-6xl space-y-5 px-4 pt-3 pb-10 md:px-5 md:pt-7 xl:space-y-6 xl:px-7">
-        <header className="relative isolate flex min-h-40 flex-col items-start justify-center overflow-hidden rounded-lg bg-campus-sky px-5 py-6 sm:min-h-48 sm:px-9 lg:min-h-60">
-          <div
-            aria-hidden
-            className="absolute inset-y-0 right-0 -z-10 w-[66%] bg-[url('/campus/quad-day.webp')] bg-cover bg-[position:65%_top] [mask-image:linear-gradient(to_right,transparent_18%,black_65%)] sm:[mask-image:linear-gradient(to_right,transparent,black_38%)] dark:bg-[url('/campus/quad-night.webp')]"
-          />
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground/80">
-            <CalendarDays className="size-4" strokeWidth={1.6} aria-hidden />
-            {new Date().toLocaleDateString(locale, { month: "short", day: "numeric", weekday: "long" })}
-          </div>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] md:text-4xl">{t("title")}</h1>
-          <div className="mt-5 flex max-w-[65%] sm:max-w-[45%]">
-            <ContinueLearning startLabel={t("start")} />
-          </div>
-        </header>
+      <div className={classic ? "mx-auto max-w-5xl space-y-8 px-5 py-8 md:px-10 md:py-10" : "mx-auto max-w-6xl space-y-5 px-4 pt-3 pb-10 md:px-5 md:pt-7 xl:space-y-6 xl:px-7"}>
+        {classic ? (
+          <>
+            <header className="flex items-center justify-between gap-4 border-b pb-8">
+              <h1 className="font-display text-3xl font-normal tracking-[-0.015em] md:text-4xl">{t("title")}</h1>
+              {refresh}
+            </header>
+            {feedback}
+            <ContinueLearning />
+          </>
+        ) : (
+          <header className="relative isolate flex min-h-40 flex-col items-start justify-center overflow-hidden rounded-lg bg-campus-sky px-5 py-6 sm:min-h-48 sm:px-9 lg:min-h-60">
+            <div
+              aria-hidden
+              className="absolute inset-y-0 right-0 -z-10 w-[66%] bg-[url('/campus/quad-day.webp')] bg-cover bg-[position:65%_top] [mask-image:linear-gradient(to_right,transparent_18%,black_65%)] sm:[mask-image:linear-gradient(to_right,transparent,black_38%)] dark:bg-[url('/campus/quad-night.webp')]"
+            />
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground/80">
+              <CalendarDays className="size-4" strokeWidth={1.6} aria-hidden />
+              {new Date().toLocaleDateString(locale, { month: "short", day: "numeric", weekday: "long" })}
+            </div>
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] md:text-4xl">{t("title")}</h1>
+            <div className="mt-5 flex max-w-[65%] sm:max-w-[45%]">
+              <ContinueLearning startLabel={t("start")} />
+            </div>
+          </header>
+        )}
 
-        <div className="grid items-start gap-5 xl:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,34%)]">
-          <section aria-labelledby="dashboard-tasks" className="min-w-0 rounded-lg border bg-card px-4 pt-4 pb-2 shadow-sm sm:px-6 sm:pt-5">
+        <div className={cn("grid items-start", classic ? "gap-10 lg:grid-cols-[minmax(0,1fr)_13rem]" : "gap-5 xl:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,34%)]")}>
+          <section aria-labelledby="dashboard-tasks" className={cn("min-w-0", !classic && "rounded-lg border bg-card px-4 pt-4 pb-2 shadow-sm sm:px-6 sm:pt-5")}>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 id="dashboard-tasks" className="font-display text-lg font-semibold sm:text-xl">{t("tasks")}</h2>
-                <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm font-medium text-primary">{visible.length}</span>
+                <h2 id="dashboard-tasks" className="font-display text-lg font-semibold sm:text-xl classic:text-2xl classic:font-normal">{t("tasks")}</h2>
+                <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-sm font-medium text-primary classic:bg-transparent classic:text-foreground">{visible.length}</span>
               </div>
               <div className="flex items-center gap-1">
                 {model.tasks.length > 0 && (
@@ -103,9 +123,7 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
                     ))}
                   </select>
                 )}
-                <Button variant="ghost" size="icon" aria-label={t("refresh")} title={t("refresh")} onClick={model.refresh} disabled={model.loading} className="text-muted-foreground">
-                  <RefreshCw className="size-4" strokeWidth={1.6} aria-hidden />
-                </Button>
+                {!classic && refresh}
               </div>
             </div>
             {model.errors.map((item) => <p key={item.kind} role="alert" className="my-4 text-sm text-destructive">{t(`kinds.${item.kind}`)}：{item.error}</p>)}
@@ -120,36 +138,47 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
             {!model.loading && model.tasks.length > 0 && !visible.length && <p className="py-5 text-sm">{t("filteredEmpty")}</p>}
             {groups.filter((group) => group.items.length).map((group) => (
               <section key={group.key}>
-                <h3 className={group.key === "actionable" ? "sr-only" : "mt-2 border-t pt-4 pb-1 text-sm font-medium text-muted-foreground"}>
+                <h3 className={classic ? "mt-6 border-b pb-3 font-display text-xl" : group.key === "actionable" ? "sr-only" : "mt-2 border-t pt-4 pb-1 text-sm font-medium text-muted-foreground"}>
                   {t(`groups.${group.key}`)}
                 </h3>
                 <ol className="divide-y divide-border/75">
-                  {group.items.map((item) => {
+                  {group.items.map((item, index) => {
                     const { icon: Icon, color } = taskKinds[item.kind];
                     const status = item.state ?? "open";
                     return (
                       <li key={`${item.kind}:${item.id}`}>
-                        <Link prefetch={false} href={item.href} className="group flex items-center gap-3 rounded-md py-4 transition-colors duration-200 hover:bg-accent/50 focus-visible:outline-ring sm:gap-4">
-                          <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg sm:size-11", color)}>
-                            <Icon className="size-5 sm:size-6" strokeWidth={1.6} aria-hidden />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="text-base font-semibold wrap-anywhere transition-colors group-hover:text-primary">{item.title}</h4>
+                        <Link prefetch={false} href={item.href} className="group flex items-center gap-3 rounded-md py-4 transition-colors duration-200 hover:bg-accent/50 focus-visible:outline-ring sm:gap-4 classic:py-6 classic:hover:bg-transparent">
+                          {classic ? (
+                            <span className="w-7 shrink-0 self-start pt-1 font-mono text-sm text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                          ) : (
+                            <span className={cn("grid size-10 shrink-0 place-items-center rounded-lg sm:size-11", color)}>
+                              <Icon className="size-5 sm:size-6" strokeWidth={1.6} aria-hidden />
+                            </span>
+                          )}
+                          <div className="min-w-0 flex-1 classic:flex classic:flex-col-reverse classic:gap-2">
+                            <h4 className="text-base font-semibold wrap-anywhere transition-colors group-hover:text-primary classic:font-display classic:text-xl classic:font-normal classic:md:text-2xl">{item.title}</h4>
                             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                               <span>{t(`kinds.${item.kind}`)}</span>
+                              {classic && <span className={stateColors[status]}>{t(`states.${status}`)}</span>}
                               {(item.startsAt || item.deadline) && (
                                 <time dateTime={item.startsAt || item.deadline} className="inline-flex items-center gap-1.5">
-                                  <Clock3 className="hidden size-4 shrink-0 sm:block" strokeWidth={1.5} aria-hidden />
+                                  <Clock3 className="hidden size-4 shrink-0 sm:block classic:hidden" strokeWidth={1.5} aria-hidden />
                                   {item.startsAt ? t("startsAt", { time: date(item.startsAt) }) : item.deadline && t("deadline", { time: date(item.deadline) })}
                                 </time>
                               )}
                             </div>
                           </div>
-                          <span className={cn("inline-flex max-w-[27%] items-center gap-1.5 text-xs font-medium", stateColors[status])}>
-                            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
-                            {t(`states.${status}`)}
-                          </span>
-                          <ChevronRight className="hidden size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary sm:block" strokeWidth={1.6} aria-hidden />
+                          {classic ? (
+                            <ArrowRight className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+                          ) : (
+                            <>
+                              <span className={cn("inline-flex max-w-[27%] items-center gap-1.5 text-xs font-medium", stateColors[status])}>
+                                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
+                                {t(`states.${status}`)}
+                              </span>
+                              <ChevronRight className="hidden size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary sm:block" strokeWidth={1.6} aria-hidden />
+                            </>
+                          )}
                         </Link>
                       </li>
                     );
@@ -159,21 +188,22 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
             ))}
           </section>
 
-          <div className="grid min-w-0 gap-5 xl:gap-6">
-            <nav aria-label={t("resources")} className="rounded-lg border bg-card p-5 shadow-sm">
-              <h2 className="font-display text-lg font-semibold">{t("resources")}</h2>
-              <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="grid min-w-0 gap-5 xl:gap-6 classic:border-t classic:pt-5 classic:lg:border-t-0 classic:lg:border-l classic:lg:pt-0 classic:lg:pl-6">
+            <nav aria-label={t("resources")} className={classic ? undefined : "rounded-lg border bg-card p-5 shadow-sm"}>
+              <h2 className="font-display text-lg font-semibold classic:text-xl classic:font-normal">{t("resources")}</h2>
+              <div className="mt-3 grid grid-cols-3 gap-2 classic:block">
                 {resources.map(({ key, href, icon: Icon }) => (
-                  <Link key={key} prefetch={false} href={href} className="group flex flex-col items-center gap-2 rounded-md py-2 text-center text-sm font-medium wrap-anywhere transition-colors hover:bg-accent/60 hover:text-primary focus-visible:outline-ring">
-                    <span className="grid size-11 place-items-center rounded-lg bg-primary/9 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Link key={key} prefetch={false} href={href} className="group flex flex-col items-center gap-2 rounded-md py-2 text-center text-sm font-medium wrap-anywhere transition-colors hover:bg-accent/60 hover:text-primary focus-visible:outline-ring classic:min-h-11 classic:flex-row classic:justify-between classic:rounded-none classic:border-b classic:py-3 classic:text-left classic:font-normal classic:hover:bg-transparent">
+                    <span className="grid size-11 place-items-center rounded-lg bg-primary/9 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground classic:hidden">
                       <Icon className="size-6" strokeWidth={1.6} aria-hidden />
                     </span>
                     {t(key)}
+                    {classic && <ArrowRight className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />}
                   </Link>
                 ))}
               </div>
             </nav>
-            <StudentFeedback accessToken={accessToken} refreshVersion={model.revision} />
+            {!classic && feedback}
             <RecommendedPractice />
           </div>
         </div>

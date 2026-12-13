@@ -66,8 +66,8 @@ export function NavMain({
 
   return (
     <>
-      <SidebarGroup className="px-3 py-2 group-data-[collapsible=icon]:px-2">
-        <SidebarMenu className="gap-1">
+      <SidebarGroup className="px-3 py-2 classic:px-2 group-data-[collapsible=icon]:px-2">
+        <SidebarMenu className="gap-1 classic:gap-0.5">
           {NAVIGATION_ITEMS.filter((item) => item.group === "primary").map((item) => (
             <NavMainItem
               key={item.id}
@@ -82,7 +82,7 @@ export function NavMain({
           ))}
         </SidebarMenu>
 
-        <SidebarMenu className="mt-3 gap-1 border-t border-sidebar-border pt-3">
+        <SidebarMenu className="mt-3 gap-1 border-t border-sidebar-border pt-3 classic:mt-4 classic:gap-0.5 classic:border-t-0 classic:pt-0">
           {NAVIGATION_ITEMS.filter(
             (item) =>
               item.group === "secondary" &&

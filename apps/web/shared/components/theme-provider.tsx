@@ -3,6 +3,10 @@
 import * as React from "react";
 
 import {
+  DEFAULT_INTERFACE_STYLE,
+  INTERFACE_STYLE_STORAGE_KEY,
+  INTERFACE_STYLES,
+  type InterfaceStyle,
   THEME_PRESET_STORAGE_KEY,
   THEME_PRESETS,
   THEME_STORAGE_KEY,
@@ -13,6 +17,8 @@ import {
 import { isOneOf } from "@/shared/lib/type-guards";
 
 type ThemeContextValue = {
+  interfaceStyle: InterfaceStyle;
+  setInterfaceStyle: (style: InterfaceStyle) => void;
   theme: Theme;
   preset: ThemePreset;
   setTheme: (theme: Theme) => void;
@@ -32,6 +38,7 @@ function resolveSystemTheme(): "light" | "dark" {
 
 const isTheme = isOneOf(THEMES);
 const isThemePreset = isOneOf(THEME_PRESETS);
+const isInterfaceStyle = isOneOf(INTERFACE_STYLES);
 
 export function normalizeTheme(value: string | null | undefined): Theme {
   return isTheme(value) ? value : "system";
@@ -55,13 +62,29 @@ export function ThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const [interfaceStyle, setStyleState] = React.useState<InterfaceStyle>(DEFAULT_INTERFACE_STYLE);
   const [theme, setThemeState] = React.useState<Theme>("system");
   const [preset, setPresetState] = React.useState<ThemePreset>("default");
   const [systemTheme, setSystemTheme] = React.useState<"light" | "dark">("light");
   const themeRef = React.useRef<Theme>("system");
   const presetRef = React.useRef<ThemePreset>("default");
 
+  const applyInterfaceStyle = React.useCallback((style: InterfaceStyle) => {
+    document.documentElement.dataset.interfaceStyle = style;
+    setStyleState(style);
+  }, []);
+
+  const setInterfaceStyle = React.useCallback((style: InterfaceStyle) => {
+    window.localStorage.setItem(INTERFACE_STYLE_STORAGE_KEY, style);
+    applyInterfaceStyle(style);
+  }, [applyInterfaceStyle]);
+
   React.useEffect(() => {
+    const readStyle = () => {
+      const style = window.localStorage.getItem(INTERFACE_STYLE_STORAGE_KEY);
+      applyInterfaceStyle(isInterfaceStyle(style) ? style : DEFAULT_INTERFACE_STYLE);
+    };
+    readStyle();
     const initialSystemTheme = resolveSystemTheme();
     const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
     const storedPreset = window.localStorage.getItem(THEME_PRESET_STORAGE_KEY);
@@ -85,6 +108,7 @@ export function ThemeProvider({
     // Follow changes made in another same-origin document (browser tabs, the
     // desktop tab strip). `storage` only fires for writes from other documents.
     const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === INTERFACE_STYLE_STORAGE_KEY) readStyle();
       if (event.key !== null && event.key !== THEME_STORAGE_KEY && event.key !== THEME_PRESET_STORAGE_KEY) {
         return;
       }
@@ -102,7 +126,7 @@ export function ThemeProvider({
       mediaQuery.removeEventListener("change", handleSystemThemeChange);
       window.removeEventListener("storage", handleStorage);
     };
-  }, []);
+  }, [applyInterfaceStyle]);
 
   const setTheme = React.useCallback(
     (nextTheme: Theme) => {
@@ -126,6 +150,8 @@ export function ThemeProvider({
 
   const value = React.useMemo<ThemeContextValue>(
     () => ({
+      interfaceStyle,
+      setInterfaceStyle,
       theme,
       preset,
       setTheme,
@@ -135,7 +161,7 @@ export function ThemeProvider({
       themes: [...THEMES],
       presets: [...THEME_PRESETS],
     }),
-    [preset, setPreset, setTheme, systemTheme, theme],
+    [interfaceStyle, setInterfaceStyle, preset, setPreset, setTheme, systemTheme, theme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
@@ -145,6 +171,8 @@ export function useTheme(): ThemeContextValue {
   const context = React.useContext(ThemeContext);
   if (!context) {
     return {
+      interfaceStyle: DEFAULT_INTERFACE_STYLE,
+      setInterfaceStyle: () => undefined,
       theme: "system",
       preset: "default",
       setTheme: () => undefined,

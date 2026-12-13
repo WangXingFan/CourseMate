@@ -112,13 +112,15 @@ export function LoginPage({ nextPath }: LoginPageProps) {
         : t("hero.welcome");
 
   return (
-    <main className="campus grid min-h-svh grid-rows-[auto_1fr] bg-card text-foreground lg:grid-cols-2 lg:grid-rows-1" aria-busy={!configReady}>
+    <main className="campus grid min-h-svh grid-rows-[auto_1fr] bg-card text-foreground lg:grid-cols-2 lg:grid-rows-1 classic:grid-rows-1 classic:bg-background classic:lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" aria-busy={!configReady}>
       <LoginHero />
       <div className="flex min-w-0 flex-col px-6 py-8 sm:px-10">
-        <div className="mx-auto w-full max-w-[380px] pb-8 lg:my-auto lg:py-10">
-        <LoginBrandMark />
-        <header className="mt-7 lg:mt-10">
-          <h1 className="font-display text-3xl leading-tight font-semibold tracking-[-0.025em]">{headingTitle}</h1>
+        <div className="mx-auto w-full max-w-[380px] lg:mt-auto lg:pt-10 classic:m-0 classic:pt-0">
+          <LoginBrandMark />
+        </div>
+        <div className="mx-auto w-full max-w-[380px] pt-7 pb-8 lg:mb-auto lg:py-10 classic:my-auto classic:py-10">
+        <header>
+          <h1 className="font-display text-3xl leading-tight font-semibold tracking-[-0.025em] classic:font-normal classic:tracking-[-0.01em]">{headingTitle}</h1>
         </header>
 
         <div

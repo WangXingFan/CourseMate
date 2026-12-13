@@ -14,8 +14,8 @@ export function RecommendedPractice() {
     ? weak.map((concept) => ({ id: concept.id, href: concept.practiceHref, title: concept.title || topics(concept.topic) }))
     : [{ id: "practice", href: "/learn/practice", title: t("explorePractice") }];
   return (
-    <section className="min-w-0 rounded-lg border bg-card p-5 shadow-sm">
-      <h2 className="font-display text-lg font-semibold">{t("recommendations")}</h2>
+    <section className="min-w-0 rounded-lg border bg-card p-5 shadow-sm classic:rounded-none classic:border-0 classic:border-t classic:bg-transparent classic:px-0 classic:shadow-none">
+      <h2 className="font-display text-lg font-semibold classic:text-xl classic:font-normal">{t("recommendations")}</h2>
       {model.error ? <p role="alert" className="mt-3 text-sm text-destructive">{model.error}</p>
         : !model.data ? <p role="status" className="mt-3 text-sm">{t("loading")}</p>
         : links.map((link) => (

@@ -794,6 +794,11 @@ func normalizeAppearancePreferences(raw string) (string, error) {
 	normalized := make(map[string]string, len(payload))
 	for key, value := range payload {
 		switch key {
+		case "interfaceStyle":
+			if value != "campus" && value != "classic" {
+				return "", ErrInvalidAppearancePreferences
+			}
+			normalized[key] = value
 		case "preset":
 			if value != "default" && value != "azure" && value != "cobalt" && value != "graphite" && value != "lagoon" && value != "ink" && value != "ochre" && value != "sepia" {
 				return "", ErrInvalidAppearancePreferences
