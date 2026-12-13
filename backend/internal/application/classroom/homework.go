@@ -79,42 +79,34 @@ func (s *Service) StudentHomeworks(ctx context.Context, actor uint) (*domain.Cla
 	if err != nil {
 		return nil, nil, err
 	}
-	roster, err := s.repo.ListClassroomStudents(ctx, classroom.ID)
-	if err != nil {
-		return nil, nil, err
-	}
-	var joinedAt time.Time
-	for _, student := range roster {
-		if student.ID == actor {
-			joinedAt = student.JoinedAt
-			break
+	ids := make([]uint, 0, len(items))
+	for _, item := range items {
+		if !item.Withdrawn {
+			ids = append(ids, item.ID)
 		}
 	}
 	views := make([]StudentHomework, 0, len(items))
+	if len(ids) == 0 {
+		return classroom, views, nil
+	}
+	submissions, drafts, err := s.repo.StudentHomeworkRecords(ctx, ids, actor)
+	if err != nil {
+		return nil, nil, err
+	}
+	now := time.Now()
 	for _, item := range items {
-		if item.Withdrawn {
-			continue
-		}
-		subs, err := s.repo.ListHomeworkSubmissions(ctx, item.ID, actor)
-		if err != nil {
-			return nil, nil, err
-		}
-		if len(subs) == 0 && !item.AppliesTo(joinedAt) {
+		sub := submissions[item.ID]
+		if item.Withdrawn || sub == nil && !item.AppliesTo(classroom.JoinedAt) {
 			continue
 		}
 		if item.FeedbackAt == nil {
 			item.Questions = studentHomeworkQuestions(item)
 		}
-		view := StudentHomework{Homework: item}
+		view := StudentHomework{Homework: item, Submission: sub}
 		view.Homework.Deadline = item.StudentDeadline(actor)
 		view.Makeup = view.Homework.Deadline.After(item.Deadline)
-		if len(subs) > 0 {
-			view.Submission = &subs[0]
-		} else if !time.Now().Before(item.StartsAt) {
-			view.Draft, err = s.repo.HomeworkDraft(ctx, item.ID, actor)
-			if err != nil {
-				return nil, nil, err
-			}
+		if sub == nil && !now.Before(item.StartsAt) {
+			view.Draft = drafts[item.ID]
 		}
 		views = append(views, view)
 	}

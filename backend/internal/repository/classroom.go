@@ -13,7 +13,7 @@ type ClassroomRepository interface {
 	TeacherPapers(context.Context, uint) ([]domain.HomeworkPaper, error)
 	SaveTeacherPaper(context.Context, uint, domain.HomeworkPaper, bool) error
 	DeleteTeacherMaterial(context.Context, uint, string, bool) error
-	HomeworkDraft(context.Context, uint, uint) (*domain.HomeworkDraft, error)
+	StudentHomeworkRecords(ctx context.Context, homeworkIDs []uint, student uint) (map[uint]*domain.HomeworkSubmission, map[uint]*domain.HomeworkDraft, error)
 	SaveHomeworkDraft(context.Context, uint, uint, domain.HomeworkDraft) (*domain.HomeworkDraft, error)
 	ListTeachingMessages(context.Context, uint, bool, int) ([]domain.TeachingMessage, int64, error)
 	ReadTeachingMessage(context.Context, uint, string) error

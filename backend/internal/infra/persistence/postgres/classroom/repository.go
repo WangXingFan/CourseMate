@@ -243,21 +243,29 @@ func (r *Repo) GetStudentClassroom(ctx context.Context, studentID uint) (*domain
 	if studentID == 0 {
 		return nil, repository.ErrInvalidInput
 	}
-	var publicID string
+	var membership struct {
+		PublicID string
+		JoinedAt time.Time
+	}
 	err := r.db.WithContext(ctx).
 		Table("classroom_students AS membership").
-		Select("classrooms.public_id").
+		Select("classrooms.public_id, membership.created_at AS joined_at").
 		Joins("JOIN classrooms ON classrooms.id = membership.classroom_id").
 		Where("membership.student_id = ?", studentID).
 		Limit(1).
-		Scan(&publicID).Error
+		Scan(&membership).Error
 	if err != nil {
 		return nil, dberror.Translate(err)
 	}
-	if publicID == "" {
+	if membership.PublicID == "" {
 		return nil, repository.ErrNotFound
 	}
-	return r.GetClassroom(ctx, publicID)
+	c, err := r.GetClassroom(ctx, membership.PublicID)
+	if err != nil {
+		return nil, err
+	}
+	c.JoinedAt = membership.JoinedAt
+	return c, nil
 }
 
 func (r *Repo) CreateQuiz(ctx context.Context, input domain.Quiz) (*domain.Quiz, error) {

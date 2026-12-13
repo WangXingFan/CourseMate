@@ -15,6 +15,7 @@ test("report cover uses the saved official total and distinguishes missing from 
   const task = { attempts: [], checkpoints: [], corrections: [] };
   assert.equal(labReportGrade(undefined), null);
   assert.equal(labReportGrade({ total: 0, tasks: [task] }), null);
+  assert.equal(labReportGrade({ total: 5, tasks: [task], adjustments: [{ delta: 5 }] }), 5);
   assert.equal(labReportGrade({ total: 0, tasks: [{ ...task, attempts: [{ submittedAt: "2026-12-03", result: { score: 0 } }] }] }), 0);
   assert.equal(labReportGrade({ total: 88.5, tasks: [{ ...task, corrections: [{ score: 23 }] }] }), 88.5);
 });

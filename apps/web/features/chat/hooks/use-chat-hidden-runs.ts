@@ -7,6 +7,7 @@ import { getConversationRunStatuses } from "@/shared/api/conversation";
 import { resolveAccessToken } from "@/shared/auth/resolve-access-token";
 
 type QueuedParentRun = {
+  clientRunID: string;
   parentRunID: string | null;
 };
 
@@ -33,6 +34,8 @@ export function useChatHiddenRuns({
         .map((exchange) => exchange.runID?.trim() || "")
         .filter(Boolean),
     );
+    // A later queued message may depend on one that has not been sent yet.
+    for (const item of queuedParents) locallyTrackedRunIDs.add(item.clientRunID);
     const watchedRunIDs = new Set<string>();
     const pendingRunIDs = new Set<string>();
     for (const parent of queuedParents) {

@@ -46,8 +46,8 @@ Review when due ← Practice a variant ← Diagnose a mistake ← Take a quiz
 | Lab reports and feedback | Printable report cover, selected evidence and optional full-history appendix. Persistent snapshots receive automatic text-only AI feedback; teachers can edit feedback for their own classrooms. |
 | Lab assessment | Teachers publish classroom assessments; students receive parameterized tasks, server-graded results and explanations according to assessment availability. Report feedback is separate from these grades. |
 | Signal workbench | Step, finite-width impulse approximation, rectangle, exponential, and sine signals; reversal, scaling, and shifting; view A/B, add, subtract, multiply, or compute numerical convolution. |
-| Quizzes and diagnosis | 12 base questions, 36 bilingual misconception diagnoses, 24 server-graded variant exercises, and account-scoped attempt history. |
-| Spaced review | Due-date filters, review stages, original-question retry, and variant practice. Review intervals progress through 1, 3, 7, 14, and 30 days, with incorrect variant answers restarting the schedule. |
+| Quizzes and diagnosis | 240 base questions, 720 bilingual misconception diagnoses, 480 server-graded variant exercises, and account-scoped attempt history. |
+| Spaced review | Due-date filters, review stages, original-question retry, and variant practice. Review intervals progress through 1, 3, 7, 14, and 30 days. A wrong answer on the original question or a variant restarts the schedule. |
 | Practice and mastery | Chapter quiz rounds and leaderboards, targeted practice, correction exercises, preparation/follow-up activities and a personal mastery view. |
 | Classroom teaching | Class and student management, classroom quizzes, homework, assigned practice, remediation, AI activity statistics, grade/performance records and teacher analytics. |
 | Python learning tools | Browser Python workspace plus downloadable scripts and notebooks for signal experiments. |

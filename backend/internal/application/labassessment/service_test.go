@@ -132,10 +132,16 @@ func TestSubmitWithSingleDatabaseConnection(t *testing.T) {
 	if result := state.Task("L1-1").Attempts[0].Result; result == nil || result.Score != 20 {
 		t.Fatalf("persisted score: %+v", result)
 	}
+	if _, err = s.Explain(ctx, 2, a.ID, "L1-1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Start(ctx, 2, a.ID, "L1-1"); !errors.Is(err, domain.ErrLimit) {
+		t.Fatal("explanation did not forfeit remaining retry", err)
+	}
 }
 
 func TestDashboardProgressDoesNotForfeitAttempts(t *testing.T) {
-	s, _ := setup(t)
+	s, db := setup(t)
 	ctx := context.Background()
 	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
 	if err != nil {
@@ -147,12 +153,22 @@ func TestDashboardProgressDoesNotForfeitAttempts(t *testing.T) {
 	if err = s.SetOpen(ctx, 1, a.ID, false); err != nil {
 		t.Fatal(err)
 	}
-	task, progress, err := s.StudentPendingTask(ctx, 2, a.ID)
-	if err != nil || task != "L1-1" || !progress {
-		t.Fatalf("pending task: %s %v %v", task, progress, err)
+	if err = db.Model(&models.ClassroomStudent{}).Where("student_id IN ?", []uint{2, 3}).Updates(map[string]any{"classroom_id": 1, "created_at": time.Now().UTC().Add(time.Minute)}).Error; err != nil {
+		t.Fatal(err)
 	}
-	if _, _, err = s.StudentPendingTask(ctx, 3, a.ID); err == nil {
-		t.Fatal("other class accessed progress")
+	items, err := s.StudentList(ctx, 2)
+	if err != nil || len(items) != 1 || items[0].PendingTaskID != "L1-1" || !items[0].InProgress {
+		t.Fatalf("returning student's pending task: %+v %v", items, err)
+	}
+	if _, _, err = s.Read(ctx, 3, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if items, err := s.StudentList(ctx, 3); err != nil || len(items) != 0 {
+		t.Fatalf("new student received expired work: %+v %v", items, err)
+	}
+	var count int64
+	if err = db.Model(&models.LabAssessmentState{}).Where("user_id = ?", 3).Count(&count).Error; err != nil || count != 0 {
+		t.Fatal("read created a participation record", count, err)
 	}
 	if err = s.SetOpen(ctx, 1, a.ID, true); err != nil {
 		t.Fatal(err)
@@ -522,11 +538,11 @@ func TestClosureExplanationAndDeadline(t *testing.T) {
 	if _, err = s.Submit(ctx, 2, a.ID, "L2-1", at.ID, uuid.NewString(), map[string]string{}, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Explain(ctx, 2, a.ID, "L2-1"); err != nil {
-		t.Fatal(err)
+	if _, err = s.Start(ctx, 2, a.ID, "L2-1"); err != nil {
+		t.Fatal("start retry", err)
 	}
-	if _, err = s.Start(ctx, 2, a.ID, "L2-1"); !errors.Is(err, domain.ErrLimit) {
-		t.Fatal("explanation did not forfeit", err)
+	if _, err = s.Explain(ctx, 2, a.ID, "L2-1"); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("active retry must stay hidden", err)
 	}
 	if _, err = s.Start(ctx, 2, a.ID, "L2-2"); err != nil {
 		t.Fatal(err)
@@ -541,14 +557,22 @@ func TestClosureExplanationAndDeadline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Task("L2-2").Explained {
-		t.Fatal("closed read must forfeit before reveal")
+	if st.Task("L2-1").Explained || st.Task("L2-2").Explained {
+		t.Fatal("reading a report while closed forfeited an unfinished attempt")
+	}
+	revealed, err := s.Explain(ctx, 2, a.ID, "L2-1")
+	if err != nil || !revealed.Task("L2-1").Explained || revealed.Task("L2-2").Explained {
+		t.Fatal("closed review must only forfeit the selected task", err)
 	}
 	if err = s.SetOpen(ctx, 1, a.ID, true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = s.Start(ctx, 2, a.ID, "L2-2"); !errors.Is(err, domain.ErrLimit) {
-		t.Fatal("reopen after reveal", err)
+	resumed, err := s.Start(ctx, 2, a.ID, "L2-2")
+	if err != nil || resumed.Task("L2-2").Attempts[0].ID != st.Task("L2-2").Attempts[0].ID {
+		t.Fatal("report preview should preserve the draft on reopen", err)
+	}
+	if _, err = s.Start(ctx, 2, a.ID, "L2-1"); !errors.Is(err, domain.ErrLimit) {
+		t.Fatal("reopening must not restore retries after explicit reveal", err)
 	}
 	deadline := time.Now().Add(time.Minute)
 	b, err := s.Publish(ctx, 1, "class", "L3", time.Time{}, &deadline)

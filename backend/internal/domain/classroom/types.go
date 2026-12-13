@@ -16,6 +16,7 @@ type Classroom struct {
 	Lab3Open     bool
 	StudentCount int64
 	CreatedAt    time.Time
+	JoinedAt     time.Time // Only populated for GetStudentClassroom.
 }
 
 type Student struct {

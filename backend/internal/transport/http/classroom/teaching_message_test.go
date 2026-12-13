@@ -8,6 +8,25 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 )
 
+func TestLabGradeMessageTargets(t *testing.T) {
+	db, request := homeworkHTTPFixture(t)
+	targets := map[string]string{"L2": "L2-1", "L2-4": "L2-4"}
+	for id := range targets {
+		if err := db.Create(&models.TeachingMessage{ID: id, StudentID: 4, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: id, Title: id}).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	inbox := decodeHomeworkPayload[TeachingMessagesResponse](t, request(4, "GET", "/student/teaching-messages", nil, 200))
+	if len(inbox.Items) != 2 {
+		t.Fatal(inbox)
+	}
+	for _, message := range inbox.Items {
+		if message.TargetID != targets[message.ID] {
+			t.Fatal(message)
+		}
+	}
+}
+
 func TestTeachingMessagesFollowHomeworkChangesAndOwnership(t *testing.T) {
 	db, request := homeworkHTTPFixture(t)
 	now := time.Now().UTC()

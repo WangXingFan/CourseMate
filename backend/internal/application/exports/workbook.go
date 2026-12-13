@@ -173,7 +173,7 @@ func detailSheets(d dataset, kind string) []sheet {
 					status, submitted = "已提交", date(sub.SubmittedAt)
 				}
 				if h.item.Total() > 0 {
-					score = float64(sub.Score) / float64(h.item.Total()) * 100
+					score = class.HomeworkPercentage(sub.Score, h.item.Total())
 				}
 				rows = append(rows, []any{st.Username, st.DisplayName, h.item.Title, date(h.item.StartsAt), date(h.item.Deadline), sub.Score, h.item.Total(), rounded(score), status, submitted, h.item.PublicID})
 			}

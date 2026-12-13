@@ -40,6 +40,9 @@ const conversation = { publicID: "output-test", title: "信号与系统交互输
 const message = { id: 1, publicID: "output-message", userID: 7, conversationID: 1, role: "assistant", content, contentType: "markdown", status: "completed", createdAt: now, updatedAt: now, attachments: "[]", parentPublicID: "", sourcePublicID: "", parentMessageID: null, branchReason: "default", platformModelName: "test-model", runID: "", myFeedback: "", knowledgeSources: [] };
 const user = { id: 7, publicID: "student-output", username: "student7", displayName: "测试学生", role: "user", status: "active", locale: "zh-CN", timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, identityProviders: [], appearancePreferences: "", profilePreferences: "", passwordEnabled: true };
 const errors = [];
+const queriedRuns = [];
+let finishStream;
+const streamPending = new Promise((resolve) => { finishStream = resolve; });
 let browser;
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
@@ -51,7 +54,11 @@ try {
     else if (url.pathname.endsWith("/me")) data = { user };
     else if (url.pathname.endsWith("/ui-components")) data = { results: catalog, total: catalog.length };
     else if (url.pathname.endsWith("/models")) data = [{ platformModelName: "test-model", displayName: "测试模型", capabilitiesJSON: "{}", protocolsJSON: '["openai_chat_completions"]', kindsJSON: '["text"]', vendor: "openai", description: "", icon: "", sortOrder: 1 }];
-    else if (url.pathname.endsWith("/messages/stream")) {
+    else if (url.pathname.endsWith("/conversation-runs/statuses")) {
+      queriedRuns.push(...req.postDataJSON().runIDs);
+      data = [];
+    } else if (url.pathname.endsWith("/messages/stream")) {
+      await streamPending;
       await route.fulfill({ status: 400, json: { errorMsg: "test stream stopped", errorCode: "request.invalid_input" } }); return;
     } else if (url.pathname.endsWith("/messages")) data = { results: [message], total: 1 };
     else if (url.pathname.endsWith("/conversations/output-test")) data = { conversation };
@@ -96,6 +103,16 @@ try {
   await page.getByRole("button", { name: "发送", exact: true }).click();
   const submission = await submissionEvent;
   assert.deepEqual(submission.postDataJSON().uiComponentIDs, [1]);
+  for (const text of ["先画时域波形", "再比较频谱"]) {
+    await page.locator("textarea").fill(text);
+    await page.getByRole("button", { name: "排队发送", exact: true }).click();
+    await page.getByText(text, { exact: true }).waitFor();
+  }
+  await page.locator("textarea").fill("下一条尚未发送的草稿");
+  finishStream();
+  await page.getByText("发送失败", { exact: true }).first().waitFor();
+  assert.equal(await page.locator("textarea").inputValue(), "下一条尚未发送的草稿");
+  assert.deepEqual(queriedRuns, [], "local queued parents must never be polled on the server");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/chat?conversation_id=output-test`);
   await page.getByText("正弦信号比较", { exact: true }).waitFor();
@@ -110,5 +127,6 @@ try {
   assert.deepEqual(errors, []);
   console.log("PASS: 10 output components, default selection, persistence, request IDs, formula editing, slider, quiz, decision tree, CSV and mobile layout");
 } finally {
+  finishStream();
   await browser?.close(); await new Promise((done) => server.close(done));
 }

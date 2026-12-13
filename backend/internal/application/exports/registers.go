@@ -82,7 +82,7 @@ func registerColumns(d dataset, o Options, kind string) []registerColumn {
 				if h.item.Total() == 0 || !submitted && !h.item.AppliesTo(st.JoinedAt) {
 					return 0, false
 				}
-				return float64(sub.Score) / float64(h.item.Total()) * 100, true
+				return class.HomeworkPercentage(sub.Score, h.item.Total()), true
 			}})
 		}
 	case "labs":

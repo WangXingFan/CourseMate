@@ -361,7 +361,7 @@ func (d dataset) score(id uint, kind string) (float64, bool) {
 				continue
 			}
 			if h.item.Total() > 0 {
-				total += float64(h.submissions[id].Score) / float64(h.item.Total()) * 100
+				total += class.HomeworkPercentage(h.submissions[id].Score, h.item.Total())
 				count++
 			}
 		}

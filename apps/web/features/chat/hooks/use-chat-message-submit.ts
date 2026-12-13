@@ -176,6 +176,8 @@ export function useChatMessageSubmit({
   const conversationIDRef = React.useRef(conversationID);
   const conversationScopeKeyRef = React.useRef(conversationScopeKey);
   const activeConversationRef = React.useRef(activeConversation);
+  const composerRef = React.useRef({ draft, attachments, uploading, setDraft, setAttachments });
+  composerRef.current = { draft, attachments, uploading, setDraft, setAttachments };
   const nextModelRunSequenceRef = React.useRef(new Map<string, number>());
   const latestCompletedModelRunSequenceRef = React.useRef(new Map<string, number>());
   const optimisticMessageCountsRef = React.useRef(new Map<string, number>());
@@ -673,9 +675,13 @@ export function useChatMessageSubmit({
         const errorDetails = resolveErrorDetails(error);
         const errorSummary = resolveErrorSummary(error, t("retryLater"));
         shouldKeepConversationLayout = true;
-        const shouldRestoreAttachments =
+        const composer = composerRef.current;
+        const shouldRestoreDraft =
           resetComposer &&
           restoreDraftOnFailure &&
+          !composer.draft &&
+          !composer.uploading &&
+          composer.attachments.length === 0 &&
           branchRunIsVisible(
             targetBranchScope,
             clientRunID,
@@ -683,9 +689,9 @@ export function useChatMessageSubmit({
             visibleBranchScopePathRef.current,
             visibleMessagesRef.current,
           );
-        if (shouldRestoreAttachments) {
-          setDraft(content);
-          setAttachments(currentAttachments);
+        if (shouldRestoreDraft) {
+          composer.setDraft(content);
+          composer.setAttachments(currentAttachments);
         } else {
           releaseAttachments(currentAttachments);
         }

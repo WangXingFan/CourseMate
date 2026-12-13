@@ -12,6 +12,7 @@ import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/fe
 import { LabAssessmentSequence } from "@/features/learning/components/experiments/lab-assessment-sequence";
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
 import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
+import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 const LabAssessmentWorkbench = dynamic(() => import("./lab-assessment-workbench").then((module) => module.LabAssessmentWorkbench), { ssr: false, loading: () => <Spinner /> });
@@ -43,7 +44,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
   const unfinished = latest && !latest.submittedAt;
   const [focusAway, setFocusAway] = useState<{ taskID: string; attemptID: string } | null>(null);
   const monitoredTaskID = focusAway?.taskID ?? taskID;
-  const focusAttemptID = focusAway?.attemptID ?? (unfinished ? latest.id : "");
+  const focusAttemptID = focusAway?.attemptID ?? (unfinished && !task?.explained ? latest.id : "");
   const focusRecorder = useRef(model.recordFocus);
   focusRecorder.current = model.recordFocus;
   const focusQueue = useRef<Promise<void>>(Promise.resolve());
@@ -62,7 +63,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
     const leave = () => {
       if (away) return;
       away = true;
-      eventID = crypto.randomUUID();
+      eventID = createSecureUUID();
       setFocusAway({ taskID: monitoredTaskID, attemptID: focusAttemptID });
       setFocusNotice("warning");
       enqueue("leave", eventID);
@@ -118,7 +119,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
         <section className="space-y-5 border-t border-border pt-6"><h3 className="font-display text-xl font-normal">{t("formalTitle")}</h3>
           <p className="text-sm text-muted-foreground">{t("attemptRule", { count: task.remaining })}</p>
           {latest?.disqualified && <p role="alert" className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}
-          {unfinished ? <div key={latest.id} className="space-y-5">
+          {unfinished && (active || task.explained) ? <div key={latest.id} className="space-y-5">
             <p className="font-mono text-sm">{t("attempt", { count: task.attempts.length })}</p>
             {task.explained ? <LabAssessmentForm paper={latest.paper} initial={latest.answers} draftKey={`lab:${accountID}:${model.data.assignment.id}:${latest.id}`} pending={false} disabled onSubmit={async () => {}} /> : <LabAssessmentSequence
               assignmentID={model.data.assignment.id}
@@ -136,7 +137,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
             />}
           </div> : <div className="flex flex-wrap gap-3">
             <Button disabled={!active || model.pending || task.remaining === 0} onClick={() => void model.start(taskID)}>{t(latest ? "retry" : "start")}</Button>
-            {latest && !task.explained && <Button variant="outline" disabled={model.pending} onClick={() => setExplain(true)}>{t("explain")}</Button>}
+            {task.attempts.some((attempt) => attempt.result) && !task.explained && <Button variant="outline" disabled={model.pending} onClick={() => setExplain(true)}>{t("explain")}</Button>}
           </div>}
           {task.explained && <p className="text-sm text-muted-foreground">{t("explanationOpen")}</p>}
           {task.attempts.filter((a) => a.result).map((a, index) => <details key={a.id} open={a.id === latest?.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-sm">{t("attempt", { count: index + 1 })} · {a.result?.score}/20{a.disqualified ? ` · ${t("disqualified")}` : ""}</summary>{a.result && <LabAssessmentResult paper={a.paper} result={a.result} />}</details>)}

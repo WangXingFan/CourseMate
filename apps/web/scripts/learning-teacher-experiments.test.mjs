@@ -21,6 +21,14 @@ test("teacher reports distinguish unstarted, partial and fully submitted labs", 
   assert.equal(labStudentProgress(operation).status, "inProgress");
 });
 
+test("resetting a draft does not change the last graded submission date", () => {
+  const paper = grade(0, 0);
+  paper.tasks[0].attempts.push({ submittedAt: "2026-12-12T12:00:00Z", reset: true });
+  assert.equal(labStudentProgress(paper).latest, null);
+  paper.tasks[1].attempts.push({ submittedAt: timestamp, result: { score: 0 } });
+  assert.equal(labStudentProgress(paper).latest, timestamp);
+});
+
 test("class averages include current scores while completed averages and bands exclude unfinished work", () => {
   const report = { students: [grade(4, 85), grade(4, 60), grade(1, 20), grade(0, 0)].map((grade, i) => ({ id: String(i), grade })) };
   const stats = summarizeLabReport(report);

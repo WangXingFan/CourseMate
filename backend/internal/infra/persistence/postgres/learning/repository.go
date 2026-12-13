@@ -89,11 +89,13 @@ func (r *Repo) Progress(ctx context.Context, userID uint) (*domain.Progress, err
 				Latest:       latest[group.QuestionID],
 			}
 			if wrong, ok := latestWrong[group.QuestionID]; ok {
-				wrongCopy := wrong
+				wrongCopy := toAttempt(wrong)
 				item.LatestWrong = &wrongCopy
 				var review *domain.Attempt
-				if saved, hasReview := latestReview[group.QuestionID]; hasReview {
-					review = &saved
+				// Only a review after the latest quiz mistake belongs to this cycle.
+				if saved, hasReview := latestReview[group.QuestionID]; hasReview && saved.ID > wrong.ID {
+					current := toAttempt(saved)
+					review = &current
 				}
 				applyReviewState(&item, wrongCopy, review)
 			}
@@ -112,7 +114,7 @@ func (r *Repo) Progress(ctx context.Context, userID uint) (*domain.Progress, err
 	return result, err
 }
 
-func latestAttemptByQuestion(tx *gorm.DB, userID uint, condition string, value any) (map[string]domain.Attempt, error) {
+func latestAttemptByQuestion(tx *gorm.DB, userID uint, condition string, value any) (map[string]models.LearningAttempt, error) {
 	var groups []struct {
 		QuestionID string
 		LatestID   uint
@@ -124,7 +126,7 @@ func latestAttemptByQuestion(tx *gorm.DB, userID uint, condition string, value a
 		Scan(&groups).Error; err != nil {
 		return nil, err
 	}
-	result := make(map[string]domain.Attempt, len(groups))
+	result := make(map[string]models.LearningAttempt, len(groups))
 	if len(groups) == 0 {
 		return result, nil
 	}
@@ -137,7 +139,7 @@ func latestAttemptByQuestion(tx *gorm.DB, userID uint, condition string, value a
 		return nil, err
 	}
 	for _, record := range records {
-		result[record.QuestionID] = toAttempt(record)
+		result[record.QuestionID] = record
 	}
 	return result, nil
 }

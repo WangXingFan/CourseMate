@@ -75,8 +75,8 @@ func TestUsagePermissionsAndAggregation(t *testing.T) {
 	create(&models.UsageVisit{EventID: uuid.NewString(), UserID: 3, ClassroomID: 1, Resource: "quiz", CreatedAt: today.AddDate(0, 0, -91).UTC()})
 	create(&models.LearningAttempt{UserID: 3, AttemptID: uuid.NewString(), QuestionID: "q", CreatedAt: now})
 	create(&models.LearningLessonAttempt{UserID: 4, AttemptID: uuid.NewString(), QuestionID: "q", Payload: "{}", CreatedAt: now.UTC()})
-	create(&models.ClassroomHomework{PublicID: "h", ClassroomID: 1, TeacherID: 1, Title: "H", Questions: "[]", StartsAt: now.Add(-time.Hour), Deadline: now.Add(time.Hour)})
-	create(&models.ClassroomHomeworkSubmission{HomeworkID: 1, StudentID: 3, Score: 80, Answers: "[]", Results: "[]", CreatedAt: now.UTC()})
+	create(&models.ClassroomHomework{PublicID: "h", ClassroomID: 1, TeacherID: 1, Title: "H", Questions: `[{"Points":20}]`, StartsAt: now.Add(-time.Hour), Deadline: now.Add(time.Hour)})
+	create(&models.ClassroomHomeworkSubmission{HomeworkID: 1, StudentID: 3, Score: 20, Answers: "[]", Results: "[]", CreatedAt: now.UTC()})
 	encode := func(value any) string {
 		t.Helper()
 		payload, err := json.Marshal(value)
@@ -155,7 +155,7 @@ func TestUsagePermissionsAndAggregation(t *testing.T) {
 	if teacher.Classrooms[0].Visits != 2 || teacher.Classrooms[0].Students != 2 {
 		t.Fatalf("class breakdown: %+v", teacher.Classrooms)
 	}
-	if len(teacher.Homeworks) != 1 || teacher.Homeworks[0].Expected != 2 || teacher.Homeworks[0].Completed != 1 || teacher.Homeworks[0].ScoreSum != 80 || teacher.Homeworks[0].Distribution[3] != 1 {
+	if len(teacher.Homeworks) != 1 || teacher.Homeworks[0].Expected != 2 || teacher.Homeworks[0].Completed != 1 || teacher.Homeworks[0].ScoreSum != 100 || teacher.Homeworks[0].Distribution[4] != 1 {
 		t.Fatalf("homework statistics: %+v", teacher.Homeworks)
 	}
 	if len(teacher.Labs) != 1 || teacher.Labs[0].Expected != 2 || teacher.Labs[0].Started != 2 || teacher.Labs[0].Completed != 1 || teacher.Labs[0].ScoreSum != 85 {
@@ -204,5 +204,11 @@ func TestUsagePermissionsAndAggregation(t *testing.T) {
 	}
 	if got := get(1, ""); got.Homeworks[0].Expected != 1 || got.Homeworks[0].Completed != 1 || got.Labs[0].Expected != 2 {
 		t.Fatalf("returning student evidence: %+v %+v", got.Homeworks, got.Labs)
+	}
+	if err := db.Model(&models.LabAssessmentState{}).Where("user_id = ?", 9).Update("payload", `{"Tasks":{}}`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if got := get(1, ""); got.Labs[0].Expected != 1 || got.Labs[0].Completed != 1 {
+		t.Fatalf("empty read state incorrectly counted as participation: %+v", got.Labs)
 	}
 }

@@ -31,6 +31,7 @@ const fields = [
 const paper = { taskId: "L1-1", title: "信号变换", prompt: "原信号支撑为 [0,3] s，峰值位于 (1 s,1)。", formula: "y(t)=2f(2t)", reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 3, y: 0 }], fields };
 let started = false;
 let submitted = false;
+let explained = false;
 let failSave = false;
 let failSubmit = true;
 const saved = new Map();
@@ -40,7 +41,7 @@ const errors = [];
 const state = () => ({
   assignment,
   total: submitted ? 20 : 0,
-  tasks: [{ id: "L1-1", title: paper.title, status: submitted ? "graded" : "awaiting", explained: false, remaining: 1, operations: 0, independent: submitted ? 14 : 0, concepts: submitted ? 6 : 0, total: submitted ? 20 : 0, checkpoints: [], corrections: [], attempts: started ? [{
+  tasks: [{ id: "L1-1", title: paper.title, status: submitted ? "graded" : "awaiting", explained, remaining: explained ? 0 : 1, operations: 0, independent: submitted ? 14 : 0, concepts: submitted ? 6 : 0, total: submitted ? 20 : 0, checkpoints: [], corrections: [], attempts: started ? [{
     id: "attempt-1", cycle: 0, startedAt: now, submittedAt: submitted ? now : null,
     paper: submitted ? paper : { ...paper, prompt: "", formula: "", reference: [], fields: [] },
     questionIndex: saved.size, questionTotal: fields.length,
@@ -65,6 +66,7 @@ try {
     else if (path.endsWith("/learning/virtual-lab/access")) data = { courses: { L1: true, L2: true, L3: true } };
     else if (path.endsWith("/learning/lab-assessments")) data = { items: [assignment] };
     else if (path.endsWith("/learning/lab-assessments/assessment")) data = state();
+    else if (path.endsWith("/tasks/L1-1/explanations")) { explained = true; data = state(); }
     else if (path.endsWith("/tasks/L1-1/attempts")) { started = true; data = state(); }
     else if (/\/questions\/\d+$/.test(path)) {
       const index = Number(path.split("/").at(-1));
@@ -104,6 +106,8 @@ try {
   await page.goto(base);
   await page.evaluate(() => sessionStorage.setItem("lab:2:assessment:attempt-1", JSON.stringify({ peakTime: "0.75", height: "2" })));
   await page.goto(`${base}/learn/experiments/assessment#L1-1`);
+  // Some classroom HTTP origins expose getRandomValues but not randomUUID.
+  await page.evaluate(() => { Object.defineProperty(crypto, "randomUUID", { value: undefined }); });
   await page.getByRole("button", { name: "开始验收", exact: true }).click();
   const sequence = page.locator("[data-lab-assessment-sequence]");
   const input = sequence.getByRole("textbox");
@@ -171,6 +175,16 @@ try {
   assert.equal(submitRequests.length, 2);
   assert.equal(submitRequests[0].requestId, submitRequests[1].requestId, "submission retry changed its request ID");
   assert.deepEqual([...saved], [[0, "1.5"], [1, "3.5"], [2, "a"]]);
+  assignment.open = false;
+  assignment.active = false;
+  await page.reload();
+  await page.getByText("当前不可提交", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "查看解析", exact: true }).click();
+  await page.getByRole("alertdialog").waitFor();
+  assert.equal(explained, false, "reading closed grades must not forfeit a retry");
+  await page.getByRole("button", { name: "结束重试并查看解析", exact: true }).click();
+  await page.getByText("解析已开放；本任务不能再新建验收。", { exact: true }).waitFor();
+  assert.equal(explained, true);
   assert.deepEqual(errors, []);
   console.log("Assessment sequence passed: locked content, one expanded question, legacy/current drafts, refresh, failure/retry, review edits, final submit, 1440/390 light/dark.");
 } finally {

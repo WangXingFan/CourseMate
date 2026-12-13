@@ -54,28 +54,28 @@ func fail(c *gin.Context, err error) {
 }
 func success(c *gin.Context, v any) { c.Header("Cache-Control", "no-store"); response.Success(c, v) }
 func (m *Module) list(c *gin.Context, student bool) {
-	var items []domain.Assignment
-	var err error
-	if student {
-		items, err = m.service.StudentList(c.Request.Context(), middleware.MustUserID(c))
-	} else {
-		items, err = m.service.List(c.Request.Context(), middleware.MustUserID(c), c.Param("id"))
-	}
-	if err != nil {
-		fail(c, err)
-		return
-	}
 	v := LabAssignmentsResponse{Items: []LabAssignmentResponse{}}
-	for _, a := range items {
-		view := assignmentView(a)
-		if student {
-			view.PendingTaskID, view.InProgress, err = m.service.StudentPendingTask(c.Request.Context(), middleware.MustUserID(c), a.ID)
-			if err != nil {
-				fail(c, err)
-				return
-			}
+	ctx, actor := c.Request.Context(), middleware.MustUserID(c)
+	if student {
+		items, err := m.service.StudentList(ctx, actor)
+		if err != nil {
+			fail(c, err)
+			return
 		}
-		v.Items = append(v.Items, view)
+		for _, item := range items {
+			view := assignmentView(item.Assignment)
+			view.PendingTaskID, view.InProgress = item.PendingTaskID, item.InProgress
+			v.Items = append(v.Items, view)
+		}
+	} else {
+		items, err := m.service.List(ctx, actor, c.Param("id"))
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		for _, a := range items {
+			v.Items = append(v.Items, assignmentView(a))
+		}
 	}
 	success(c, v)
 }

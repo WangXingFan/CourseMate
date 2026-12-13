@@ -117,6 +117,10 @@ func (h Homework) Total() int {
 	return total
 }
 
+func HomeworkPercentage(score, total int) float64 {
+	return float64(score) / float64(total) * 100
+}
+
 type HomeworkResult struct {
 	QuestionID string
 	Score      int

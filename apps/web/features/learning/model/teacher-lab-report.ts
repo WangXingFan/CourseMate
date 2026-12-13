@@ -1,15 +1,19 @@
 import type { LabAssessmentResponse, LabReportResponse } from "@deeix/api-contract";
 
 export function labReportGrade(grade: LabAssessmentResponse | undefined): number | null {
-  if (!grade?.tasks.some(task => task.attempts.some(a => !!a.submittedAt && !!a.result) || task.checkpoints.some(point => !!point.result) || task.corrections.length > 0)) return null;
-  return grade.total;
+  if (!grade) return null;
+  const graded = grade.tasks.some((task) =>
+    task.attempts.some((attempt) => attempt.submittedAt && attempt.result) ||
+    task.checkpoints.some((point) => point.result) || task.corrections.length > 0,
+  );
+  return graded || grade.adjustments?.length ? grade.total : null;
 }
 
 export function labStudentProgress(grade: LabAssessmentResponse) {
   const submitted = grade.tasks.filter((task) => task.attempts.some((attempt) => !!attempt.submittedAt && !!attempt.result)).length;
   const started = grade.tasks.some((task) => task.attempts.length > 0 || task.checkpoints.some((point) => !!point.result) || task.corrections.length > 0);
   const status = grade.tasks.length === 4 && submitted === 4 ? "completed" : started ? "inProgress" : "notStarted";
-  const dates = grade.tasks.flatMap((task) => task.attempts.flatMap((attempt) => attempt.submittedAt ? [attempt.submittedAt] : []));
+  const dates = grade.tasks.flatMap((task) => task.attempts.flatMap((attempt) => attempt.submittedAt && attempt.result ? [attempt.submittedAt] : []));
   const latest = dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
   return { submitted, started, status, latest };
 }

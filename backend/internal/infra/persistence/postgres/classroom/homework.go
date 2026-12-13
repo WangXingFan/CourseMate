@@ -79,6 +79,10 @@ func (r *Repo) ListHomeworks(ctx context.Context, classroomID uint) ([]domain.Ho
 
 // studentID = 0 is the teacher's complete report, otherwise only that student's row.
 func (r *Repo) ListHomeworkSubmissions(ctx context.Context, homeworkID, studentID uint) ([]domain.HomeworkSubmission, error) {
+	return r.homeworkSubmissions(ctx, []uint{homeworkID}, studentID)
+}
+
+func (r *Repo) homeworkSubmissions(ctx context.Context, homeworkIDs []uint, studentID uint) ([]domain.HomeworkSubmission, error) {
 	var rows []struct {
 		models.ClassroomHomeworkSubmission
 		StudentPublicID string
@@ -87,7 +91,7 @@ func (r *Repo) ListHomeworkSubmissions(ctx context.Context, homeworkID, studentI
 	}
 	query := r.db.WithContext(ctx).Table("classroom_homework_submissions AS s").
 		Select("s.*, u.public_id AS student_public_id, COALESCE(NULLIF(u.display_name, ''), u.username) AS student_name, u.username").
-		Joins("JOIN identity_users u ON u.id = s.student_id").Where("s.homework_id = ?", homeworkID)
+		Joins("JOIN identity_users u ON u.id = s.student_id").Where("s.homework_id IN ?", homeworkIDs)
 	if studentID != 0 {
 		query = query.Where("s.student_id = ?", studentID)
 	}

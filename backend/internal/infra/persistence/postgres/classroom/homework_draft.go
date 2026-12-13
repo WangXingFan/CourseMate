@@ -14,20 +14,34 @@ import (
 	"time"
 )
 
-func (r *Repo) HomeworkDraft(ctx context.Context, homework, student uint) (*domain.HomeworkDraft, error) {
-	var row models.HomeworkDraft
-	err := r.db.WithContext(ctx).Where("homework_id = ? AND student_id = ?", homework, student).First(&row).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, nil
+func (r *Repo) StudentHomeworkRecords(ctx context.Context, homeworkIDs []uint, student uint) (map[uint]*domain.HomeworkSubmission, map[uint]*domain.HomeworkDraft, error) {
+	if student == 0 {
+		return nil, nil, repository.ErrInvalidInput
 	}
+	subs, err := r.homeworkSubmissions(ctx, homeworkIDs, student)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	draft := domain.HomeworkDraft{Revision: row.Revision, UpdatedAt: row.UpdatedAt}
-	if err := json.Unmarshal([]byte(row.Answers), &draft.Answers); err != nil {
-		return nil, fmt.Errorf("decode homework draft %d/%d: %w", homework, student, err)
+	submitted := make(map[uint]*domain.HomeworkSubmission, len(subs))
+	for i := range subs {
+		submitted[subs[i].HomeworkID] = &subs[i]
 	}
-	return &draft, nil
+	var rows []models.HomeworkDraft
+	if err := r.db.WithContext(ctx).Where("homework_id IN ? AND student_id = ?", homeworkIDs, student).Find(&rows).Error; err != nil {
+		return nil, nil, err
+	}
+	drafts := make(map[uint]*domain.HomeworkDraft, len(rows))
+	for _, row := range rows {
+		if submitted[row.HomeworkID] != nil {
+			continue
+		}
+		draft := domain.HomeworkDraft{Revision: row.Revision, UpdatedAt: row.UpdatedAt}
+		if err := json.Unmarshal([]byte(row.Answers), &draft.Answers); err != nil {
+			return nil, nil, fmt.Errorf("decode homework draft %d/%d: %w", row.HomeworkID, student, err)
+		}
+		drafts[row.HomeworkID] = &draft
+	}
+	return submitted, drafts, nil
 }
 
 func (r *Repo) SaveHomeworkDraft(ctx context.Context, homework, student uint, draft domain.HomeworkDraft) (*domain.HomeworkDraft, error) {

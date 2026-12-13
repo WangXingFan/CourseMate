@@ -39,6 +39,7 @@ func (r *Repo) started(query *gorm.DB, column string) *gorm.DB {
 type assessmentRow struct {
 	ID, ClassroomID, ClassroomName, ItemKey, Title string
 	Expected                                       int64
+	Questions                                      string
 }
 
 func assessmentRows(rows []assessmentRow) []domain.Assessment {
@@ -56,12 +57,18 @@ func (r *Repo) homeworkStats(ctx context.Context, f domain.Filter) ([]domain.Ass
 	query := r.db.WithContext(ctx).Table("classroom_homeworks h").Joins("JOIN classrooms c ON c.id = h.classroom_id").Where("c.id IN (?)", r.classes(ctx, f))
 	query = r.started(query, "h.starts_at").Where("h.withdrawn = ?", false)
 	count := r.assessmentStudentsSQL("h.deadline", "SELECT 1 FROM classroom_homework_submissions e WHERE e.homework_id = h.id AND e.student_id = m.student_id")
-	if err := query.Select("h.public_id AS id, c.public_id AS classroom_id, c.name AS classroom_name, h.bank_id AS item_key, h.title, " + count + " AS expected").Order("c.id, h.id").Scan(&assignments).Error; err != nil {
+	if err := query.Select("h.public_id AS id, c.public_id AS classroom_id, c.name AS classroom_name, h.bank_id AS item_key, h.title, h.questions, " + count + " AS expected").Order("c.id, h.id").Scan(&assignments).Error; err != nil {
 		return nil, err
 	}
 	items := assessmentRows(assignments)
 	byID := make(map[string]*domain.Assessment)
+	totals := make(map[string]int)
 	for i := range items {
+		var homework classroom.Homework
+		if err := json.Unmarshal([]byte(assignments[i].Questions), &homework.Questions); err != nil {
+			return nil, fmt.Errorf("analytics homework %s: %w", items[i].ID, err)
+		}
+		totals[items[i].ID] = homework.Total()
 		byID[items[i].ID] = &items[i]
 	}
 	submissions := r.db.WithContext(ctx).Table("classroom_homework_submissions s").Select("h.public_id AS id, s.score").Joins("JOIN classroom_homeworks h ON h.id = s.homework_id").Joins("JOIN classroom_students m ON m.classroom_id = h.classroom_id AND m.student_id = s.student_id").Joins(currentStudentsSQL).Where("h.classroom_id IN (?)", r.classes(ctx, f))
@@ -73,14 +80,18 @@ func (r *Repo) homeworkStats(ctx context.Context, f domain.Filter) ([]domain.Ass
 	for rows.Next() {
 		var row struct {
 			ID    string
-			Score float64
+			Score int
 		}
 		if err := r.db.ScanRows(rows, &row); err != nil {
 			return nil, err
 		}
 		if item := byID[row.ID]; item != nil {
 			item.Started++
-			item.AddScore(row.Score)
+			score := float64(row.Score)
+			if total := totals[row.ID]; total > 0 {
+				score = classroom.HomeworkPercentage(row.Score, total)
+			}
+			item.AddScore(score)
 		}
 	}
 	return items, rows.Err()
@@ -90,9 +101,7 @@ func (r *Repo) labStats(ctx context.Context, f domain.Filter) ([]domain.Assessme
 	var assignments []assessmentRow
 	query := r.db.WithContext(ctx).Table("classroom_lab_assessments a").Joins("JOIN classrooms c ON c.public_id = a.classroom_id").Where("c.id IN (?)", r.classes(ctx, f))
 	query = r.started(query, "a.starts_at")
-	end := "CASE WHEN a.open = false AND a.closed_at IS NOT NULL AND (a.deadline IS NULL OR " + r.timestampSQL("a.closed_at") + " < " + r.timestampSQL("a.deadline") + ") THEN a.closed_at ELSE a.deadline END"
-	count := r.assessmentStudentsSQL(end, "SELECT 1 FROM classroom_lab_assessment_states e WHERE e.assignment_id = a.id AND e.user_id = m.student_id")
-	if err := query.Select("a.id, c.public_id AS classroom_id, c.name AS classroom_name, a.course_id AS item_key, a.course_id AS title, " + count + " AS expected").Order("c.id, a.course_id").Scan(&assignments).Error; err != nil {
+	if err := query.Select("a.id, c.public_id AS classroom_id, c.name AS classroom_name, a.course_id AS item_key, a.course_id AS title").Order("c.id, a.course_id").Scan(&assignments).Error; err != nil {
 		return nil, err
 	}
 	items := assessmentRows(assignments)
@@ -100,7 +109,12 @@ func (r *Repo) labStats(ctx context.Context, f domain.Filter) ([]domain.Assessme
 	for i := range items {
 		byID[items[i].ID] = &items[i]
 	}
-	states := r.db.WithContext(ctx).Table("classroom_lab_assessment_states s").Select("s.assignment_id, s.user_id, s.payload, a.course_id").Joins("JOIN classroom_lab_assessments a ON a.id = s.assignment_id").Joins("JOIN classrooms c ON c.public_id = a.classroom_id").Joins("JOIN classroom_students m ON m.classroom_id = c.id AND m.student_id = s.user_id").Joins(currentStudentsSQL).Where("c.id IN (?)", r.classes(ctx, f))
+	states := r.db.WithContext(ctx).Table("classroom_lab_assessments a").
+		Select("a.id AS assignment_id, a.open, a.deadline, a.closed_at, m.created_at AS joined_at, m.student_id AS user_id, COALESCE(s.payload, '') AS payload").
+		Joins("JOIN classrooms c ON c.public_id = a.classroom_id").
+		Joins("JOIN classroom_students m ON m.classroom_id = c.id").Joins(currentStudentsSQL).
+		Joins("LEFT JOIN classroom_lab_assessment_states s ON s.assignment_id = a.id AND s.user_id = m.student_id").
+		Where("c.id IN (?)", r.classes(ctx, f))
 	rows, err := r.started(states, "a.starts_at").Rows()
 	if err != nil {
 		return nil, err
@@ -108,21 +122,31 @@ func (r *Repo) labStats(ctx context.Context, f domain.Filter) ([]domain.Assessme
 	defer rows.Close()
 	for rows.Next() {
 		var row struct {
-			AssignmentID, Payload, CourseID string
-			UserID                          uint
+			AssignmentID, Payload string
+			UserID                uint
+			Open                  bool
+			Deadline, ClosedAt    *time.Time
+			JoinedAt              time.Time
 		}
 		if err := r.db.ScanRows(rows, &row); err != nil {
 			return nil, err
 		}
 		var state lab.State
-		if err := json.Unmarshal([]byte(row.Payload), &state); err != nil {
-			return nil, fmt.Errorf("analytics lab %s user %d: %w", row.AssignmentID, row.UserID, err)
+		if row.Payload != "" {
+			if err := json.Unmarshal([]byte(row.Payload), &state); err != nil {
+				return nil, fmt.Errorf("analytics lab %s user %d: %w", row.AssignmentID, row.UserID, err)
+			}
 		}
 		if item := byID[row.AssignmentID]; item != nil {
+			assignment := lab.Assignment{Open: row.Open, Deadline: row.Deadline, ClosedAt: row.ClosedAt}
+			if !assignment.AppliesTo(row.JoinedAt) && len(state.Tasks) == 0 {
+				continue
+			}
+			item.Expected++
 			if len(state.Tasks) > 0 {
 				item.Started++
 			}
-			if score, complete := domain.LabCompletion(state, row.CourseID); complete {
+			if score, complete := domain.LabCompletion(state, item.ItemKey); complete {
 				item.AddScore(score)
 			}
 		}

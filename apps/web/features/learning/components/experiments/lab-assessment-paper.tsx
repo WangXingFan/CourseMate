@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import type { LabPaperResponse, LabResultResponse } from "@/shared/api/lab-assessments";
 import { QuestionContent } from "@/shared/components/question-content";
+import { createSecureUUID } from "@/shared/lib/secure-id";
 import { labPaperAnswers } from "@/features/learning/model/lab-paper-answers";
 import { responseSetupFromPoints } from "@/features/learning/model/virtual-lab-response-diagnosis";
 import { ResponseComparisonPlot } from "./response-comparison-plot";
@@ -73,7 +74,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
       return legacyDraft ? { ...labPaperAnswers(paper.fields, JSON.parse(legacyDraft)), ...recorded } : recorded;
     } catch { return recorded; }
   });
-  const [requestID, setRequestID] = useState(() => crypto.randomUUID());
+  const [requestID, setRequestID] = useState(createSecureUUID);
   const [confirm, setConfirm] = useState(false);
   const blackBoxProbes = checkpoint ? paper.observations ?? [] : [];
   const [blackBoxSeen, setBlackBoxSeen] = useState([blackBoxProbes[0]?.id]);
@@ -90,7 +91,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
   const change = (id: string, value: string) => {
     const next = { ...answers, [id]: value };
     if (operation && id === "test") { setTested(""); next.observation = ""; }
-    setAnswers(next); setRequestID(crypto.randomUUID());
+    setAnswers(next); setRequestID(createSecureUUID());
     try { sessionStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* The form remains usable if browser storage is full. */ }
   };
   const submit = (confirmBlank: boolean) => onSubmit(labPaperAnswers(paper.fields, answers), requestID, confirmBlank);

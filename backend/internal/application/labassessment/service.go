@@ -88,24 +88,38 @@ func (s *Service) List(ctx context.Context, actor uint, classID string) ([]domai
 	}
 	return s.repo.List(ctx, classID)
 }
-func (s *Service) StudentList(ctx context.Context, actor uint) ([]domain.Assignment, error) {
+
+type StudentAssignment struct {
+	Assignment    domain.Assignment
+	PendingTaskID string
+	InProgress    bool
+}
+
+func (s *Service) StudentList(ctx context.Context, actor uint) ([]StudentAssignment, error) {
 	c, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}
-	return s.repo.List(ctx, c.PublicID)
+	items, err := s.repo.List(ctx, c.PublicID)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]StudentAssignment, 0, len(items))
+	for _, a := range items {
+		state, err := s.repo.ReadState(ctx, a.ID, actor)
+		if err != nil {
+			return nil, err
+		}
+		if !a.AppliesTo(c.JoinedAt) && len(state.Tasks) == 0 {
+			continue
+		}
+		task, started := pendingTask(a, state)
+		result = append(result, StudentAssignment{Assignment: a, PendingTaskID: task, InProgress: started})
+	}
+	return result, nil
 }
 
-// StudentPendingTask reads progress without revealing answers or forfeiting attempts.
-func (s *Service) StudentPendingTask(ctx context.Context, actor uint, id string) (string, bool, error) {
-	a, _, err := s.student(ctx, actor, id)
-	if err != nil {
-		return "", false, err
-	}
-	state, err := s.repo.ReadState(ctx, id, actor)
-	if err != nil {
-		return "", false, err
-	}
+func pendingTask(a domain.Assignment, state domain.State) (string, bool) {
 	pending, inProgress := "", false
 	for _, taskID := range domain.TaskIDs(a.CourseID) {
 		task := state.Tasks[taskID]
@@ -122,7 +136,7 @@ func (s *Service) StudentPendingTask(ctx context.Context, actor uint, id string)
 			}
 		}
 	}
-	return pending, inProgress, nil
+	return pending, inProgress
 }
 func (s *Service) Publish(ctx context.Context, actor uint, classID, course string, start time.Time, deadline *time.Time) (domain.Assignment, error) {
 	a := domain.Assignment{}
@@ -169,22 +183,7 @@ func (s *Service) Read(ctx context.Context, actor uint, id string) (domain.Assig
 	if err != nil {
 		return a, domain.State{}, err
 	}
-	// Viewing answers after closure permanently forfeits remaining attempts, even
-	// if the teacher later reopens the publication.
-	if a.Final(s.now()) {
-		state, err := s.repo.Mutate(ctx, id, actor, func(current domain.Assignment, state *domain.State) error {
-			a = current
-			if current.Final(s.now()) {
-				for _, t := range state.Tasks {
-					if len(t.CurrentAttempts()) > 0 {
-						t.Explained = true
-					}
-				}
-			}
-			return nil
-		})
-		return a, state, err
-	}
+	// Report previews also read this state. Only an explicit Explain forfeits retries.
 	state, err := s.repo.ReadState(ctx, id, actor)
 	return a, state, err
 }
@@ -481,16 +480,16 @@ func (s *Service) Explain(ctx context.Context, actor uint, id, task string) (dom
 	if !validTask(a, task) {
 		return domain.State{}, domain.ErrInvalid
 	}
-	return s.repo.Mutate(ctx, id, actor, func(_ domain.Assignment, state *domain.State) error {
+	return s.repo.Mutate(ctx, id, actor, func(current domain.Assignment, state *domain.State) error {
 		t := state.Task(task)
 		attempts := t.CurrentAttempts()
-		if len(attempts) == 0 {
+		if len(attempts) == 0 || attempts[0].SubmittedAt == nil {
 			return domain.ErrInvalid
 		}
-		for _, a := range attempts {
-			if a.SubmittedAt == nil {
-				return domain.ErrInvalid
-			}
+		// After closure the student can still review the first graded paper,
+		// explicitly giving up an unfinished retry if the teacher reopens it.
+		if attempts[len(attempts)-1].SubmittedAt == nil && !current.Final(s.now()) {
+			return domain.ErrInvalid
 		}
 		t.Explained = true
 		return nil

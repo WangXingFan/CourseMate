@@ -63,6 +63,18 @@ func TestReviewPersistenceRetryAndLegacy(t *testing.T) {
 	if err != nil || len(other.Questions) != 0 {
 		t.Fatal("account leak")
 	}
+	due := now.Add(24 * time.Hour)
+	if _, err := r.SaveAttempt(ctx, domain.Attempt{ID: uuid.NewString(), UserID: 1, QuestionID: "energy-signal", Mode: "quiz", NextReviewAt: &due}); err != nil {
+		t.Fatal(err)
+	}
+	p, err = r.Progress(ctx, 1)
+	if err != nil || p.Questions[0].ReviewStage != 0 || p.Questions[0].NextReviewAt == nil || !p.Questions[0].NextReviewAt.Equal(due) {
+		t.Fatal("new quiz mistake did not restart the completed schedule", err)
+	}
+	input.ID = uuid.NewString()
+	if next, err := r.SaveReview(ctx, input, due); err != nil || next.ReviewStage != 1 {
+		t.Fatal("first review after a repeated mistake did not advance to stage one", err)
+	}
 	input.ID = uuid.NewString()
 	input.Correct = false
 	reset, err := r.SaveReview(ctx, input, now)

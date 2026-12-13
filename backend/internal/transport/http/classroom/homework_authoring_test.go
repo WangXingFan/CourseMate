@@ -85,6 +85,16 @@ func TestAuthoredHomeworkSnapshotsAndDraftRevisions(t *testing.T) {
 	for i, q := range other.Questions {
 		empty.Answers[i] = make([]string, q.BlankCount)
 	}
+	request(4, "PUT", "/homeworks/"+other.ID+"/draft", empty, 200)
+	list = decodeHomeworkPayload[StudentHomeworksResponse](t, request(4, "GET", "/student/homeworks", nil, 200))
+	if len(list.Items) != 2 {
+		t.Fatalf("expected both assignments: %+v", list.Items)
+	}
+	for _, item := range list.Items {
+		if (item.ID == other.ID) != (item.Draft != nil) || (item.ID == hw.ID) != (item.Submission != nil) {
+			t.Fatalf("mixed draft and submission across assignments: %+v", item)
+		}
+	}
 	if err := db.Model(&models.ClassroomHomework{}).Where("public_id = ?", other.ID).Update("deadline", now.Add(-time.Minute)).Error; err != nil {
 		t.Fatal(err)
 	}

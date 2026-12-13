@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { LabAssessmentForm } from "@/features/learning/components/experiments/lab-assessment-paper";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
+import { createSecureUUID } from "@/shared/lib/secure-id";
 import type { LabAssessmentResponse, LabQuestionResponse } from "@/shared/api/lab-assessments";
 
 export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questionIndex, questionTotal, answers, accountID, disabled, pending, loadQuestion, answerQuestion, submitAttempt }: {
@@ -31,7 +32,7 @@ export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questio
   const [loadError, setLoadError] = useState("");
   const [confirmBlank, setConfirmBlank] = useState(false);
   const [loadRevision, setLoadRevision] = useState(0);
-  const [requestID] = useState(() => crypto.randomUUID());
+  const [requestID] = useState(createSecureUUID);
   const loadQuestionRef = useRef(loadQuestion);
   loadQuestionRef.current = loadQuestion;
   const draftKey = `lab:${accountID}:${assignmentID}:${attemptID}`;
