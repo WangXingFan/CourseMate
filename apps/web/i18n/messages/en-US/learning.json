@@ -1731,6 +1731,7 @@
     "retry": "Retry",
     "submit": "Submit correction",
     "correctAnswer": "Correct answer",
+    "incorrectAnswer": "Answer incorrect",
     "expected": "Expected answer",
     "quickReview": "Quick quiz review",
     "ask": "Ask AI",

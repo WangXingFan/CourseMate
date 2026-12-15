@@ -1731,6 +1731,7 @@
     "retry": "重试",
     "submit": "提交订正",
     "correctAnswer": "回答正确",
+    "incorrectAnswer": "回答有误",
     "expected": "参考答案",
     "quickReview": "快问快答复习",
     "ask": "向 AI 提问",
