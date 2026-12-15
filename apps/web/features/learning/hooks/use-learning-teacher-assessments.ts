@@ -1,5 +1,7 @@
 "use client";
 
+import type { GradeAdjustment } from "@deeix/api-contract";
+
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
@@ -49,5 +51,5 @@ export function useLearningTeacherAssessments(accessToken: string, classroomID: 
     correct: async (student: string, task: string, score: number, reason: string) => { await run(async () => { await correctLabGrade(accessToken, selected, student, task, score, reason); if (alive.current) setRevision((v) => v + 1); }); },
     resetAttempts: (student: string, task: string) => run(async () => { await resetLabAttempts(accessToken, selected, student, task); if (alive.current) setRevision((v) => v + 1); }),
     resetAllAttempts: (student: string) => run(async () => { await resetAllLabAttempts(accessToken, selected, student); if (alive.current) setRevision((v) => v + 1); }),
-    adjustGrades: (delta: number, reason: string) => run(async () => { await adjustLabClassGrades(accessToken, selected, delta, reason); if (alive.current) setRevision((v) => v + 1); }) };
+    adjustGrades: (change: GradeAdjustment) => run(async () => { await adjustLabClassGrades(accessToken, selected, change); if (alive.current) setRevision((v) => v + 1); }) };
 }

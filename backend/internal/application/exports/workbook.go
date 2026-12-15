@@ -52,13 +52,20 @@ func workbook(d dataset, o Options) (*File, error) {
 				}
 			}
 			if valid {
-				row = append(row, rounded(total), "已计算")
+				row = append(row, o.finalGrade(total), "已计算")
 			} else {
 				row = append(row, "", "所选项目缺少数据，请调整汇总项")
 			}
 			rows = append(rows, row)
 		}
 		sheets = append(sheets, sheet{"综合成绩", rows})
+		if len(o.Adjustments) > 0 {
+			changes := [][]any{{"顺序", "总分调整", "原因"}}
+			for i, change := range o.Adjustments {
+				changes = append(changes, []any{i + 1, change.Label(), change.Reason})
+			}
+			sheets = append(sheets, sheet{"总分调整", changes})
+		}
 	}
 	for _, key := range []string{"homeworks", "labs", "attendance", "performance", "ai_activity"} {
 		if o.Kind == key || o.Kind == "summary" && o.Weights[key] > 0 {

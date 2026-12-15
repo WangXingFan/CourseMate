@@ -20,8 +20,12 @@ func TestAssessmentViewReturnsAdjustedExperimentTotalAndHistory(t *testing.T) {
 		},
 	}
 
+	student := assessmentView(assignment, state, false)
+	if student.Total != nil || len(student.Adjustments) != 0 || student.Tasks[0].Total != nil || student.Tasks[0].Checkpoints[0].Maximum != nil {
+		t.Fatal("student received grades")
+	}
 	view := assessmentView(assignment, state, true)
-	if view.Total != 90 || len(view.Adjustments) != 2 || view.Adjustments[0].Delta != 20 || view.Adjustments[1].Delta != -10 {
+	if view.Total == nil || *view.Total != 90 || len(view.Adjustments) != 2 || view.Adjustments[0].Delta != 20 || view.Adjustments[1].Delta != -10 {
 		t.Fatalf("assessment view lost adjusted total or history: %+v", view)
 	}
 }

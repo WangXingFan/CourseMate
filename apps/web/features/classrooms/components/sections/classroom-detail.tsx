@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CenteredEmptyState } from "@/components/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { GradeRecords } from "@/features/exports";
 import { ClassroomActivitiesSection } from "@/features/classrooms/components/sections/classroom-activities";
 import { ClassroomPerformance } from "@/features/classrooms/components/sections/classroom-performance";
 import { ClassroomAIActivity } from "@/features/classrooms/components/sections/classroom-ai-activity";
@@ -182,6 +184,13 @@ export function ClassroomDetail({
                 <Users className="size-4" strokeWidth={1.6} />
                 {t("students")}
               </span>
+              <Dialog key={selected.id}>
+                <DialogTrigger asChild><Button variant="outline" size="sm"><BarChart3 aria-hidden className="size-4" />{t("gradeRecords.title")}</Button></DialogTrigger>
+                <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+                  <DialogHeader><DialogTitle>{selected.name}</DialogTitle></DialogHeader>
+                  <GradeRecords accessToken={accessToken} classroomID={selected.id} />
+                </DialogContent>
+              </Dialog>
             </div>
           )}
 

@@ -471,7 +471,7 @@ func TestQuizRoutesCreatePublishSubmitAndReport(t *testing.T) {
 		string(answerBody),
 		4,
 	)
-	if submit.Code != http.StatusOK || !strings.Contains(submit.Body.String(), `"score":2`) {
+	if submit.Code != http.StatusOK || strings.Contains(submit.Body.String(), `"score"`) || !strings.Contains(submit.Body.String(), `"submitted":true`) {
 		t.Fatalf("submit status/body = %d/%s", submit.Code, submit.Body.String())
 	}
 

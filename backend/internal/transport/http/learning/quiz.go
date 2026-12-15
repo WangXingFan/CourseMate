@@ -29,14 +29,12 @@ type QuizRound struct {
 	DeadlineAt   time.Time    `json:"deadlineAt"`
 	FinishedAt   *time.Time   `json:"finishedAt" extensions:"x-nullable"`
 	ElapsedMS    int64        `json:"elapsedMs"`
-	Score        int          `json:"score"`
 	CorrectCount int          `json:"correctCount"`
 	BestStreak   int          `json:"bestStreak"`
 }
 type QuizRanking struct {
 	Rank          int    `json:"rank"`
 	Name          string `json:"name"`
-	Score         int    `json:"score"`
 	ElapsedMS     int64  `json:"elapsedMs"`
 	IsCurrentUser bool   `json:"isCurrentUser"`
 }
@@ -146,7 +144,7 @@ func (m *Module) QuizLeaderboard(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	rankings := make([]QuizRanking, 0, len(items))
 	for _, item := range items {
-		rankings = append(rankings, QuizRanking{Rank: item.Rank, Name: item.Name, Score: item.Score, ElapsedMS: item.ElapsedMS, IsCurrentUser: item.IsCurrentUser})
+		rankings = append(rankings, QuizRanking{Rank: item.Rank, Name: item.Name, ElapsedMS: item.ElapsedMS, IsCurrentUser: item.IsCurrentUser})
 	}
 	response.Success(c, LearningQuizLeaderboardResponse{Rankings: rankings})
 }
@@ -161,6 +159,6 @@ func (m *Module) quizResponse(c *gin.Context, round *domain.QuizRound, err error
 	for _, answer := range round.Answers {
 		answers = append(answers, QuizAnswer{QuestionID: answer.QuestionID, Selected: answer.Selected, Correct: answer.Correct})
 	}
-	view := QuizRound{ID: round.ID, ChapterID: round.ChapterID, QuestionIDs: round.QuestionIDs, Answers: answers, StartedAt: round.StartedAt, DeadlineAt: round.DeadlineAt, FinishedAt: round.FinishedAt, ElapsedMS: round.ElapsedMS, Score: round.Score, CorrectCount: round.CorrectCount, BestStreak: round.BestStreak}
+	view := QuizRound{ID: round.ID, ChapterID: round.ChapterID, QuestionIDs: round.QuestionIDs, Answers: answers, StartedAt: round.StartedAt, DeadlineAt: round.DeadlineAt, FinishedAt: round.FinishedAt, ElapsedMS: round.ElapsedMS, CorrectCount: round.CorrectCount, BestStreak: round.BestStreak}
 	response.Success(c, LearningQuizRoundResponse{Round: view, ServerTime: time.Now().UTC().Format(time.RFC3339Nano)})
 }

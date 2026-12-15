@@ -140,5 +140,5 @@ func lessonAttemptResponse(item domain.LessonAttempt) LearningLessonAttemptRespo
 		results = append(results, LearningLessonFieldResult{ID: result.ID, Correct: result.Correct, Expected: result.Expected})
 	}
 	return LearningLessonAttemptResponse{ID: item.ID, Version: item.Version, LessonID: item.LessonID, QuestionID: item.QuestionID, Stage: item.Stage, Answers: item.Answers,
-		Score: item.Score, Total: item.Total, Results: results, Explanation: item.Explanation, CreatedAt: item.CreatedAt}
+		Correct: item.Score == item.Total, Results: results, Explanation: item.Explanation, CreatedAt: item.CreatedAt}
 }

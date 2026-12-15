@@ -215,6 +215,18 @@ func (s *Service) CorrectHomework(ctx context.Context, actor uint, id, studentID
 	return err
 }
 
+func (s *Service) AdjustHomeworkGrades(ctx context.Context, actor uint, id string, change domain.GradeAdjustment) error {
+	item, err := s.ownedHomework(ctx, actor, id)
+	if err != nil {
+		return err
+	}
+	change.Reason = strings.TrimSpace(change.Reason)
+	if !change.Valid(float64(item.Total())) || item.Withdrawn {
+		return ErrHomeworkInvalid
+	}
+	return s.repo.AdjustHomeworkGrades(ctx, item.ID, actor, change)
+}
+
 func (s *Service) ownedHomework(ctx context.Context, actor uint, id string) (*domain.Homework, error) {
 	if err := s.teacher(ctx, actor); err != nil {
 		return nil, err

@@ -173,7 +173,16 @@ func weightedRegister(f *excelize.File, d dataset, o Options, kind string) error
 		formula := fmt.Sprintf(`IF(COUNT(%s)=0,"",ROUND(AVERAGE(%s),2))`, rangeRef, rangeRef)
 		if kind == "summary" {
 			end, _ := excelize.ColumnNumberToName(4 + count)
-			formula = fmt.Sprintf(`IF(COUNT(%s)=%d,ROUND(SUMPRODUCT(%s,$E$6:$%s$6),2),"")`, rangeRef, count, rangeRef, end)
+			expr := fmt.Sprintf("ROUND(SUMPRODUCT(%s,$E$6:$%s$6),2)", rangeRef, end)
+			for _, change := range o.Adjustments {
+				op := fmt.Sprintf("%+g", change.Delta)
+				if change.Factor != 0 {
+					op = fmt.Sprintf("*%g", change.Factor)
+				}
+				expr = fmt.Sprintf("ROUND(MAX(0,MIN(100,%s%s)),2)", expr, op)
+			}
+			formula = fmt.Sprintf(`IF(COUNT(%s)=%d,%s,"")`, rangeRef, count, expr)
+			score = o.finalGrade(score)
 		}
 		if err := registerTotal(f, name, cellAt(5+count, row), formula, score, valid); err != nil {
 			return err

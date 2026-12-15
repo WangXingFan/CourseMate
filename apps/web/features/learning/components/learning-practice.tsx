@@ -67,7 +67,7 @@ function PracticeBank({ concept }: { concept: string }) {
   const model = useLearningPractice(concept);
   const { data, question, result } = model;
   const title = data ? data.title || topics(data.topic) : t("title");
-  const roundCorrect = model.results.filter((item) => item.score === item.total).length;
+  const roundCorrect = model.results.filter((item) => item.correct).length;
   const canSubmit = question && (question.options?.length ? model.answers.choice !== undefined : question.fields.every((field) => model.answers[field.id]?.trim()));
   return <LessonShell title={title}>
     <div className="mb-8 flex flex-wrap items-center gap-3">
@@ -96,7 +96,7 @@ function PracticeBank({ concept }: { concept: string }) {
         </div>
         <ol className="divide-y divide-border border-y border-border">{model.round.map((q, index) => {
           const saved = model.results[index];
-          const correct = saved.score === saved.total;
+          const correct = saved.correct;
           return <li key={q.id} className="py-5"><div className="mb-2 flex items-center gap-2 text-sm">{correct ? <Check className="size-4" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}<span>{t(correct ? "answerCorrect" : "answerIncorrect")}</span></div><QuestionContent content={q.prompt} /><details className="mt-3 text-sm"><summary className="cursor-pointer">{t("explanation")}</summary><QuestionContent className="mt-3 leading-7" content={saved.explanation} /></details></li>;
         })}</ol>
       </section> : question && <section aria-label={t("answering")} data-practice-question={question.id}>
@@ -111,7 +111,7 @@ function PracticeBank({ concept }: { concept: string }) {
           {!result && <Button type="submit" disabled={!canSubmit || model.saving}>{model.saving && <Spinner />}{t(model.saving ? "saving" : model.saveError ? "retrySave" : "submit")}</Button>}
         </form>
         {result && <div role="status" className="mt-7 space-y-4 border-l-2 border-primary pl-5">
-          <p className="font-medium">{t(result.score === result.total ? "answerCorrect" : "answerIncorrect")}</p>
+          <p className="font-medium">{t(result.correct ? "answerCorrect" : "answerIncorrect")}</p>
           {result.results.map((field) => <div key={field.id} className="text-sm"><span>{t("expected")} </span><QuestionContent content={field.expected} /></div>)}
           <QuestionContent className="text-base leading-7" content={result.explanation} />
           <Button onClick={model.next}>{t(model.index+1 === model.round.length ? "finish" : "next")}<ArrowRight className="size-4" aria-hidden /></Button>

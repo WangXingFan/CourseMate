@@ -681,6 +681,12 @@ func fromProjectReview(v ProjectReview) domain.ProjectReview {
 }
 
 func toProjectView(v domain.ProjectView) ProjectView {
+	if v.Submission != nil {
+		submission := *v.Submission
+		submission.Grades = nil
+		submission.SelfScores = nil
+		v.Submission = &submission
+	}
 	return ProjectView{
 		Project:    toTeachingProject(v.Project),
 		Submission: mapTeachingPointer(v.Submission, toProjectSubmission),

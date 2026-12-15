@@ -48,7 +48,7 @@ func TestAIActivityAuthorizationDatesAndStudentPrivacy(t *testing.T) {
 	if err := json.Unmarshal(res.Body.Bytes(), &envelope); err != nil || res.Code != 200 {
 		t.Fatalf("student: %s %v", res.Body, err)
 	}
-	if len(envelope.Data.Report.Students) != 1 || envelope.Data.Report.Students[0].StudentID != "student_4" || strings.Contains(res.Body.String(), "student_6") {
+	if strings.Contains(res.Body.String(), `"score"`) || strings.Contains(res.Body.String(), `"final"`) || len(envelope.Data.Report.Students) != 1 || envelope.Data.Report.Students[0].StudentID != "student_4" || strings.Contains(res.Body.String(), "student_6") {
 		t.Fatalf("peer data exposed: %s", res.Body)
 	}
 }

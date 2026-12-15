@@ -13,7 +13,6 @@ import (
 	"unicode/utf8"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
-	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"github.com/google/uuid"
 )
@@ -164,42 +163,4 @@ func (s *Service) PerformanceRecord(ctx context.Context, actor uint, id, recordI
 		return nil, ErrNotFound
 	}
 	return r, err
-}
-
-// StudentPerformance returns only this student's latest published row, without ranks or peer data.
-func (s *Service) StudentPerformance(ctx context.Context, actor uint) (*domain.PerformanceRecord, error) {
-	u, err := s.actor(ctx, actor)
-	if err != nil {
-		return nil, err
-	}
-	if u.Role != domainuser.RoleStudent {
-		return nil, ErrForbidden
-	}
-	c, err := s.repo.GetStudentClassroom(ctx, actor)
-	if errors.Is(err, repository.ErrNotFound) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	items, err := s.repo.ListPerformanceRecords(ctx, c.ID)
-	if err != nil {
-		return nil, err
-	}
-	for _, item := range items {
-		r, err := s.repo.GetPerformanceRecord(ctx, c.ID, item.ID)
-		if err != nil {
-			return nil, err
-		}
-		for _, row := range r.Report.Students {
-			if row.UserID == actor {
-				row.Rank = nil
-				r.Report.Students = []domain.PerformanceStudent{row}
-				r.Report.Eligible = 0
-				r.Report.Fingerprint = ""
-				return r, nil
-			}
-		}
-	}
-	return nil, nil
 }

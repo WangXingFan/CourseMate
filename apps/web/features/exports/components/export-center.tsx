@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { EXPORT_ITEMS, REPORT_COURSES, useExportCenter, type ExportKind } from "@/features/exports/hooks/use-export-center";
+import { Undo2 } from "lucide-react";
+import { GradeAdjustmentDialog } from "@/shared/components/grade-adjustment-dialog";
 import { GradeRecords } from "./sections/grade-records";
 import { ExportProfile } from "./sections/export-profile";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -23,6 +25,7 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
   const t = useTranslations("classrooms.exports");
   const aiT = useTranslations("classrooms.aiActivity");
   const format = useFormatter();
+  const adjustT = useTranslations("classrooms.adjustGrades");
   const m = useExportCenter(accessToken);
   const disabled = m.loading || !!m.pending || m.profile.saving || !m.classroom;
   const downloadButton = (kind: ExportKind, invalid = false) => <Button variant={kind === "summary" ? "default" : "outline"} disabled={disabled || invalid || (kind !== "reports" && kind !== "homework_reports" && !m.profile.ready) || ((kind === "ai_activity" || kind === "summary" && m.selected.ai_activity) && !m.validAIDates) || ((kind === "performance" || kind === "summary" && m.selected.performance) && (m.recordsLoading || !!m.recordsError))} onClick={() => void m.download(kind)}>{m.pending === kind ? <Spinner className="size-4" /> : <Download aria-hidden className="size-4" strokeWidth={1.6} />}{m.pending === kind ? t("preparing") : t(kind === "reports" || kind === "homework_reports" ? "downloadZip" : "downloadExcel")}</Button>;
@@ -54,6 +57,13 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4"><p className="text-sm">{t("attendanceFormula")}</p>{downloadButton("summary", !m.validWeights)}</div>
         {!m.validWeights && <p role="status" className="mt-3 text-sm text-destructive">{t("invalidWeights")}</p>}
       </section>
+      <div className="flex flex-wrap items-center gap-3">
+        <GradeAdjustmentDialog target="final" pending={!!m.pending || !m.classroomID || m.adjustments.length >= 12} onSave={(change) => { m.setAdjustments([...m.adjustments, change]); return true; }} />
+        {m.adjustments.length > 0 && <>
+          <span className="font-mono text-sm">{m.adjustments.map(({ factor, delta }) => factor ? `×${factor}` : Number(delta) > 0 ? `+${delta}` : String(delta)).join(" → ")}</span>
+          <Button type="button" variant="ghost" disabled={!!m.pending} onClick={() => m.setAdjustments(m.adjustments.slice(0, -1))}><Undo2 aria-hidden className="size-4" />{adjustT("undo")}</Button>
+        </>}
+      </div>
       <GradeRecords accessToken={accessToken} classroomID={m.classroomID} options={m.summaryOptions} disabled={disabled || !m.profile.ready || !m.validWeights || (m.selected.ai_activity && !m.validAIDates) || (m.selected.performance && (m.recordsLoading || !!m.recordsError))} />
       <section aria-labelledby="export-homework-reports" className="space-y-5 border-t border-border py-7">
         <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="export-homework-reports" className="font-display text-2xl font-normal">{t("items.homework_reports")}</h2>{downloadButton("homework_reports", !m.homework || m.homeworkLoading || !!m.homeworkError || !m.validHomeworkTemplate)}</div>

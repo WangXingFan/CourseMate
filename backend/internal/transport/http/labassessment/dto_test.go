@@ -53,7 +53,7 @@ func TestStudentAttemptProjectionHidesUnopenedQuestions(t *testing.T) {
 
 func TestResponseDiagnosisPublicPaper(t *testing.T) {
 	p, _ := domain.PaperFor("L1-3", 18)
-	view := paperView(p)
+	view := paperView(p, false)
 	payload, err := json.Marshal(view)
 	if err != nil {
 		t.Fatal(err)
@@ -70,7 +70,7 @@ func TestResponseDiagnosisPublicPaper(t *testing.T) {
 
 func TestBlackBoxPublicObservationsDoNotLeakScoring(t *testing.T) {
 	p, _ := domain.PaperFor("L1-2", 9)
-	view := paperView(p)
+	view := paperView(p, false)
 	if len(view.Observations) != 3 || len(view.Observations[0].Input) != 6 || len(view.Observations[0].Output) != 6 {
 		t.Fatal("the public paper must include independent input/output probes")
 	}
@@ -103,7 +103,7 @@ func TestCheckpointUpgradeSeparatesHistoryFromRetry(t *testing.T) {
 	current := domain.Checkpoints(task.TaskID)[0].Paper
 	point.Answers["outputHeight"] = "4"
 	point.Answers["scaling"] = current.Fields[1].Answer
-	if score, err := domain.Grade(current, point.Answers); err != nil || score.Score != point.Maximum {
+	if score, err := domain.Grade(current, point.Answers); err != nil || score.Score != domain.Checkpoints(task.TaskID)[0].Maximum {
 		t.Fatalf("retry with current answers: score=%v err=%v", score, err)
 	}
 	legacy.Passed = true
@@ -113,7 +113,7 @@ func TestCheckpointUpgradeSeparatesHistoryFromRetry(t *testing.T) {
 	task.Checkpoints["O1"] = legacy
 	row := assessmentView(assignment, state, true).Tasks[1]
 	point = row.Checkpoints[0]
-	if row.Operations != 2 || !point.Passed || point.Answers["difference"] != "1" || point.Paper.Title != "系统性质检验" || point.ResultPaper != nil {
+	if row.Operations == nil || *row.Operations != 2 || !point.Passed || point.Answers["difference"] != "1" || point.Paper.Title != "系统性质检验" || point.ResultPaper != nil {
 		t.Fatalf("expected original credit, paper and answers: %+v", point)
 	}
 	current.Prompt = "Recorded prompt with the same field IDs"

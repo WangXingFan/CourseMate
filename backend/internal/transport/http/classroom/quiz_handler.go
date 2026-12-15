@@ -248,8 +248,6 @@ func (h *Handler) SubmitQuiz(c *gin.Context) {
 		return
 	}
 	response.Success(c, QuizSubmissionResultResponse{
-		Score:     result.Score,
-		Total:     result.Total,
 		Submitted: result.Submitted,
 	})
 }
@@ -316,7 +314,6 @@ func toStudentQuizResponse(item domainclassroom.Quiz) StudentQuizResponse {
 		Questions: questions,
 		OpenedAt:  item.OpenedAt,
 		Submitted: item.Submitted,
-		Score:     item.Score,
 		Answers:   item.Answers,
 	}
 }

@@ -20,6 +20,7 @@ export function useExportCenter(accessToken: string) {
   const t = useTranslations("classrooms.exports");
   const resolveError = useLocalizedErrorMessage();
   const [classrooms, setClassrooms] = useState<ClassroomDTO[]>([]);
+  const [adjustments, setAdjustments] = useState<NonNullable<ClassroomExportRequest["adjustments"]>>([]);
   const [classroomID, setClassroomID] = useState("");
   const profile = useExportProfile(accessToken, classroomID);
   const [loading, setLoading] = useState(true);
@@ -103,7 +104,7 @@ export function useExportCenter(accessToken: string) {
     if ((kind === "ai_activity" || kind === "summary" && selected.ai_activity) && !validAIDates) return;
     const controller = new AbortController(); active.current = controller;
     setPending(kind); setError(""); setDone("");
-    const options: ClassroomExportRequest = { kind, performanceRecordId: performanceRecordID, aiActivityStartDate, aiActivityEndDate, includeOngoing, filenameTemplate: kind === "homework_reports" ? homeworkTemplate : template, homeworkId: kind === "homework_reports" ? homework?.id : undefined, courseID: course.id, weights: Object.fromEntries(EXPORT_ITEMS.filter((key) => selected[key]).map((key) => [key, Number(weights[key])])) };
+    const options: ClassroomExportRequest = { kind, adjustments: kind === "summary" ? adjustments : undefined, performanceRecordId: performanceRecordID, aiActivityStartDate, aiActivityEndDate, includeOngoing, filenameTemplate: kind === "homework_reports" ? homeworkTemplate : template, homeworkId: kind === "homework_reports" ? homework?.id : undefined, courseID: course.id, weights: Object.fromEntries(EXPORT_ITEMS.filter((key) => selected[key]).map((key) => [key, Number(weights[key])])) };
     try {
       const blob = await exportClassroom(accessToken, classroom.id, options, controller.signal);
       if (controller.signal.aborted) return;
@@ -114,6 +115,6 @@ export function useExportCenter(accessToken: string) {
     } catch (error) { if (!controller.signal.aborted) setError(resolveError(error)); }
     finally { if (!controller.signal.aborted) setPending(null); active.current = null; }
   };
-  const summaryOptions: ClassroomExportRequest = { kind: "summary", performanceRecordId: performanceRecordID, aiActivityStartDate, aiActivityEndDate, includeOngoing, filenameTemplate: "", courseID: course.id, weights: Object.fromEntries(EXPORT_ITEMS.filter((key) => selected[key]).map((key) => [key, Number(weights[key])])) };
-  return { profile, homeworks, homework, homeworkID, setHomeworkID, homeworkLoading, homeworkError, homeworkTemplate, setHomeworkTemplate, validHomeworkTemplate, homeworkPreview, summaryOptions, aiActivityStartDate, setAIActivityStartDate, aiActivityEndDate, setAIActivityEndDate, validAIDates, today, records, performanceRecordID, setPerformanceRecordID, recordsLoading, recordsError, classrooms, classroom, classroomID, setClassroomID, loading, error, pending, done, includeOngoing, setIncludeOngoing, weights, setWeights, selected, setSelected, template, setTemplate, courseID, setCourseID, total, validWeights, validTemplate, preview, download, refresh: () => setRevision((value) => value + 1) };
+  const summaryOptions: ClassroomExportRequest = { kind: "summary", adjustments, performanceRecordId: performanceRecordID, aiActivityStartDate, aiActivityEndDate, includeOngoing, filenameTemplate: "", courseID: course.id, weights: Object.fromEntries(EXPORT_ITEMS.filter((key) => selected[key]).map((key) => [key, Number(weights[key])])) };
+  return { adjustments, setAdjustments, profile, homeworks, homework, homeworkID, setHomeworkID, homeworkLoading, homeworkError, homeworkTemplate, setHomeworkTemplate, validHomeworkTemplate, homeworkPreview, summaryOptions, aiActivityStartDate, setAIActivityStartDate, aiActivityEndDate, setAIActivityEndDate, validAIDates, today, records, performanceRecordID, setPerformanceRecordID, recordsLoading, recordsError, classrooms, classroom, classroomID, setClassroomID: (id: string) => { setAdjustments([]); setClassroomID(id); }, loading, error, pending, done, includeOngoing, setIncludeOngoing, weights, setWeights, selected, setSelected, template, setTemplate, courseID, setCourseID, total, validWeights, validTemplate, preview, download, refresh: () => setRevision((value) => value + 1) };
 }

@@ -148,7 +148,6 @@ type StudentQuizResponse struct {
 	Questions    []StudentQuizQuestionResponse `json:"questions"`
 	OpenedAt     *time.Time                    `json:"openedAt"`
 	Submitted    bool                          `json:"submitted"`
-	Score        int                           `json:"score"`
 	Answers      []int                         `json:"answers"`
 }
 
@@ -165,9 +164,7 @@ type SubmitQuizRequest struct {
 	Answers      []int                        `json:"answers" binding:"required"`
 }
 
-// QuizSubmissionResultResponse reports the score without revealing answers.
+// QuizSubmissionResultResponse confirms receipt without returning a grade.
 type QuizSubmissionResultResponse struct {
-	Score     int  `json:"score"`
-	Total     int  `json:"total"`
 	Submitted bool `json:"submitted"`
 }

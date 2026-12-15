@@ -299,7 +299,8 @@ try {
   assert.equal(await options.count(), quiz.questions[0].options.length);
   await options.nth((quiz.questions[0].answer+1)%quiz.questions[0].options.length).click();
   await article.getByRole("button", { name: "提交答案", exact: true }).click();
-  await student.getByText("得分 0/1", { exact: true }).waitFor();
+  await article.getByText("已提交", { exact: true }).waitFor();
+  assert.equal(await article.getByText(/得分/).count(), 0);
   assert.ok(await options.first().isDisabled());
   assert.ok(await student.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "mobile overflow");
   await student.screenshot({ path: join(artifacts, "student-published-answer-mobile.png") });
@@ -317,7 +318,8 @@ try {
   const retest=student.locator("article").filter({has:student.getByRole("heading",{name:followup.title,exact:true})});
   await retest.locator(".grid > button").nth(followup.questions[0].answer).click();
   await retest.getByRole("button",{name:"提交答案",exact:true}).click();
-  await retest.getByText("得分 1/1",{exact:true}).waitFor();
+  await retest.getByText("已提交",{exact:true}).waitFor();
+  assert.equal(await retest.getByText(/得分/).count(),0);
   await teacher.getByRole("button",{name:"截止",exact:true}).click();
   await teacher.getByRole("button",{name:"统计与抽人",exact:true}).first().click();
   const comparison=report.getByRole("region",{name:"同知识点前后测",exact:true});

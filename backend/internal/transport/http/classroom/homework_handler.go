@@ -102,7 +102,7 @@ func (h *Handler) StudentHomeworks(c *gin.Context) {
 		view.Makeup = item.Makeup
 		view.Draft = draftView(item.Draft)
 		if item.Submission != nil {
-			sub := homeworkSubmissionView(*item.Submission)
+			sub := homeworkSubmissionView(*item.Submission, false)
 			view.Submission = &sub
 		}
 		views = append(views, view)
@@ -131,7 +131,7 @@ func (h *Handler) SubmitHomework(c *gin.Context) {
 		h.writeError(c, err)
 		return
 	}
-	response.Success(c, homeworkSubmissionView(*sub))
+	response.Success(c, homeworkSubmissionView(*sub, false))
 }
 
 // HomeworkReport godoc
@@ -154,7 +154,7 @@ func (h *Handler) HomeworkReport(c *gin.Context) {
 	}
 	subs := make([]HomeworkSubmissionResponse, 0, len(report.Submissions))
 	for _, sub := range report.Submissions {
-		subs = append(subs, homeworkSubmissionView(sub))
+		subs = append(subs, homeworkSubmissionView(sub, true))
 	}
 	changes := make([]HomeworkDeadlineChangeResponse, 0, len(report.Homework.DeadlineChanges))
 	for _, change := range report.Homework.DeadlineChanges {

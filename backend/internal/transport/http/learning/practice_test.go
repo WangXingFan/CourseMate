@@ -54,7 +54,7 @@ func TestTopicPracticeGradingIsolationRetryAndMastery(t *testing.T) {
 	if err := json.Unmarshal(saved.Body.Bytes(), &graded); err != nil {
 		t.Fatal(err)
 	}
-	if graded.Data.Score != 0 || graded.Data.Explanation == "" {
+	if graded.Data.Correct || graded.Data.Explanation == "" {
 		t.Fatal("answer was not graded on the server")
 	}
 	if retry := call(1, "POST", "/learning/practice-attempts", body, 200); retry.Body.String() != saved.Body.String() {

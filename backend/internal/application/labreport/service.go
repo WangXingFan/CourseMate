@@ -187,6 +187,17 @@ func (s *Service) Read(ctx context.Context, actor uint, classroom, id string) (d
 	if classroom != "" && r.ClassroomID != classroom || classroom == "" && r.UserID != actor {
 		return domain.Report{}, domain.ErrForbidden
 	}
+	if classroom == "" {
+		var origin struct {
+			Source string `json:"source"`
+		}
+		if err := json.Unmarshal([]byte(r.Snapshot), &origin); err != nil {
+			return domain.Report{}, err
+		}
+		if origin.Source == "export" {
+			return domain.Report{}, domain.ErrForbidden
+		}
+	}
 	return r, nil
 }
 func (s *Service) List(ctx context.Context, actor uint, classroom string, offset int, filter domain.ListFilter) ([]domain.Report, error) {

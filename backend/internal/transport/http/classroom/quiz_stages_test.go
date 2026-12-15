@@ -57,7 +57,7 @@ func TestActivityStagesNumericGradingAndFollowupRules(t *testing.T) {
 		t.Fatal("invalid numeric input accepted")
 	}
 	payload = strings.ReplaceAll(payload, "1/0", "9/4")
-	if res := performClassroomRequest(router, http.MethodPost, path+"/submissions", payload, 4); res.Code != 200 || !strings.Contains(res.Body.String(), `"score":2`) {
+	if res := performClassroomRequest(router, http.MethodPost, path+"/submissions", payload, 4); res.Code != 200 || strings.Contains(res.Body.String(), `"score"`) || !strings.Contains(res.Body.String(), `"submitted":true`) {
 		t.Fatalf("fraction grading: %s", res.Body)
 	}
 	if res := performClassroomRequest(router, http.MethodPost, path+"/submissions", payload, 4); res.Code != 409 {

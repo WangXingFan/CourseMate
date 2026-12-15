@@ -39,7 +39,8 @@ func (r *Repo) List(ctx context.Context, classroom string, owner uint, limit, of
 	if classroom != "" {
 		db = db.Where("classroom_id = ?", classroom)
 	} else {
-		db = db.Where("user_id = ?", owner)
+		// The server serializes the export source as the first field of the snapshot.
+		db = db.Where("user_id = ? AND snapshot NOT LIKE ?", owner, `{"source":"export",%`)
 	}
 	if filter.Search != "" {
 		pattern := "%" + strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(strings.ToLower(filter.Search)) + "%"

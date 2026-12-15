@@ -24,7 +24,7 @@ export function TeacherQuestionForm({ initial, pending, onSave }: { initial: Tea
 export function TeacherPaperForm({ initial, questions, pending, onSave }: { initial?: HomeworkPaperResponse; questions: HomeworkQuestionResponse[]; pending: boolean; onSave: (value: TeacherPaperRequest) => void }) {
   const t = useTranslations("classrooms.authoring");
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [selected, setSelected] = useState((initial?.questions ?? []).map((q) => ({ id: q.id, points: q.points })));
+  const [selected, setSelected] = useState((initial?.questions ?? []).map((q) => ({ id: q.id, points: q.points ?? 1 })));
   const [query, setQuery] = useState("");
   const missing = selected.some((q) => !questions.some((entry) => entry.id === q.id));
   const total = selected.reduce((sum, q) => sum + q.points, 0);

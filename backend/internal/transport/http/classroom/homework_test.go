@@ -132,7 +132,7 @@ func TestHomeworkHTTPWithDatabase(t *testing.T) {
 		if err := json.Unmarshal(sub.Body.Bytes(), &result); err != nil {
 			t.Fatal(err)
 		}
-		if result.Data.Score != 100 || len(result.Data.Results) != 10 {
+		if result.Data.Score != nil || result.Data.OriginalScore != nil || result.Data.Results[0].Score != nil || !result.Data.Results[0].Correct[0] || len(result.Data.Results) != 10 {
 			t.Fatalf("bad grade: %+v", result.Data)
 		}
 		request(4, "POST", "/homeworks/"+id+"/submissions", HomeworkSubmitRequest{Answers: answers}, 409)
@@ -143,7 +143,7 @@ func TestHomeworkHTTPWithDatabase(t *testing.T) {
 		if err := json.Unmarshal(report.Body.Bytes(), &saved); err != nil {
 			t.Fatal(err)
 		}
-		if len(saved.Data.Submissions) != 1 || saved.Data.Submissions[0].Score != 100 {
+		if len(saved.Data.Submissions) != 1 || *saved.Data.Submissions[0].Score != 100 {
 			t.Fatal("grade not persisted")
 		}
 		if err := db.Model(&models.ClassroomHomework{}).Where("public_id = ?", id).Update("deadline", now.Add(-time.Second)).Error; err != nil {
@@ -162,8 +162,8 @@ func TestHomeworkHTTPWithDatabase(t *testing.T) {
 		t.Fatal("missing homework")
 	}
 	for _, item := range data.Data.Items {
-		if item.Submission == nil || item.Submission.Score != 100 {
-			t.Fatal("missing persisted score")
+		if item.Submission == nil || item.Submission.Score != nil || item.Total != nil || item.Questions[0].Points != nil {
+			t.Fatal("unexpected student grade")
 		}
 		for _, q := range item.Questions {
 			if len(q.Accepted) > 0 {
@@ -226,7 +226,7 @@ func TestHomeworkHTTPWithDatabase(t *testing.T) {
 	if err := json.Unmarshal(request(4, "POST", "/homeworks/"+id+"/submissions", HomeworkSubmitRequest{Answers: answers}, 200).Body.Bytes(), &made); err != nil {
 		t.Fatal(err)
 	}
-	if !made.Data.Makeup || made.Data.Score != 100 {
+	if !made.Data.Makeup || made.Data.Score != nil {
 		t.Fatal("makeup not recorded")
 	}
 	request(4, "POST", "/homeworks/"+id+"/submissions", HomeworkSubmitRequest{Answers: answers}, 409)

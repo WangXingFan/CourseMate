@@ -124,21 +124,3 @@ func (h *Handler) PerformanceRecord(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
 	response.Success(c, PerformanceRecordResponse{Record: performanceRecordResponse(r)})
 }
-
-// StudentPerformance godoc
-// @Summary Read the current student's latest published classroom performance
-// @Tags classrooms
-// @Produce json
-// @Security BearerAuth
-// @Success 200 {object} PerformanceRecordResponse
-// @Failure 403 {object} response.Envelope
-// @Router /student/performance [get]
-func (h *Handler) StudentPerformance(c *gin.Context) {
-	r, err := h.service.StudentPerformance(c.Request.Context(), middleware.MustUserID(c))
-	if err != nil {
-		h.writeError(c, err)
-		return
-	}
-	c.Header("Cache-Control", "no-store")
-	response.Success(c, PerformanceRecordResponse{Record: performanceRecordResponse(r)})
-}

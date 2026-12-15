@@ -6,9 +6,9 @@ import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { previewGrades, finalizeGrades, listGradeRecords, getGradeRecord, downloadGradeRecord, type ClassroomExportRequest, type GradePreviewResponse, type GradeRecordInfoResponse } from "@/shared/api/exports";
 import { downloadBlob } from "@/shared/lib/export-download";
 
-type View = { report: GradePreviewResponse; record?: GradeRecordInfoResponse; options: ClassroomExportRequest };
+type View = { report: GradePreviewResponse; record?: GradeRecordInfoResponse; options?: ClassroomExportRequest };
 
-export function useExportGradeRecords(accessToken: string, classroomID: string, options: ClassroomExportRequest) {
+export function useExportGradeRecords(accessToken: string, classroomID: string, options?: ClassroomExportRequest) {
   const t = useTranslations("classrooms.gradeRecords");
   const resolveError = useLocalizedErrorMessage();
   const [records, setRecords] = useState<GradeRecordInfoResponse[]>([]);
@@ -47,6 +47,7 @@ export function useExportGradeRecords(accessToken: string, classroomID: string, 
     finally { if (active.current === controller) { active.current = null; setBusy(false); } }
   }
   const preview = () => run(async (signal) => {
+    if (!options) return;
     const report = await previewGrades(accessToken, classroomID, options, signal);
     if (!signal.aborted) { setView({ report, options }); setTitle(""); }
   });
@@ -55,7 +56,7 @@ export function useExportGradeRecords(accessToken: string, classroomID: string, 
     if (!signal.aborted) setView({ report: result.report, record: result, options });
   });
   const finalize = () => run(async (signal) => {
-    if (!view || view.record || !title.trim()) return;
+    if (!view?.options || view.record || !title.trim()) return;
     const record = await finalizeGrades(accessToken, classroomID, title.trim(), view.report.fingerprint, view.options, signal);
     if (!signal.aborted) { setView(null); setRecords((items) => [record, ...items]); setMessage(t("saved")); }
   });

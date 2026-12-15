@@ -61,5 +61,6 @@ type ClassroomRepository interface {
 	CreateHomeworkSubmission(context.Context, domain.HomeworkSubmission) error
 	ExtendHomeworkDeadline(context.Context, string, uint, string, time.Time, string) error
 	ManageHomework(context.Context, uint, uint, string, time.Time, string) error
+	AdjustHomeworkGrades(context.Context, uint, uint, domain.GradeAdjustment) error
 	CorrectHomework(context.Context, uint, uint, string, int, string) error
 }

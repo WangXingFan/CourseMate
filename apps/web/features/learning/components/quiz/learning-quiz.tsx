@@ -2,7 +2,7 @@
 
 import { QuestionContent } from "@/shared/components/question-content";
 
-import { ArrowRight, CheckCircle2, ListChecks, RotateCcw, Timer, ClipboardCheck, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ListChecks, RotateCcw, Timer, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -58,7 +58,6 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
   const [order, setOrder] = React.useState<readonly string[]>([]);
   const [index, setIndex] = React.useState(0);
   const [selected, setSelected] = React.useState<number | null>(null);
-  const [score, setScore] = React.useState(0);
   const [correctCount, setCorrectCount] = React.useState(0);
   const [streak, setStreak] = React.useState(0);
   const [bestStreak, setBestStreak] = React.useState(0);
@@ -89,7 +88,6 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
     setOrder(nextOrder);
     setIndex(0);
     setSelected(null);
-    setScore(0);
     setCorrectCount(0);
     setStreak(0);
     setBestStreak(0);
@@ -106,7 +104,6 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
     setAnswers((current) => [...current, { id: question.id, selected: optionIndex, correct }]);
     if (correct) {
       setCorrectCount((value) => value + 1);
-      setScore((value) => value + 10 + Math.min(streak, 5) * 2);
       const nextStreak = streak + 1;
       setStreak(nextStreak);
       setBestStreak((best) => Math.max(best, nextStreak));
@@ -159,10 +156,6 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
             </Badge>
             <Badge variant="outline" className="gap-1 rounded-md text-xs font-normal">
               {t("hud.progress", { current: index + 1, total: order.length })}
-            </Badge>
-            <Badge variant="outline" className="gap-1 rounded-md text-xs font-normal">
-              <ClipboardCheck className="size-4" strokeWidth={1.6} />
-              {score}
             </Badge>
             <Badge variant="outline" className="gap-1 rounded-md text-xs font-normal">
               <ListChecks className="size-4" strokeWidth={1.6} />
@@ -225,8 +218,7 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
       {phase === "done" ? (
         <div className="space-y-3">
           <LessonPanel title={t("result.title")}>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Stat label={t("result.score")} value={String(score)} />
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <Stat label={t("result.correct")} value={`${correctCount}/${answers.length}`} />
               <Stat label={t("result.accuracy")} value={answers.length > 0 ? `${Math.round((correctCount / answers.length) * 100)}%` : "—"} />
               <Stat label={t("result.streak")} value={`x${bestStreak}`} />

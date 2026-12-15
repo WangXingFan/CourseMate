@@ -135,6 +135,11 @@ func TestMakeupWindowDefersHomeworkGradeFinalization(t *testing.T) {
 	if closed.Students[0].Final == nil || *closed.Students[0].Final != 80 {
 		t.Fatal("makeup grade missing after final deadline")
 	}
+	options.Adjustments = []class.GradeAdjustment{{Delta: 5, Reason: "bonus"}, {Factor: 1.1, Reason: "scale"}}
+	adjusted, err := s.PreviewGrades(t.Context(), 7, "class", options)
+	if err != nil || adjusted.Fingerprint == closed.Fingerprint || *adjusted.Students[0].Final != 93.5 || *adjusted.Students[0].Scores["homeworks"] != 80 {
+		t.Fatalf("adjusted grade: %+v %v", adjusted, err)
+	}
 	if closed.Fingerprint == preview.Fingerprint {
 		t.Fatal("deadline change left a stale preview valid")
 	}

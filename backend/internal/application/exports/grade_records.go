@@ -23,7 +23,7 @@ func (s *Service) gradeDataset(ctx context.Context, actor uint, id string, o Opt
 	if err != nil {
 		return nil, nil, err
 	}
-	r := &domain.GradeReport{Version: domain.GradeVersion, ClassroomID: id, ClassroomName: d.class.Name, GeneratedAt: d.now, Weights: o.Weights, PerformanceRecordID: o.PerformanceRecordID, Students: []domain.GradeStudent{}}
+	r := &domain.GradeReport{Adjustments: o.Adjustments, Version: domain.GradeVersion, ClassroomID: id, ClassroomName: d.class.Name, GeneratedAt: d.now, Weights: o.Weights, PerformanceRecordID: o.PerformanceRecordID, Students: []domain.GradeStudent{}}
 	for _, student := range d.students {
 		row := domain.GradeStudent{StudentID: student.PublicID, Username: student.Username, Name: student.DisplayName, Scores: map[string]*float64{}}
 		total, valid := 0.0, true
@@ -43,7 +43,7 @@ func (s *Service) gradeDataset(ctx context.Context, actor uint, id string, o Opt
 			total += score * weight / 100
 		}
 		if valid {
-			value := rounded(total)
+			value := o.finalGrade(total)
 			row.Final = &value
 		}
 		r.Students = append(r.Students, row)
@@ -111,7 +111,7 @@ func (s *Service) FinalizeGrades(ctx context.Context, actor uint, id, title, fin
 }
 
 func (s *Service) GradeRecords(ctx context.Context, actor uint, id string) ([]domain.GradeRecord, error) {
-	c, err := s.ownedClassroom(ctx, actor, id)
+	c, err := s.gradeClassroom(ctx, actor, id, true)
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +119,7 @@ func (s *Service) GradeRecords(ctx context.Context, actor uint, id string) ([]do
 }
 
 func (s *Service) GradeRecord(ctx context.Context, actor uint, id, recordID string) (*domain.GradeRecord, error) {
-	c, err := s.ownedClassroom(ctx, actor, id)
+	c, err := s.gradeClassroom(ctx, actor, id, true)
 	if err != nil {
 		return nil, err
 	}

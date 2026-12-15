@@ -1,7 +1,6 @@
 "use client";
 
 import { StudentAttendance } from "@/features/classrooms/components/student-attendance";
-import { StudentPerformance } from "@/features/classrooms/components/student-performance";
 import { StudentAIActivity } from "@/features/classrooms/components/student-ai-activity";
 
 import { ArrowRight, CheckCircle2, ClipboardList, LockKeyhole, RefreshCw } from "lucide-react";
@@ -115,7 +114,6 @@ function StudentActivities({ accessToken, owner }: { accessToken: string; owner:
           {model.draftStatus && <p role="status" className="mb-4 text-sm">{drafts(model.draftStatus)}</p>}
           <StudentAttendance accessToken={accessToken} />
           <StudentAssignedPractice accessToken={accessToken} owner={owner} />
-          <StudentPerformance accessToken={accessToken} />
           <StudentAIActivity accessToken={accessToken} />
           {quizzes.length > 0 ? (
             <div className="space-y-4">
@@ -170,7 +168,6 @@ function QuizCard({
   const studentT = useTranslations("classrooms.activities.student");
   const continuityT = useTranslations("classrooms.continuity");
   const total = quiz.questions.length;
-  const scoreTotal = quiz.questions.reduce((sum, q) => sum + Math.max(1, q.fields.length), 0);
 
   return (
     <article id={`quiz-${quiz.id}`} className="scroll-mt-4 rounded-lg border border-border/60 bg-card">
@@ -197,11 +194,6 @@ function QuizCard({
           </p>}
           {quiz.startsAt && quiz.deadline && <p className="mt-3 text-sm">{formatDateTime(quiz.startsAt, locale)} — {formatDateTime(quiz.deadline, locale)}</p>}
         </div>
-        {quiz.submitted ? (
-          <Badge variant="outline" className="rounded-md font-mono text-xs font-normal tabular-nums">
-            {studentT("score", { score: quiz.score, total: scoreTotal })}
-          </Badge>
-        ) : null}
       </header>
 
       <div className="space-y-4 px-4 py-3">

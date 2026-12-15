@@ -35,7 +35,7 @@ async function session(role, locale = "zh-CN") {
   const context = await browser.newContext({ locale, timezoneId: "Asia/Shanghai", viewport: { width: 1440, height: 950 } });
   await context.route("**/api/v1/**", async (route) => {
     const req = route.request(), path = new URL(req.url()).pathname;
-    let data = { results: [], total: 0, settings: {}, conversations: [], knowledgeBases: [] };
+    let data = { items: [], unreadCount: 0, results: [], total: 0, settings: {}, conversations: [], knowledgeBases: [] };
     if (path.endsWith("/auth/refresh")) data = { accessToken: "qa-ai", sessionID: "qa-ai" };
     else if (path.endsWith("/me")) data = { user: { id: 7, publicID: role, username: "001", displayName: "测试学生", role, status: "active", locale, timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: now, identityProviders: [], appearancePreferences: "", profilePreferences: "", passwordEnabled: true } };
     else if (path.endsWith("/models")) data = [model];
@@ -91,13 +91,13 @@ try {
   await inspectWeeks(teacher, "teacher-weekly-bonuses");
   const student = await session("student");
   await student.goto(`${base}/activities`);
-  await student.getByText("本周 100/100 · 基础分 100 + 实际加分 0（临时统计）", { exact: true }).waitFor();
-  await inspectWeeks(student, "student-weekly-bonuses");
+  await student.getByText("活跃 1 天 · 有效问答 3 轮", { exact: true }).waitFor();
+  assert.equal(await student.getByText(/基础分|实际加分|100[/]100/).count(), 0);
+  assert.equal(await student.getByRole("button", { name: /每周明细/ }).count(), 0);
   const english = await session("student", "en-US");
   await english.goto(`${base}/activities`);
-  await english.getByText(/This week 100\/100/).waitFor();
-  await english.getByText("Optional ways to earn bonus points", { exact: true }).click();
-  await english.getByText(/Weekly scores stop at 100/).waitFor();
+  await english.getByText("Active days: 1 · Valid rounds: 3", { exact: true }).waitFor();
+  assert.equal(await english.getByText(/Weekly scores|This week 100/).count(), 0);
 
   for (const [source, returnHref] of [["lesson", "/learn/knowledge?lesson=ss-1-1"], ["practice", "/learn/practice?concept=lesson:ss-1-1"], ["correction", "/learn/progress"], ["experiment", "/learn/experiments/workspace#task/L1-1"], [undefined, "/learn/progress"]]) {
     const page = await session("student");
@@ -122,8 +122,9 @@ try {
   }
   assert.equal(sent.length, 5);
   assert.deepEqual(errors, []);
-  console.log("PASS: capped bonus details for teachers/students, current-week score, bilingual/mobile/light/dark UI and four learning-entry tags on chat requests.");
+  console.log("PASS: teacher grades, student usage counts without grades, bilingual/mobile/light/dark UI and four learning-entry tags on chat requests.");
 } catch (error) {
+  console.error("Browser errors:", errors);
   for (const [i, context] of (browser?.contexts() ?? []).entries()) for (const page of context.pages()) await page.screenshot({ path: join(artifacts, `failure-${i}.png`) }).catch(() => {});
   throw error;
 } finally {

@@ -60,7 +60,6 @@ definitions:
     - activeDays
     - activeWeeks
     - expectedWeeks
-    - final
     - name
     - studentId
     - username
@@ -108,19 +107,11 @@ definitions:
         type: integer
     required:
     - activeDays
-    - baseScore
-    - bonusScore
     - consecutiveWeeks
-    - continuityScore
     - countedRounds
-    - dayScore
     - endDate
     - followupRounds
-    - followupScore
     - learningRounds
-    - learningScore
-    - roundScore
-    - score
     - startDate
     - status
     - validRounds
@@ -1366,6 +1357,11 @@ definitions:
     type: object
   ClassroomExportRequest:
     properties:
+      adjustments:
+        items:
+          $ref: '#/definitions/GradeAdjustment'
+        maxItems: 12
+        type: array
       aiActivityEndDate:
         type: string
       aiActivityStartDate:
@@ -3479,6 +3475,18 @@ definitions:
     required:
     - fileIDs
     type: object
+  GradeAdjustment:
+    properties:
+      delta:
+        type: number
+      factor:
+        type: number
+      reason:
+        maxLength: 500
+        type: string
+    required:
+    - reason
+    type: object
   GradeComponentResponse:
     properties:
       kind:
@@ -3506,6 +3514,10 @@ definitions:
     type: object
   GradePreviewResponse:
     properties:
+      adjustments:
+        items:
+          $ref: '#/definitions/GradeAdjustment'
+        type: array
       aiEndDate:
         type: string
       aiStartDate:
@@ -3992,6 +4004,18 @@ definitions:
     - cohorts
     - overview
     type: object
+  HomeworkAdjustmentRequest:
+    properties:
+      delta:
+        type: number
+      factor:
+        type: number
+      reason:
+        maxLength: 500
+        type: string
+    required:
+    - reason
+    type: object
   HomeworkBankResponse:
     properties:
       papers:
@@ -4209,7 +4233,6 @@ definitions:
     - id
     - kind
     - options
-    - points
     - prompt
     type: object
   HomeworkReportResponse:
@@ -4295,7 +4318,6 @@ definitions:
     - submission
     - submissionCount
     - title
-    - total
     type: object
   HomeworkResultResponse:
     properties:
@@ -4312,8 +4334,6 @@ definitions:
     required:
     - correct
     - questionId
-    - score
-    - total
     type: object
   HomeworkSubmissionResponse:
     properties:
@@ -4347,11 +4367,8 @@ definitions:
         type: string
     required:
     - answers
-    - corrections
     - makeup
-    - originalScore
     - results
-    - score
     - studentId
     - studentName
     - submittedAt
@@ -5060,7 +5077,6 @@ definitions:
     required:
     - assignment
     - tasks
-    - total
     type: object
   LabAssignmentResponse:
     properties:
@@ -5185,7 +5201,6 @@ definitions:
     required:
     - answers
     - id
-    - maximum
     - paper
     - passed
     - result
@@ -5234,7 +5249,6 @@ definitions:
     - kind
     - label
     - options
-    - points
     - unit
     type: object
   LabFieldResultResponse:
@@ -5256,8 +5270,6 @@ definitions:
     required:
     - correct
     - id
-    - maximum
-    - points
     - submitted
     type: object
   LabFocusEventResponse:
@@ -5288,10 +5300,11 @@ definitions:
     properties:
       delta:
         type: number
+      factor:
+        type: number
       reason:
         type: string
     required:
-    - delta
     - reason
     type: object
   LabObservationResponse:
@@ -5595,16 +5608,15 @@ definitions:
       score:
         type: number
     required:
-    - concepts
     - fields
-    - independent
-    - score
     type: object
   LabScoreAdjustmentResponse:
     properties:
       at:
         type: string
       delta:
+        type: number
+      factor:
         type: number
       reason:
         type: string
@@ -5668,16 +5680,11 @@ definitions:
     required:
     - attempts
     - checkpoints
-    - concepts
-    - corrections
     - explained
     - id
-    - independent
-    - operations
     - remaining
     - status
     - title
-    - total
     type: object
   LabUpdatedResponse:
     properties:
@@ -6017,6 +6024,8 @@ definitions:
         additionalProperties:
           type: string
         type: object
+      correct:
+        type: boolean
       createdAt:
         type: string
       explanation:
@@ -6031,25 +6040,20 @@ definitions:
         items:
           $ref: '#/definitions/LearningLessonFieldResult'
         type: array
-      score:
-        type: integer
       stage:
         type: string
-      total:
-        type: integer
       version:
         type: string
     required:
     - answers
+    - correct
     - createdAt
     - explanation
     - id
     - lessonId
     - questionId
     - results
-    - score
     - stage
-    - total
     - version
     type: object
   LearningLessonFieldResult:
@@ -9364,14 +9368,11 @@ definitions:
         type: string
       rank:
         type: integer
-      score:
-        type: integer
     required:
     - elapsedMs
     - isCurrentUser
     - name
     - rank
-    - score
     type: object
   QuizReportResponse:
     properties:
@@ -9478,8 +9479,6 @@ definitions:
         items:
           type: string
         type: array
-      score:
-        type: integer
       startedAt:
         type: string
     required:
@@ -9492,7 +9491,6 @@ definitions:
     - finishedAt
     - id
     - questionIds
-    - score
     - startedAt
     type: object
   QuizStatisticsResponse:
@@ -9576,16 +9574,10 @@ definitions:
     type: object
   QuizSubmissionResultResponse:
     properties:
-      score:
-        type: integer
       submitted:
         type: boolean
-      total:
-        type: integer
     required:
-    - score
     - submitted
-    - total
     type: object
   RefreshTokenResponseDoc:
     properties:
@@ -10209,8 +10201,6 @@ definitions:
         items:
           $ref: '#/definitions/StudentQuizQuestionResponse'
         type: array
-      score:
-        type: integer
       sourceQuizId:
         type: string
       startsAt:
@@ -10231,7 +10221,6 @@ definitions:
     - phase
     - purpose
     - questions
-    - score
     - sourceQuizId
     - startsAt
     - status
@@ -20164,6 +20153,34 @@ paths:
       summary: Save a personal homework draft with optimistic revision checking
       tags:
       - classrooms
+  /homeworks/{id}/grades/adjust:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Homework ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Signed delta or multiplier, with reason
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/HomeworkAdjustmentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Adjust all submitted homework scores
+      tags:
+      - classrooms
   /homeworks/{id}/manage:
     post:
       consumes:
@@ -20700,7 +20717,7 @@ paths:
         name: id
         required: true
         type: string
-      - description: Signed adjustment and reason
+      - description: Signed delta or multiplier, with reason
         in: body
         name: body
         required: true
@@ -23341,24 +23358,6 @@ paths:
       security:
       - BearerAuth: []
       summary: 学生查看本班作业与个人成绩，教师发布解析后开放参考答案
-      tags:
-      - classrooms
-  /student/performance:
-    get:
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/PerformanceRecordResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/Envelope'
-      security:
-      - BearerAuth: []
-      summary: Read the current student's latest published classroom performance
       tags:
       - classrooms
   /student/practice-assignments:

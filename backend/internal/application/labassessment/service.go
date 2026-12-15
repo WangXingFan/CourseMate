@@ -647,13 +647,13 @@ func resetTaskAttempts(task *domain.TaskState, actor uint, now time.Time) {
 	task.AttemptResets = append(task.AttemptResets, domain.AttemptReset{Cycle: task.AttemptCycle, TeacherID: actor, At: now})
 }
 
-func (s *Service) AdjustClassGrades(ctx context.Context, actor uint, id string, delta float64, reason string) error {
+func (s *Service) AdjustClassGrades(ctx context.Context, actor uint, id string, change class.GradeAdjustment) error {
 	r, err := s.Report(ctx, actor, id)
 	if err != nil {
 		return err
 	}
-	reason = strings.TrimSpace(reason)
-	if math.IsNaN(delta) || math.IsInf(delta, 0) || delta == 0 || delta < -100 || delta > 100 || reason == "" || len(reason) > 600 {
+	change.Reason = strings.TrimSpace(change.Reason)
+	if !change.Valid(100) {
 		return domain.ErrInvalid
 	}
 	users := make([]uint, 0, len(r.Students))
@@ -665,7 +665,7 @@ func (s *Service) AdjustClassGrades(ctx context.Context, actor uint, id string, 
 	}
 	now := s.now().UTC()
 	return s.repo.MutateMany(ctx, id, users, func(_ domain.Assignment, state *domain.State) error {
-		state.TotalAdjustments = append(state.TotalAdjustments, domain.ScoreAdjustment{Delta: delta, Reason: reason, TeacherID: actor, At: now})
+		state.TotalAdjustments = append(state.TotalAdjustments, domain.ScoreAdjustment{Delta: change.Delta, Factor: change.Factor, Reason: change.Reason, TeacherID: actor, At: now})
 		return nil
 	})
 }

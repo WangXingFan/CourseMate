@@ -1,3 +1,4 @@
+import type { LabGradeAdjustmentRequest } from "@deeix/api-contract";
 import type { LabAssessmentResponse, LabAssignmentsResponse, LabAssignmentResponse, LabAnswersRequest, LabFocusRequest, LabPublishRequest, LabReportResponse, LabPreviewResponse, LabResultResponse, LabQuestionResponse } from "@deeix/api-contract";
 import { authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
@@ -42,6 +43,6 @@ export function resetLabAttempts(accessToken: string, id: string, student: strin
 export function resetAllLabAttempts(accessToken: string, id: string, student: string): Promise<{ updated: boolean }> {
   return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/students/${pathParam(student)}/attempts/reset-all`, { accessToken, method: "POST" });
 }
-export function adjustLabClassGrades(accessToken: string, id: string, delta: number, reason: string): Promise<{ updated: boolean }> {
-  return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/grades/adjust`, { accessToken, method: "POST", body: { delta, reason } });
+export function adjustLabClassGrades(accessToken: string, id: string, body: LabGradeAdjustmentRequest): Promise<{ updated: boolean }> {
+  return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/grades/adjust`, { accessToken, method: "POST", body });
 }

@@ -55,7 +55,7 @@ type HomeworkQuestionResponse struct {
 	Kind        string     `json:"kind"`
 	Prompt      string     `json:"prompt"`
 	Options     []string   `json:"options"`
-	Points      int        `json:"points"`
+	Points      *int       `json:"points,omitempty"`
 	BlankCount  int        `json:"blankCount"`
 	Accepted    [][]string `json:"accepted,omitempty"`
 }
@@ -70,20 +70,20 @@ type HomeworkBankResponse struct {
 }
 type HomeworkResultResponse struct {
 	QuestionID string `json:"questionId"`
-	Score      int    `json:"score"`
-	Total      int    `json:"total"`
+	Score      *int   `json:"score,omitempty"`
+	Total      *int   `json:"total,omitempty"`
 	Correct    []bool `json:"correct"`
 }
 type HomeworkSubmissionResponse struct {
 	Makeup        bool                         `json:"makeup"`
-	OriginalScore int                          `json:"originalScore"`
-	Corrections   []HomeworkCorrectionResponse `json:"corrections"`
+	OriginalScore *int                         `json:"originalScore,omitempty"`
+	Corrections   []HomeworkCorrectionResponse `json:"corrections,omitempty"`
 	StudentID     string                       `json:"studentId"`
 	StudentName   string                       `json:"studentName"`
 	Username      string                       `json:"username"`
 	Answers       [][]string                   `json:"answers"`
 	Results       []HomeworkResultResponse     `json:"results"`
-	Score         int                          `json:"score"`
+	Score         *int                         `json:"score,omitempty"`
 	SubmittedAt   time.Time                    `json:"submittedAt"`
 }
 type HomeworkResponse struct {
@@ -100,7 +100,7 @@ type HomeworkResponse struct {
 	Deadline         time.Time                   `json:"deadline"`
 	Status           string                      `json:"status"`
 	QuestionCount    int                         `json:"questionCount"`
-	Total            int                         `json:"total"`
+	Total            *int                        `json:"total,omitempty"`
 	Questions        []HomeworkQuestionResponse  `json:"questions"`
 	SubmissionCount  int64                       `json:"submissionCount"`
 	Submission       *HomeworkSubmissionResponse `json:"submission" extensions:"x-nullable"`
@@ -124,8 +124,9 @@ type HomeworkReportResponse struct {
 func homeworkQuestions(questions []domain.HomeworkQuestion, teacher bool) []HomeworkQuestionResponse {
 	views := make([]HomeworkQuestionResponse, 0, len(questions))
 	for _, q := range questions {
-		view := HomeworkQuestionResponse{ID: q.ID, Kind: q.Kind, Prompt: q.Prompt, Options: q.Options, Points: q.Points, BlankCount: len(q.Accepted)}
+		view := HomeworkQuestionResponse{ID: q.ID, Kind: q.Kind, Prompt: q.Prompt, Options: q.Options, BlankCount: len(q.Accepted)}
 		if teacher {
+			view.Points = &q.Points
 			view.Accepted = q.Accepted
 			view.Explanation = q.Explanation
 		}
@@ -135,31 +136,46 @@ func homeworkQuestions(questions []domain.HomeworkQuestion, teacher bool) []Home
 }
 
 func homeworkView(item domain.Homework, teacher bool, now time.Time) HomeworkResponse {
-	questions := homeworkQuestions(item.Questions, teacher || item.FeedbackAt != nil)
+	questions := homeworkQuestions(item.Questions, teacher)
 	if !teacher && item.Status(now) == "scheduled" {
 		questions = []HomeworkQuestionResponse{}
 	}
+	var total *int
 	endsAt := item.Deadline
 	if teacher {
+		total = new(item.Total())
 		endsAt = item.EndsAt()
+	} else if item.FeedbackAt != nil {
+		for i := range questions {
+			questions[i].Accepted = item.Questions[i].Accepted
+			questions[i].Explanation = item.Questions[i].Explanation
+		}
 	}
 	changes := make([]HomeworkChangeResponse, 0, len(item.Changes))
 	for _, change := range item.Changes {
 		changes = append(changes, HomeworkChangeResponse{Action: change.Action, Reason: change.Reason, At: change.At, PreviousDeadline: change.PreviousDeadline, Deadline: change.Deadline})
 	}
-	return HomeworkResponse{ExpectedCount: item.ExpectedCount, EndsAt: endsAt, FeedbackReleased: item.FeedbackAt != nil, Changes: changes, ID: item.PublicID, BankID: item.BankID, Title: item.Title, StartsAt: item.StartsAt, Deadline: item.Deadline, Status: item.Status(now), QuestionCount: len(item.Questions), Total: item.Total(), Questions: questions, SubmissionCount: item.SubmissionCount}
+	return HomeworkResponse{ExpectedCount: item.ExpectedCount, EndsAt: endsAt, FeedbackReleased: item.FeedbackAt != nil, Changes: changes, ID: item.PublicID, BankID: item.BankID, Title: item.Title, StartsAt: item.StartsAt, Deadline: item.Deadline, Status: item.Status(now), QuestionCount: len(item.Questions), Total: total, Questions: questions, SubmissionCount: item.SubmissionCount}
 }
 
-func homeworkSubmissionView(sub domain.HomeworkSubmission) HomeworkSubmissionResponse {
-	results := make([]HomeworkResultResponse, 0, len(sub.Results))
+func homeworkSubmissionView(sub domain.HomeworkSubmission, teacher bool) HomeworkSubmissionResponse {
+	view := HomeworkSubmissionResponse{Makeup: sub.Makeup, StudentID: sub.StudentPublicID, StudentName: sub.StudentName, Username: sub.Username, Answers: sub.Answers, SubmittedAt: sub.SubmittedAt, Results: make([]HomeworkResultResponse, 0, len(sub.Results))}
 	original := 0
 	for _, result := range sub.Results {
-		original += result.Score
-		results = append(results, HomeworkResultResponse{QuestionID: result.QuestionID, Score: result.Score, Total: result.Total, Correct: result.Correct})
+		item := HomeworkResultResponse{QuestionID: result.QuestionID, Correct: result.Correct}
+		if teacher {
+			original += result.Score
+			item.Score = &result.Score
+			item.Total = &result.Total
+		}
+		view.Results = append(view.Results, item)
 	}
-	corrections := make([]HomeworkCorrectionResponse, 0, len(sub.Corrections))
-	for _, change := range sub.Corrections {
-		corrections = append(corrections, HomeworkCorrectionResponse{Before: change.Before, Score: change.Score, Reason: change.Reason, At: change.At})
+	if teacher {
+		view.Score = &sub.Score
+		view.OriginalScore = &original
+		for _, change := range sub.Corrections {
+			view.Corrections = append(view.Corrections, HomeworkCorrectionResponse{Before: change.Before, Score: change.Score, Reason: change.Reason, At: change.At})
+		}
 	}
-	return HomeworkSubmissionResponse{Makeup: sub.Makeup, OriginalScore: original, Corrections: corrections, StudentID: sub.StudentPublicID, StudentName: sub.StudentName, Username: sub.Username, Answers: sub.Answers, Score: sub.Score, SubmittedAt: sub.SubmittedAt, Results: results}
+	return view
 }

@@ -12242,6 +12242,51 @@
                 }
             }
         },
+        "/homeworks/{id}/grades/adjust": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Adjust all submitted homework scores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Homework ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Signed delta or multiplier, with reason",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkAdjustmentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/homeworks/{id}/manage": {
             "post": {
                 "security": [
@@ -13108,7 +13153,7 @@
                         "required": true
                     },
                     {
-                        "description": "Signed adjustment and reason",
+                        "description": "Signed delta or multiplier, with reason",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -17295,36 +17340,6 @@
                 }
             }
         },
-        "/student/performance": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "classrooms"
-                ],
-                "summary": "Read the current student's latest published classroom performance",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/PerformanceRecordResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/Envelope"
-                        }
-                    }
-                }
-            }
-        },
         "/student/practice-assignments": {
             "get": {
                 "security": [
@@ -19097,7 +19112,6 @@
                 "activeDays",
                 "activeWeeks",
                 "expectedWeeks",
-                "final",
                 "name",
                 "studentId",
                 "username",
@@ -19142,19 +19156,11 @@
             "type": "object",
             "required": [
                 "activeDays",
-                "baseScore",
-                "bonusScore",
                 "consecutiveWeeks",
-                "continuityScore",
                 "countedRounds",
-                "dayScore",
                 "endDate",
                 "followupRounds",
-                "followupScore",
                 "learningRounds",
-                "learningScore",
-                "roundScore",
-                "score",
                 "startDate",
                 "status",
                 "validRounds"
@@ -20958,6 +20964,13 @@
                 "weights"
             ],
             "properties": {
+                "adjustments": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                        "$ref": "#/definitions/GradeAdjustment"
+                    }
+                },
                 "aiActivityEndDate": {
                     "type": "string"
                 },
@@ -23963,6 +23976,24 @@
                 }
             }
         },
+        "GradeAdjustment": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "delta": {
+                    "type": "number"
+                },
+                "factor": {
+                    "type": "number"
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "GradeComponentResponse": {
             "type": "object",
             "required": [
@@ -24014,6 +24045,12 @@
                 "weights"
             ],
             "properties": {
+                "adjustments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GradeAdjustment"
+                    }
+                },
                 "aiEndDate": {
                     "type": "string"
                 },
@@ -24693,6 +24730,24 @@
                 }
             }
         },
+        "HomeworkAdjustmentRequest": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "delta": {
+                    "type": "number"
+                },
+                "factor": {
+                    "type": "number"
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "HomeworkBankResponse": {
             "type": "object",
             "required": [
@@ -24970,7 +25025,6 @@
                 "id",
                 "kind",
                 "options",
-                "points",
                 "prompt"
             ],
             "properties": {
@@ -25059,8 +25113,7 @@
                 "status",
                 "submission",
                 "submissionCount",
-                "title",
-                "total"
+                "title"
             ],
             "properties": {
                 "bankId": {
@@ -25136,9 +25189,7 @@
             "type": "object",
             "required": [
                 "correct",
-                "questionId",
-                "score",
-                "total"
+                "questionId"
             ],
             "properties": {
                 "correct": {
@@ -25162,11 +25213,8 @@
             "type": "object",
             "required": [
                 "answers",
-                "corrections",
                 "makeup",
-                "originalScore",
                 "results",
-                "score",
                 "studentId",
                 "studentName",
                 "submittedAt",
@@ -26209,8 +26257,7 @@
             "type": "object",
             "required": [
                 "assignment",
-                "tasks",
-                "total"
+                "tasks"
             ],
             "properties": {
                 "adjustments": {
@@ -26383,7 +26430,6 @@
             "required": [
                 "answers",
                 "id",
-                "maximum",
                 "paper",
                 "passed",
                 "result"
@@ -26461,7 +26507,6 @@
                 "kind",
                 "label",
                 "options",
-                "points",
                 "unit"
             ],
             "properties": {
@@ -26493,8 +26538,6 @@
             "required": [
                 "correct",
                 "id",
-                "maximum",
-                "points",
                 "submitted"
             ],
             "properties": {
@@ -26559,11 +26602,13 @@
         "LabGradeAdjustmentRequest": {
             "type": "object",
             "required": [
-                "delta",
                 "reason"
             ],
             "properties": {
                 "delta": {
+                    "type": "number"
+                },
+                "factor": {
                     "type": "number"
                 },
                 "reason": {
@@ -26983,10 +27028,7 @@
         "LabResultResponse": {
             "type": "object",
             "required": [
-                "concepts",
-                "fields",
-                "independent",
-                "score"
+                "fields"
             ],
             "properties": {
                 "concepts": {
@@ -27018,6 +27060,9 @@
                     "type": "string"
                 },
                 "delta": {
+                    "type": "number"
+                },
+                "factor": {
                     "type": "number"
                 },
                 "reason": {
@@ -27053,16 +27098,11 @@
             "required": [
                 "attempts",
                 "checkpoints",
-                "concepts",
-                "corrections",
                 "explained",
                 "id",
-                "independent",
-                "operations",
                 "remaining",
                 "status",
-                "title",
-                "total"
+                "title"
             ],
             "properties": {
                 "attemptResets": {
@@ -27594,15 +27634,14 @@
             "type": "object",
             "required": [
                 "answers",
+                "correct",
                 "createdAt",
                 "explanation",
                 "id",
                 "lessonId",
                 "questionId",
                 "results",
-                "score",
                 "stage",
-                "total",
                 "version"
             ],
             "properties": {
@@ -27611,6 +27650,9 @@
                     "additionalProperties": {
                         "type": "string"
                     }
+                },
+                "correct": {
+                    "type": "boolean"
                 },
                 "createdAt": {
                     "type": "string"
@@ -27633,14 +27675,8 @@
                         "$ref": "#/definitions/LearningLessonFieldResult"
                     }
                 },
-                "score": {
-                    "type": "integer"
-                },
                 "stage": {
                     "type": "string"
-                },
-                "total": {
-                    "type": "integer"
                 },
                 "version": {
                     "type": "string"
@@ -32367,8 +32403,7 @@
                 "elapsedMs",
                 "isCurrentUser",
                 "name",
-                "rank",
-                "score"
+                "rank"
             ],
             "properties": {
                 "elapsedMs": {
@@ -32381,9 +32416,6 @@
                     "type": "string"
                 },
                 "rank": {
-                    "type": "integer"
-                },
-                "score": {
                     "type": "integer"
                 }
             }
@@ -32513,7 +32545,6 @@
                 "finishedAt",
                 "id",
                 "questionIds",
-                "score",
                 "startedAt"
             ],
             "properties": {
@@ -32550,9 +32581,6 @@
                     "items": {
                         "type": "string"
                     }
-                },
-                "score": {
-                    "type": "integer"
                 },
                 "startedAt": {
                     "type": "string"
@@ -32674,19 +32702,11 @@
         "QuizSubmissionResultResponse": {
             "type": "object",
             "required": [
-                "score",
-                "submitted",
-                "total"
+                "submitted"
             ],
             "properties": {
-                "score": {
-                    "type": "integer"
-                },
                 "submitted": {
                     "type": "boolean"
-                },
-                "total": {
-                    "type": "integer"
                 }
             }
         },
@@ -33558,7 +33578,6 @@
                 "phase",
                 "purpose",
                 "questions",
-                "score",
                 "sourceQuizId",
                 "startsAt",
                 "status",
@@ -33602,9 +33621,6 @@
                     "items": {
                         "$ref": "#/definitions/StudentQuizQuestionResponse"
                     }
-                },
-                "score": {
-                    "type": "integer"
                 },
                 "sourceQuizId": {
                     "type": "string"

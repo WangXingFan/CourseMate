@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"time"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
@@ -237,26 +238,58 @@ func (r *Repo) CorrectHomework(ctx context.Context, id, actor uint, studentID st
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("homework_id = ? AND student_id IN (?)", id, user).First(&row).Error; err != nil {
 			return err
 		}
-		var corrections []domain.HomeworkCorrection
-		if err := json.Unmarshal([]byte(row.Corrections), &corrections); err != nil {
-			return err
-		}
-		corrections = append(corrections, domain.HomeworkCorrection{Before: row.Score, Score: score, Reason: reason, Actor: actor, At: time.Now().UTC()})
-		encoded, err := json.Marshal(corrections)
+		item, err := homeworkFromRow(homework)
 		if err != nil {
 			return err
 		}
-		previous := row.Score
-		if err := tx.Model(&row).Updates(map[string]any{"score": score, "corrections": string(encoded)}).Error; err != nil {
+		return saveHomeworkCorrection(tx, item, row, actor, score, reason)
+	}))
+}
+
+func (r *Repo) AdjustHomeworkGrades(ctx context.Context, id, actor uint, change domain.GradeAdjustment) error {
+	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var homework models.ClassroomHomework
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ? AND teacher_id = ?", id, actor).First(&homework).Error; err != nil {
 			return err
-		}
-		if previous == score {
-			return nil
 		}
 		item, err := homeworkFromRow(homework)
 		if err != nil {
 			return err
 		}
-		return notifyHomework(tx, item, "score_changed", row.StudentID, time.Time{}, corrections[len(corrections)-1].At)
+		var rows []models.ClassroomHomeworkSubmission
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("homework_id = ?", id).Find(&rows).Error; err != nil {
+			return err
+		}
+		reason := change.Label() + " · " + change.Reason
+		for _, row := range rows {
+			score := int(math.Round(change.Apply(float64(row.Score), float64(item.Total()))))
+			if score != row.Score {
+				if err := saveHomeworkCorrection(tx, item, row, actor, score, reason); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
 	}))
+}
+
+func saveHomeworkCorrection(tx *gorm.DB, item domain.Homework, row models.ClassroomHomeworkSubmission, actor uint, score int, reason string) error {
+	var corrections []domain.HomeworkCorrection
+	if err := json.Unmarshal([]byte(row.Corrections), &corrections); err != nil {
+		return err
+	}
+	now := time.Now().UTC()
+	corrections = append(corrections, domain.HomeworkCorrection{Before: row.Score, Score: score, Reason: reason, Actor: actor, At: now})
+	encoded, err := json.Marshal(corrections)
+	if err != nil {
+		return err
+	}
+	previous := row.Score
+	if err := tx.Model(&row).Updates(map[string]any{"score": score, "corrections": string(encoded)}).Error; err != nil {
+		return err
+	}
+	if previous == score {
+		return nil
+	}
+	return notifyHomework(tx, item, "score_changed", row.StudentID, time.Time{}, now)
 }

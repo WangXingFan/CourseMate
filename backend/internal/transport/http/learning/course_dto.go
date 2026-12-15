@@ -49,8 +49,7 @@ type LearningLessonAttemptResponse struct {
 	QuestionID  string                      `json:"questionId"`
 	Stage       string                      `json:"stage"`
 	Answers     map[string]string           `json:"answers"`
-	Score       int                         `json:"score"`
-	Total       int                         `json:"total"`
+	Correct     bool                        `json:"correct"`
 	Results     []LearningLessonFieldResult `json:"results"`
 	Explanation string                      `json:"explanation"`
 	CreatedAt   time.Time                   `json:"createdAt"`

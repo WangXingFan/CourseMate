@@ -3,6 +3,7 @@ package labassessment
 import (
 	"context"
 	"errors"
+	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 	classrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/classroom"
@@ -352,10 +353,10 @@ func TestClassGradeAdjustmentIsRecordedAndClampedPerStudent(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err = s.AdjustClassGrades(ctx, 1, a.ID, 20, "统一加分"); err != nil {
+	if err = s.AdjustClassGrades(ctx, 1, a.ID, class.GradeAdjustment{Delta: 20, Reason: "统一加分"}); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.AdjustClassGrades(ctx, 1, a.ID, -10, "恢复部分分值"); err != nil {
+	if err = s.AdjustClassGrades(ctx, 1, a.ID, class.GradeAdjustment{Delta: -10, Reason: "恢复部分分值"}); err != nil {
 		t.Fatal(err)
 	}
 	for student, expected := range map[uint]float64{2: 90, 4: 90} {
@@ -372,7 +373,7 @@ func TestClassGradeAdjustmentIsRecordedAndClampedPerStudent(t *testing.T) {
 			t.Fatalf("student %d adjusted total=%v records=%+v, want %v", student, got, state.TotalAdjustments, expected)
 		}
 	}
-	if err = s.AdjustClassGrades(ctx, 1, a.ID, 0, "no change"); !errors.Is(err, domain.ErrInvalid) {
+	if err = s.AdjustClassGrades(ctx, 1, a.ID, class.GradeAdjustment{Delta: 0, Reason: "no change"}); !errors.Is(err, domain.ErrInvalid) {
 		t.Fatal("zero adjustment was accepted", err)
 	}
 }

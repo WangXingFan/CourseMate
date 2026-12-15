@@ -57,7 +57,7 @@ export function useClassroomStudentHomeworks(accessToken: string, owner: string)
       const submission = await submitHomework(accessToken, item.id, selected, confirmBlank);
       sync.submitted(item.id, submission.answers);
       setData((current) => current && ({ ...current, items: current.items.map((entry) => entry.id === item.id ? { ...entry, submission } : entry) }));
-      toast.success(t("graded", { score: submission.score, total: item.total })); return true;
+      toast.success(t("submitted")); return true;
     } catch (cause) { toast.error(resolveError(cause)); setRevision((v) => v + 1); return false; }
     finally { busy.current = false; setPending(""); }
   }

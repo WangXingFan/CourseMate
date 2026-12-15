@@ -264,7 +264,7 @@
       "teacherHintTitle": "Manage class activities from the class page",
       "teacherHint": "Manage quizzes under Classes → Class activities.",
       "goToClassrooms": "Open classes",
-      "numericInput": "Enter numbers or fractions (1 point per correct blank)"
+      "numericInput": "Enter a decimal or fraction"
     },
     "workflow": {
       "title": "Publish preview → Close and discuss → Publish retest → Compare results"
@@ -398,7 +398,7 @@
     "reportCount": "Submitted {submitted} / {total}",
     "notSubmitted": "Not submitted",
     "viewAnswers": "View answers",
-    "viewResult": "View grade",
+    "viewResult": "View submission",
     "viewPaper": "View questions",
     "answer": "Start answering",
     "paperMeta": "{count} questions · {total} points",
@@ -444,7 +444,10 @@
     "changeHistory": "Deadline history",
     "wholeClass": "Whole class",
     "makeupUntil": "Latest individual deadline",
-    "missingOnly": "Show students who have not submitted"
+    "missingOnly": "Show students who have not submitted",
+    "questionCount": "Questions: {count}",
+    "correct": "Correct",
+    "incorrect": "Incorrect"
   },
   "exports": {
     "title": "Export center",
@@ -649,7 +652,9 @@
     "continuityEvidence": "{count} consecutive weeks: +{score}",
     "followupEvidence": "{count} follow-ups: +{score}",
     "learningEvidence": "{count} learning-entry rounds: +{score}",
-    "currentWeekScore": "This week {score}/100 · Base {base} + applied bonus {bonus} (provisional)"
+    "currentWeekScore": "This week {score}/100 · Base {base} + applied bonus {bonus} (provisional)",
+    "usage": "AI activity",
+    "usageCounts": "Active days: {days} · Valid rounds: {rounds}"
   },
   "drafts": {
     "saved": "Draft saved in this browser",
@@ -803,7 +808,7 @@
     "releaseConsequence": "Students will be able to view answers, explanations and correct their mistakes. This cannot be undone, and submissions cannot be reopened afterward.",
     "correctConsequence": "This updates the official score and future exports. Original answers, automatic grading and every correction reason are retained.",
     "originalScore": "Original automatic score: {score}",
-    "blankConfirmation": "{count} questions are not fully answered. Blank parts receive 0 points. Submissions cannot be edited. Continue?",
+    "blankConfirmation": "{count} questions are incomplete. Answers cannot be changed after submission. Submit now?",
     "corrections": "Go to corrections and review",
     "feedbackPending": "Submitted. Answers and explanations have not been released yet.",
     "readOnlyDraft": "The deadline has passed. Your unsubmitted draft is preserved on this device for reference and is currently read-only.",
@@ -933,5 +938,30 @@
     "save": "Save draft",
     "window": "Answer window",
     "published": "Published"
+  },
+  "adjustGrades": {
+    "adjust": "Adjust grades",
+    "adjustFinal": "Adjust final grades",
+    "add": "Add",
+    "subtract": "Subtract",
+    "multiply": "Multiply",
+    "factor": "Multiplier",
+    "points": "Points",
+    "reason": "Reason",
+    "example": "Example",
+    "cancel": "Cancel",
+    "apply": "Apply to summary",
+    "confirm": "Confirm adjustment",
+    "undo": "Undo last",
+    "title": {
+      "homework": "Adjust homework grades",
+      "lab": "Adjust lab grades",
+      "final": "Adjust final grades"
+    },
+    "scope": {
+      "homework": "All {count} submissions will be adjusted and rounded to whole points between 0 and {maximum}.",
+      "lab": "All {count} students, including those without submissions, will be adjusted. Grades are rounded to two decimals between 0 and 100.",
+      "final": "Only weighted totals on this sheet will change. Grades stay between 0 and 100. Missing grades stay blank."
+    }
   }
 }

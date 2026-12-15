@@ -1,6 +1,7 @@
 package classroom
 
 import (
+	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
@@ -23,6 +24,36 @@ func (h *Handler) ManageHomework(c *gin.Context) {
 		return
 	}
 	if err := h.service.ManageHomework(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), req.Action, req.Deadline, req.Reason); err != nil {
+		h.writeError(c, err)
+		return
+	}
+	response.Success(c, gin.H{"ok": true})
+}
+
+type HomeworkAdjustmentRequest struct {
+	Delta  float64 `json:"delta,omitempty"`
+	Factor float64 `json:"factor,omitempty"`
+	Reason string  `json:"reason" binding:"required,max=500"`
+}
+
+// AdjustHomeworkGrades godoc
+// @Summary Adjust all submitted homework scores
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Homework ID"
+// @Param body body HomeworkAdjustmentRequest true "Signed delta or multiplier, with reason"
+// @Success 200 {object} response.Envelope
+// @Router /homeworks/{id}/grades/adjust [post]
+func (h *Handler) AdjustHomeworkGrades(c *gin.Context) {
+	var req HomeworkAdjustmentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	change := domain.GradeAdjustment{Delta: req.Delta, Factor: req.Factor, Reason: req.Reason}
+	if err := h.service.AdjustHomeworkGrades(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), change); err != nil {
 		h.writeError(c, err)
 		return
 	}

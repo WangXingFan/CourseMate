@@ -33,7 +33,7 @@ func TestChapterQuizHTTPWorkflow(t *testing.T) {
 	if err := json.Unmarshal(start.Body.Bytes(), &round); err != nil || start.Code != 200 {
 		t.Fatalf("start: %s %v", start.Body, err)
 	}
-	if round.Data.Round.Score != 0 || len(round.Data.Round.QuestionIDs) != 10 || round.Data.ServerTime == "" || strings.Contains(start.Body.String(), "userId") {
+	if strings.Contains(start.Body.String(), `"score"`) || len(round.Data.Round.QuestionIDs) != 10 || round.Data.ServerTime == "" || strings.Contains(start.Body.String(), "userId") {
 		t.Fatalf("start fields: %s", start.Body)
 	}
 	questionID := round.Data.Round.QuestionIDs[0]
@@ -50,11 +50,11 @@ func TestChapterQuizHTTPWorkflow(t *testing.T) {
 	if err := json.Unmarshal(answer.Body.Bytes(), &round); err != nil || answer.Code != 200 {
 		t.Fatalf("answer: %s %v", answer.Body, err)
 	}
-	if round.Data.Round.Score != 10 || round.Data.Round.FinishedAt != nil || len(round.Data.Round.Answers) != 1 || !round.Data.Round.Answers[0].Correct {
+	if round.Data.Round.CorrectCount != 1 || round.Data.Round.FinishedAt != nil || len(round.Data.Round.Answers) != 1 || !round.Data.Round.Answers[0].Correct {
 		t.Fatalf("grade: %s", answer.Body)
 	}
 	retry := request(t, router, 1, http.MethodPost, url, body)
-	if err := json.Unmarshal(retry.Body.Bytes(), &round); err != nil || round.Data.Round.Score != 10 || len(round.Data.Round.Answers) != 1 {
+	if err := json.Unmarshal(retry.Body.Bytes(), &round); err != nil || round.Data.Round.CorrectCount != 1 || len(round.Data.Round.Answers) != 1 {
 		t.Fatalf("retry: %s %v", retry.Body, err)
 	}
 	if view := progress(t, router, 1); len(view.Recent) != 1 {

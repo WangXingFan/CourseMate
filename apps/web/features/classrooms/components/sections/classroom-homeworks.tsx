@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { GradeAdjustmentDialog } from "@/shared/components/grade-adjustment-dialog";
+import { useClassroomHomeworkManagement } from "@/features/classrooms/hooks/use-classroom-homework-management";
 import { HomeworkManagement } from "@/features/classrooms/components/shared/homework-management";
 import { HomeworkQuestions } from "@/features/classrooms/components/shared/homework-questions";
 import { useClassroomHomeworks } from "@/features/classrooms/hooks/use-classroom-homeworks";
@@ -25,6 +27,7 @@ export function ClassroomHomeworks({ accessToken, classroomID, taskID }: { acces
   const [missingOnly, setMissingOnly] = useState(false);
   const [deadlineTarget, setDeadlineTarget] = useState<HomeworkDeadlineTarget>();
   const report = model.report;
+  const batch = useClassroomHomeworkManagement(accessToken, model.reportID, model.refresh);
   const submission = report?.submissions.find((item) => item.studentId === studentID);
   const date = (value: string) => new Date(value).toLocaleString(locale, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   const openPaper = (next: HomeworkPaperResponse) => {
@@ -56,7 +59,7 @@ export function ClassroomHomeworks({ accessToken, classroomID, taskID }: { acces
         <DialogHeader><DialogTitle>{paper?.title} · {t("selectPublish")}</DialogTitle></DialogHeader>
         {paper && <form className="flex min-h-0 flex-col gap-5" onSubmit={(event) => { event.preventDefault(); void model.publish(paper.id, startsAt, deadline).then((ok) => { if (ok) setPaper(undefined); }); }}>
           <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-2 text-sm"><span>{t("startsAt")}</span><Input type="datetime-local" required value={startsAt} onChange={(event) => setStartsAt(event.target.value)} disabled={model.pending} /></label><label className="space-y-2 text-sm"><span>{t("deadline")}</span><Input type="datetime-local" required value={deadline} min={startsAt} onChange={(event) => setDeadline(event.target.value)} disabled={model.pending} /></label></div>
-          <div className="min-h-0 overflow-y-auto border-y border-border py-4"><HomeworkQuestions questions={paper.questions} disabled showKey /></div>
+          <div className="min-h-0 overflow-y-auto border-y border-border py-4"><HomeworkQuestions showScores questions={paper.questions} disabled showKey /></div>
           <div className="flex shrink-0 justify-end gap-2"><Button type="button" variant="ghost" disabled={model.pending} onClick={() => setPaper(undefined)}>{t("cancel")}</Button><Button type="submit" disabled={model.pending || !startsAt || !deadline}>{model.pending && <Spinner className="size-4" />}{t("publish")}</Button></div>
         </form>}
       </DialogContent>
@@ -67,11 +70,14 @@ export function ClassroomHomeworks({ accessToken, classroomID, taskID }: { acces
         <div className="min-h-0 overflow-y-auto">
           {model.reportLoading ? <Spinner className="size-5" /> : submission && report ? <>
             <Button className="mb-4" variant="ghost" onClick={() => setStudentID("")}><ArrowLeft className="size-4" />{t("back")}</Button>
-            <div className="mb-6 flex flex-wrap justify-between gap-3 text-base"><span>{submission.studentName} · {submission.username}</span><span className="font-mono">{t("graded", { score: submission.score, total: report.homework.total })}</span></div>
+            <div className="mb-6 flex flex-wrap justify-between gap-3 text-base"><span>{submission.studentName} · {submission.username}</span><span className="font-mono">{t("graded", { score: submission.score ?? "—", total: report.homework.total ?? "—" })}</span></div>
             <HomeworkManagement accessToken={accessToken} item={report.homework} submission={submission} onSaved={model.refresh} />
-            <HomeworkQuestions questions={report.homework.questions} answers={submission.answers} submission={submission} disabled showKey />
+            <HomeworkQuestions showScores questions={report.homework.questions} answers={submission.answers} submission={submission} disabled showKey />
           </> : report ? <div className="divide-y divide-border">
-            <p className="pb-4 text-sm">{t("reportCount", { submitted: report.submissions.length, total: report.students.length })}</p>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+              <p className="text-sm">{t("reportCount", { submitted: report.submissions.length, total: report.students.length })}</p>
+              {report.homework.status !== "withdrawn" && <GradeAdjustmentDialog target="homework" maximum={report.homework.total} count={report.submissions.length} pending={batch.pending} error={batch.error} onSave={batch.adjust} />}
+            </div>
             <label className="flex items-center gap-3 pb-4 text-sm"><input type="checkbox" checked={missingOnly} onChange={(event) => setMissingOnly(event.target.checked)} />{t("missingOnly")}</label>
             {report.students.filter((student) => !missingOnly || !report.submissions.some((item) => item.studentId === student.id)).map((student) => { const sub = report.submissions.find((item) => item.studentId === student.id); return <div key={student.id} className="flex flex-wrap items-center gap-3 py-4"><div className="min-w-0 flex-1"><p className="font-display text-lg font-normal">{student.displayName || student.username}</p><p className="font-mono text-sm text-muted-foreground">{student.username}</p></div>{sub ? <>{sub.makeup && <Badge variant="outline">{t("makeupSubmitted")}</Badge>}<span className="font-mono text-base">{sub.score}/{report.homework.total}</span><Button variant="ghost" onClick={() => setStudentID(student.id)}>{t("viewAnswers")}<ArrowRight className="size-4" /></Button></> : <><Badge variant="outline">{t("notSubmitted")}</Badge><Button variant="outline" disabled={report.homework.feedbackReleased || report.homework.status === "withdrawn"} onClick={() => setDeadlineTarget({ id: report.homework.id, title: report.homework.title, deadline: report.deadlineChanges.filter((change) => change.studentId === student.id).reduce((end, change) => Date.parse(change.deadline) > Date.parse(end) ? change.deadline : end, report.homework.deadline), studentId: student.id, studentName: student.displayName || student.username })}>{t("allowMakeup")}</Button></>}</div>; })}
             <h4 className="pt-6 font-display text-xl">{t("changeHistory")}</h4>

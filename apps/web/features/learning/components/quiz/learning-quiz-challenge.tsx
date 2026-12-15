@@ -2,7 +2,7 @@
 
 import { QuestionContent } from "@/shared/components/question-content";
 
-import { ArrowRight, CheckCircle2, ClipboardList, RefreshCw, Timer, ClipboardCheck, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ClipboardList, RefreshCw, Timer, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -57,7 +57,6 @@ function QuizChapter({ chapter, onChapterChange, onReset }: { chapter: string; o
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-card px-4 py-3">
         <Badge variant="secondary" className="gap-1.5 font-mono tabular-nums"><Timer className="size-3.5" />{Math.floor(model.timeLeft / 60)}:{String(model.timeLeft % 60).padStart(2, "0")}</Badge>
         <span className="text-xs text-muted-foreground">{t("hud.progress", { current: index + 1, total: round.questionIds.length })}</span>
-        <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-sm"><ClipboardCheck className="size-4 text-primary" />{round.score}</span>
       </div>
       <LessonPanel title={t("question.eyebrow")}>
         <div data-quiz-question={currentID} className="font-display text-xl font-normal leading-8"><QuestionContent content={t(`questions.${currentID}.prompt`)} /></div>
@@ -67,13 +66,13 @@ function QuizChapter({ chapter, onChapterChange, onReset }: { chapter: string; o
       </LessonPanel>
     </>}
     {done && <LessonPanel title={t("result.title")}>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Metric label={t("result.score")} value={String(round.score)} /><Metric label={t("result.correct")} value={`${round.correctCount}/${round.questionIds.length}`} /><Metric label={t("elapsed")} value={elapsed(round.elapsedMs)} /><Metric label={t("result.streak")} value={`×${round.bestStreak}`} /></div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3"><Metric label={t("result.correct")} value={`${round.correctCount}/${round.questionIds.length}`} /><Metric label={t("elapsed")} value={elapsed(round.elapsedMs)} /><Metric label={t("result.streak")} value={`×${round.bestStreak}`} /></div>
       <p className="mt-4 text-sm text-muted-foreground">{t("resultRankingHint")}</p>
       <Button className="mt-4" variant="outline" onClick={onReset}>{t("result.back")}</Button>
     </LessonPanel>}
     {!playing && <section aria-label={t("leaderboard")} className="overflow-hidden rounded-lg border border-border/60 bg-card">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-5 py-4"><div><h2 className="flex items-center gap-2 font-display text-xl font-normal"><ClipboardList className="size-4 text-primary" />{t("leaderboard")}</h2><p className="mt-1.5 text-sm text-muted-foreground">{t("rankingRule")}</p></div><Button variant="ghost" size="sm" disabled={model.rankingLoading} onClick={model.refreshRanking}><RefreshCw className="size-3.5" />{t("refresh")}</Button></header>
-      {model.rankingError ? <p role="alert" className="p-5 text-sm text-destructive">{model.rankingError}</p> : model.rankingLoading ? <p role="status" className="p-5 text-sm text-muted-foreground">{t("rankingLoading")}</p> : !model.rankings.length ? <p className="p-6 text-center text-sm text-muted-foreground">{t("rankingEmpty")}</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-border/50 text-xs text-muted-foreground"><tr><th className="px-5 py-3">{t("rank")}</th><th className="px-3 py-3">{t("student")}</th><th className="px-3 py-3 text-right">{t("result.score")}</th><th className="px-5 py-3 text-right">{t("elapsed")}</th></tr></thead><tbody>{model.rankings.map((row) => <tr key={row.rank} className={`border-b border-border/40 last:border-0 ${row.isCurrentUser ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : ""}`}><td className="px-5 py-3 font-mono text-muted-foreground">{String(row.rank).padStart(2, "0")}</td><td className="max-w-48 break-words px-3 py-3 font-medium">{row.name}{row.isCurrentUser && <Badge className="ml-2" variant="secondary">{t("you")}</Badge>}</td><td className="px-3 py-3 text-right font-mono font-semibold tabular-nums">{row.score}</td><td className="px-5 py-3 text-right font-mono tabular-nums text-muted-foreground">{elapsed(row.elapsedMs)}</td></tr>)}</tbody></table></div>}
+      {model.rankingError ? <p role="alert" className="p-5 text-sm text-destructive">{model.rankingError}</p> : model.rankingLoading ? <p role="status" className="p-5 text-sm text-muted-foreground">{t("rankingLoading")}</p> : !model.rankings.length ? <p className="p-6 text-center text-sm text-muted-foreground">{t("rankingEmpty")}</p> : <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-border/50 text-xs text-muted-foreground"><tr><th className="px-5 py-3">{t("rank")}</th><th className="px-3 py-3">{t("student")}</th><th className="px-5 py-3 text-right">{t("elapsed")}</th></tr></thead><tbody>{model.rankings.map((row) => <tr key={row.rank} className={`border-b border-border/40 last:border-0 ${row.isCurrentUser ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : ""}`}><td className="px-5 py-3 font-mono text-muted-foreground">{String(row.rank).padStart(2, "0")}</td><td className="max-w-48 break-words px-3 py-3 font-medium">{row.name}{row.isCurrentUser && <Badge className="ml-2" variant="secondary">{t("you")}</Badge>}</td><td className="px-5 py-3 text-right font-mono tabular-nums text-muted-foreground">{elapsed(row.elapsedMs)}</td></tr>)}</tbody></table></div>}
     </section>}
   </div>;
 }

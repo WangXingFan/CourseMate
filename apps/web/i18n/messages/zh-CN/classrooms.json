@@ -264,7 +264,7 @@
       "teacherHintTitle": "课堂活动由班级页管理",
       "teacherHint": "前往「班级 → 课堂活动」管理小测。",
       "goToClassrooms": "打开班级",
-      "numericInput": "填写数值（支持小数或分数；每个填空独立计 1 分）"
+      "numericInput": "填写数值（支持小数或分数）"
     },
     "workflow": {
       "title": "发布预习 → 截止并讲评 → 发布复测 → 对比结果"
@@ -398,7 +398,7 @@
     "reportCount": "已提交 {submitted} / {total} 人",
     "notSubmitted": "未提交",
     "viewAnswers": "查看答卷",
-    "viewResult": "查看成绩",
+    "viewResult": "查看答卷",
     "viewPaper": "查看题目",
     "answer": "开始答题",
     "paperMeta": "{count} 题 · 满分 {total} 分",
@@ -444,7 +444,10 @@
     "changeHistory": "期限调整记录",
     "wholeClass": "全班",
     "makeupUntil": "个人补交最晚截止",
-    "missingOnly": "仅看未交学生"
+    "missingOnly": "仅看未交学生",
+    "questionCount": "共 {count} 题",
+    "correct": "正确",
+    "incorrect": "错误"
   },
   "exports": {
     "title": "导出中心",
@@ -649,7 +652,9 @@
     "continuityEvidence": "连续 {count} 周：+{score}",
     "followupEvidence": "追问 {count} 轮：+{score}",
     "learningEvidence": "学习入口 {count} 轮：+{score}",
-    "currentWeekScore": "本周 {score}/100 · 基础分 {base} + 实际加分 {bonus}（临时统计）"
+    "currentWeekScore": "本周 {score}/100 · 基础分 {base} + 实际加分 {bonus}（临时统计）",
+    "usage": "AI 使用记录",
+    "usageCounts": "活跃 {days} 天 · 有效问答 {rounds} 轮"
   },
   "drafts": {
     "saved": "草稿已保存到此浏览器",
@@ -803,7 +808,7 @@
     "releaseConsequence": "发布后，学生可以查看答案与解析并订正错题。此操作不可撤销，作业将不能再延期开放提交。",
     "correctConsequence": "更正将影响正式成绩及后续导出。原始答卷、自动评分和历次改分原因均会保留。",
     "originalScore": "原始自动评分：{score}",
-    "blankConfirmation": "还有 {count} 题未完全作答，留空部分按 0 分计。确认提交后不能修改，是否继续？",
+    "blankConfirmation": "还有 {count} 题未完全作答，提交后不能修改。确认提交？",
     "corrections": "前往订正与复习",
     "feedbackPending": "已提交，答案与解析尚未发布。",
     "readOnlyDraft": "已截止，未提交的本机草稿保留供回看；当前不能修改或提交。",
@@ -933,5 +938,30 @@
     "save": "保存草稿",
     "window": "作答时间",
     "published": "已发布"
+  },
+  "adjustGrades": {
+    "adjust": "批量调分",
+    "adjustFinal": "批量调整总分",
+    "add": "加分",
+    "subtract": "减分",
+    "multiply": "乘系数",
+    "factor": "系数",
+    "points": "分值",
+    "reason": "调整原因",
+    "example": "示例",
+    "cancel": "取消",
+    "apply": "应用到汇总",
+    "confirm": "确认调分",
+    "undo": "撤销上一步",
+    "title": {
+      "homework": "批量调整作业成绩",
+      "lab": "批量调整实验成绩",
+      "final": "批量调整总分"
+    },
+    "scope": {
+      "homework": "调整全部 {count} 份已提交作业，结果四舍五入取整，范围为 0 至 {maximum} 分。",
+      "lab": "调整全班 {count} 人的实验成绩，含未提交者。结果保留两位小数，范围为 0 至 100 分。",
+      "final": "仅调整本次汇总的加权总分，结果限制在 0 至 100 分。缺少成绩的行保留空白。"
+    }
   }
 }

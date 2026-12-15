@@ -53,7 +53,7 @@ func TestCourseGradingPrivacyRetryAndIsolation(t *testing.T) {
 	if err := json.Unmarshal(first.Body.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if result.Data.Score != 3 || result.Data.Total != 4 || result.Data.Results[3].Correct {
+	if result.Data.Correct || len(result.Data.Results) != 4 || result.Data.Results[3].Correct {
 		t.Fatalf("score: %+v", result.Data)
 	}
 	second := teacherCourseRequest(t, router, 1, http.MethodPost, "/learning/lesson-attempts", string(encoded))

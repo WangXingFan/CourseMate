@@ -50,7 +50,7 @@ export function useLearningPractice(conceptId: string) {
   useEffect(() => () => submission.current?.abort(), []);
 
   function start(onlyMistakes = false) {
-    const questions = onlyMistakes ? round.filter((_q, i) => results[i] && results[i].score < results[i].total) : [...pool];
+    const questions = onlyMistakes ? round.filter((_q, i) => results[i] && !results[i].correct) : [...pool];
     const rng = createRng(createRandomSeed());
     for (let i = questions.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
@@ -74,7 +74,7 @@ export function useLearningPractice(conceptId: string) {
       setResults((previous) => [...previous, saved]);
       setSnapshot((previous) => previous?.data ? { ...previous, data: { ...previous.data, progress: [
         ...previous.data.progress.filter((item) => item.questionId !== saved.questionId),
-        { questionId: saved.questionId, correct: saved.score === saved.total },
+        { questionId: saved.questionId, correct: saved.correct },
       ] } } : previous);
     } catch (cause: unknown) {
       if (!controller.signal.aborted) {

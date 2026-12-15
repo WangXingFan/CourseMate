@@ -139,7 +139,11 @@ func reportBody(d dataset, st class.Student, course string) (*fpdf.Fpdf, string,
 	line(fmt.Sprintf("正式成绩：%.2f", score))
 	line(fmt.Sprintf("已提交任务：%d 项", completed))
 	for _, adjustment := range state.TotalAdjustments {
-		line(fmt.Sprintf("教师批量调整：%+.2f 分；原因：%s", adjustment.Delta, adjustment.Reason))
+		if adjustment.Factor != 0 {
+			line(fmt.Sprintf("教师批量调整：×%g；原因：%s", adjustment.Factor, adjustment.Reason))
+		} else {
+			line(fmt.Sprintf("教师批量调整：%+.2f 分；原因：%s", adjustment.Delta, adjustment.Reason))
+		}
 	}
 	widths := []float64{77, 25, 25, 47}
 	row := func(cells []string, header bool) {

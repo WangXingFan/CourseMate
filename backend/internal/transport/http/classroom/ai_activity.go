@@ -16,17 +16,17 @@ type AIActivityWeek struct {
 	ActiveDays       int    `json:"activeDays"`
 	ValidRounds      int    `json:"validRounds"`
 	CountedRounds    int    `json:"countedRounds"`
-	DayScore         int    `json:"dayScore"`
-	RoundScore       int    `json:"roundScore"`
-	BaseScore        int    `json:"baseScore"`
+	DayScore         *int   `json:"dayScore,omitempty"`
+	RoundScore       *int   `json:"roundScore,omitempty"`
+	BaseScore        *int   `json:"baseScore,omitempty"`
 	ConsecutiveWeeks int    `json:"consecutiveWeeks"`
 	FollowupRounds   int    `json:"followupRounds"`
 	LearningRounds   int    `json:"learningRounds"`
-	ContinuityScore  int    `json:"continuityScore"`
-	FollowupScore    int    `json:"followupScore"`
-	LearningScore    int    `json:"learningScore"`
-	BonusScore       int    `json:"bonusScore"`
-	Score            int    `json:"score"`
+	ContinuityScore  *int   `json:"continuityScore,omitempty"`
+	FollowupScore    *int   `json:"followupScore,omitempty"`
+	LearningScore    *int   `json:"learningScore,omitempty"`
+	BonusScore       *int   `json:"bonusScore,omitempty"`
+	Score            *int   `json:"score,omitempty"`
 }
 
 type AIActivityStudent struct {
@@ -37,7 +37,7 @@ type AIActivityStudent struct {
 	ActiveWeeks   int              `json:"activeWeeks"`
 	ActiveDays    int              `json:"activeDays"`
 	ValidRounds   int              `json:"validRounds"`
-	Final         *float64         `json:"final" extensions:"x-nullable"`
+	Final         *float64         `json:"final,omitempty" extensions:"x-nullable"`
 	Weeks         []AIActivityWeek `json:"weeks"`
 }
 
@@ -54,15 +54,29 @@ type AIActivityResponse struct {
 	Report *AIActivityReport `json:"report" extensions:"x-nullable"`
 }
 
-func aiActivityResponse(r *domain.AIActivityReport) AIActivityResponse {
+func aiActivityResponse(teacher bool, r *domain.AIActivityReport) AIActivityResponse {
 	if r == nil {
 		return AIActivityResponse{}
 	}
 	out := &AIActivityReport{Version: r.Version, ClassroomID: r.ClassroomID, StartDate: r.StartDate, EndDate: r.EndDate, GeneratedAt: r.GeneratedAt, Students: []AIActivityStudent{}}
 	for _, st := range r.Students {
-		row := AIActivityStudent{StudentID: st.StudentID, Username: st.Username, Name: st.Name, ExpectedWeeks: st.ExpectedWeeks, ActiveWeeks: st.ActiveWeeks, ActiveDays: st.ActiveDays, ValidRounds: st.ValidRounds, Final: st.Final, Weeks: []AIActivityWeek{}}
+		row := AIActivityStudent{StudentID: st.StudentID, Username: st.Username, Name: st.Name, ExpectedWeeks: st.ExpectedWeeks, ActiveWeeks: st.ActiveWeeks, ActiveDays: st.ActiveDays, ValidRounds: st.ValidRounds, Weeks: []AIActivityWeek{}}
+		if teacher {
+			row.Final = st.Final
+		}
 		for _, w := range st.Weeks {
-			row.Weeks = append(row.Weeks, AIActivityWeek{StartDate: w.StartDate, EndDate: w.EndDate, Status: w.Status, ActiveDays: w.ActiveDays, ValidRounds: w.ValidRounds, CountedRounds: w.CountedRounds, DayScore: w.DayScore, RoundScore: w.RoundScore, BaseScore: w.BaseScore, ConsecutiveWeeks: w.ConsecutiveWeeks, FollowupRounds: w.FollowupRounds, LearningRounds: w.LearningRounds, ContinuityScore: w.ContinuityScore, FollowupScore: w.FollowupScore, LearningScore: w.LearningScore, BonusScore: w.BonusScore, Score: w.Score})
+			week := AIActivityWeek{StartDate: w.StartDate, EndDate: w.EndDate, Status: w.Status, ActiveDays: w.ActiveDays, ValidRounds: w.ValidRounds, CountedRounds: w.CountedRounds, ConsecutiveWeeks: w.ConsecutiveWeeks, FollowupRounds: w.FollowupRounds, LearningRounds: w.LearningRounds}
+			if teacher {
+				week.DayScore = &w.DayScore
+				week.RoundScore = &w.RoundScore
+				week.BaseScore = &w.BaseScore
+				week.ContinuityScore = &w.ContinuityScore
+				week.FollowupScore = &w.FollowupScore
+				week.LearningScore = &w.LearningScore
+				week.BonusScore = &w.BonusScore
+				week.Score = &w.Score
+			}
+			row.Weeks = append(row.Weeks, week)
 		}
 		out.Students = append(out.Students, row)
 	}
@@ -89,7 +103,7 @@ func (h *Handler) AIActivity(c *gin.Context) {
 		return
 	}
 	c.Header("Cache-Control", "no-store")
-	response.Success(c, aiActivityResponse(r))
+	response.Success(c, aiActivityResponse(true, r))
 }
 
 // StudentAIActivity godoc
@@ -107,5 +121,5 @@ func (h *Handler) StudentAIActivity(c *gin.Context) {
 		return
 	}
 	c.Header("Cache-Control", "no-store")
-	response.Success(c, aiActivityResponse(r))
+	response.Success(c, aiActivityResponse(false, r))
 }

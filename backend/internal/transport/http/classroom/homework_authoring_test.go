@@ -69,8 +69,12 @@ func TestAuthoredHomeworkSnapshotsAndDraftRevisions(t *testing.T) {
 	draft.Answers[1][0] = "1"
 	request(4, "PUT", path+"/draft", draft, 200)
 	sub := decodeHomeworkPayload[HomeworkSubmissionResponse](t, request(4, "POST", path+"/submissions", HomeworkSubmitRequest{Answers: draft.Answers}, 200))
-	if sub.Score != 30 {
-		t.Fatalf("snapshot grading: %d", sub.Score)
+	if sub.Score != nil || len(sub.Results) == 0 {
+		t.Fatal("expected unscored student feedback")
+	}
+	report := decodeHomeworkPayload[HomeworkReportResponse](t, request(1, "GET", path+"/report", nil, 200))
+	if *report.Submissions[0].Score != 30 {
+		t.Fatal("snapshot grading")
 	}
 	draft.Revision = 2
 	request(4, "PUT", path+"/draft", draft, 409)

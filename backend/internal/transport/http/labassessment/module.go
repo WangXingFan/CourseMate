@@ -3,6 +3,7 @@ package labassessment
 import (
 	"errors"
 	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/labassessment"
+	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
@@ -357,7 +358,7 @@ func (m *Module) Preview(c *gin.Context) {
 		return
 	}
 	r, _ := domain.Grade(p, map[string]string{})
-	success(c, LabPreviewResponse{paperView(p), resultView(r, true)})
+	success(c, LabPreviewResponse{paperView(p, true), resultView(r, true, true)})
 }
 
 // GradePreview godoc
@@ -382,7 +383,7 @@ func (m *Module) GradePreview(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	success(c, resultView(r, true))
+	success(c, resultView(r, true, true))
 }
 
 // Correct godoc
@@ -452,7 +453,7 @@ func (m *Module) ResetAllAttempts(c *gin.Context) {
 // @Produce json
 // @Security BearerAuth
 // @Param id path string true "Assessment ID"
-// @Param body body LabGradeAdjustmentRequest true "Signed adjustment and reason"
+// @Param body body LabGradeAdjustmentRequest true "Signed delta or multiplier, with reason"
 // @Success 200 {object} LabUpdatedResponse
 // @Router /lab-assessments/{id}/grades/adjust [post]
 func (m *Module) AdjustClassGrades(c *gin.Context) {
@@ -461,7 +462,7 @@ func (m *Module) AdjustClassGrades(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	if err := m.service.AdjustClassGrades(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), *in.Delta, in.Reason); err != nil {
+	if err := m.service.AdjustClassGrades(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), class.GradeAdjustment{Delta: in.Delta, Factor: in.Factor, Reason: in.Reason}); err != nil {
 		fail(c, err)
 		return
 	}

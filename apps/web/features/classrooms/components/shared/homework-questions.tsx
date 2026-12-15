@@ -7,11 +7,12 @@ import { cn } from "@/lib/utils";
 import type { HomeworkQuestionResponse, HomeworkSubmissionResponse } from "@/shared/api/homeworks";
 import { QuestionContent } from "@/shared/components/question-content";
 
-export function HomeworkQuestions({ questions, answers, disabled = false, showKey = false, submission, onAnswer }: {
+export function HomeworkQuestions({ questions, answers, showScores = false, disabled = false, showKey = false, submission, onAnswer }: {
   questions: HomeworkQuestionResponse[];
   answers?: string[][];
   disabled?: boolean;
   showKey?: boolean;
+  showScores?: boolean;
   submission?: HomeworkSubmissionResponse | null;
   onAnswer?: (question: number, blank: number, value: string) => void;
 }) {
@@ -24,12 +25,13 @@ export function HomeworkQuestions({ questions, answers, disabled = false, showKe
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="font-mono tabular-nums">{String(index + 1).padStart(2, "0")}</span>
           <Badge variant="outline">{t(`kind.${question.kind}`)}</Badge>
-          <span className="ml-auto font-mono">{result ? t("graded", { score: result.score, total: result.total }) : t("points", { points: question.points })}</span>
+          {showScores && question.points != null && <span className="ml-auto font-mono">{result?.score != null && result.total != null ? t("graded", { score: result.score, total: result.total }) : t("points", { points: question.points })}</span>}
+          {result && <Badge variant="outline" className={cn(!showScores && "ml-auto", !result.correct.every(Boolean) && "text-destructive")}>{t(result.correct.every(Boolean) ? "correct" : "incorrect")}</Badge>}
         </div>
         <div className="font-display text-lg font-normal leading-8 [&_img]:max-h-64 [&_img]:w-auto [&_img]:bg-white [&_img]:p-2"><QuestionContent content={question.prompt} /></div>
         {question.kind === "blank" ? <div className="flex flex-wrap gap-4">
           {Array.from({ length: question.blankCount }, (_, blank) => <label key={blank} className="min-w-0 flex-1 space-y-2 text-sm">
-            <span>{t("blank", { number: blank + 1 })}</span>
+            <span>{t("blank", { number: blank + 1 })}{result && question.blankCount > 1 && ` · ${t(result.correct[blank] ? "correct" : "incorrect")}`}</span>
             <Input aria-label={t("answerLabel", { question: index + 1, blank: blank + 1 })} value={answers?.[index]?.[blank] ?? ""} maxLength={200} onChange={(event) => onAnswer?.(index, blank, event.target.value)} autoComplete="off" />
           </label>)}
         </div> : <div className="grid gap-3 sm:grid-cols-2">

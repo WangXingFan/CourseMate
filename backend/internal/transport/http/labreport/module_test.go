@@ -222,6 +222,12 @@ func TestTeacherExportSnapshotReuseAndEdit(t *testing.T) {
 	if err != nil || r.Status != "ready" {
 		t.Fatalf("export review: %+v %v", r, err)
 	}
+	if _, err := s.Read(ctx, 1, "", r.ID); !errors.Is(err, domain.ErrForbidden) {
+		t.Fatalf("student read a graded export: %v", err)
+	}
+	if rows, err := s.List(ctx, 1, "", 0, domain.ListFilter{}); err != nil || len(rows) != 0 {
+		t.Fatalf("student list includes graded export: %v %v", len(rows), err)
+	}
 	response, err := view(r)
 	if err != nil || response.Snapshot.Source != "export" || response.Snapshot.Content != content {
 		t.Fatalf("export snapshot: %+v %v", response, err)

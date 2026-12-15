@@ -11,6 +11,7 @@ type GradeStudent struct {
 }
 
 type GradeReport struct {
+	Adjustments                                      []GradeAdjustment
 	Version, ClassroomID, ClassroomName, Fingerprint string
 	PerformanceRecordID, AIStartDate, AIEndDate      string
 	GeneratedAt                                      time.Time

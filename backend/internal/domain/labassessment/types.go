@@ -2,6 +2,8 @@ package labassessment
 
 import (
 	"math"
+
+	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	"time"
 
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
@@ -115,6 +117,7 @@ type Correction struct {
 }
 type ScoreAdjustment struct {
 	Delta     float64
+	Factor    float64
 	Reason    string
 	TeacherID uint
 	At        time.Time
@@ -128,7 +131,8 @@ type State struct {
 
 func (s State) AdjustedTotal(total float64) float64 {
 	for _, adjustment := range s.TotalAdjustments {
-		total = math.Max(0, math.Min(100, total+adjustment.Delta))
+		change := class.GradeAdjustment{Delta: adjustment.Delta, Factor: adjustment.Factor}
+		total = math.Round(change.Apply(total, 100)*100) / 100
 	}
 	return total
 }

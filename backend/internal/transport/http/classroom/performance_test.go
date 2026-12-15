@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"strings"
 	"testing"
 	"time"
 
@@ -81,16 +80,7 @@ func TestPerformancePreviewPublicationIsolationAndStalePreview(t *testing.T) {
 		t.Fatal("correction not persisted")
 	}
 	res = performClassroomRequest(router, http.MethodGet, "/api/v1/student/performance", "", 4)
-	var own struct {
-		Data PerformanceRecordResponse `json:"data"`
-	}
-	if err := json.Unmarshal(res.Body.Bytes(), &own); err != nil || own.Data.Record == nil {
-		t.Fatalf("student %v %s", err, res.Body)
-	}
-	if len(own.Data.Record.Report.Students) != 1 || own.Data.Record.Report.Students[0].StudentID != "student_4" || strings.Contains(res.Body.String(), "student_6") {
-		t.Fatalf("peer data exposed: %s", res.Body)
-	}
-	if len(repo.performanceRecords[0].Report.Students) != 2 {
-		t.Fatal("student read mutated record")
+	if res.Code != http.StatusNotFound {
+		t.Fatalf("student performance exposed: %s", res.Body)
 	}
 }

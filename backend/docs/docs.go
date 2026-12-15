@@ -12249,6 +12249,51 @@ const docTemplate = `{
                 }
             }
         },
+        "/homeworks/{id}/grades/adjust": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Adjust all submitted homework scores",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Homework ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Signed delta or multiplier, with reason",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/HomeworkAdjustmentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/homeworks/{id}/manage": {
             "post": {
                 "security": [
@@ -13115,7 +13160,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Signed adjustment and reason",
+                        "description": "Signed delta or multiplier, with reason",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -17302,36 +17347,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/student/performance": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "classrooms"
-                ],
-                "summary": "Read the current student's latest published classroom performance",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/PerformanceRecordResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/Envelope"
-                        }
-                    }
-                }
-            }
-        },
         "/student/practice-assignments": {
             "get": {
                 "security": [
@@ -19104,7 +19119,6 @@ const docTemplate = `{
                 "activeDays",
                 "activeWeeks",
                 "expectedWeeks",
-                "final",
                 "name",
                 "studentId",
                 "username",
@@ -19149,19 +19163,11 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "activeDays",
-                "baseScore",
-                "bonusScore",
                 "consecutiveWeeks",
-                "continuityScore",
                 "countedRounds",
-                "dayScore",
                 "endDate",
                 "followupRounds",
-                "followupScore",
                 "learningRounds",
-                "learningScore",
-                "roundScore",
-                "score",
                 "startDate",
                 "status",
                 "validRounds"
@@ -20965,6 +20971,13 @@ const docTemplate = `{
                 "weights"
             ],
             "properties": {
+                "adjustments": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                        "$ref": "#/definitions/GradeAdjustment"
+                    }
+                },
                 "aiActivityEndDate": {
                     "type": "string"
                 },
@@ -23970,6 +23983,24 @@ const docTemplate = `{
                 }
             }
         },
+        "GradeAdjustment": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "delta": {
+                    "type": "number"
+                },
+                "factor": {
+                    "type": "number"
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "GradeComponentResponse": {
             "type": "object",
             "required": [
@@ -24021,6 +24052,12 @@ const docTemplate = `{
                 "weights"
             ],
             "properties": {
+                "adjustments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GradeAdjustment"
+                    }
+                },
                 "aiEndDate": {
                     "type": "string"
                 },
@@ -24700,6 +24737,24 @@ const docTemplate = `{
                 }
             }
         },
+        "HomeworkAdjustmentRequest": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "delta": {
+                    "type": "number"
+                },
+                "factor": {
+                    "type": "number"
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            }
+        },
         "HomeworkBankResponse": {
             "type": "object",
             "required": [
@@ -24977,7 +25032,6 @@ const docTemplate = `{
                 "id",
                 "kind",
                 "options",
-                "points",
                 "prompt"
             ],
             "properties": {
@@ -25066,8 +25120,7 @@ const docTemplate = `{
                 "status",
                 "submission",
                 "submissionCount",
-                "title",
-                "total"
+                "title"
             ],
             "properties": {
                 "bankId": {
@@ -25143,9 +25196,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "correct",
-                "questionId",
-                "score",
-                "total"
+                "questionId"
             ],
             "properties": {
                 "correct": {
@@ -25169,11 +25220,8 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "answers",
-                "corrections",
                 "makeup",
-                "originalScore",
                 "results",
-                "score",
                 "studentId",
                 "studentName",
                 "submittedAt",
@@ -26216,8 +26264,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "assignment",
-                "tasks",
-                "total"
+                "tasks"
             ],
             "properties": {
                 "adjustments": {
@@ -26390,7 +26437,6 @@ const docTemplate = `{
             "required": [
                 "answers",
                 "id",
-                "maximum",
                 "paper",
                 "passed",
                 "result"
@@ -26468,7 +26514,6 @@ const docTemplate = `{
                 "kind",
                 "label",
                 "options",
-                "points",
                 "unit"
             ],
             "properties": {
@@ -26500,8 +26545,6 @@ const docTemplate = `{
             "required": [
                 "correct",
                 "id",
-                "maximum",
-                "points",
                 "submitted"
             ],
             "properties": {
@@ -26566,11 +26609,13 @@ const docTemplate = `{
         "LabGradeAdjustmentRequest": {
             "type": "object",
             "required": [
-                "delta",
                 "reason"
             ],
             "properties": {
                 "delta": {
+                    "type": "number"
+                },
+                "factor": {
                     "type": "number"
                 },
                 "reason": {
@@ -26990,10 +27035,7 @@ const docTemplate = `{
         "LabResultResponse": {
             "type": "object",
             "required": [
-                "concepts",
-                "fields",
-                "independent",
-                "score"
+                "fields"
             ],
             "properties": {
                 "concepts": {
@@ -27025,6 +27067,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "delta": {
+                    "type": "number"
+                },
+                "factor": {
                     "type": "number"
                 },
                 "reason": {
@@ -27060,16 +27105,11 @@ const docTemplate = `{
             "required": [
                 "attempts",
                 "checkpoints",
-                "concepts",
-                "corrections",
                 "explained",
                 "id",
-                "independent",
-                "operations",
                 "remaining",
                 "status",
-                "title",
-                "total"
+                "title"
             ],
             "properties": {
                 "attemptResets": {
@@ -27601,15 +27641,14 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "answers",
+                "correct",
                 "createdAt",
                 "explanation",
                 "id",
                 "lessonId",
                 "questionId",
                 "results",
-                "score",
                 "stage",
-                "total",
                 "version"
             ],
             "properties": {
@@ -27618,6 +27657,9 @@ const docTemplate = `{
                     "additionalProperties": {
                         "type": "string"
                     }
+                },
+                "correct": {
+                    "type": "boolean"
                 },
                 "createdAt": {
                     "type": "string"
@@ -27640,14 +27682,8 @@ const docTemplate = `{
                         "$ref": "#/definitions/LearningLessonFieldResult"
                     }
                 },
-                "score": {
-                    "type": "integer"
-                },
                 "stage": {
                     "type": "string"
-                },
-                "total": {
-                    "type": "integer"
                 },
                 "version": {
                     "type": "string"
@@ -32374,8 +32410,7 @@ const docTemplate = `{
                 "elapsedMs",
                 "isCurrentUser",
                 "name",
-                "rank",
-                "score"
+                "rank"
             ],
             "properties": {
                 "elapsedMs": {
@@ -32388,9 +32423,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "rank": {
-                    "type": "integer"
-                },
-                "score": {
                     "type": "integer"
                 }
             }
@@ -32520,7 +32552,6 @@ const docTemplate = `{
                 "finishedAt",
                 "id",
                 "questionIds",
-                "score",
                 "startedAt"
             ],
             "properties": {
@@ -32557,9 +32588,6 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
-                },
-                "score": {
-                    "type": "integer"
                 },
                 "startedAt": {
                     "type": "string"
@@ -32681,19 +32709,11 @@ const docTemplate = `{
         "QuizSubmissionResultResponse": {
             "type": "object",
             "required": [
-                "score",
-                "submitted",
-                "total"
+                "submitted"
             ],
             "properties": {
-                "score": {
-                    "type": "integer"
-                },
                 "submitted": {
                     "type": "boolean"
-                },
-                "total": {
-                    "type": "integer"
                 }
             }
         },
@@ -33565,7 +33585,6 @@ const docTemplate = `{
                 "phase",
                 "purpose",
                 "questions",
-                "score",
                 "sourceQuizId",
                 "startsAt",
                 "status",
@@ -33609,9 +33628,6 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/StudentQuizQuestionResponse"
                     }
-                },
-                "score": {
-                    "type": "integer"
                 },
                 "sourceQuizId": {
                     "type": "string"

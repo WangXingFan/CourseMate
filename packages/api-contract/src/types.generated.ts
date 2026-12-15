@@ -38,19 +38,19 @@ export interface AIActivityStudent {
 
 export interface AIActivityWeek {
   activeDays: number;
-  baseScore: number;
-  bonusScore: number;
+  baseScore?: number;
+  bonusScore?: number;
   consecutiveWeeks: number;
-  continuityScore: number;
+  continuityScore?: number;
   countedRounds: number;
-  dayScore: number;
+  dayScore?: number;
   endDate: string;
   followupRounds: number;
-  followupScore: number;
+  followupScore?: number;
   learningRounds: number;
-  learningScore: number;
-  roundScore: number;
-  score: number;
+  learningScore?: number;
+  roundScore?: number;
+  score?: number;
   startDate: string;
   status: "closed" | "provisional";
   validRounds: number;
@@ -568,6 +568,8 @@ export interface ClassroomExportProfile {
 }
 
 export interface ClassroomExportRequest {
+  /** @maxItems 12 */
+  adjustments?: GradeAdjustment[];
   aiActivityEndDate?: string;
   aiActivityStartDate?: string;
   courseID: "L1" | "L2" | "L3";
@@ -1540,6 +1542,13 @@ export interface GetKnowledgeBaseFileProcessingStatusesRequest {
   fileIDs: string[];
 }
 
+export interface GradeAdjustment {
+  delta?: number;
+  factor?: number;
+  /** @maxLength 500 */
+  reason: string;
+}
+
 export interface GradeComponentResponse {
   kind: string;
   score?: number | null;
@@ -1553,6 +1562,7 @@ export interface GradeFinalizeRequest {
 }
 
 export interface GradePreviewResponse {
+  adjustments?: GradeAdjustment[];
   aiEndDate: string;
   aiStartDate: string;
   classroomId: string;
@@ -1731,6 +1741,13 @@ export interface HistoryResponse {
   overview: HistoricalOverview;
 }
 
+export interface HomeworkAdjustmentRequest {
+  delta?: number;
+  factor?: number;
+  /** @maxLength 500 */
+  reason: string;
+}
+
 export interface HomeworkBankResponse {
   papers: HomeworkPaperResponse[];
 }
@@ -1825,7 +1842,7 @@ export interface HomeworkQuestionResponse {
   id: string;
   kind: string;
   options: string[];
-  points: number;
+  points?: number;
   prompt: string;
 }
 
@@ -1853,23 +1870,23 @@ export interface HomeworkResponse {
   submission?: HomeworkSubmissionResponse | null;
   submissionCount: number;
   title: string;
-  total: number;
+  total?: number;
 }
 
 export interface HomeworkResultResponse {
   correct: boolean[];
   questionId: string;
-  score: number;
-  total: number;
+  score?: number;
+  total?: number;
 }
 
 export interface HomeworkSubmissionResponse {
   answers: string[][];
-  corrections: HomeworkCorrectionResponse[];
+  corrections?: HomeworkCorrectionResponse[];
   makeup: boolean;
-  originalScore: number;
+  originalScore?: number;
   results: HomeworkResultResponse[];
-  score: number;
+  score?: number;
   studentId: string;
   studentName: string;
   submittedAt: string;
@@ -2175,7 +2192,7 @@ export interface LabAssessmentResponse {
   adjustments?: LabScoreAdjustmentResponse[];
   assignment: LabAssignmentResponse;
   tasks: LabTaskResponse[];
-  total: number;
+  total?: number;
 }
 
 export interface LabAssignmentResponse {
@@ -2220,7 +2237,7 @@ export interface LabAttemptResponse {
 export interface LabCheckpointResponse {
   answers: Record<string, string>;
   id: string;
-  maximum: number;
+  maximum?: number;
   paper: LabPaperResponse;
   passed: boolean;
   result?: LabResultResponse | null;
@@ -2243,7 +2260,7 @@ export interface LabFieldResponse {
   kind: string;
   label: string;
   options: LabOptionResponse[];
-  points: number;
+  points?: number;
   unit: string;
 }
 
@@ -2252,8 +2269,8 @@ export interface LabFieldResultResponse {
   expected?: string;
   explanation?: string;
   id: string;
-  maximum: number;
-  points: number;
+  maximum?: number;
+  points?: number;
   submitted: string;
 }
 
@@ -2269,7 +2286,8 @@ export interface LabFocusRequest {
 }
 
 export interface LabGradeAdjustmentRequest {
-  delta: number;
+  delta?: number;
+  factor?: number;
   reason: string;
 }
 
@@ -2395,15 +2413,16 @@ export interface LabReportSnapshot {
 }
 
 export interface LabResultResponse {
-  concepts: number;
+  concepts?: number;
   fields: LabFieldResultResponse[];
-  independent: number;
-  score: number;
+  independent?: number;
+  score?: number;
 }
 
 export interface LabScoreAdjustmentResponse {
   at: string;
   delta: number;
+  factor?: number;
   reason: string;
 }
 
@@ -2418,16 +2437,16 @@ export interface LabTaskResponse {
   attemptResets?: LabAttemptResetResponse[];
   attempts: LabAttemptResponse[];
   checkpoints: LabCheckpointResponse[];
-  concepts: number;
-  corrections: LabCorrectionResponse[];
+  concepts?: number;
+  corrections?: LabCorrectionResponse[];
   explained: boolean;
   id: string;
-  independent: number;
-  operations: number;
+  independent?: number;
+  operations?: number;
   remaining: number;
   status: string;
   title: string;
-  total: number;
+  total?: number;
 }
 
 export interface LabUpdatedResponse {
@@ -2568,15 +2587,14 @@ export interface LearningLessonAttemptRequest {
 
 export interface LearningLessonAttemptResponse {
   answers: Record<string, string>;
+  correct: boolean;
   createdAt: string;
   explanation: string;
   id: string;
   lessonId: string;
   questionId: string;
   results: LearningLessonFieldResult[];
-  score: number;
   stage: string;
-  total: number;
   version: string;
 }
 
@@ -4017,7 +4035,6 @@ export interface QuizRanking {
   isCurrentUser: boolean;
   name: string;
   rank: number;
-  score: number;
 }
 
 export interface QuizReportResponse {
@@ -4056,7 +4073,6 @@ export interface QuizRound {
   finishedAt?: string | null;
   id: string;
   questionIds: string[];
-  score: number;
   startedAt: string;
 }
 
@@ -4089,9 +4105,7 @@ export interface QuizSubmissionResponse {
 }
 
 export interface QuizSubmissionResultResponse {
-  score: number;
   submitted: boolean;
-  total: number;
 }
 
 export interface RefreshTokenResponseDoc {
@@ -4394,7 +4408,6 @@ export interface StudentQuizResponse {
   phase: string;
   purpose: string;
   questions: StudentQuizQuestionResponse[];
-  score: number;
   sourceQuizId: string;
   startsAt?: string | null;
   status: string;
@@ -9841,6 +9854,25 @@ export namespace Homeworks {
   /**
    * No description
    * @tags classrooms
+   * @name GradesAdjustCreate
+   * @summary Adjust all submitted homework scores
+   * @request POST:/homeworks/{id}/grades/adjust
+   * @secure
+   */
+  export namespace GradesAdjustCreate {
+    export type RequestParams = {
+      /** Homework ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = HomeworkAdjustmentRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = Envelope;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
    * @name ManageCreate
    * @summary 延期、撤回无提交的作业，或截止后发布解析
    * @request POST:/homeworks/{id}/manage
@@ -11853,22 +11885,6 @@ export namespace Student {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = StudentHomeworksResponse;
-  }
-
-  /**
-   * No description
-   * @tags classrooms
-   * @name PerformanceList
-   * @summary Read the current student's latest published classroom performance
-   * @request GET:/student/performance
-   * @secure
-   */
-  export namespace PerformanceList {
-    export type RequestParams = {};
-    export type RequestQuery = {};
-    export type RequestBody = never;
-    export type RequestHeaders = {};
-    export type ResponseBody = PerformanceRecordResponse;
   }
 
   /**

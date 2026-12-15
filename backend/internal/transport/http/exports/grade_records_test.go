@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -50,7 +51,7 @@ func TestGradeSnapshotHTTPStalenessEligibilityAndImmutability(t *testing.T) {
 		}
 	}
 	now := time.Now().UTC()
-	users := gradeUsers{}
+	users := gradeUsers{6: {Role: user.RoleAdmin, Status: user.StatusActive}}
 	for i, role := range []string{user.RoleTeacher, user.RoleTeacher, user.RoleStudent, user.RoleStudent, user.RoleStudent} {
 		id := uint(i + 1)
 		create(&models.User{BaseModel: models.BaseModel{ID: id}, PublicID: fmt.Sprint(id), Username: fmt.Sprintf("00%d", id), DisplayName: fmt.Sprint(id), Role: role})
@@ -149,13 +150,17 @@ func TestGradeSnapshotHTTPStalenessEligibilityAndImmutability(t *testing.T) {
 	}
 	request(1, "POST", "one/grade-records", input, 409)
 	input.Fingerprint = preview().Fingerprint
+	options.Adjustments = []GradeAdjustment{{Delta: 5, Reason: "补分"}, {Factor: 1.1, Reason: "统一折算"}}
+	input.Options = options
+	request(1, "POST", "one/grade-records", input, 409)
+	input.Fingerprint = preview().Fingerprint
 	var saved struct {
 		Data GradeRecordResponse `json:"data"`
 	}
 	if err := json.Unmarshal(request(1, "POST", "one/grade-records", input, 200).Body.Bytes(), &saved); err != nil {
 		t.Fatal(err)
 	}
-	if *saved.Data.Report.Students[0].Final != 70 {
+	if *saved.Data.Report.Students[0].Final != 82.5 || saved.Data.Report.Students[1].Final != nil || len(saved.Data.Report.Adjustments) != 2 {
 		t.Fatal("wrong finalized score")
 	}
 	path := "one/grade-records/" + saved.Data.ID
@@ -183,9 +188,18 @@ func TestGradeSnapshotHTTPStalenessEligibilityAndImmutability(t *testing.T) {
 		t.Fatal(err)
 	}
 	finalColumn := slices.Index(rows[0], "最终得分")
-	if finalColumn < 0 || rows[1][finalColumn] != "70" {
+	if finalColumn < 0 || rows[1][finalColumn] != "82.5" {
 		t.Fatalf("workbook score: %+v", rows)
 	}
+	if v, err := x.GetCellValue("课程过程考核成绩登记表", "F8", excelize.Options{RawCellValue: true}); err != nil || v != "82.5" {
+		t.Fatalf("register grade %q %v", v, err)
+	}
+	if formula, err := x.GetCellFormula("课程过程考核成绩登记表", "F8"); err != nil || !strings.Contains(formula, "+5") || !strings.Contains(formula, "*1.1") {
+		t.Fatalf("register formula %q %v", formula, err)
+	}
+	request(6, "GET", "one/grade-records", nil, 200)
+	request(6, "GET", path, nil, 200)
+	request(6, "POST", "one/grade-records", input, 403)
 	if _, err := x.GetRows("作业成绩明细"); err != nil {
 		t.Fatalf("missing evidence sheet: %v", err)
 	}

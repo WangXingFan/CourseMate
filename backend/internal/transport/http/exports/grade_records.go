@@ -26,6 +26,7 @@ type GradeStudentResponse struct {
 	Final      *float64                 `json:"final" extensions:"x-nullable"`
 }
 type GradePreviewResponse struct {
+	Adjustments         []GradeAdjustment      `json:"adjustments,omitempty"`
 	Version             string                 `json:"version"`
 	ClassroomID         string                 `json:"classroomId"`
 	ClassroomName       string                 `json:"classroomName"`
@@ -59,6 +60,9 @@ type GradeFinalizeRequest struct {
 
 func gradeView(r domain.GradeReport) GradePreviewResponse {
 	v := GradePreviewResponse{Version: r.Version, ClassroomID: r.ClassroomID, ClassroomName: r.ClassroomName, Fingerprint: r.Fingerprint, GeneratedAt: r.GeneratedAt, Weights: r.Weights, PerformanceRecordID: r.PerformanceRecordID, AIStartDate: r.AIStartDate, AIEndDate: r.AIEndDate, Students: []GradeStudentResponse{}}
+	for _, change := range r.Adjustments {
+		v.Adjustments = append(v.Adjustments, GradeAdjustment(change))
+	}
 	for _, row := range r.Students {
 		item := GradeStudentResponse{StudentID: row.StudentID, Username: row.Username, Name: row.Name, Final: row.Final, Components: []GradeComponentResponse{}}
 		for _, key := range []string{"homeworks", "labs", "attendance", "performance", "ai_activity"} {
@@ -102,7 +106,7 @@ func gradeError(c *gin.Context, err error) {
 // @Router /classrooms/{id}/grade-preview [post]
 func (m *Module) GradePreview(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4096)
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 32768)
 	var in ClassroomExportRequest
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.InvalidRequestBody(c, err)
@@ -129,7 +133,7 @@ func (m *Module) GradePreview(c *gin.Context) {
 // @Router /classrooms/{id}/grade-records [post]
 func (m *Module) FinalizeGrades(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
-	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 8192)
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 32768)
 	var in GradeFinalizeRequest
 	if err := c.ShouldBindJSON(&in); err != nil {
 		response.InvalidRequestBody(c, err)

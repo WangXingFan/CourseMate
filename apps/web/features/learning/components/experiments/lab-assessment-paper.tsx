@@ -42,12 +42,12 @@ export function LabAssessmentPaper({ paper, onObservationView }: { paper: LabPap
   </div>;
 }
 
-export function LabAssessmentResult({ paper, result, conditionsOnly = false, referenceOnly = false }: { paper: LabPaperResponse; result: LabResultResponse; conditionsOnly?: boolean; referenceOnly?: boolean }) {
+export function LabAssessmentResult({ paper, result, showScores = false, conditionsOnly = false, referenceOnly = false }: { paper: LabPaperResponse; result: LabResultResponse; showScores?: boolean; conditionsOnly?: boolean; referenceOnly?: boolean }) {
   const t = useTranslations("learning.assessment");
   return <div className="divide-y divide-border">
     {result.fields.map((item) => { const field = paper.fields.find((f) => f.id === item.id); const label = (value: string) => field?.options.find((o) => o.id === value)?.label ?? value;
       return <details key={item.id} open={!item.correct} className="py-3">
-        <summary className="cursor-pointer text-sm leading-7">{field?.label} {!conditionsOnly && <span className="font-mono">{referenceOnly ? t("points", { value: Number(item.maximum.toFixed(2)) }) : `${Number(item.points.toFixed(2))}/${Number(item.maximum.toFixed(2))}`}</span>}{!referenceOnly && <> · {t(item.correct ? "correct" : "incorrect")}</>}</summary>
+        <summary className="cursor-pointer text-sm leading-7">{field?.label} {showScores && !conditionsOnly && item.maximum != null && item.points != null && <span className="font-mono">{referenceOnly ? t("points", { value: Number(item.maximum.toFixed(2)) }) : `${Number(item.points.toFixed(2))}/${Number(item.maximum.toFixed(2))}`}</span>}{!referenceOnly && <> · {t(item.correct ? "correct" : "incorrect")}</>}</summary>
         {!referenceOnly && <QuestionContent className="mt-2 text-sm text-muted-foreground" content={`${t("yourAnswer")}${label(item.submitted) || t("blank")}`} />}
         {item.expected && <QuestionContent className="mt-2 text-sm" content={`${t("referenceAnswer")}${label(item.expected)} ${field?.unit ?? ""}`} />}
         {item.explanation && <QuestionContent className="mt-2 text-sm leading-7" content={item.explanation} />}
@@ -56,8 +56,8 @@ export function LabAssessmentResult({ paper, result, conditionsOnly = false, ref
   </div>;
 }
 
-export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, checkpoint = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit }: {
-  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; legacyDraftKey?: string; pending: boolean; disabled: boolean; checkpoint?: boolean; practice?: boolean; confirmBlankSubmission?: boolean; submitLabel?: string;
+export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, showScores = false, checkpoint = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit }: {
+  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; legacyDraftKey?: string; pending: boolean; disabled: boolean; showScores?: boolean; checkpoint?: boolean; practice?: boolean; confirmBlankSubmission?: boolean; submitLabel?: string;
   onSubmit: (answers: Record<string, string>, requestID: string, confirmBlank: boolean) => Promise<void>;
 }) {
   const t = useTranslations("learning.assessment");
@@ -103,7 +103,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
       {paper.fields.some((field) => field.kind !== "choice") && <p className="text-sm text-muted-foreground">{t("numberHint")}</p>}
       <div className="space-y-5">
         {paper.fields.map((f) => <div key={f.id} className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
-          <span className="mb-2 block">{f.label}{f.unit ? ` (${f.unit})` : ""}{!checkpoint && <span className="ml-2 font-mono text-muted-foreground">{t("points", { value: f.points })}</span>}</span>
+          <span className="mb-2 block">{f.label}{f.unit ? ` (${f.unit})` : ""}{showScores && !checkpoint && f.points != null && <span className="ml-2 font-mono text-muted-foreground">{t("points", { value: f.points })}</span>}</span>
           {f.kind === "choice" ? <select id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady || ecgMode !== null && !ecgReady || operation && f.id === "observation" && !hasRun} className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
             <option value="">{t("choose")}</option>{f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select> : <Input id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady} autoComplete="off" />}

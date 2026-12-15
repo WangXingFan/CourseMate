@@ -30,7 +30,7 @@ type LabFieldResponse struct {
 	ID      string              `json:"id"`
 	Label   string              `json:"label"`
 	Unit    string              `json:"unit"`
-	Points  float64             `json:"points"`
+	Points  *float64            `json:"points,omitempty"`
 	Kind    string              `json:"kind"`
 	Options []LabOptionResponse `json:"options"`
 }
@@ -53,18 +53,18 @@ type LabPaperResponse struct {
 	Observations []LabObservationResponse `json:"observations,omitempty"`
 }
 type LabFieldResultResponse struct {
-	ID          string  `json:"id"`
-	Submitted   string  `json:"submitted"`
-	Correct     bool    `json:"correct"`
-	Points      float64 `json:"points"`
-	Maximum     float64 `json:"maximum"`
-	Expected    string  `json:"expected,omitempty"`
-	Explanation string  `json:"explanation,omitempty"`
+	ID          string   `json:"id"`
+	Submitted   string   `json:"submitted"`
+	Correct     bool     `json:"correct"`
+	Points      *float64 `json:"points,omitempty"`
+	Maximum     *float64 `json:"maximum,omitempty"`
+	Expected    string   `json:"expected,omitempty"`
+	Explanation string   `json:"explanation,omitempty"`
 }
 type LabResultResponse struct {
-	Score       float64                  `json:"score"`
-	Independent float64                  `json:"independent"`
-	Concepts    float64                  `json:"concepts"`
+	Score       *float64                 `json:"score,omitempty"`
+	Independent *float64                 `json:"independent,omitempty"`
+	Concepts    *float64                 `json:"concepts,omitempty"`
 	Fields      []LabFieldResultResponse `json:"fields"`
 }
 type LabAttemptResponse struct {
@@ -103,7 +103,7 @@ type LabCheckpointResponse struct {
 	ResultPaper *LabPaperResponse  `json:"resultPaper,omitempty"`
 	ID          string             `json:"id"`
 	Paper       LabPaperResponse   `json:"paper"`
-	Maximum     float64            `json:"maximum"`
+	Maximum     *float64           `json:"maximum,omitempty"`
 	Passed      bool               `json:"passed"`
 	Answers     map[string]string  `json:"answers"`
 	Result      *LabResultResponse `json:"result" extensions:"x-nullable"`
@@ -115,6 +115,7 @@ type LabCorrectionResponse struct {
 }
 type LabScoreAdjustmentResponse struct {
 	Delta  float64   `json:"delta"`
+	Factor float64   `json:"factor,omitempty"`
 	Reason string    `json:"reason"`
 	At     time.Time `json:"at"`
 }
@@ -122,21 +123,21 @@ type LabTaskResponse struct {
 	Status        string                    `json:"status"`
 	ID            string                    `json:"id"`
 	Title         string                    `json:"title"`
-	Operations    float64                   `json:"operations"`
-	Independent   float64                   `json:"independent"`
-	Concepts      float64                   `json:"concepts"`
-	Total         float64                   `json:"total"`
+	Operations    *float64                  `json:"operations,omitempty"`
+	Independent   *float64                  `json:"independent,omitempty"`
+	Concepts      *float64                  `json:"concepts,omitempty"`
+	Total         *float64                  `json:"total,omitempty"`
 	Explained     bool                      `json:"explained"`
 	Remaining     int                       `json:"remaining"`
 	Attempts      []LabAttemptResponse      `json:"attempts"`
 	AttemptResets []LabAttemptResetResponse `json:"attemptResets,omitempty"`
 	Checkpoints   []LabCheckpointResponse   `json:"checkpoints"`
-	Corrections   []LabCorrectionResponse   `json:"corrections"`
+	Corrections   []LabCorrectionResponse   `json:"corrections,omitempty"`
 }
 type LabAssessmentResponse struct {
 	Assignment  LabAssignmentResponse        `json:"assignment"`
 	Tasks       []LabTaskResponse            `json:"tasks"`
-	Total       float64                      `json:"total"`
+	Total       *float64                     `json:"total,omitempty"`
 	Adjustments []LabScoreAdjustmentResponse `json:"adjustments,omitempty"`
 }
 type LabStudentGradeResponse struct {
@@ -179,8 +180,9 @@ type LabCorrectionRequest struct {
 	Reason string   `json:"reason" binding:"required"`
 }
 type LabGradeAdjustmentRequest struct {
-	Delta  *float64 `json:"delta" binding:"required"`
-	Reason string   `json:"reason" binding:"required"`
+	Delta  float64 `json:"delta,omitempty"`
+	Factor float64 `json:"factor,omitempty"`
+	Reason string  `json:"reason" binding:"required"`
 }
 type LabUpdatedResponse struct {
 	Updated bool `json:"updated"`
@@ -189,10 +191,13 @@ type LabUpdatedResponse struct {
 func assignmentView(a domain.Assignment) LabAssignmentResponse {
 	return LabAssignmentResponse{ID: a.ID, ClassroomID: a.ClassroomID, CourseID: a.CourseID, Version: a.Version, Open: a.Open, Active: a.Active(time.Now()), StartsAt: a.StartsAt, Deadline: a.Deadline}
 }
-func paperView(p domain.Paper) LabPaperResponse {
+func paperView(p domain.Paper, teacher bool) LabPaperResponse {
 	out := LabPaperResponse{TaskID: p.TaskID, Title: p.Title, Prompt: p.Prompt, Formula: p.Formula, Fields: []LabFieldResponse{}, Reference: []LabPointResponse{}}
 	for _, f := range p.Fields {
-		field := LabFieldResponse{ID: f.ID, Label: f.Label, Unit: f.Unit, Points: f.Points, Kind: f.Kind, Options: []LabOptionResponse{}}
+		field := LabFieldResponse{ID: f.ID, Label: f.Label, Unit: f.Unit, Kind: f.Kind, Options: []LabOptionResponse{}}
+		if teacher {
+			field.Points = &f.Points
+		}
 		for _, o := range f.Options {
 			field.Options = append(field.Options, LabOptionResponse{ID: o.ID, Label: o.Label})
 		}
@@ -213,10 +218,19 @@ func paperView(p domain.Paper) LabPaperResponse {
 	}
 	return out
 }
-func resultView(r domain.Result, reveal bool) LabResultResponse {
-	out := LabResultResponse{Score: r.Score, Independent: r.Independent, Concepts: r.Concepts, Fields: []LabFieldResultResponse{}}
+func resultView(r domain.Result, reveal, teacher bool) LabResultResponse {
+	out := LabResultResponse{Fields: []LabFieldResultResponse{}}
+	if teacher {
+		out.Score = &r.Score
+		out.Independent = &r.Independent
+		out.Concepts = &r.Concepts
+	}
 	for _, f := range r.Fields {
-		item := LabFieldResultResponse{ID: f.ID, Submitted: f.Submitted, Correct: f.Correct, Points: f.Points, Maximum: f.Maximum}
+		item := LabFieldResultResponse{ID: f.ID, Submitted: f.Submitted, Correct: f.Correct}
+		if teacher {
+			item.Points = &f.Points
+			item.Maximum = &f.Maximum
+		}
 		if reveal {
 			item.Expected = f.Expected
 			item.Explanation = f.Explanation
@@ -227,15 +241,17 @@ func resultView(r domain.Result, reveal bool) LabResultResponse {
 }
 func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssessmentResponse {
 	out := LabAssessmentResponse{Assignment: assignmentView(a), Tasks: []LabTaskResponse{}}
-	for _, adjustment := range s.TotalAdjustments {
-		out.Adjustments = append(out.Adjustments, LabScoreAdjustmentResponse{Delta: adjustment.Delta, Reason: adjustment.Reason, At: adjustment.At})
+	if teacher {
+		out.Total = new(float64)
+		for _, adjustment := range s.TotalAdjustments {
+			out.Adjustments = append(out.Adjustments, LabScoreAdjustmentResponse{Delta: adjustment.Delta, Factor: adjustment.Factor, Reason: adjustment.Reason, At: adjustment.At})
+		}
 	}
 	for _, id := range domain.TaskIDs(a.CourseID) {
 		t := s.Task(id)
 		currentAttempts := t.CurrentAttempts()
-		o, i, c, total := t.Scores()
 		reveal := teacher || t.Explained || len(currentAttempts) == 2 && currentAttempts[1].SubmittedAt != nil
-		row := LabTaskResponse{ID: id, Title: domain.Titles[id], Operations: o, Independent: i, Concepts: c, Total: total, Explained: reveal, Remaining: 2 - len(currentAttempts), Attempts: []LabAttemptResponse{}, AttemptResets: []LabAttemptResetResponse{}, Checkpoints: []LabCheckpointResponse{}, Corrections: []LabCorrectionResponse{}}
+		row := LabTaskResponse{ID: id, Title: domain.Titles[id], Explained: reveal, Remaining: 2 - len(currentAttempts), Attempts: []LabAttemptResponse{}, AttemptResets: []LabAttemptResetResponse{}, Checkpoints: []LabCheckpointResponse{}, Corrections: []LabCorrectionResponse{}}
 		row.Status = "awaiting"
 		for _, at := range currentAttempts {
 			if at.SubmittedAt != nil {
@@ -264,7 +280,7 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 			if at.SubmittedAt == nil && at.DraftAnswers != nil {
 				answers = at.DraftAnswers
 			}
-			v := LabAttemptResponse{ID: at.ID, Cycle: at.Cycle, Paper: paperView(paper), QuestionIndex: len(at.DraftAnswers), QuestionTotal: len(at.Paper.Fields), StartedAt: at.StartedAt, SubmittedAt: at.SubmittedAt, Answers: answers, Disqualified: at.Disqualified, Reset: at.Reset}
+			v := LabAttemptResponse{ID: at.ID, Cycle: at.Cycle, Paper: paperView(paper, teacher), QuestionIndex: len(at.DraftAnswers), QuestionTotal: len(at.Paper.Fields), StartedAt: at.StartedAt, SubmittedAt: at.SubmittedAt, Answers: answers, Disqualified: at.Disqualified, Reset: at.Reset}
 			if v.Answers == nil {
 				v.Answers = map[string]string{}
 			}
@@ -285,7 +301,7 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 				}
 			}
 			if at.Result != nil {
-				r := resultView(*at.Result, reveal)
+				r := resultView(*at.Result, reveal, teacher)
 				v.Result = &r
 			}
 			row.Attempts = append(row.Attempts, v)
@@ -296,9 +312,12 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 				key = "O2"
 			}
 			saved, exists := t.Checkpoints[key]
-			v := LabCheckpointResponse{ID: key, Paper: paperView(p.Paper), Maximum: p.Maximum, Passed: saved.Passed, Answers: map[string]string{}}
+			v := LabCheckpointResponse{ID: key, Paper: paperView(p.Paper, teacher), Passed: saved.Passed, Answers: map[string]string{}}
+			if teacher {
+				v.Maximum = &p.Maximum
+			}
 			if exists {
-				gradedPaper := paperView(saved.GradedPaper(p.Paper, index))
+				gradedPaper := paperView(saved.GradedPaper(p.Paper, index), teacher)
 				if saved.Passed || reflect.DeepEqual(gradedPaper, v.Paper) {
 					v.Paper = gradedPaper
 					for _, field := range gradedPaper.Fields {
@@ -309,18 +328,24 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 				} else {
 					v.ResultPaper = &gradedPaper
 				}
-				r := resultView(saved.Result, true)
+				r := resultView(saved.Result, true, teacher)
 				v.Result = &r
 			}
 			row.Checkpoints = append(row.Checkpoints, v)
 		}
-		for _, correction := range t.Corrections {
-			row.Corrections = append(row.Corrections, LabCorrectionResponse{Score: correction.Score, Reason: correction.Reason, At: correction.At})
+		if teacher {
+			o, i, c, total := t.Scores()
+			row.Operations, row.Independent, row.Concepts, row.Total = &o, &i, &c, &total
+			*out.Total += total
+			for _, correction := range t.Corrections {
+				row.Corrections = append(row.Corrections, LabCorrectionResponse{Score: correction.Score, Reason: correction.Reason, At: correction.At})
+			}
 		}
 		out.Tasks = append(out.Tasks, row)
-		out.Total += total
 	}
-	out.Total = s.AdjustedTotal(out.Total)
+	if teacher {
+		*out.Total = s.AdjustedTotal(*out.Total)
+	}
 	return out
 }
 
@@ -331,5 +356,5 @@ func questionView(attempt domain.Attempt, index int) (LabPaperResponse, string, 
 	paper := attempt.Paper
 	paper.Fields = []domain.Field{attempt.Paper.Fields[index]}
 	answer, answered := attempt.DraftAnswers[paper.Fields[0].ID]
-	return paperView(paper), answer, answered, nil
+	return paperView(paper, false), answer, answered, nil
 }

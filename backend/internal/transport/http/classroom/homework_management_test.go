@@ -48,13 +48,19 @@ func TestHomeworkManagementAndConfirmedBlanks(t *testing.T) {
 		t.Fatal(err)
 	}
 	sub := body.Data.Submissions[0]
-	if sub.Score != 40 || sub.OriginalScore != 0 || len(sub.Corrections) != 2 || sub.Corrections[1].Before != 42 || sub.Results[0].Score != 0 {
+	if *sub.Score != 40 || *sub.OriginalScore != 0 || len(sub.Corrections) != 2 || sub.Corrections[1].Before != 42 || *sub.Results[0].Score != 0 {
 		t.Fatalf("lost grading history: %+v", sub)
 	}
 	var row models.ClassroomHomeworkSubmission
 	// The score column is also the source used by grade exports.
 	if err := db.First(&row).Error; err != nil || row.Score != 40 {
 		t.Fatalf("stored export score: %+v %v", row, err)
+	}
+	request(4, "POST", path+"/grades/adjust", HomeworkAdjustmentRequest{Delta: 5, Reason: "test"}, 403)
+	request(1, "POST", path+"/grades/adjust", HomeworkAdjustmentRequest{Delta: 5, Reason: "test"}, 200)
+	request(1, "POST", path+"/grades/adjust", HomeworkAdjustmentRequest{Factor: 1.1, Reason: "test"}, 200)
+	if err := db.First(&row).Error; err != nil || row.Score != 50 {
+		t.Fatalf("batch adjustments failed: %v %v", row.Score, err)
 	}
 	if err := db.Model(&models.ClassroomHomework{}).Where("public_id = ?", item.ID).Update("deadline", now.Add(-time.Minute)).Error; err != nil {
 		t.Fatal(err)

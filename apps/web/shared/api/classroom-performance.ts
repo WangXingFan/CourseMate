@@ -17,6 +17,3 @@ export function getPerformanceRecord(token: string, id: string, recordID: string
 export function finalizePerformance(token: string, id: string, input: FinalizePerformance, signal?: AbortSignal) {
   return authedRequest<PerformanceRecordResponse>(`${base(id)}/records`, { method: "POST", accessToken: token, body: input, signal }, true);
 }
-export function getStudentPerformance(token: string, signal?: AbortSignal) {
-  return authedRequest<PerformanceRecordResponse>("/api/v1/student/performance", { accessToken: token, signal }, true);
-}

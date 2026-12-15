@@ -39,6 +39,7 @@ func NewService(c repository.ClassroomRepository, l repository.LabAssessmentRepo
 func (s *Service) SetReportReviewer(reviewer reportReviewer) { s.reviewer = reviewer }
 
 type Options struct {
+	Adjustments         []class.GradeAdjustment
 	AIActivity          class.AIActivityOptions
 	PerformanceRecordID string
 	Kind                string
@@ -79,6 +80,14 @@ type dataset struct {
 }
 
 func (o Options) validate() error {
+	if len(o.Adjustments) > 0 && (o.Kind != "summary" || len(o.Adjustments) > 12) {
+		return ErrInvalid
+	}
+	for _, change := range o.Adjustments {
+		if !change.Valid(100) {
+			return ErrInvalid
+		}
+	}
 	switch o.Kind {
 	case "homeworks", "labs", "attendance", "performance", "ai_activity":
 		return nil
@@ -109,14 +118,26 @@ func (o Options) validate() error {
 	return nil
 }
 func (s *Service) ownedClassroom(ctx context.Context, actor uint, id string) (*class.Classroom, error) {
+	return s.gradeClassroom(ctx, actor, id, false)
+}
+
+func (s *Service) gradeClassroom(ctx context.Context, actor uint, id string, allowAdmin bool) (*class.Classroom, error) {
 	u, err := s.users.GetByID(ctx, actor)
 	if err != nil {
 		return nil, err
 	}
-	if u == nil || u.Role != user.RoleTeacher || u.Status != user.StatusActive {
+	if u == nil || u.Status != user.StatusActive {
 		return nil, ErrForbidden
 	}
-	c, err := s.classes.GetOwnedClassroom(ctx, id, actor)
+	var c *class.Classroom
+	switch {
+	case u.Role == user.RoleTeacher:
+		c, err = s.classes.GetOwnedClassroom(ctx, id, actor)
+	case allowAdmin && user.IsAdminRole(u.Role):
+		c, err = s.classes.GetClassroom(ctx, id)
+	default:
+		return nil, ErrForbidden
+	}
 	if errors.Is(err, repository.ErrNotFound) {
 		return nil, ErrNotFound
 	}
@@ -389,4 +410,12 @@ func (d dataset) score(id uint, kind string) (float64, bool) {
 	}
 	return 0, false
 }
+func (o Options) finalGrade(value float64) float64 {
+	value = rounded(value)
+	for _, change := range o.Adjustments {
+		value = rounded(change.Apply(value, 100))
+	}
+	return value
+}
+
 func rounded(v float64) float64 { return math.Round(v*100) / 100 }
