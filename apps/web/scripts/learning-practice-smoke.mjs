@@ -37,7 +37,7 @@ func main() {
  gin.SetMode(gin.TestMode)
  db, err := gorm.Open(sqlite.Open(os.Args[1]), &gorm.Config{})
  if err != nil { panic(err) }
- if err = db.AutoMigrate(&models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil { panic(err) }
+ if err = db.AutoMigrate(&models.QuestionBankEdit{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil { panic(err) }
  service := app.NewService(repo.NewRepo(db))
  q := domain.FindPracticeBank("topic:time-constant", "zh-CN").Questions[0]
  if _, err = service.SubmitPractice(context.Background(), 1, uuid.NewString(), "topic:time-constant", q.ID, "zh-CN", map[string]string{"choice":strconv.Itoa((q.Answer+1)%4)}); err != nil { panic(err) }

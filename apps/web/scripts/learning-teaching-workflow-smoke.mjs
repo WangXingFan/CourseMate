@@ -53,7 +53,7 @@ func must(err error){if err!=nil {panic(err)}}
 func main(){
  gin.SetMode(gin.TestMode)
  db,err:=gorm.Open(sqlite.Open(os.Args[1]),&gorm.Config{Logger:logger.Default.LogMode(logger.Silent)}); must(err)
- must(db.AutoMigrate(&models.HomeworkDraft{},&models.TeacherHomeworkQuestion{},&models.TeacherHomeworkPaper{},&models.TeachingMessage{},&models.LabReport{},&models.User{},&models.Classroom{},&models.ClassroomStudent{},&models.ClassroomHomework{},&models.ClassroomHomeworkSubmission{},&models.ClassroomPracticeAssignment{},&models.ClassroomPracticeSubmission{},&models.LearningAttempt{},&models.LearningLessonAttempt{},&models.ClassroomQuiz{},&models.ClassroomQuizSubmission{}))
+ must(db.AutoMigrate(&models.HomeworkDraft{},&models.TeacherHomeworkQuestion{},&models.TeacherHomeworkPaper{},&models.TeachingMessage{},&models.LabReport{},&models.User{},&models.Classroom{},&models.ClassroomStudent{},&models.ClassroomHomework{},&models.ClassroomHomeworkSubmission{},&models.ClassroomPracticeAssignment{},&models.ClassroomPracticeSubmission{},&models.QuestionBankEdit{},&models.LearningAttempt{},&models.LearningLessonAttempt{},&models.ClassroomQuiz{},&models.ClassroomQuizSubmission{}))
  must(db.Create(&[]models.User{{PublicID:"teacher",Username:"teacher",DisplayName:"任课老师",Role:"teacher"},{PublicID:"student",Username:"001",DisplayName:"李明",Role:"student"},{PublicID:"other",Username:"002",DisplayName:"王悦",Role:"student"}}).Error)
  must(db.Create(&[]models.Classroom{{PublicID:"class",Name:"信号与系统 · 一班",TeacherID:1},{PublicID:"second",Name:"信号与系统 · 二班",TeacherID:1}}).Error)
  now:=time.Now().UTC()
