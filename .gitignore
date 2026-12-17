@@ -178,6 +178,7 @@ docs/rules/*
 apps/web/public/vendor/lobehub-icons/
 apps/web/public/vendor/modern-screenshot/
 apps/web/public/pwa/generated/
+apps/web/public/course-videos/
 deploy/docker-compose.local.yml
 
 .DS_Store

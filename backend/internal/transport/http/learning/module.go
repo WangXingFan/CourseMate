@@ -35,6 +35,8 @@ func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/learning/course", m.Course)
 	group.GET("/learning/course/search", m.SearchCourse)
 	group.GET("/learning/lessons/:id", m.CourseLesson)
+	group.GET("/learning/lessons/:id/video-progress", m.VideoProgress)
+	group.PUT("/learning/lessons/:id/video-progress", m.SaveVideoProgress)
 	group.POST("/learning/lesson-attempts", m.SubmitLesson)
 	group.GET("/learning/progress", m.Progress)
 	group.GET("/learning/mastery", m.Mastery)

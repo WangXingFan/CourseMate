@@ -19,6 +19,9 @@ deploy/
 Rolling out the desktop client to managed Windows machines is covered separately in
 [`windows/README.md`](windows/README.md).
 
+For the 52 pre-class videos, deploy the [media package](course-videos.md) separately.
+The application image includes the player and progress endpoints. It excludes the recordings.
+
 ## Run
 
 Pick one profile, copy its template to `config.yaml` **in this directory**, then start it:

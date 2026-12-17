@@ -15,6 +15,7 @@ deploy
 backend/config.yaml
 backend/config.yml
 apps/web/package-lock.json
+apps/web/public/course-videos
 backend/storage
 storage
 tmp

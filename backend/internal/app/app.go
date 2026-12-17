@@ -409,6 +409,7 @@ func NewAppWithOptions(opts Options) (*App, error) {
 	learningRepo := learningrepo.NewRepo(db)
 	learningService := applearning.NewService(learningRepo)
 	classroomService.SetMasteryReader(learningService)
+	classroomService.SetVideoReader(learningRepo)
 	learningService.SetTutor(channelService, llmClient)
 	learningModule := learninghttp.NewModule(learningService)
 	labAssessmentModule := labassessmenthttp.NewModule(applabassessment.NewService(labassessmentrepo.NewRepo(db), classroomRepo, userRepo))

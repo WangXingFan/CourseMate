@@ -36,6 +36,7 @@ func Models() []any {
 		&models.LearningAttempt{},
 		&models.LearningQuizRound{},
 		&models.LearningLessonAttempt{},
+		&models.LearningVideoProgress{},
 		&models.LearningVirtualLab{},
 		&models.LabReport{},
 		&models.LabAssessment{},

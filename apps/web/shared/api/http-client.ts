@@ -10,6 +10,7 @@ export type ApiRequestOptions = {
   accessToken?: string;
   body?: unknown;
   headers?: Record<string, string>;
+  keepalive?: boolean;
   signal?: AbortSignal;
 };
 
@@ -163,6 +164,7 @@ function buildRequestInit(options: ApiRequestOptions): RequestInit {
     headers,
     body,
     signal: options.signal,
+    keepalive: options.keepalive,
     credentials: "include",
     cache: "no-store",
   };

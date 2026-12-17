@@ -10266,6 +10266,70 @@
                 }
             }
         },
+        "/classrooms/{id}/video-progress/{lesson}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Read lesson video progress for every student on the authorized class roster",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Lesson ID",
+                        "name": "lesson",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ClassroomVideoReportResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/context-artifacts/{id}": {
             "get": {
                 "security": [
@@ -14328,6 +14392,106 @@
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning/lessons/{id}/video-progress": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Read the current account's video progress and resume position",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Lesson ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LearningVideoProgressResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Merge played video ranges and save the current account's resume position",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Lesson ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Playback ranges and position in milliseconds",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LearningVideoProgressRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LearningVideoProgressResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
                         "schema": {
                             "$ref": "#/definitions/Envelope"
                         }
@@ -21252,6 +21416,51 @@
                 },
                 "username": {
                     "type": "string"
+                }
+            }
+        },
+        "ClassroomVideoReportResponse": {
+            "type": "object",
+            "required": [
+                "durationMs",
+                "students"
+            ],
+            "properties": {
+                "durationMs": {
+                    "type": "integer"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ClassroomVideoStudentResponse"
+                    }
+                }
+            }
+        },
+        "ClassroomVideoStudentResponse": {
+            "type": "object",
+            "required": [
+                "completed",
+                "id",
+                "name",
+                "username",
+                "watchedMs"
+            ],
+            "properties": {
+                "completed": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "watchedMs": {
+                    "type": "integer"
                 }
             }
         },
@@ -28288,6 +28497,68 @@
                 },
                 "prompt": {
                     "type": "string"
+                }
+            }
+        },
+        "LearningVideoProgressRequest": {
+            "type": "object",
+            "required": [
+                "positionMs",
+                "ranges"
+            ],
+            "properties": {
+                "positionMs": {
+                    "type": "integer"
+                },
+                "ranges": {
+                    "type": "array",
+                    "maxItems": 256,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/LearningVideoRange"
+                    }
+                }
+            }
+        },
+        "LearningVideoProgressResponse": {
+            "type": "object",
+            "required": [
+                "completed",
+                "completionPercent",
+                "durationMs",
+                "positionMs",
+                "watchedMs"
+            ],
+            "properties": {
+                "completed": {
+                    "type": "boolean"
+                },
+                "completionPercent": {
+                    "type": "integer"
+                },
+                "durationMs": {
+                    "type": "integer"
+                },
+                "positionMs": {
+                    "type": "integer"
+                },
+                "watchedMs": {
+                    "type": "integer"
+                }
+            }
+        },
+        "LearningVideoRange": {
+            "type": "object",
+            "required": [
+                "endMs",
+                "startMs"
+            ],
+            "properties": {
+                "endMs": {
+                    "type": "integer"
+                },
+                "startMs": {
+                    "type": "integer"
                 }
             }
         },

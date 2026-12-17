@@ -21,6 +21,7 @@ type Service struct {
 	repo    repository.ClassroomRepository
 	users   userReader
 	mastery masteryReader
+	videos  videoReader
 }
 
 func NewService(repo repository.ClassroomRepository, users userReader) *Service {

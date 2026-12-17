@@ -1569,6 +1569,37 @@ definitions:
     - status
     - username
     type: object
+  ClassroomVideoReportResponse:
+    properties:
+      durationMs:
+        type: integer
+      students:
+        items:
+          $ref: '#/definitions/ClassroomVideoStudentResponse'
+        type: array
+    required:
+    - durationMs
+    - students
+    type: object
+  ClassroomVideoStudentResponse:
+    properties:
+      completed:
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+      username:
+        type: string
+      watchedMs:
+        type: integer
+    required:
+    - completed
+    - id
+    - name
+    - username
+    - watchedMs
+    type: object
   CleanupLogsRequest:
     properties:
       before:
@@ -6483,6 +6514,49 @@ definitions:
     - lesson
     - options
     - prompt
+    type: object
+  LearningVideoProgressRequest:
+    properties:
+      positionMs:
+        type: integer
+      ranges:
+        items:
+          $ref: '#/definitions/LearningVideoRange'
+        maxItems: 256
+        minItems: 1
+        type: array
+    required:
+    - positionMs
+    - ranges
+    type: object
+  LearningVideoProgressResponse:
+    properties:
+      completed:
+        type: boolean
+      completionPercent:
+        type: integer
+      durationMs:
+        type: integer
+      positionMs:
+        type: integer
+      watchedMs:
+        type: integer
+    required:
+    - completed
+    - completionPercent
+    - durationMs
+    - positionMs
+    - watchedMs
+    type: object
+  LearningVideoRange:
+    properties:
+      endMs:
+        type: integer
+      startMs:
+        type: integer
+    required:
+    - endMs
+    - startMs
     type: object
   LearningVirtualLabAccessResponse:
     properties:
@@ -18893,6 +18967,48 @@ paths:
       summary: 教师上传 Excel 点名册并创建学生账号
       tags:
       - classrooms
+  /classrooms/{id}/video-progress/{lesson}:
+    get:
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Lesson ID
+        in: path
+        name: lesson
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomVideoReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Read lesson video progress for every student on the authorized class
+        roster
+      tags:
+      - classrooms
   /context-artifacts/{id}:
     get:
       consumes:
@@ -21467,6 +21583,69 @@ paths:
       - BearerAuth: []
       summary: Read lesson notes; students receive no standalone questions or answer
         keys
+      tags:
+      - learning
+  /learning/lessons/{id}/video-progress:
+    get:
+      parameters:
+      - description: Lesson ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LearningVideoProgressResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Read the current account's video progress and resume position
+      tags:
+      - learning
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Lesson ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Playback ranges and position in milliseconds
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LearningVideoProgressRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LearningVideoProgressResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Merge played video ranges and save the current account's resume position
       tags:
       - learning
   /learning/mastery:

@@ -653,6 +653,19 @@ export interface ClassroomStudentImportRowResponse {
   username: string;
 }
 
+export interface ClassroomVideoReportResponse {
+  durationMs: number;
+  students: ClassroomVideoStudentResponse[];
+}
+
+export interface ClassroomVideoStudentResponse {
+  completed: boolean;
+  id: string;
+  name: string;
+  username: string;
+  watchedMs: number;
+}
+
 export interface CleanupLogsRequest {
   before: string;
   type: string;
@@ -2775,6 +2788,28 @@ export interface LearningVariantResponse {
   lesson: string;
   options: string[];
   prompt: string;
+}
+
+export interface LearningVideoProgressRequest {
+  positionMs: number;
+  /**
+   * @maxItems 256
+   * @minItems 1
+   */
+  ranges: LearningVideoRange[];
+}
+
+export interface LearningVideoProgressResponse {
+  completed: boolean;
+  completionPercent: number;
+  durationMs: number;
+  positionMs: number;
+  watchedMs: number;
+}
+
+export interface LearningVideoRange {
+  endMs: number;
+  startMs: number;
 }
 
 export interface LearningVirtualLabAccessResponse {
@@ -9163,6 +9198,27 @@ export namespace Classrooms {
     export type RequestHeaders = {};
     export type ResponseBody = ClassroomMutationResponse;
   }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name VideoProgressDetail
+   * @summary Read lesson video progress for every student on the authorized class roster
+   * @request GET:/classrooms/{id}/video-progress/{lesson}
+   * @secure
+   */
+  export namespace VideoProgressDetail {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+      /** Lesson ID */
+      lesson: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomVideoReportResponse;
+  }
 }
 
 export namespace ContextArtifacts {
@@ -10775,6 +10831,44 @@ export namespace Learning {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = LearningCourseLessonResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LessonsVideoProgressList
+   * @summary Read the current account's video progress and resume position
+   * @request GET:/learning/lessons/{id}/video-progress
+   * @secure
+   */
+  export namespace LessonsVideoProgressList {
+    export type RequestParams = {
+      /** Lesson ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LearningVideoProgressResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name LessonsVideoProgressUpdate
+   * @summary Merge played video ranges and save the current account's resume position
+   * @request PUT:/learning/lessons/{id}/video-progress
+   * @secure
+   */
+  export namespace LessonsVideoProgressUpdate {
+    export type RequestParams = {
+      /** Lesson ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = LearningVideoProgressRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = LearningVideoProgressResponse;
   }
 
   /**
