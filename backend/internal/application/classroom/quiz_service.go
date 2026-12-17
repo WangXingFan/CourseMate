@@ -71,16 +71,20 @@ func (s *Service) QuizLessons(ctx context.Context, actor uint, classroomPublicID
 	if !valid {
 		return nil, ErrQuizInvalid
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "preview", "in_class", "after_class", "preview_retest", "in_class_retest")
+	if err != nil {
+		return nil, err
+	}
 	practiceLessons := domainlearning.PracticeCourseLessons()
 	items := make([]domain.QuizLesson, 0, len(practiceLessons))
 	for _, lesson := range practiceLessons {
 		if question := phaseQuestion(&lesson, phase); question != nil {
-			snapshot := pairedSnapshot(lesson.ID, question)
+			snapshot := pairedSnapshot(lesson.ID, question, edits)
 			items = append(items, domain.QuizLesson{
 				Formula: snapshot.Formula, Fields: snapshot.Fields,
 				ID: lesson.ID, Number: lesson.Number, Title: lesson.Title, Chapter: lesson.Chapter,
-				Prompt: question.Prompt, Options: append([]string{}, question.Options...),
-				Answer: question.Answer, Explanation: question.Explanation, Followup: snapshot.Followup,
+				Prompt: snapshot.Prompt, Options: snapshot.Options,
+				Answer: snapshot.Answer, Explanation: snapshot.Explanation, Followup: snapshot.Followup,
 			})
 		}
 	}
@@ -116,6 +120,10 @@ func (s *Service) CreateQuiz(
 	if title == "" || utf8.RuneCountInString(title) > quizTitleMaxLength || len(lessonIDs) == 0 || len(lessonIDs) > quizMaxQuestions {
 		return nil, ErrQuizInvalid
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "preview", "in_class", "after_class", "preview_retest", "in_class_retest")
+	if err != nil {
+		return nil, err
+	}
 	questions := make([]domain.QuizQuestion, 0, len(lessonIDs))
 	seen := make(map[string]bool, len(lessonIDs))
 	for _, rawID := range lessonIDs {
@@ -125,7 +133,7 @@ func (s *Service) CreateQuiz(
 			return nil, ErrQuizInvalid
 		}
 		seen[lessonID] = true
-		questions = append(questions, pairedSnapshot(lessonID, question))
+		questions = append(questions, pairedSnapshot(lessonID, question, edits))
 	}
 	return s.repo.CreateQuiz(ctx, domain.Quiz{
 		PublicID:    strings.ReplaceAll(uuid.NewString(), "-", ""),

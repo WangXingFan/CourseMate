@@ -9,11 +9,14 @@ import (
 type BankQuestion struct {
 	ID, Category, Title, Prompt, Formula, Explanation, Language, LessonURL string
 	Parts                                                                  []BankPart
+	Translation                                                            *VariantText
 }
 
 type BankPart struct {
 	Label, Explanation string
 	Options, Answers   []string
+	Unit, Kind         string
+	Expected           float64
 }
 
 func ChoiceBankPart(options []string, answer int) BankPart {
@@ -25,9 +28,9 @@ func LearningBankQuestions(locale string) []BankQuestion {
 	result := make([]BankQuestion, 0, 980)
 	english := locale == "en-US"
 	for _, q := range questionBank.Questions {
-		text := q.ZH
+		text, other := q.ZH, q.EN
 		if english {
-			text = q.EN
+			text, other = q.EN, q.ZH
 		}
 		title := fmt.Sprintf("第%s章", q.ChapterID)
 		if english {
@@ -37,13 +40,13 @@ func LearningBankQuestions(locale string) []BankQuestion {
 		if len(q.Sources) > 0 {
 			link = "/learn/knowledge?lesson=" + q.Sources[0]
 		}
-		result = append(result, BankQuestion{ID: q.ID, Category: "quick", Title: title, Prompt: text.Prompt, Explanation: text.Explanation, Language: locale, LessonURL: link, Parts: []BankPart{ChoiceBankPart(text.Options, q.Answer)}})
+		result = append(result, BankQuestion{ID: q.ID, Category: "quick", Title: title, Prompt: text.Prompt, Explanation: text.Explanation, Language: locale, Translation: &other, LessonURL: link, Parts: []BankPart{ChoiceBankPart(text.Options, q.Answer)}})
 		for _, variant := range q.Variants {
-			text := variant.ZH
+			text, other := variant.ZH, variant.EN
 			if english {
-				text = variant.EN
+				text, other = variant.EN, variant.ZH
 			}
-			result = append(result, BankQuestion{ID: variant.ID, Category: "review", Title: title, Prompt: text.Prompt, Explanation: text.Explanation, Language: locale, LessonURL: link, Parts: []BankPart{ChoiceBankPart(text.Options, variant.Answer)}})
+			result = append(result, BankQuestion{ID: variant.ID, Category: "review", Title: title, Prompt: text.Prompt, Explanation: text.Explanation, Language: locale, Translation: &other, LessonURL: link, Parts: []BankPart{ChoiceBankPart(text.Options, variant.Answer)}})
 		}
 	}
 	for _, lesson := range PracticeCourseLessons() {
@@ -57,7 +60,7 @@ func LearningBankQuestions(locale string) []BankQuestion {
 					if field.Unit != "" {
 						value += " " + field.Unit
 					}
-					parts = append(parts, BankPart{Label: field.Label, Answers: []string{value}})
+					parts = append(parts, BankPart{Label: field.Label, Unit: field.Unit, Kind: "number", Expected: field.Expected, Answers: []string{value}})
 				}
 			}
 			result = append(result, BankQuestion{ID: q.ID, Category: category, Title: lesson.Number + " " + lesson.Title, Prompt: q.Prompt, Formula: q.Formula, Explanation: q.Explanation, Language: "zh-CN", LessonURL: "/learn/knowledge?lesson=" + lesson.ID, Parts: parts})

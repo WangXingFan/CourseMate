@@ -17,6 +17,10 @@ const harness = await mkdtemp(resolve("backend/.cache/question-bank-"));
 await writeFile(join(harness, "main.go"), `package main
 import (
  "fmt"
+ "context"
+ "sync"
+ domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+ "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
  "net"
  "net/http"
  app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/learning"
@@ -24,14 +28,32 @@ import (
  "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
  "github.com/gin-gonic/gin"
 )
+type testBank struct {
+ repository.LearningRepository
+ sync.Mutex
+ edited domain.BankQuestion
+}
+func (b *testBank) QuestionEdits(context.Context,...string) (domain.BankEdits,error) {
+ b.Lock()
+ defer b.Unlock()
+ return domain.BankEdits{b.edited.ID:b.edited},nil
+}
+func (b *testBank) SaveQuestionEdit(_ context.Context,_ uint,q domain.BankQuestion) error {
+ b.Lock()
+ defer b.Unlock()
+ b.edited=q
+ return nil
+}
 func main() {
  gin.SetMode(gin.TestMode)
  router := gin.New()
- module := transport.NewModule(app.NewService(nil))
- router.GET("/api/v1/learning/question-bank", func(c *gin.Context) {
+ module := transport.NewModule(app.NewService(&testBank{}))
+ router.Use(func(c *gin.Context) {
   c.Set(middleware.ContextKeyUserRole, c.GetHeader("X-Test-Role"))
-  module.QuestionBank(c)
+  c.Set(middleware.ContextKeyUserID,uint(1))
  })
+ router.GET("/api/v1/learning/question-bank",module.QuestionBank)
+ router.PUT("/api/v1/learning/question-bank/:id",module.UpdateQuestion)
  listener, err := net.Listen("tcp", "127.0.0.1:0")
  if err != nil { panic(err) }
  fmt.Println("http://" + listener.Addr().String())
@@ -68,10 +90,10 @@ try {
   await context.route("**/api/v1/**", async (route) => {
     const url = new URL(route.request().url());
     let data;
-    if (url.pathname.endsWith("/learning/question-bank")) {
+    if (url.pathname.includes("/learning/question-bank")) {
       requests.push({ role: user.role, query: url.search });
       if (failNext) { failNext = false; await route.fulfill({ status: 500, json: { errorCode: "system.internal", errorMsg: "题库暂时不可用", data: null } }); return; }
-      const response = await fetch(apiBase + url.pathname + url.search, { headers: { "X-Test-Role": user.role } });
+      const response = await fetch(apiBase + url.pathname + url.search, { method: route.request().method(), body: route.request().postData(), headers: { "Content-Type": "application/json", "X-Test-Role": user.role } });
       await route.fulfill({ status: response.status, contentType: "application/json", body: await response.text() }); return;
     }
     if (url.pathname.endsWith("/auth/refresh")) data = { accessToken: "bank-qa", sessionID: "bank-qa" };
@@ -99,6 +121,7 @@ try {
   await page.getByText("共 1860 题", { exact: true }).waitFor();
   await page.getByRole("link", { name: "题库", exact: true }).waitFor();
   assert.equal(await page.locator("#question-bank-category option").count(), 12);
+  assert.equal(await page.getByRole("button", { name: "编辑题目" }).count(), 0);
   const firstID = await page.locator("article[data-question-id]").first().getAttribute("data-question-id");
   await page.getByRole("button", { name: "下一页", exact: true }).click();
   await page.getByText("第 2 / 93 页", { exact: true }).waitFor();
@@ -152,6 +175,23 @@ try {
     await page.goto(`${base}/admin/question-bank`);
     await page.getByText("共 1860 题", { exact: true }).waitFor();
     await page.getByRole("navigation", { name: "管理", exact: true }).getByRole("link", { name: "题库", exact: true }).waitFor();
+    if (role === "admin") {
+      await question("energy-signal").getByRole("button", { name: "编辑题目" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.locator("#bank-prompt").fill("修改后的全局信号题");
+      await dialog.getByRole("radio", { name: "设 B 为正确答案" }).click();
+      for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+        await page.setViewportSize({ width, height: 950 });
+        await page.evaluate((value) => { document.documentElement.classList.toggle("dark", value === "dark"); document.documentElement.style.colorScheme = value; }, theme);
+        assert.ok(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth + 1 && node.getBoundingClientRect().bottom <= innerHeight));
+        await page.screenshot({ path: join(artifacts, `edit-${width}-${theme}.png`), animations: "disabled" });
+      }
+      await dialog.getByRole("button", { name: "保存并全员生效" }).click();
+    }
+    await question("energy-signal").getByText("修改后的全局信号题", { exact: true }).waitFor();
+    await question("energy-signal").getByRole("button", { name: "编辑题目" }).click();
+    assert.equal(await page.getByRole("radio", { name: "设 B 为正确答案" }).isChecked(), true);
+    await page.getByRole("dialog").getByRole("button", { name: "取消" }).click();
     await selectCategory("lab_checkpoint");
     await page.getByText("找到 24 道题目", { exact: true }).waitFor();
     for (const width of [1440, 390]) {

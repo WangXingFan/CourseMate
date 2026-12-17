@@ -14791,6 +14791,75 @@ const docTemplate = `{
                 }
             }
         },
+        "/learning/question-bank/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "learning"
+                ],
+                "summary": "Update a built-in question and its grading key for all users (admin only)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Question content in its original structure",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/QuestionBankUpdateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/QuestionBankItemResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/learning/quiz/chapters": {
             "get": {
                 "security": [
@@ -28221,6 +28290,9 @@ const docTemplate = `{
                 "attempts": {
                     "type": "integer"
                 },
+                "content": {
+                    "$ref": "#/definitions/QuickQuestionContent"
+                },
                 "correctCount": {
                     "type": "integer"
                 },
@@ -32115,6 +32187,9 @@ const docTemplate = `{
                 },
                 "title": {
                     "type": "string"
+                },
+                "translation": {
+                    "$ref": "#/definitions/QuestionBankText"
                 }
             }
         },
@@ -32122,9 +32197,11 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "answers",
+                "calculated",
                 "explanation",
                 "label",
-                "options"
+                "options",
+                "unit"
             ],
             "properties": {
                 "answers": {
@@ -32132,6 +32209,9 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "calculated": {
+                    "type": "boolean"
                 },
                 "explanation": {
                     "type": "string"
@@ -32144,6 +32224,9 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "unit": {
+                    "type": "string"
                 }
             }
         },
@@ -32177,6 +32260,83 @@ const docTemplate = `{
                 },
                 "total": {
                     "type": "integer"
+                }
+            }
+        },
+        "QuestionBankText": {
+            "type": "object",
+            "required": [
+                "explanation",
+                "options",
+                "prompt"
+            ],
+            "properties": {
+                "explanation": {
+                    "type": "string"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "prompt": {
+                    "type": "string"
+                }
+            }
+        },
+        "QuestionBankUpdateRequest": {
+            "type": "object",
+            "required": [
+                "explanation",
+                "formula",
+                "language",
+                "parts",
+                "prompt"
+            ],
+            "properties": {
+                "explanation": {
+                    "type": "string"
+                },
+                "formula": {
+                    "type": "string"
+                },
+                "language": {
+                    "type": "string",
+                    "enum": [
+                        "zh-CN",
+                        "en-US"
+                    ]
+                },
+                "parts": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/QuestionBankPartResponse"
+                    }
+                },
+                "prompt": {
+                    "type": "string",
+                    "maxLength": 6000
+                },
+                "translation": {
+                    "$ref": "#/definitions/QuestionBankText"
+                }
+            }
+        },
+        "QuickQuestionContent": {
+            "type": "object",
+            "required": [
+                "en",
+                "zh"
+            ],
+            "properties": {
+                "en": {
+                    "$ref": "#/definitions/QuestionBankText"
+                },
+                "zh": {
+                    "$ref": "#/definitions/QuestionBankText"
                 }
             }
         },
@@ -32837,6 +32997,12 @@ const docTemplate = `{
                 },
                 "chapterId": {
                     "type": "string"
+                },
+                "content": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/QuickQuestionContent"
+                    }
                 },
                 "correctCount": {
                     "type": "integer"

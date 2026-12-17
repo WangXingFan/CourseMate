@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "sonner";
+import { QuestionBankEditor } from "./question-bank-editor";
 import { ArrowLeft, ArrowRight, RotateCcw, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -9,9 +12,10 @@ import type { QuestionBankItem } from "@/shared/api/question-bank";
 import { cn } from "@/lib/utils";
 import { QuestionBankQuestion } from "./shared/question-bank-question";
 
-export function QuestionBankContent({ accessToken, embedded, onCopy }: { accessToken: string; embedded: boolean; onCopy?: (item: QuestionBankItem) => void }) {
+export function QuestionBankContent({ accessToken, embedded, canEdit = false, onCopy }: { canEdit?: boolean; accessToken: string; embedded: boolean; onCopy?: (item: QuestionBankItem) => void }) {
   const t = useTranslations("learningLabs.questionBank");
   const model = useQuestionBank(accessToken);
+  const [editing, setEditing] = useState<QuestionBankItem>();
   const total = model.categories.reduce((sum, category) => sum+category.count, 0);
   const pages = Math.max(1, Math.ceil((model.data?.total ?? 0)/20));
   return <div className={cn("min-h-0 min-w-0 bg-background", !embedded && "h-full flex-1 overflow-y-auto")}>
@@ -44,7 +48,7 @@ export function QuestionBankContent({ accessToken, embedded, onCopy }: { accessT
             {model.data && model.data.total > 0 && <span className="font-mono text-xs tabular-nums">{t("page", { page: model.page, pages })}</span>}
           </div>
           {model.error ? <div role="alert" className="space-y-4 py-10"><p className="text-sm text-destructive">{model.error}</p><Button variant="outline" onClick={model.retry}><RotateCcw className="size-4" aria-hidden />{t("retry")}</Button></div> : model.loading ? <div role="status" className="py-14 text-sm text-muted-foreground">{t("loading")}</div> : model.data?.questions.length ? <div className="divide-y divide-border">
-            {model.data.questions.map((question, index) => <QuestionBankQuestion key={`${model.page}:${model.category}:${question.id}`} question={question} onCopy={onCopy} number={(model.page-1)*20+index+1} initiallyOpen={index === 0} />)}
+            {model.data.questions.map((question, index) => <QuestionBankQuestion key={`${model.page}:${model.category}:${question.id}`} question={question} onEdit={canEdit ? setEditing : undefined} onCopy={onCopy} number={(model.page-1)*20+index+1} initiallyOpen={index === 0} />)}
           </div> : <div className="space-y-4 py-14"><p className="font-display text-xl">{t("empty")}</p><Button variant="outline" onClick={() => { model.search(""); model.selectCategory(""); }}>{t("reset")}</Button></div>}
           {model.data && model.data.total > 20 && <nav aria-label={t("pagination")} className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-5">
             <Button variant="outline" disabled={model.page <= 1} onClick={() => model.setPage(model.page-1)}><ArrowLeft className="size-4" aria-hidden />{t("previous")}</Button>
@@ -54,5 +58,10 @@ export function QuestionBankContent({ accessToken, embedded, onCopy }: { accessT
         </main>
       </div>
     </div>
+    {canEdit && editing && <QuestionBankEditor accessToken={accessToken} question={editing} onClose={() => setEditing(undefined)} onSaved={() => {
+      setEditing(undefined);
+      model.retry();
+      toast.success(t("saved"));
+    }} />}
   </div>;
 }

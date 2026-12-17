@@ -6303,6 +6303,8 @@ definitions:
         type: integer
       attempts:
         type: integer
+      content:
+        $ref: '#/definitions/QuickQuestionContent'
       correctCount:
         type: integer
       id:
@@ -9031,6 +9033,8 @@ definitions:
         type: string
       title:
         type: string
+      translation:
+        $ref: '#/definitions/QuestionBankText'
     required:
     - category
     - explanation
@@ -9048,6 +9052,8 @@ definitions:
         items:
           type: string
         type: array
+      calculated:
+        type: boolean
       explanation:
         type: string
       label:
@@ -9056,11 +9062,15 @@ definitions:
         items:
           type: string
         type: array
+      unit:
+        type: string
     required:
     - answers
+    - calculated
     - explanation
     - label
     - options
+    - unit
     type: object
   QuestionBankResponse:
     properties:
@@ -9084,6 +9094,60 @@ definitions:
     - pageSize
     - questions
     - total
+    type: object
+  QuestionBankText:
+    properties:
+      explanation:
+        type: string
+      options:
+        items:
+          type: string
+        type: array
+      prompt:
+        type: string
+    required:
+    - explanation
+    - options
+    - prompt
+    type: object
+  QuestionBankUpdateRequest:
+    properties:
+      explanation:
+        type: string
+      formula:
+        type: string
+      language:
+        enum:
+        - zh-CN
+        - en-US
+        type: string
+      parts:
+        items:
+          $ref: '#/definitions/QuestionBankPartResponse'
+        maxItems: 40
+        minItems: 1
+        type: array
+      prompt:
+        maxLength: 6000
+        type: string
+      translation:
+        $ref: '#/definitions/QuestionBankText'
+    required:
+    - explanation
+    - formula
+    - language
+    - parts
+    - prompt
+    type: object
+  QuickQuestionContent:
+    properties:
+      en:
+        $ref: '#/definitions/QuestionBankText'
+      zh:
+        $ref: '#/definitions/QuestionBankText'
+    required:
+    - en
+    - zh
     type: object
   QuizAnswer:
     properties:
@@ -9538,6 +9602,10 @@ definitions:
         type: integer
       chapterId:
         type: string
+      content:
+        additionalProperties:
+          $ref: '#/definitions/QuickQuestionContent'
+        type: object
       correctCount:
         type: integer
       deadlineAt:
@@ -21825,6 +21893,51 @@ paths:
       security:
       - BearerAuth: []
       summary: Browse all authored questions, answers and explanations (teacher/admin
+        only)
+      tags:
+      - learning
+  /learning/question-bank/{id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Question ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Question content in its original structure
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/QuestionBankUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/QuestionBankItemResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update a built-in question and its grading key for all users (admin
         only)
       tags:
       - learning

@@ -2695,6 +2695,7 @@ export interface LearningProgressResponse {
 export interface LearningQuestionResponse {
   answer: number;
   attempts: number;
+  content?: QuickQuestionContent;
   correctCount: number;
   id: string;
   latest?: LearningAttemptResponse | null;
@@ -3910,13 +3911,16 @@ export interface QuestionBankItemResponse {
   parts: QuestionBankPartResponse[];
   prompt: string;
   title: string;
+  translation?: QuestionBankText;
 }
 
 export interface QuestionBankPartResponse {
   answers: string[];
+  calculated: boolean;
   explanation: string;
   label: string;
   options: string[];
+  unit: string;
 }
 
 export interface QuestionBankResponse {
@@ -3925,6 +3929,31 @@ export interface QuestionBankResponse {
   pageSize: number;
   questions: QuestionBankItemResponse[];
   total: number;
+}
+
+export interface QuestionBankText {
+  explanation: string;
+  options: string[];
+  prompt: string;
+}
+
+export interface QuestionBankUpdateRequest {
+  explanation: string;
+  formula: string;
+  language: "zh-CN" | "en-US";
+  /**
+   * @maxItems 40
+   * @minItems 1
+   */
+  parts: QuestionBankPartResponse[];
+  /** @maxLength 6000 */
+  prompt: string;
+  translation?: QuestionBankText;
+}
+
+export interface QuickQuestionContent {
+  en: QuestionBankText;
+  zh: QuestionBankText;
 }
 
 export interface QuizAnswer {
@@ -4102,6 +4131,7 @@ export interface QuizRound {
   answers: QuizAnswer[];
   bestStreak: number;
   chapterId: string;
+  content?: Record<string, QuickQuestionContent>;
   correctCount: number;
   deadlineAt: string;
   elapsedMs: number;
@@ -10970,6 +11000,25 @@ export namespace Learning {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = QuestionBankResponse;
+  }
+
+  /**
+   * No description
+   * @tags learning
+   * @name QuestionBankUpdate
+   * @summary Update a built-in question and its grading key for all users (admin only)
+   * @request PUT:/learning/question-bank/{id}
+   * @secure
+   */
+  export namespace QuestionBankUpdate {
+    export type RequestParams = {
+      /** Question ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = QuestionBankUpdateRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = QuestionBankItemResponse;
   }
 
   /**

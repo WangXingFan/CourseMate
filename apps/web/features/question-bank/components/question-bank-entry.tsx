@@ -13,5 +13,5 @@ export function QuestionBankEntry({ embedded = false }: { embedded?: boolean }) 
   if (userStatus === "loading") return <div className="flex flex-1 items-center justify-center p-10"><SpinnerLabel>{t("loading")}</SpinnerLabel></div>;
   if (!user || !["teacher", "admin", "superadmin"].includes(user.role)) return <CenteredEmptyState title={t("accessDenied")} />;
   if (user.role === "teacher") return <TeacherQuestionBank key={user.publicID} accessToken={accessToken} embedded={embedded} />;
-  return <QuestionBankContent key={user.publicID} accessToken={accessToken} embedded={embedded} />;
+  return <QuestionBankContent canEdit key={user.publicID} accessToken={accessToken} embedded={embedded} />;
 }

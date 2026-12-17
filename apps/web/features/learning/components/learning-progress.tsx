@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { LessonPanel, LessonShell, Readout } from "@/features/learning/components/shared/lesson-shell";
 import { ProgressStatus } from "@/features/learning/components/shared/progress-status";
 import { VariantReview } from "@/features/learning/components/quiz/variant-review";
+import { useLearningQuickQuestionText } from "@/features/learning/hooks/use-learning-quick-question-text";
 import { useLearningProgress } from "@/features/learning/hooks/use-learning-progress";
 import { useLearningTimeZone } from "@/features/learning/hooks/use-learning-time-zone";
 import type { LearningQuestionDTO } from "@/shared/api/learning-types";
@@ -21,7 +22,7 @@ export function LearningProgress() {
   const masteryT = useTranslations("learning.mastery");
   const continuityT = useTranslations("learning.continuity");
   const t = useTranslations("learningLabs.progress");
-  const q = useTranslations("learningLabs.quiz.questions");
+  const quickText = useLearningQuickQuestionText();
   const format = useFormatter();
   const timeZone = useLearningTimeZone();
   const model = useLearningProgress();
@@ -30,6 +31,9 @@ export function LearningProgress() {
   const [reviewFilter, setReviewFilter] = React.useState("all");
   const [reviewTarget, setReviewTarget] = React.useState<string | null>(null);
   const questions = model.data?.questions ?? [];
+  function historyText(id: string) {
+    return quickText(id, questions.find((question) => question.id === id)?.content);
+  }
   const totals = questions.reduce((sum, item) => ({ attempts: sum.attempts + item.attempts, correct: sum.correct + item.correctCount }), { attempts: 0, correct: 0 });
   const mistakes = questions.filter((item) => item.latestWrong !== null);
   const unresolved = mistakes.filter((item) => item.reviewStage < 5);
@@ -78,8 +82,8 @@ export function LearningProgress() {
             {recent.length ? <ol className="divide-y divide-border/50">{recent.map((attempt) => <li key={attempt.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
               {attempt.correct ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> : <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" />}
               <div className="min-w-0 flex-1">
-                <div className="space-y-2 text-sm leading-6"><Badge variant="outline" className="text-xs">{t(attempt.mode === "review" ? "reviewMode" : "quizMode")}</Badge><QuestionContent content={attempt.mode === "review" ? t("reviewBaseQuestion", { question: q(`${attempt.questionId}.prompt`) }) : q(`${attempt.questionId}.prompt`)} /></div>
-                {attempt.mode === "review" ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("variantHistory", { variant: attempt.variantId, choice: String.fromCharCode(65 + attempt.selected) })}</p> : <QuestionContent className="mt-1 text-sm leading-6 text-muted-foreground" content={t("yourAnswer", { answer: q(`${attempt.questionId}.option${attempt.selected + 1}`) })} />}
+                <div className="space-y-2 text-sm leading-6"><Badge variant="outline" className="text-xs">{t(attempt.mode === "review" ? "reviewMode" : "quizMode")}</Badge><QuestionContent content={attempt.mode === "review" ? t("reviewBaseQuestion", { question: historyText(attempt.questionId).prompt }) : historyText(attempt.questionId).prompt} /></div>
+                {attempt.mode === "review" ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("variantHistory", { variant: attempt.variantId, choice: String.fromCharCode(65 + attempt.selected) })}</p> : <QuestionContent className="mt-1 text-sm leading-6 text-muted-foreground" content={t("yourAnswer", { answer: historyText(attempt.questionId).option(attempt.selected) })} />}
                 <time dateTime={attempt.createdAt} className="mt-1 block text-xs text-muted-foreground">{format.dateTime(new Date(attempt.createdAt), { timeZone, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
               </div>
               {attempt.mode === "review" ? <Button size="xs" variant="ghost" onClick={() => setReviewTarget(attempt.variantId)}>{t("variantReview")}</Button> : <Button asChild size="xs" variant="ghost"><Link href={`/learn/quiz?question=${encodeURIComponent(attempt.questionId)}`}>{t("retryQuestion")}</Link></Button>}
@@ -94,7 +98,8 @@ export function LearningProgress() {
 
 function MistakeCard({ question, onReview }: { question: LearningQuestionDTO; onReview: (variantId: string) => void }) {
   const t = useTranslations("learningLabs.progress");
-  const q = useTranslations("learningLabs.quiz.questions");
+  const quickText = useLearningQuickQuestionText();
+  const text = quickText(question.id, question.content);
   const format = useFormatter();
   const timeZone = useLearningTimeZone();
   return (
@@ -104,12 +109,12 @@ function MistakeCard({ question, onReview }: { question: LearningQuestionDTO; on
           <Badge variant="secondary" className="rounded-md text-xs font-normal">{t(`topics.${question.topic}`)}</Badge>
           <span className="text-xs text-muted-foreground">{t("mistakeCount", { count: question.attempts - question.correctCount })} · {t(question.reviewStage === 5 ? "reviewCompleted" : "needsPractice")}</span>
         </div>
-        <div role="heading" aria-level={2} className="mt-3 font-display text-xl font-normal leading-7"><QuestionContent content={q(`${question.id}.prompt`)} /></div>
+        <div role="heading" aria-level={2} className="mt-3 font-display text-xl font-normal leading-7"><QuestionContent content={text.prompt} /></div>
         {question.misconception ? <div className="mt-3 space-y-2 rounded-lg bg-accent/5 p-3 text-xs leading-6">
           <p className="font-medium">{t("diagnosis")}</p>
           <QuestionContent content={t(`diagnoses.${question.misconception}.thought`)} />
           <QuestionContent className="text-muted-foreground" content={t(`diagnoses.${question.misconception}.correction`)} />
-          <QuestionContent className="text-muted-foreground" content={q(`${question.id}.explain`)} />
+          <QuestionContent className="text-muted-foreground" content={text.explanation} />
         </div> : null}
         <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
           <Badge variant={question.reviewDue ? "default" : "secondary"}>{t("reviewStage", { stage: question.reviewStage })}</Badge>
@@ -118,10 +123,10 @@ function MistakeCard({ question, onReview }: { question: LearningQuestionDTO; on
         <details className="mt-3 text-sm">
           <summary className="w-fit cursor-pointer text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t("showExplanation")}</summary>
           <div className="mt-2 space-y-1 rounded-lg bg-muted/30 p-3 leading-5">
-            {question.latestWrong ? <QuestionContent className="text-muted-foreground" content={t("lastMistake", { answer: q(`${question.id}.option${question.latestWrong.selected + 1}`) })} /> : null}
+            {question.latestWrong ? <QuestionContent className="text-muted-foreground" content={t("lastMistake", { answer: text.option(question.latestWrong.selected) })} /> : null}
             {question.latest?.mode === "review" ? <p className="text-muted-foreground">{t(question.latest.correct ? "lastReviewCorrect" : "lastReviewIncorrect")}</p> : null}
-            <QuestionContent content={t("correctAnswer", { answer: q(`${question.id}.option${question.answer + 1}`) })} />
-            <QuestionContent className="text-muted-foreground" content={q(`${question.id}.explain`)} />
+            <QuestionContent content={t("correctAnswer", { answer: text.option(question.answer) })} />
+            <QuestionContent className="text-muted-foreground" content={text.explanation} />
           </div>
         </details>
         <div className="mt-3 flex flex-wrap gap-2">

@@ -32,7 +32,7 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	}
 	sqlDB, _ := db.DB()
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
+	if err := db.AutoMigrate(&models.QuestionBankEdit{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	save := func(item any) {

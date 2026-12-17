@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronDown } from "lucide-react";
+import { BookOpen, ChevronDown, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -14,7 +14,7 @@ function QuestionText({ text }: { text: string }) {
   return <QuestionContent content={text} className="text-inherit leading-[inherit]" />;
 }
 
-export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy }: { question: QuestionBankItem; number: number; initiallyOpen: boolean; onCopy?: (item: QuestionBankItem) => void }) {
+export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy, onEdit }: { onEdit?: (item: QuestionBankItem) => void; question: QuestionBankItem; number: number; initiallyOpen: boolean; onCopy?: (item: QuestionBankItem) => void }) {
   const t = useTranslations("learningLabs.questionBank");
   const a = useTranslations("classrooms.authoring");
   const part = question.parts[0];
@@ -32,6 +32,7 @@ export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy }
     {question.formula && <div className="min-w-0 overflow-x-auto border-l-2 border-seal pl-4 text-base leading-7"><QuestionText text={courseFormula ? `$$${question.formula}$$` : question.formula} /></div>}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={detailID} onClick={() => setOpen(!open)}>{open ? t("hideAnswer") : t("showAnswer")}<ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden /></Button>
+      {onEdit && <Button variant="outline" size="sm" onClick={() => onEdit(question)}><Pencil className="size-4" strokeWidth={1.6} aria-hidden />{t("edit")}</Button>}
       {onCopy && copyable && <Button variant="outline" size="sm" onClick={() => onCopy(question)}>{a("copy")}</Button>}
       {question.lessonUrl && <Link href={question.lessonUrl} className="inline-flex items-center gap-2 rounded-md text-sm text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><BookOpen className="size-4" strokeWidth={1.6} aria-hidden />{t("handout")}</Link>}
     </div>

@@ -161,7 +161,12 @@ func (m *Module) Read(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	success(c, assessmentView(a, s, false))
+	points, err := m.service.Checkpoints(c.Request.Context(), a.CourseID)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, assessmentView(a, s, false, points))
 }
 func (m *Module) changed(c *gin.Context, err error) {
 	if err != nil {
@@ -331,13 +336,18 @@ func (m *Module) Report(c *gin.Context) {
 		fail(c, err)
 		return
 	}
+	points, err := m.service.Checkpoints(c.Request.Context(), r.Assignment.CourseID)
+	if err != nil {
+		fail(c, err)
+		return
+	}
 	out := LabReportResponse{Assignment: assignmentView(r.Assignment), Students: []LabStudentGradeResponse{}}
 	states := map[uint]domain.State{}
 	for _, s := range r.States {
 		states[s.UserID] = s
 	}
 	for _, u := range r.Students {
-		out.Students = append(out.Students, LabStudentGradeResponse{ID: u.PublicID, Name: u.DisplayName, Username: u.Username, Grade: assessmentView(r.Assignment, states[u.ID], true)})
+		out.Students = append(out.Students, LabStudentGradeResponse{ID: u.PublicID, Name: u.DisplayName, Username: u.Username, Grade: assessmentView(r.Assignment, states[u.ID], true, points)})
 	}
 	success(c, out)
 }

@@ -2,6 +2,7 @@ package learning
 
 import (
 	"context"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"maps"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
@@ -9,7 +10,11 @@ import (
 )
 
 func (s *Service) PracticeBank(ctx context.Context, userID uint, conceptID, locale string) (*domain.PracticeBank, []domain.LessonAttempt, error) {
-	bank := domain.FindPracticeBank(conceptID, locale)
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review")
+	if err != nil {
+		return nil, nil, err
+	}
+	bank := edits.PracticeBank(conceptID, locale)
 	if userID == 0 || bank == nil || s.lessonRepo == nil {
 		return nil, nil, ErrInvalid
 	}
@@ -28,7 +33,11 @@ func (s *Service) PracticeBank(ctx context.Context, userID uint, conceptID, loca
 
 func (s *Service) SubmitPractice(ctx context.Context, userID uint, id, conceptID, questionID, locale string, answers map[string]string) (*domain.LessonAttempt, error) {
 	parsed, err := uuid.Parse(id)
-	bank := domain.FindPracticeBank(conceptID, locale)
+	edits, loadErr := repository.QuestionEdits(ctx, s.bank, "quick", "review")
+	if loadErr != nil {
+		return nil, loadErr
+	}
+	bank := edits.PracticeBank(conceptID, locale)
 	if err != nil || parsed == uuid.Nil || userID == 0 || bank == nil || s.lessonRepo == nil {
 		return nil, ErrInvalid
 	}

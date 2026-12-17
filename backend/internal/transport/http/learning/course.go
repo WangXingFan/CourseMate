@@ -66,9 +66,14 @@ func (m *Module) CourseLesson(c *gin.Context) {
 	}
 	view := LearningCourseLessonResponse{CanPractice: canPractice, Version: domain.CourseCatalog().Version, Lesson: lessonSummary(*lesson, attempts), Markdown: lesson.Markdown,
 		Questions: make([]LearningCourseQuestion, 0, len(lesson.Questions)), Attempts: make([]LearningLessonAttemptResponse, 0)}
-	questions := lesson.Questions
-	if !canPractice {
-		questions = nil
+	var questions []domain.CourseQuestion
+	if canPractice {
+		var err error
+		questions, err = m.service.CourseQuestions(c.Request.Context(), lesson)
+		if err != nil {
+			writeError(c, err)
+			return
+		}
 	}
 	for _, question := range questions {
 		fields := make([]LearningCourseField, 0, len(question.Fields))

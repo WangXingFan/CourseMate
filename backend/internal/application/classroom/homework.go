@@ -3,6 +3,7 @@ package classroom
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,8 +17,35 @@ func (s *Service) HomeworkBank(ctx context.Context, actor uint, classroomID stri
 	if _, err := s.owned(ctx, actor, classroomID); err != nil {
 		return nil, err
 	}
-	papers, err := s.repo.TeacherPapers(ctx, actor)
-	return append(domain.HomeworkBank(), papers...), err
+	return s.homeworkPapers(ctx, actor)
+}
+
+func (s *Service) homeworkPapers(ctx context.Context, actor uint) ([]domain.HomeworkPaper, error) {
+	edits, err := repository.QuestionEdits(ctx, s.bank, "homework")
+	if err != nil {
+		return nil, err
+	}
+	papers := domain.HomeworkBank()
+	for _, paper := range papers {
+		for i := range paper.Questions {
+			q := &paper.Questions[i]
+			edit, ok := edits[q.ID]
+			if !ok {
+				continue
+			}
+			q.Prompt, q.Explanation = edit.Prompt, edit.Explanation
+			for j, part := range edit.Parts {
+				if q.Kind == "blank" {
+					q.Accepted[j] = part.Answers
+				} else {
+					q.Options = part.Options
+					q.Accepted[j] = []string{strconv.Itoa(part.Choice())}
+				}
+			}
+		}
+	}
+	personal, err := s.repo.TeacherPapers(ctx, actor)
+	return append(papers, personal...), err
 }
 
 func (s *Service) PublishHomework(ctx context.Context, actor uint, classroomID, bankID string, startsAt, deadline time.Time) (*domain.Homework, error) {
@@ -28,11 +56,11 @@ func (s *Service) PublishHomework(ctx context.Context, actor uint, classroomID, 
 	if startsAt.IsZero() || !deadline.After(startsAt) || !deadline.After(time.Now()) {
 		return nil, ErrHomeworkInvalid
 	}
-	papers, err := s.repo.TeacherPapers(ctx, actor)
+	papers, err := s.homeworkPapers(ctx, actor)
 	if err != nil {
 		return nil, err
 	}
-	for _, paper := range append(domain.HomeworkBank(), papers...) {
+	for _, paper := range papers {
 		if paper.ID == bankID {
 			return s.repo.CreateHomework(ctx, domain.Homework{PublicID: strings.ReplaceAll(uuid.NewString(), "-", ""), ClassroomID: classroom.ID, TeacherID: actor, BankID: paper.ID, Title: paper.Title, Questions: paper.Questions, StartsAt: startsAt.UTC(), Deadline: deadline.UTC()})
 		}

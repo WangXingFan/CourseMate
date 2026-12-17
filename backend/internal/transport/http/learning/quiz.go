@@ -21,16 +21,17 @@ type QuizAnswer struct {
 	Correct    bool   `json:"correct"`
 }
 type QuizRound struct {
-	ID           string       `json:"id"`
-	ChapterID    string       `json:"chapterId"`
-	QuestionIDs  []string     `json:"questionIds"`
-	Answers      []QuizAnswer `json:"answers"`
-	StartedAt    time.Time    `json:"startedAt"`
-	DeadlineAt   time.Time    `json:"deadlineAt"`
-	FinishedAt   *time.Time   `json:"finishedAt" extensions:"x-nullable"`
-	ElapsedMS    int64        `json:"elapsedMs"`
-	CorrectCount int          `json:"correctCount"`
-	BestStreak   int          `json:"bestStreak"`
+	Content      map[string]*QuickQuestionContent `json:"content,omitempty"`
+	ID           string                           `json:"id"`
+	ChapterID    string                           `json:"chapterId"`
+	QuestionIDs  []string                         `json:"questionIds"`
+	Answers      []QuizAnswer                     `json:"answers"`
+	StartedAt    time.Time                        `json:"startedAt"`
+	DeadlineAt   time.Time                        `json:"deadlineAt"`
+	FinishedAt   *time.Time                       `json:"finishedAt" extensions:"x-nullable"`
+	ElapsedMS    int64                            `json:"elapsedMs"`
+	CorrectCount int                              `json:"correctCount"`
+	BestStreak   int                              `json:"bestStreak"`
 }
 type QuizRanking struct {
 	Rank          int    `json:"rank"`
@@ -160,5 +161,25 @@ func (m *Module) quizResponse(c *gin.Context, round *domain.QuizRound, err error
 		answers = append(answers, QuizAnswer{QuestionID: answer.QuestionID, Selected: answer.Selected, Correct: answer.Correct})
 	}
 	view := QuizRound{ID: round.ID, ChapterID: round.ChapterID, QuestionIDs: round.QuestionIDs, Answers: answers, StartedAt: round.StartedAt, DeadlineAt: round.DeadlineAt, FinishedAt: round.FinishedAt, ElapsedMS: round.ElapsedMS, CorrectCount: round.CorrectCount, BestStreak: round.BestStreak}
+	if len(round.Edits) > 0 {
+		view.Content = map[string]*QuickQuestionContent{}
+		for i, id := range round.QuestionIDs {
+			if edit, ok := round.Edits[id]; ok {
+				view.Content[id] = quickContent(edit, i < len(round.Answers))
+			}
+		}
+	}
 	response.Success(c, LearningQuizRoundResponse{Round: view, ServerTime: time.Now().UTC().Format(time.RFC3339Nano)})
+}
+
+func quickContent(q domain.BankQuestion, reveal bool) *QuickQuestionContent {
+	main := QuestionBankText{Prompt: q.Prompt, Options: q.Parts[0].Options}
+	other := QuestionBankText{Prompt: q.Translation.Prompt, Options: q.Translation.Options}
+	if reveal {
+		main.Explanation, other.Explanation = q.Explanation, q.Translation.Explanation
+	}
+	if q.Language == "en-US" {
+		main, other = other, main
+	}
+	return &QuickQuestionContent{ZH: main, EN: other}
 }

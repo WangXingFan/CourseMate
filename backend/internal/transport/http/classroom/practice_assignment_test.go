@@ -34,7 +34,7 @@ func TestAssignedPracticeHTTPWithDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomPracticeAssignment{}, &models.ClassroomPracticeSubmission{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.ClassroomHomeworkSubmission{}); err != nil {
+	if err := db.AutoMigrate(&models.QuestionBankEdit{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomPracticeAssignment{}, &models.ClassroomPracticeSubmission{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.ClassroomHomeworkSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	users := []models.User{

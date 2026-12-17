@@ -13,11 +13,22 @@ import (
 	"unicode/utf8"
 )
 
+func (s *Service) practiceBank(ctx context.Context, conceptID, locale string) (*learning.PracticeBank, error) {
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review")
+	if err != nil {
+		return nil, err
+	}
+	return edits.PracticeBank(conceptID, locale), nil
+}
+
 func (s *Service) PracticeCandidates(ctx context.Context, actor uint, classroomID, conceptID, locale string) (*learning.PracticeBank, error) {
 	if _, err := s.owned(ctx, actor, classroomID); err != nil {
 		return nil, err
 	}
-	bank := learning.FindPracticeBank(conceptID, locale)
+	bank, err := s.practiceBank(ctx, conceptID, locale)
+	if err != nil {
+		return nil, err
+	}
 	if bank == nil {
 		return nil, ErrPracticeInvalid
 	}
@@ -29,7 +40,10 @@ func (s *Service) PublishPractice(ctx context.Context, actor uint, classroomID, 
 	if err != nil {
 		return nil, err
 	}
-	bank := learning.FindPracticeBank(conceptID, locale)
+	bank, err := s.practiceBank(ctx, conceptID, locale)
+	if err != nil {
+		return nil, err
+	}
 	title = strings.TrimSpace(title)
 	if bank == nil || title == "" || utf8.RuneCountInString(title) > 120 || len(questionIDs) < 3 || len(questionIDs) > 5 || len(studentIDs) == 0 || len(studentIDs) > 200 || !deadline.After(time.Now()) {
 		return nil, ErrPracticeInvalid

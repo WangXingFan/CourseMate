@@ -11,6 +11,7 @@ import (
 )
 
 type Service struct {
+	bank          repository.QuestionBankRepository
 	repo          repository.LearningRepository
 	lessonRepo    repository.LearningLessonRepository
 	routeResolver tutorRouteResolver
@@ -20,7 +21,8 @@ type Service struct {
 
 func NewService(repo repository.LearningRepository) *Service {
 	lessonRepo, _ := repo.(repository.LearningLessonRepository)
-	return &Service{repo: repo, lessonRepo: lessonRepo, now: time.Now}
+	bank, _ := repo.(repository.QuestionBankRepository)
+	return &Service{bank: bank, repo: repo, lessonRepo: lessonRepo, now: time.Now}
 }
 
 func (s *Service) Submit(ctx context.Context, userID uint, id, questionID string, selected int) (*domain.Attempt, error) {
@@ -29,6 +31,13 @@ func (s *Service) Submit(ctx context.Context, userID uint, id, questionID string
 	if err != nil || parsed == uuid.Nil || userID == 0 || selected < 0 || selected > 3 || question == nil {
 		return nil, ErrInvalid
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick")
+	if err != nil {
+		return nil, err
+	}
+	if edit, ok := edits[questionID]; ok {
+		question.Answer = edit.Parts[0].Choice()
+	}
 	correct := selected == question.Answer
 	input := domain.Attempt{
 		ID:          parsed.String(),
@@ -36,6 +45,7 @@ func (s *Service) Submit(ctx context.Context, userID uint, id, questionID string
 		QuestionID:  questionID,
 		Selected:    selected,
 		Correct:     correct,
+		Answer:      &question.Answer,
 		Mode:        domain.AttemptModeQuiz,
 		ReviewStage: 0,
 	}
@@ -46,14 +56,25 @@ func (s *Service) Submit(ctx context.Context, userID uint, id, questionID string
 	return s.saveAndValidate(ctx, input)
 }
 
+func (s *Service) Variant(ctx context.Context, id string) (*domain.Variant, error) {
+	edits, err := repository.QuestionEdits(ctx, s.bank, "review")
+	if err != nil {
+		return nil, err
+	}
+	return edits.Variant(id), nil
+}
+
 func (s *Service) SubmitReview(ctx context.Context, userID uint, id, baseQuestionID, variantID string, selected int) (*domain.Attempt, error) {
 	parsed, err := uuid.Parse(id)
-	variant := domain.FindVariant(variantID)
+	variant, loadErr := s.Variant(ctx, variantID)
+	if loadErr != nil {
+		return nil, loadErr
+	}
 	if err != nil || parsed == uuid.Nil || userID == 0 || selected < 0 || selected > 3 || variant == nil || variant.BaseQuestionID != baseQuestionID {
 		return nil, ErrInvalid
 	}
 	input := domain.Attempt{ID: parsed.String(), UserID: userID, QuestionID: baseQuestionID,
-		Selected: selected, Correct: selected == variant.Answer, Mode: domain.AttemptModeReview, VariantID: variantID}
+		Selected: selected, Correct: selected == variant.Answer, Answer: &variant.Answer, Mode: domain.AttemptModeReview, VariantID: variantID}
 	saved, err := s.repo.SaveReview(ctx, input, s.now().UTC())
 	if err != nil {
 		return nil, err
@@ -61,6 +82,7 @@ func (s *Service) SubmitReview(ctx context.Context, userID uint, id, baseQuestio
 	if saved == nil {
 		return nil, ErrInvalid
 	}
+	saved.Review = variant
 	return validateSaved(saved, input)
 }
 
@@ -68,7 +90,12 @@ func (s *Service) Progress(ctx context.Context, userID uint) (*domain.Progress, 
 	if userID == 0 {
 		return nil, ErrInvalid
 	}
-	return s.repo.Progress(ctx, userID)
+	progress, err := s.repo.Progress(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	progress.Edits, err = repository.QuestionEdits(ctx, s.bank, "quick")
+	return progress, err
 }
 
 func (s *Service) saveAndValidate(ctx context.Context, input domain.Attempt) (*domain.Attempt, error) {

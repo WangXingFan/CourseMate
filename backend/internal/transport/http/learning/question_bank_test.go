@@ -2,9 +2,12 @@ package learning
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 func TestQuestionBankRoleGateAndResponse(t *testing.T) {
@@ -43,5 +46,68 @@ func TestQuestionBankRoleGateAndResponse(t *testing.T) {
 		if result.Code != http.StatusBadRequest {
 			t.Fatalf("accepted %s: %d", query, result.Code)
 		}
+	}
+}
+
+func TestAdminEditsAreSharedAndGraded(t *testing.T) {
+	router := testRouter(t)
+	const path = "/learning/question-bank"
+	const id = "energy-signal"
+	for _, role := range []string{"student", "teacher", "user"} {
+		if got := request(t, router, 2, "PUT", path+"/"+id, "{}", role); got.Code != 403 {
+			t.Fatalf("%s edited question: %d", role, got.Code)
+		}
+	}
+	read := func(query string) QuestionBankItemResponse {
+		t.Helper()
+		got := request(t, router, 2, "GET", path+query, "", "teacher")
+		var result struct{ Data QuestionBankResponse }
+		if err := json.Unmarshal(got.Body.Bytes(), &result); err != nil || len(result.Data.Questions) != 1 {
+			t.Fatalf("bank %s: %s", query, got.Body)
+		}
+		return result.Data.Questions[0]
+	}
+	q := read("?category=quick&q=" + id)
+	save := func(role string, status int) {
+		t.Helper()
+		body, err := json.Marshal(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := request(t, router, 1, "PUT", path+"/"+q.ID, string(body), role); got.Code != status {
+			t.Fatalf("edit: %s", got.Body)
+		}
+	}
+	q.Prompt = "新版题干"
+	q.Translation.Prompt = "Revised question"
+	q.Parts[0].Answers = []string{"Z"}
+	save("admin", 400)
+	q.Parts[0].Answers = []string{"B"}
+	q.Parts[0].Options[1] = "新选项"
+	q.Explanation = "新版解析"
+	save("admin", 200)
+	if result := read("?category=quick&locale=en-US&q=Revised"); result.Prompt != q.Translation.Prompt || result.Parts[0].Answers[0] != "B" {
+		t.Fatalf("translated bank: %+v", result)
+	}
+	view := progress(t, router, 2).Questions[0]
+	if view.Answer != 1 || view.Content == nil || view.Content.ZH.Prompt != q.Prompt || view.Content.ZH.Options[1] != "新选项" {
+		t.Fatalf("student content: %+v", view)
+	}
+	practice := request(t, router, 2, "GET", "/learning/practice-bank?conceptId=topic:signal-classification&locale=zh-CN", "", "student")
+	if !strings.Contains(practice.Body.String(), q.Prompt) || strings.Contains(practice.Body.String(), q.Explanation) {
+		t.Fatalf("practice prompt missing or explanation exposed: %d", practice.Code)
+	}
+	body := fmt.Sprintf(`{"id":%q,"questionId":%q,"selected":1}`, uuid.NewString(), id)
+	got := request(t, router, 2, "POST", "/learning/attempts", body, "student")
+	if got.Code != 200 || !strings.Contains(got.Body.String(), `"correct":true`) {
+		t.Fatalf("updated answer rejected: %s", got.Body)
+	}
+	q.Parts[0].Answers = []string{"C"}
+	save("superadmin", 200)
+	if retry := request(t, router, 2, "POST", "/learning/attempts", body, "student"); retry.Body.String() != got.Body.String() {
+		t.Fatalf("regraded previous attempt: %s", retry.Body)
+	}
+	if current := progress(t, router, 999).Questions[0]; current.Answer != 2 {
+		t.Fatalf("second edit missing: %+v", current)
 	}
 }

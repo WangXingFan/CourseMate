@@ -87,15 +87,15 @@ func TestQuestionBankLabAnswersPassExistingGrader(t *testing.T) {
 
 func TestQuestionBankSearchAndPagination(t *testing.T) {
 	service := &Service{}
-	first, err := service.QuestionBank("teacher", "zh-CN", "", "", 1, 20)
+	first, err := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 1, 20)
 	if err != nil || first.Total != 1860 || len(first.Questions) != 20 || len(first.Categories) != 11 {
 		t.Fatalf("first page: %+v, %v", first, err)
 	}
-	second, _ := service.QuestionBank("teacher", "zh-CN", "", "", 2, 20)
+	second, _ := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 2, 20)
 	if second.Questions[0].ID == first.Questions[0].ID {
 		t.Fatal("pagination repeated first page")
 	}
-	empty, _ := service.QuestionBank("teacher", "zh-CN", "", "", 94, 20)
+	empty, _ := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 94, 20)
 	if len(empty.Questions) != 0 || empty.Total != 1860 {
 		t.Fatalf("page past end: %+v", empty)
 	}
@@ -107,20 +107,20 @@ func TestQuestionBankSearchAndPagination(t *testing.T) {
 		{"lab_calculation", "L2-3 参考方案", 64}, {"homework", "hw2-q1 支撑", 1},
 		{"quick", "no-such-question-keyword", 0},
 	} {
-		result, err := service.QuestionBank("teacher", "zh-CN", tc.category, tc.query, 1, 20)
+		result, err := service.QuestionBank(t.Context(), "teacher", "zh-CN", tc.category, tc.query, 1, 20)
 		if err != nil || result.Total != tc.total {
 			t.Fatalf("%s %q: %+v, %v", tc.category, tc.query, result, err)
 		}
 	}
 	for _, size := range []int{0, 101} {
-		if _, err := service.QuestionBank("teacher", "zh-CN", "", "", 1, size); err == nil {
+		if _, err := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 1, size); err == nil {
 			t.Fatal("accepted page size " + strconv.Itoa(size))
 		}
 	}
-	if _, err := service.QuestionBank("teacher", "zh-CN", "unknown", "", 1, 20); err == nil {
+	if _, err := service.QuestionBank(t.Context(), "teacher", "zh-CN", "unknown", "", 1, 20); err == nil {
 		t.Fatal("accepted unknown category")
 	}
-	if _, err := service.QuestionBank("student", "zh-CN", "", "", 1, 20); err != ErrQuestionBankForbidden {
+	if _, err := service.QuestionBank(t.Context(), "student", "zh-CN", "", "", 1, 20); err != ErrQuestionBankForbidden {
 		t.Fatal("student obtained bank")
 	}
 }

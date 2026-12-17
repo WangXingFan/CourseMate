@@ -16,7 +16,7 @@ func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 	task := s.Task("L1-1")
 	task.Attempts = []domain.Attempt{{Paper: p, Result: &r, SubmittedAt: &now}}
 	a := domain.Assignment{CourseID: "L1", Open: true}
-	view := assessmentView(a, s, false)
+	view := testAssessmentView(a, s, false)
 	payload, _ := json.Marshal(view.Tasks[0].Attempts)
 	for _, private := range []string{"expected", "explanation", "parameters", "variant", "tolerance"} {
 		if strings.Contains(strings.ToLower(string(payload)), private) {
@@ -24,7 +24,7 @@ func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 		}
 	}
 	task.Explained = true
-	view = assessmentView(a, s, false)
+	view = testAssessmentView(a, s, false)
 	if view.Tasks[0].Attempts[0].Result.Fields[0].Expected == "" || view.Tasks[0].Remaining != 0 {
 		t.Fatal("explicit explanation missing")
 	}
@@ -37,7 +37,7 @@ func TestStudentAttemptProjectionHidesUnopenedQuestions(t *testing.T) {
 	}
 	taskState := domain.TaskState{TaskID: "L1-1", Attempts: []domain.Attempt{{ID: "active", Paper: p, DraftAnswers: map[string]string{p.Fields[0].ID: "1"}}}}
 	state := domain.State{Tasks: map[string]*domain.TaskState{"L1-1": &taskState}}
-	view := assessmentView(domain.Assignment{CourseID: "L1", Open: true}, state, false)
+	view := testAssessmentView(domain.Assignment{CourseID: "L1", Open: true}, state, false)
 	attempt := view.Tasks[0].Attempts[0]
 	if len(attempt.Paper.Fields) != 0 || attempt.QuestionIndex != 1 || attempt.QuestionTotal != len(p.Fields) || len(attempt.Answers) != 1 {
 		t.Fatalf("ordinary student response exposed the paper or lost progress: %+v", attempt)
@@ -96,7 +96,7 @@ func TestCheckpointUpgradeSeparatesHistoryFromRetry(t *testing.T) {
 		}},
 	}
 	task.Checkpoints["O1"] = legacy
-	point := assessmentView(assignment, state, false).Tasks[1].Checkpoints[0]
+	point := testAssessmentView(assignment, state, false).Tasks[1].Checkpoints[0]
 	if len(point.Answers) != 0 || point.Paper.Fields[0].ID != "outputHeight" || point.ResultPaper == nil || point.ResultPaper.Fields[0].Label != "系数 α" || point.Result.Fields[2].Expected != "1" {
 		t.Fatalf("retry and recorded result must use their own papers: %+v", point)
 	}
@@ -111,15 +111,23 @@ func TestCheckpointUpgradeSeparatesHistoryFromRetry(t *testing.T) {
 	legacy.Result.Fields[2].Submitted = "1"
 	legacy.Result.Fields[2].Correct = true
 	task.Checkpoints["O1"] = legacy
-	row := assessmentView(assignment, state, true).Tasks[1]
+	row := testAssessmentView(assignment, state, true).Tasks[1]
 	point = row.Checkpoints[0]
 	if row.Operations == nil || *row.Operations != 2 || !point.Passed || point.Answers["difference"] != "1" || point.Paper.Title != "系统性质检验" || point.ResultPaper != nil {
 		t.Fatalf("expected original credit, paper and answers: %+v", point)
 	}
 	current.Prompt = "Recorded prompt with the same field IDs"
 	task.Checkpoints["O1"] = domain.CheckpointResult{Paper: &current, Result: domain.Result{}}
-	point = assessmentView(assignment, state, false).Tasks[1].Checkpoints[0]
+	point = testAssessmentView(assignment, state, false).Tasks[1].Checkpoints[0]
 	if point.ResultPaper == nil || point.ResultPaper.Prompt != current.Prompt || point.Paper.Prompt == current.Prompt {
 		t.Fatal("saved paper must take precedence over matching field IDs")
 	}
+}
+
+func testAssessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssessmentResponse {
+	points := map[string][]domain.Checkpoint{}
+	for _, id := range domain.TaskIDs(a.CourseID) {
+		points[id] = domain.Checkpoints(id)
+	}
+	return assessmentView(a, s, teacher, points)
 }

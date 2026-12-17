@@ -39,8 +39,18 @@ func (s *Service) StartQuiz(ctx context.Context, user uint, id, chapter string) 
 		questions[i], questions[j] = questions[j], questions[i]
 	}
 	questions = questions[:min(domain.QuizQuestionsPerRound, len(questions))]
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick")
+	if err != nil {
+		return nil, err
+	}
+	snapshot := domain.BankEdits{}
+	for _, id := range questions {
+		if edit, ok := edits[id]; ok {
+			snapshot[id] = edit
+		}
+	}
 	now := s.now().UTC()
-	result, err := r.StartQuizRound(ctx, domain.QuizRound{ID: parsed.String(), UserID: user, ChapterID: chapter, BankVersion: domain.QuizBankVersion(), QuestionIDs: questions, Answers: []domain.QuizAnswer{}, StartedAt: now, DeadlineAt: now.Add(domain.QuizDuration)})
+	result, err := r.StartQuizRound(ctx, domain.QuizRound{ID: parsed.String(), UserID: user, ChapterID: chapter, BankVersion: domain.QuizBankVersion(), QuestionIDs: questions, Edits: snapshot, Answers: []domain.QuizAnswer{}, StartedAt: now, DeadlineAt: now.Add(domain.QuizDuration)})
 	return result, mapQuizError(err)
 }
 

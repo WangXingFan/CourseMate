@@ -14,6 +14,8 @@ type Question struct {
 }
 
 type Attempt struct {
+	Answer       *int
+	Review       *Variant
 	ID           string
 	UserID       uint
 	QuestionID   string
@@ -38,6 +40,7 @@ type QuestionProgress struct {
 }
 
 type Progress struct {
+	Edits     BankEdits
 	Questions []QuestionProgress
 	Recent    []Attempt
 }

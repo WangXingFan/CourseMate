@@ -26,12 +26,20 @@ func (s *Service) Corrections(ctx context.Context, userID uint) ([]domain.Correc
 	if err != nil {
 		return nil, err
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "preview", "in_class", "after_class")
+	if err != nil {
+		return nil, err
+	}
 	byID := map[string]domain.LessonAttempt{}
 	for _, review := range reviews {
 		byID[review.QuestionID] = review
 	}
 	for i := range items {
 		item := &items[i]
+		if item.Source == "course" || item.Source == "practice" {
+			id := strings.TrimPrefix(item.EvidenceID, item.Source+":")
+			item.Question = edits.CourseQuestion(item.Question, id, "zh-CN")
+		}
 		due := item.At.Add(24 * time.Hour)
 		item.NextReviewAt = &due
 		if review, exists := byID[item.ID]; exists && review.SourceAt.Equal(item.At) {

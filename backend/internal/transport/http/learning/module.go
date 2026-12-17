@@ -23,6 +23,7 @@ func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/learning/practice-bank", m.PracticeBank)
 	group.POST("/learning/practice-attempts", m.SubmitPractice)
 	group.GET("/learning/question-bank", m.QuestionBank)
+	group.PUT("/learning/question-bank/:id", m.UpdateQuestion)
 	group.GET("/learning/quiz/chapters", m.QuizCatalog)
 	group.GET("/learning/quiz/leaderboard", m.QuizLeaderboard)
 	group.POST("/learning/quiz/rounds", m.StartQuiz)
@@ -82,6 +83,10 @@ func (m *Module) Progress(c *gin.Context) {
 			NextReviewAt:       item.NextReviewAt,
 			ReviewDue:          reviewDue(item.ReviewStage, item.NextReviewAt),
 		}
+		if edit, ok := progress.Edits[question.ID]; ok {
+			entry.Content = quickContent(edit, true)
+			entry.Answer = edit.Parts[0].Choice()
+		}
 		if item.Attempts > 0 {
 			latest := toResponse(item.Latest)
 			entry.Latest = &latest
@@ -89,7 +94,9 @@ func (m *Module) Progress(c *gin.Context) {
 		if item.LatestWrong != nil {
 			wrong := toResponse(*item.LatestWrong)
 			entry.LatestWrong = &wrong
-			entry.Misconception = question.Misconceptions[wrong.Selected]
+			if entry.Content == nil {
+				entry.Misconception = question.Misconceptions[wrong.Selected]
+			}
 		}
 		view.Questions = append(view.Questions, entry)
 	}
@@ -155,8 +162,7 @@ func (m *Module) SubmitReview(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	variant := domain.FindVariant(attempt.VariantID)
-	text := variantText(variant, input.Locale)
+	text := variantText(attempt.Review, input.Locale)
 	response.Success(c, LearningAttemptData{Attempt: toResponse(*attempt), Explanation: text.Explanation})
 }
 
@@ -172,7 +178,11 @@ func (m *Module) SubmitReview(c *gin.Context) {
 // @Failure 401 {object} response.Envelope
 // @Router /learning/variants/{id} [get]
 func (m *Module) Variant(c *gin.Context) {
-	variant := domain.FindVariant(c.Param("id"))
+	variant, err := m.service.Variant(c.Request.Context(), c.Param("id"))
+	if err != nil {
+		writeError(c, err)
+		return
+	}
 	if variant == nil {
 		writeError(c, app.ErrInvalid)
 		return
@@ -272,6 +282,9 @@ func toResponse(item domain.Attempt) LearningAttemptResponse {
 }
 
 func attemptAnswer(item domain.Attempt) int {
+	if item.Answer != nil {
+		return *item.Answer
+	}
 	if item.Mode == domain.AttemptModeReview {
 		if variant := domain.FindVariant(item.VariantID); variant != nil {
 			return variant.Answer
@@ -289,9 +302,9 @@ func reviewDue(stage int, next *time.Time) bool {
 
 func writeError(c *gin.Context, err error) {
 	switch {
-	case errors.Is(err, app.ErrCourseAssigned), errors.Is(err, app.ErrVirtualLabClosed):
+	case errors.Is(err, app.ErrQuestionEditForbidden), errors.Is(err, app.ErrCourseAssigned), errors.Is(err, app.ErrVirtualLabClosed):
 		response.ErrorFrom(c, http.StatusForbidden, err)
-	case errors.Is(err, app.ErrInvalid):
+	case errors.Is(err, app.ErrInvalidQuestion), errors.Is(err, app.ErrInvalid):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
 	case errors.Is(err, app.ErrConflict):
 		response.ErrorFrom(c, http.StatusConflict, err)

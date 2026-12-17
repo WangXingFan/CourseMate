@@ -21,10 +21,25 @@ type userReader interface {
 	GetByID(context.Context, uint) (*user.User, error)
 }
 type Service struct {
+	bank    repository.QuestionBankRepository
 	repo    repository.LabAssessmentRepository
 	classes repository.ClassroomRepository
 	users   userReader
 	now     func() time.Time
+}
+
+func (s *Service) SetQuestionBank(bank repository.QuestionBankRepository) { s.bank = bank }
+
+func (s *Service) Checkpoints(ctx context.Context, course string) (map[string][]domain.Checkpoint, error) {
+	edits, err := repository.QuestionEdits(ctx, s.bank, "lab_checkpoint")
+	if err != nil {
+		return nil, err
+	}
+	points := map[string][]domain.Checkpoint{}
+	for _, id := range domain.TaskIDs(course) {
+		points[id] = domain.EditedCheckpoints(id, edits)
+	}
+	return points, nil
 }
 
 func NewService(repo repository.LabAssessmentRepository, classes repository.ClassroomRepository, users userReader) *Service {
@@ -206,6 +221,10 @@ func (s *Service) mutate(ctx context.Context, actor uint, id, task string, fn fu
 	})
 }
 func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domain.State, error) {
+	edits, err := repository.QuestionEdits(ctx, s.bank, "lab_calculation", "lab_concept")
+	if err != nil {
+		return domain.State{}, err
+	}
 	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
 		if t.Explained {
 			return domain.ErrLimit
@@ -241,6 +260,7 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 				return domain.ErrConflict
 			}
 		}
+		paper.ApplyEdits(edits, 0)
 		t.Attempts = append(t.Attempts, domain.Attempt{ID: uuid.NewString(), Cycle: t.AttemptCycle, Paper: paper, StartedAt: s.now().UTC()})
 		return nil
 	})
@@ -452,12 +472,16 @@ func (s *Service) Checkpoint(ctx context.Context, actor uint, id, task, key stri
 	if key != "O1" && key != "O2" {
 		return domain.State{}, domain.ErrInvalid
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "lab_checkpoint")
+	if err != nil {
+		return domain.State{}, err
+	}
 	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
 		index := 0
 		if key == "O2" {
 			index = 1
 		}
-		point := domain.Checkpoints(task)[index]
+		point := domain.EditedCheckpoints(task, edits)[index]
 		result, err := domain.Grade(point.Paper, answers)
 		if err != nil {
 			return err
@@ -541,7 +565,16 @@ func (s *Service) Preview(ctx context.Context, actor uint, id, task string) (dom
 	if !validTask(a, task) {
 		return domain.Paper{}, domain.ErrInvalid
 	}
-	return domain.PaperFor(task, 0)
+	paper, err := domain.PaperFor(task, 0)
+	if err != nil {
+		return domain.Paper{}, err
+	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "lab_calculation", "lab_concept")
+	if err != nil {
+		return domain.Paper{}, err
+	}
+	paper.ApplyEdits(edits, 0)
+	return paper, nil
 }
 func (s *Service) GradePreview(ctx context.Context, actor uint, id, task string, answers map[string]string) (domain.Result, error) {
 	paper, err := s.Preview(ctx, actor, id, task)

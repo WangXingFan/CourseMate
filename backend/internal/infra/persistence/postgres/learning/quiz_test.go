@@ -27,7 +27,7 @@ func quizTestRepo(t *testing.T) *Repo {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err = db.AutoMigrate(&models.User{}, &models.LearningQuizRound{}, &models.LearningAttempt{}); err != nil {
+	if err = db.AutoMigrate(&models.User{}, &models.QuestionBankEdit{}, &models.LearningQuizRound{}, &models.LearningAttempt{}); err != nil {
 		t.Fatal(err)
 	}
 	return NewRepo(db)

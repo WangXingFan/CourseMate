@@ -13,7 +13,8 @@ import (
 	"github.com/google/uuid"
 )
 
-func pairedSnapshot(lessonID string, question *domainlearning.CourseQuestion) domain.QuizQuestion {
+func pairedSnapshot(lessonID string, original *domainlearning.CourseQuestion, edits domainlearning.BankEdits) domain.QuizQuestion {
+	question := edits.CourseQuestion(*original, original.ID, "zh-CN")
 	q := domain.QuizQuestion{Formula: question.Formula, Fields: []domain.QuizField{}, ID: question.ID, LessonID: lessonID, Prompt: question.Prompt, Options: append([]string{}, question.Options...), Answer: question.Answer, Explanation: question.Explanation}
 	for _, f := range question.Fields {
 		q.Fields = append(q.Fields, domain.QuizField{ID: f.ID, Label: f.Label, Unit: f.Unit, Expected: f.Expected})
@@ -24,15 +25,15 @@ func pairedSnapshot(lessonID string, question *domainlearning.CourseQuestion) do
 	q.ConceptID = lessonID + "-" + question.Stage + "-concept"
 	if question.Stage == "in_class" {
 		if followup := domainlearning.FindInClassFollowup(lessonID); followup != nil {
-			next := pairedSnapshot(lessonID, followup)
+			next := pairedSnapshot(lessonID, followup, edits)
 			next.ConceptID, next.ConceptTitle = q.ConceptID, q.ConceptTitle
 			q.Followup = &next
 		}
 	}
 	if pair := domainlearning.FindCourseQuestionPair(lessonID); pair != nil && pair.PreviewQuestionID == question.ID {
 		q.ConceptID, q.ConceptTitle = pair.ConceptID, pair.ConceptTitle
-		followup := pair.Followup
-		q.Followup = &domain.QuizQuestion{ID: followup.ID, LessonID: lessonID, ConceptID: pair.ConceptID, ConceptTitle: pair.ConceptTitle, Prompt: followup.Prompt, Options: append([]string(nil), followup.Options...), Answer: followup.Answer, Explanation: followup.Explanation}
+		followup := edits.CourseQuestion(pair.Followup, pair.Followup.ID, "zh-CN")
+		q.Followup = &domain.QuizQuestion{ID: followup.ID, Formula: followup.Formula, LessonID: lessonID, ConceptID: pair.ConceptID, ConceptTitle: pair.ConceptTitle, Prompt: followup.Prompt, Options: append([]string(nil), followup.Options...), Answer: followup.Answer, Explanation: followup.Explanation}
 	}
 	return q
 }
@@ -76,7 +77,11 @@ func (s *Service) CreateQuizFollowup(ctx context.Context, actor uint, sourceID s
 			if pair == nil {
 				return nil, ErrQuizInvalid
 			}
-			snapshot := pairedSnapshot(pair.LessonID, phaseQuestion(domainlearning.FindCourseLesson(pair.LessonID), domain.QuizPhasePreClass))
+			edits, err := repository.QuestionEdits(ctx, s.bank, "preview_retest")
+			if err != nil {
+				return nil, err
+			}
+			snapshot := pairedSnapshot(pair.LessonID, phaseQuestion(domainlearning.FindCourseLesson(pair.LessonID), domain.QuizPhasePreClass), edits)
 			followup = snapshot.Followup
 		}
 		if followup == nil || followup.ConceptID == "" || (len(followup.Options) < 2 && len(followup.Fields) == 0) {

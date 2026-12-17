@@ -4,6 +4,7 @@ import (
 	"context"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
+	"strings"
 )
 
 func (s *Service) Mastery(ctx context.Context, userID uint, period domain.MasteryPeriod) (domain.MasteryProfile, error) {
@@ -26,8 +27,18 @@ func (s *Service) MasteryProfiles(ctx context.Context, users []uint, classroomID
 	if err != nil {
 		return nil, err
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "preview", "in_class", "after_class")
+	if err != nil {
+		return nil, err
+	}
 	byUser := map[uint][]domain.MasteryEvidence{}
 	for _, item := range evidence {
+		if item.Source == "course" || item.Source == "practice" || item.Source == "review" {
+			_, id, _ := strings.Cut(item.QuestionID, ":")
+			if q, ok := edits.Localized(id, "zh-CN"); ok {
+				item.Prompt = q.Prompt
+			}
+		}
 		byUser[item.UserID] = append(byUser[item.UserID], item)
 	}
 	profiles := map[uint]domain.MasteryProfile{}

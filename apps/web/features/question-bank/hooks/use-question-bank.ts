@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
-import { getQuestionBank, type QuestionBankData } from "@/shared/api/question-bank";
+import { getQuestionBank, updateQuestionBankItem, type QuestionBankItem, type QuestionBankData } from "@/shared/api/question-bank";
 
 export function useQuestionBank(accessToken: string) {
   const locale = useLocale();
@@ -38,4 +38,24 @@ export function useQuestionBank(accessToken: string) {
     setPage,
     retry() { setRevision((value) => value+1); },
   };
+}
+
+export function useQuestionBankEditor(accessToken: string, question: QuestionBankItem, onSaved: () => void) {
+  const resolveError = useLocalizedErrorMessage();
+  const [value, setValue] = useState(question);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  async function save() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await updateQuestionBankItem(accessToken, value);
+      onSaved();
+    } catch (cause) {
+      setError(resolveError(cause));
+      setPending(false);
+    }
+  }
+  return { value, setValue, error, pending, save };
 }

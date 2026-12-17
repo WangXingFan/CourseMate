@@ -2,7 +2,9 @@ package learning
 
 import (
 	"context"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"maps"
+	"slices"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
@@ -22,6 +24,18 @@ func CanPracticeCourse(role string) bool {
 	return role == domainuser.RoleTeacher || domainuser.IsAdminRole(role)
 }
 
+func (s *Service) CourseQuestions(ctx context.Context, lesson *domain.CourseLesson) ([]domain.CourseQuestion, error) {
+	edits, err := repository.QuestionEdits(ctx, s.bank, "preview", "in_class", "after_class")
+	if err != nil {
+		return nil, err
+	}
+	questions := slices.Clone(lesson.Questions)
+	for i, q := range questions {
+		questions[i] = edits.CourseQuestion(q, q.ID, "zh-CN")
+	}
+	return questions, nil
+}
+
 func (s *Service) SubmitLesson(ctx context.Context, userID uint, role, id, lessonID, questionID, version string, answers map[string]string) (*domain.LessonAttempt, error) {
 	if !CanPracticeCourse(role) {
 		return nil, ErrCourseAssigned
@@ -31,10 +45,14 @@ func (s *Service) SubmitLesson(ctx context.Context, userID uint, role, id, lesso
 	if err != nil || parsed == uuid.Nil || userID == 0 || lesson == nil || version != domain.CourseCatalog().Version || s.lessonRepo == nil {
 		return nil, ErrInvalid
 	}
+	questions, err := s.CourseQuestions(ctx, lesson)
+	if err != nil {
+		return nil, err
+	}
 	var question *domain.CourseQuestion
-	for i := range lesson.Questions {
-		if lesson.Questions[i].ID == questionID {
-			question = &lesson.Questions[i]
+	for i := range questions {
+		if questions[i].ID == questionID {
+			question = &questions[i]
 			break
 		}
 	}

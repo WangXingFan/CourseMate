@@ -4,12 +4,22 @@ import (
 	"net/http"
 
 	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/learning"
+	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 )
 
+type QuestionBankText struct {
+	Prompt      string   `json:"prompt"`
+	Options     []string `json:"options"`
+	Explanation string   `json:"explanation"`
+}
+
 type QuestionBankPartResponse struct {
+	Unit        string   `json:"unit"`
+	Calculated  bool     `json:"calculated"`
 	Label       string   `json:"label"`
 	Options     []string `json:"options"`
 	Answers     []string `json:"answers"`
@@ -17,6 +27,7 @@ type QuestionBankPartResponse struct {
 }
 
 type QuestionBankItemResponse struct {
+	Translation *QuestionBankText          `json:"translation,omitempty"`
 	ID          string                     `json:"id"`
 	Category    string                     `json:"category"`
 	Title       string                     `json:"title"`
@@ -74,7 +85,7 @@ func (m *Module) QuestionBank(c *gin.Context) {
 		response.ErrorFrom(c, http.StatusBadRequest, app.ErrInvalid)
 		return
 	}
-	bank, err := m.service.QuestionBank(role, query.Locale, query.Category, query.Q, query.Page, query.PageSize)
+	bank, err := m.service.QuestionBank(c.Request.Context(), role, query.Locale, query.Category, query.Q, query.Page, query.PageSize)
 	if err != nil {
 		writeError(c, err)
 		return
@@ -84,12 +95,69 @@ func (m *Module) QuestionBank(c *gin.Context) {
 		view.Categories = append(view.Categories, QuestionBankCategoryResponse{ID: category.ID, Count: category.Count})
 	}
 	for _, q := range bank.Questions {
-		item := QuestionBankItemResponse{ID: q.ID, Category: q.Category, Title: q.Title, Prompt: q.Prompt, Formula: q.Formula, Explanation: q.Explanation, Language: q.Language, LessonURL: q.LessonURL, Parts: []QuestionBankPartResponse{}}
-		for _, part := range q.Parts {
-			options := append([]string{}, part.Options...)
-			item.Parts = append(item.Parts, QuestionBankPartResponse{Label: part.Label, Options: options, Answers: part.Answers, Explanation: part.Explanation})
-		}
-		view.Questions = append(view.Questions, item)
+		view.Questions = append(view.Questions, bankItem(q))
 	}
 	response.Success(c, view)
+}
+
+func bankItem(q domain.BankQuestion) QuestionBankItemResponse {
+	item := QuestionBankItemResponse{ID: q.ID, Category: q.Category, Title: q.Title, Prompt: q.Prompt, Formula: q.Formula, Explanation: q.Explanation, Language: q.Language, LessonURL: q.LessonURL, Parts: []QuestionBankPartResponse{}}
+	if other := q.Translation; other != nil {
+		item.Translation = &QuestionBankText{Prompt: other.Prompt, Options: other.Options, Explanation: other.Explanation}
+	}
+	for _, part := range q.Parts {
+		item.Parts = append(item.Parts, QuestionBankPartResponse{Label: part.Label, Options: append([]string{}, part.Options...), Answers: part.Answers, Explanation: part.Explanation, Unit: part.Unit, Calculated: part.Kind == "alpha" || part.Kind == "ratio"})
+	}
+	return item
+}
+
+type QuestionBankUpdateRequest struct {
+	Language    string                     `json:"language" binding:"required,oneof=zh-CN en-US"`
+	Prompt      string                     `json:"prompt" binding:"required,max=6000"`
+	Formula     string                     `json:"formula"`
+	Explanation string                     `json:"explanation"`
+	Parts       []QuestionBankPartResponse `json:"parts" binding:"required,min=1,max=40"`
+	Translation *QuestionBankText          `json:"translation,omitempty"`
+}
+
+// UpdateQuestion godoc
+// @Summary Update a built-in question and its grading key for all users (admin only)
+// @Tags learning
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Question ID"
+// @Param body body QuestionBankUpdateRequest true "Question content in its original structure"
+// @Success 200 {object} QuestionBankItemResponse
+// @Failure 400 {object} response.Envelope
+// @Failure 401 {object} response.Envelope
+// @Failure 403 {object} response.Envelope
+// @Failure 500 {object} response.Envelope
+// @Router /learning/question-bank/{id} [put]
+func (m *Module) UpdateQuestion(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	role := middleware.MustUserRole(c)
+	if !domainuser.IsAdminRole(role) {
+		writeError(c, app.ErrQuestionEditForbidden)
+		return
+	}
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 256<<10)
+	var input QuestionBankUpdateRequest
+	if err := c.ShouldBindJSON(&input); err != nil {
+		writeError(c, app.ErrInvalidQuestion)
+		return
+	}
+	q := domain.BankQuestion{ID: c.Param("id"), Language: input.Language, Prompt: input.Prompt, Formula: input.Formula, Explanation: input.Explanation}
+	if other := input.Translation; other != nil {
+		q.Translation = &domain.VariantText{Prompt: other.Prompt, Options: other.Options, Explanation: other.Explanation}
+	}
+	for _, part := range input.Parts {
+		q.Parts = append(q.Parts, domain.BankPart{Label: part.Label, Options: part.Options, Answers: part.Answers, Explanation: part.Explanation})
+	}
+	updated, err := m.service.UpdateQuestion(c.Request.Context(), middleware.MustUserID(c), role, q)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	response.Success(c, bankItem(updated))
 }

@@ -101,8 +101,11 @@ func (r *Repo) AnswerQuizRound(ctx context.Context, user uint, id, question stri
 		if q == nil || selected < 0 || selected > 3 {
 			return repository.ErrInvalidInput
 		}
+		if edit, ok := round.Edits[question]; ok {
+			q.Answer = edit.Parts[0].Choice()
+		}
 		answer := domain.QuizAnswer{QuestionID: question, Selected: selected, Correct: selected == q.Answer}
-		attempt := domain.Attempt{ID: uuid.NewSHA1(uuid.NameSpaceOID, []byte("quiz:"+id+":"+question)).String(), UserID: user, QuestionID: question, Selected: selected, Correct: answer.Correct, Mode: domain.AttemptModeQuiz}
+		attempt := domain.Attempt{ID: uuid.NewSHA1(uuid.NameSpaceOID, []byte("quiz:"+id+":"+question)).String(), UserID: user, QuestionID: question, Selected: selected, Correct: answer.Correct, Answer: &q.Answer, Mode: domain.AttemptModeQuiz}
 		if !answer.Correct {
 			due := now.Add(24 * time.Hour)
 			attempt.NextReviewAt = &due

@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LessonPanel, LessonShell } from "@/features/learning/components/shared/lesson-shell";
+import { useLearningQuickQuestionText } from "@/features/learning/hooks/use-learning-quick-question-text";
 import { useLearningQuiz } from "@/features/learning/hooks/use-learning-quiz";
 
 export function LearningQuizChallenge() {
@@ -31,6 +32,8 @@ function QuizChapter({ chapter, onChapterChange, onReset }: { chapter: string; o
   const done = !!round && (showResult || expired);
   const playing = !!round && !done;
   const currentID = round?.questionIds[index];
+  const quickText = useLearningQuickQuestionText();
+  const text = currentID && quickText(currentID, round?.content?.[currentID]);
   const answer = round?.answers.find((a) => a.questionId === currentID);
   const chapterInfo = model.chapters.find((c) => c.id === chapter);
   async function start() {
@@ -53,16 +56,16 @@ function QuizChapter({ chapter, onChapterChange, onReset }: { chapter: string; o
       <ul className="mt-4 space-y-2 text-sm leading-6 text-muted-foreground"><li>{t("intro.ruleOne")}</li><li>{t("intro.ruleThree")}</li></ul>
       <Button className="mt-5" disabled={model.loading || model.busy || !!model.error || !chapterInfo} onClick={() => void start()}>{model.busy ? t("starting") : t("intro.start")}<ArrowRight className="size-4" /></Button>
     </LessonPanel>}
-    {playing && currentID && <>
+    {playing && currentID && text && <>
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-card px-4 py-3">
         <Badge variant="secondary" className="gap-1.5 font-mono tabular-nums"><Timer className="size-3.5" />{Math.floor(model.timeLeft / 60)}:{String(model.timeLeft % 60).padStart(2, "0")}</Badge>
         <span className="text-xs text-muted-foreground">{t("hud.progress", { current: index + 1, total: round.questionIds.length })}</span>
       </div>
       <LessonPanel title={t("question.eyebrow")}>
-        <div data-quiz-question={currentID} className="font-display text-xl font-normal leading-8"><QuestionContent content={t(`questions.${currentID}.prompt`)} /></div>
-        <div className="mt-4 grid gap-2">{[0, 1, 2, 3].map((selected) => <button key={selected} type="button" disabled={!!answer || model.busy || !!model.error || model.timeLeft === 0} onClick={() => void model.answer(currentID, selected)} className={`flex min-h-12 items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-colors disabled:cursor-default ${answer?.selected === selected ? answer.correct ? "border-primary/50 bg-accent/10" : "border-destructive/50 bg-destructive/5" : "border-border/60 enabled:hover:border-primary/40 enabled:hover:bg-primary/5"}`}><span className="font-mono text-xs text-muted-foreground">{String.fromCharCode(65 + selected)}</span><div className="min-w-0 flex-1"><QuestionContent content={t(`questions.${currentID}.option${selected + 1}`)} /></div>{answer?.selected === selected && (answer.correct ? <CheckCircle2 className="size-4 text-primary" /> : <XCircle className="size-4 text-destructive" />)}</button>)}</div>
+        <div data-quiz-question={currentID} className="font-display text-xl font-normal leading-8"><QuestionContent content={text.prompt} /></div>
+        <div className="mt-4 grid gap-2">{[0, 1, 2, 3].map((selected) => <button key={selected} type="button" disabled={!!answer || model.busy || !!model.error || model.timeLeft === 0} onClick={() => void model.answer(currentID, selected)} className={`flex min-h-12 items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-colors disabled:cursor-default ${answer?.selected === selected ? answer.correct ? "border-primary/50 bg-accent/10" : "border-destructive/50 bg-destructive/5" : "border-border/60 enabled:hover:border-primary/40 enabled:hover:bg-primary/5"}`}><span className="font-mono text-xs text-muted-foreground">{String.fromCharCode(65 + selected)}</span><div className="min-w-0 flex-1"><QuestionContent content={text.option(selected)} /></div>{answer?.selected === selected && (answer.correct ? <CheckCircle2 className="size-4 text-primary" /> : <XCircle className="size-4 text-destructive" />)}</button>)}</div>
         {model.busy && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("saving")}</p>}
-        {answer && <div className="mt-4 rounded-lg bg-muted/40 p-4"><QuestionContent className="text-sm leading-6 text-muted-foreground" content={t(`questions.${currentID}.explain`)} /><Button className="mt-3" size="sm" onClick={() => { if (round.finishedAt) setShowResult(true); else setIndex((i) => i + 1); }}>{round.finishedAt ? t("question.finish") : t("question.next")}<ArrowRight className="size-3.5" /></Button></div>}
+        {answer && <div className="mt-4 rounded-lg bg-muted/40 p-4"><QuestionContent className="text-sm leading-6 text-muted-foreground" content={text.explanation} /><Button className="mt-3" size="sm" onClick={() => { if (round.finishedAt) setShowResult(true); else setIndex((i) => i + 1); }}>{round.finishedAt ? t("question.finish") : t("question.next")}<ArrowRight className="size-3.5" /></Button></div>}
       </LessonPanel>
     </>}
     {done && <LessonPanel title={t("result.title")}>

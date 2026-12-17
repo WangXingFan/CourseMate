@@ -41,6 +41,7 @@ type QuizAnswer struct {
 }
 
 type QuizRound struct {
+	Edits        BankEdits
 	ID           string
 	UserID       uint
 	ChapterID    string

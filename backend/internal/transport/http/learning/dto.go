@@ -42,7 +42,13 @@ type LearningVariantResponse struct {
 	Lesson         string   `json:"lesson"`
 }
 
+type QuickQuestionContent struct {
+	ZH QuestionBankText `json:"zh"`
+	EN QuestionBankText `json:"en"`
+}
+
 type LearningQuestionResponse struct {
+	Content            *QuickQuestionContent    `json:"content,omitempty"`
 	ID                 string                   `json:"id"`
 	Answer             int                      `json:"answer"`
 	Topic              string                   `json:"topic"`

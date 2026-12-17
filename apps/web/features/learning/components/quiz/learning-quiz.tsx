@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearningQuickQuestionText } from "@/features/learning/hooks/use-learning-quick-question-text";
 import { QuestionContent } from "@/shared/components/question-content";
 
 import { ArrowRight, CheckCircle2, ListChecks, RotateCcw, Timer, XCircle } from "lucide-react";
@@ -49,6 +50,11 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
   const p = useTranslations("learningLabs.progress");
   const model = useLearningProgress();
   const questions = model.data?.questions ?? [];
+  const quickText = useLearningQuickQuestionText();
+  function questionText(id: string) {
+    const item = questions.find((entry) => entry.id === id);
+    return quickText(id, item?.content);
+  }
   const pool = questions.filter((item) => {
     if (questionID) return item.id === questionID;
     return (!topic || item.topic === topic) && (!practice || (item.latestWrong !== null && item.reviewStage < 5));
@@ -170,7 +176,7 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
           </div>
 
           <LessonPanel title={t("question.eyebrow")}>
-            <QuestionContent className="text-sm font-medium leading-6 text-foreground" content={t(`questions.${question.id}.prompt`)} />
+            <QuestionContent className="text-sm font-medium leading-6 text-foreground" content={questionText(question.id).prompt} />
             <div className="mt-3 grid gap-2">
               {[0, 1, 2, 3].map((optionIndex) => {
                 const isSelected = selected === optionIndex;
@@ -195,7 +201,7 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
                     <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-border font-mono text-xs">
                       {String.fromCharCode(65 + optionIndex)}
                     </span>
-                    <div className="min-w-0 flex-1"><QuestionContent content={t(`questions.${question.id}.option${optionIndex + 1}`)} /></div>
+                    <div className="min-w-0 flex-1"><QuestionContent content={questionText(question.id).option(optionIndex)} /></div>
                     {isCorrect ? <CheckCircle2 className="size-3.5 text-primary" strokeWidth={1.6} /> : null}
                     {isWrong ? <XCircle className="size-3.5 text-destructive" strokeWidth={1.6} /> : null}
                   </button>
@@ -204,7 +210,7 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
             </div>
             {selected !== null ? (
               <div className="mt-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2">
-                <QuestionContent className="text-sm leading-6 text-muted-foreground" content={t(`questions.${question.id}.explain`)} />
+                <QuestionContent className="text-sm leading-6 text-muted-foreground" content={questionText(question.id).explanation} />
                 <Button type="button" size="sm" className="mt-2" disabled={model.pendingCount > 0} onClick={next}>
                   {index + 1 >= order.length ? t("question.finish") : t("question.next")}
                   <ArrowRight className="size-3.5" strokeWidth={1.6} />
@@ -248,9 +254,9 @@ function Quiz({ practice, questionID, topic }: { practice: boolean; questionID: 
                         <XCircle className="mt-0.5 size-3.5 shrink-0 text-destructive" strokeWidth={1.6} />
                       )}
                       <div className="min-w-0 flex-1">
-                        <QuestionContent className="text-sm leading-6 text-foreground" content={t(`questions.${record.id}.prompt`)} />
+                        <QuestionContent className="text-sm leading-6 text-foreground" content={questionText(record.id).prompt} />
                         <QuestionContent className="mt-1 text-sm leading-6 text-muted-foreground" content={t("review.answer", {
-                            answer: t(`questions.${record.id}.option${(questions.find((item) => item.id === record.id)?.answer ?? 0) + 1}`),
+                            answer: questionText(record.id).option(questions.find((item) => item.id === record.id)?.answer ?? 0),
                           })} />
                       </div>
                     </div>

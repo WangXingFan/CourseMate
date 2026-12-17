@@ -1,7 +1,9 @@
 package learning
 
 import (
+	"context"
 	"fmt"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"math"
 	"slices"
 	"strconv"
@@ -37,7 +39,24 @@ func CanReadQuestionBank(role string) bool {
 	return role == domainuser.RoleTeacher || domainuser.IsAdminRole(role)
 }
 
-func (s *Service) QuestionBank(role, locale, category, query string, page, pageSize int) (*QuestionBankPage, error) {
+func (s *Service) UpdateQuestion(ctx context.Context, actor uint, role string, input domain.BankQuestion) (domain.BankQuestion, error) {
+	if !domainuser.IsAdminRole(role) || actor == 0 {
+		return domain.BankQuestion{}, ErrQuestionEditForbidden
+	}
+	for _, base := range staffQuestionBanks[input.Language] {
+		if base.ID != input.ID || base.Language != input.Language {
+			continue
+		}
+		edited, ok := base.Edited(input)
+		if !ok || s.bank == nil {
+			return domain.BankQuestion{}, ErrInvalidQuestion
+		}
+		return edited, s.bank.SaveQuestionEdit(ctx, actor, edited)
+	}
+	return domain.BankQuestion{}, ErrInvalidQuestion
+}
+
+func (s *Service) QuestionBank(ctx context.Context, role, locale, category, query string, page, pageSize int) (*QuestionBankPage, error) {
 	if !CanReadQuestionBank(role) {
 		return nil, ErrQuestionBankForbidden
 	}
@@ -63,10 +82,18 @@ func (s *Service) QuestionBank(role, locale, category, query string, page, pageS
 	if !validCategory {
 		return nil, ErrInvalid
 	}
+	edits, err := repository.QuestionEdits(ctx, s.bank)
+	if err != nil {
+		return nil, err
+	}
 	terms := strings.Fields(strings.ToLower(query))
 	for _, q := range items {
 		if category != "" && q.Category != category {
 			continue
+		}
+		if edit, ok := edits.Localized(q.ID, locale); ok {
+			edit.Title = q.Title
+			q = edit
 		}
 		if len(terms) > 0 {
 			text := q.ID + " " + q.Title + " " + q.Prompt + " " + q.Formula + " " + q.Explanation
@@ -174,7 +201,7 @@ func labBankQuestion(paper labassessment.Paper, category, id string) domain.Bank
 		if field.ID == "C1" || field.ID == "C2" {
 			continue
 		}
-		part := domain.BankPart{Label: field.Label, Explanation: field.Explanation, Answers: []string{}}
+		part := domain.BankPart{Kind: field.Kind, Unit: field.Unit, Expected: field.Expected, Label: field.Label, Explanation: field.Explanation, Answers: []string{}}
 		if paper.Explanation != "" {
 			part.Explanation = ""
 		}

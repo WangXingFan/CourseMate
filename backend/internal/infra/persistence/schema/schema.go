@@ -33,6 +33,7 @@ func Models() []any {
 		&models.ClassroomHomeworkSubmission{},
 		&models.ClassroomPracticeAssignment{},
 		&models.ClassroomPracticeSubmission{},
+		&models.QuestionBankEdit{},
 		&models.LearningAttempt{},
 		&models.LearningQuizRound{},
 		&models.LearningLessonAttempt{},

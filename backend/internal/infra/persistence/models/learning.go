@@ -2,7 +2,18 @@ package models
 
 import "time"
 
+type QuestionBankEdit struct {
+	QuestionID string `gorm:"size:128;primaryKey"`
+	Category   string `gorm:"size:32;not null;index"`
+	Payload    string `gorm:"type:text;not null"`
+	UpdatedBy  uint   `gorm:"not null"`
+	UpdatedAt  time.Time
+}
+
+func (QuestionBankEdit) TableName() string { return "user_learning_question_bank_edits" }
+
 type LearningAttempt struct {
+	Answer       *int
 	ID           uint   `gorm:"primaryKey;autoIncrement"`
 	UserID       uint   `gorm:"not null;uniqueIndex:idx_learning_attempt;index:idx_learning_user_question"`
 	AttemptID    string `gorm:"size:36;not null;uniqueIndex:idx_learning_attempt"`

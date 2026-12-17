@@ -24,7 +24,7 @@ func TestCorrectionReleaseIsolationRetryAndReview(t *testing.T) {
 	}
 	sql, _ := db.DB()
 	t.Cleanup(func() { sql.Close() })
-	if err = db.AutoMigrate(&models.LearningLessonAttempt{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
+	if err = db.AutoMigrate(&models.QuestionBankEdit{}, &models.LearningLessonAttempt{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	encode := func(value any) string {

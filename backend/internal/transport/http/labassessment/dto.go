@@ -239,7 +239,7 @@ func resultView(r domain.Result, reveal, teacher bool) LabResultResponse {
 	}
 	return out
 }
-func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssessmentResponse {
+func assessmentView(a domain.Assignment, s domain.State, teacher bool, checkpoints map[string][]domain.Checkpoint) LabAssessmentResponse {
 	out := LabAssessmentResponse{Assignment: assignmentView(a), Tasks: []LabTaskResponse{}}
 	if teacher {
 		out.Total = new(float64)
@@ -306,7 +306,7 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool) LabAssess
 			}
 			row.Attempts = append(row.Attempts, v)
 		}
-		for index, p := range domain.Checkpoints(id) {
+		for index, p := range checkpoints[id] {
 			key := "O1"
 			if index == 1 {
 				key = "O2"

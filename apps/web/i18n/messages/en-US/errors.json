@@ -24,6 +24,8 @@
     "invalidAttempt": "Invalid practice answer. Please reopen the quiz.",
     "attemptConflict": "This answer ID was already used for another answer. Please reopen the quiz.",
     "teacher_assigned": "Answer through a class activity published by your teacher.",
+    "question_edit_forbidden": "Only administrators can edit shared questions",
+    "invalid_question": "Check the prompt, options and answers. Use numbers or fractions with the original units for numeric fields.",
     "question_bank_forbidden": "The question bank is available to teachers and administrators"
   },
   "classroom": {

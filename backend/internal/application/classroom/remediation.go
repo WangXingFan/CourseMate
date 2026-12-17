@@ -12,7 +12,10 @@ func (s *Service) RemediationBank(ctx context.Context, actor uint, classroomID, 
 	if _, err := s.owned(ctx, actor, classroomID); err != nil {
 		return nil, err
 	}
-	bank := learning.FindPracticeBank(conceptID, "zh-CN")
+	bank, err := s.practiceBank(ctx, conceptID, "zh-CN")
+	if err != nil {
+		return nil, err
+	}
 	if bank == nil {
 		return nil, ErrQuizInvalid
 	}
