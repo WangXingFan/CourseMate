@@ -166,6 +166,54 @@ func TestArchiveRegistersKeepSchoolLayoutAndCurrentScores(t *testing.T) {
 	}
 }
 
+func TestStandaloneLabRegisterShowsTasksAndAveragesOnlyExperimentTotals(t *testing.T) {
+	end := time.Date(2026, 11, 1, 0, 0, 0, 0, beijing)
+	d := dataset{
+		students: []class.Student{{ID: 1}, {ID: 2, JoinedAt: end}, {ID: 3}},
+		labs: []labData{
+			{item: lab.Assignment{CourseID: "L2"}, states: map[uint]lab.State{1: {
+				Tasks: map[string]*lab.TaskState{"L2-3": {Correction: &lab.Correction{Score: 20}}},
+			}}},
+			{item: lab.Assignment{CourseID: "L1", Deadline: &end}, states: map[uint]lab.State{1: {
+				Tasks: map[string]*lab.TaskState{
+					"L1-1": {Checkpoints: map[string]lab.CheckpointResult{"O1": {Passed: true}}},
+					"L1-2": {Correction: &lab.Correction{Score: 18}},
+					"L1-3": {Correction: &lab.Correction{Score: 21.5}},
+					"L1-4": {Correction: &lab.Correction{Score: 25}},
+				},
+				TotalAdjustments: []lab.ScoreAdjustment{{Delta: 2}},
+			}}},
+		},
+	}
+	file, err := workbook(d, Options{Kind: "labs"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := excelize.OpenReader(bytes.NewReader(file.Data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	name := registerNames["labs"]
+	for cell, want := range map[string]string{
+		"E5": "实验一", "F5": "L1-1", "G5": "L1-2", "H5": "L1-3", "I5": "L1-4",
+		"J5": "实验二", "K5": "L2-1", "N5": "L2-4", "O5": "合计", "P5": "备注",
+		"E6": "0.5", "J6": "0.5",
+		"E8": "68.5", "F8": "2", "G8": "18", "H8": "21.5", "I8": "25",
+		"J8": "20", "K8": "0", "M8": "20", "O8": "44.25",
+		"E9": "", "F9": "", "I9": "", "J9": "0", "K9": "0", "O9": "0",
+		"F10": "0", "O10": "0",
+	} {
+		got, err := f.GetCellValue(name, cell, excelize.Options{RawCellValue: true})
+		if err != nil || got != want {
+			t.Errorf("%s!%s = %q, want %q (%v)", name, cell, got, want, err)
+		}
+	}
+	if got, err := f.CalcCellValue(name, "O8"); err != nil || got != "44.25" {
+		t.Fatalf("recalculated lab average = %q, want 44.25 (%v)", got, err)
+	}
+}
+
 func TestArchiveRegistersIncludeOnlyRequestedCategoriesAndEmptyRoster(t *testing.T) {
 	for _, kind := range []string{"summary", "homeworks", "labs", "attendance", "performance", "ai_activity"} {
 		t.Run(kind, func(t *testing.T) {

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
+	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	"github.com/xuri/excelize/v2"
 )
 
@@ -60,7 +61,7 @@ func registerWorkbook(d dataset, o Options) (*excelize.File, error) {
 
 type registerColumn struct {
 	title  string
-	weight float64
+	weight float64 // Zero for display-only lab task scores.
 	score  func(class.Student) (float64, bool)
 }
 
@@ -89,14 +90,27 @@ func registerColumns(d dataset, o Options, kind string) []registerColumn {
 		items := slices.Clone(d.labs)
 		sort.SliceStable(items, func(i, j int) bool { return items[i].item.CourseID < items[j].item.CourseID })
 		for _, l := range items {
+			applies := func(st class.Student) bool {
+				return len(l.states[st.ID].Tasks) > 0 || l.item.AppliesTo(st.JoinedAt)
+			}
 			columns = append(columns, registerColumn{courseLabels[l.item.CourseID], 100 / float64(len(items)), func(st class.Student) (float64, bool) {
-				state := l.states[st.ID]
-				if len(state.Tasks) == 0 && !l.item.AppliesTo(st.JoinedAt) {
+				if !applies(st) {
 					return 0, false
 				}
-				score, _ := labScore(state, l.item.CourseID)
+				score, _ := labScore(l.states[st.ID], l.item.CourseID)
 				return score, true
 			}})
+			if o.Kind == "labs" {
+				for _, id := range lab.TaskIDs(l.item.CourseID) {
+					columns = append(columns, registerColumn{id, 0, func(st class.Student) (float64, bool) {
+						if task := l.states[st.ID].Tasks[id]; task != nil {
+							_, _, _, score := task.Scores()
+							return score, true
+						}
+						return 0, applies(st)
+					}})
+				}
+			}
 		}
 	}
 	return columns
@@ -117,13 +131,32 @@ func weightedRegister(f *excelize.File, d dataset, o Options, kind string) error
 		return err
 	}
 	if kind != "summary" {
-		if err := f.SetCellStr(name, "A4", "注：各项均为百分制，按适用项目等权平均；未提交计0分，不适用的项目留空；取消考试资格由教师在备注注明。"); err != nil {
+		note := "注：各项均为百分制，按适用项目等权平均；未提交计0分，不适用的项目留空；取消考试资格由教师在备注注明。"
+		if o.Kind == "labs" {
+			note = "注：合计按适用实验总分等权平均；每项任务满分25分，未得分计0分，不适用留空。实验总分含教师调整。"
+		}
+		if err := f.SetCellStr(name, "A4", note); err != nil {
 			return err
 		}
 	}
 	for i, column := range columns {
 		if err := f.SetCellStr(name, cellAt(5+i, 5), column.title); err != nil {
 			return err
+		}
+		if column.weight == 0 {
+			col, _ := excelize.ColumnNumberToName(5 + i)
+			if err := f.SetColWidth(name, col, col, 9); err != nil {
+				return err
+			}
+			if err := f.SetCellStr(name, cellAt(5+i, 7), "满分25"); err != nil {
+				return err
+			}
+			continue
+		}
+		if o.Kind == "labs" {
+			if err := f.SetCellStr(name, cellAt(5+i, 7), "总分"); err != nil {
+				return err
+			}
 		}
 		if err := f.SetCellFloat(name, cellAt(5+i, 6), column.weight/100, -1, 64); err != nil {
 			return err
@@ -148,14 +181,20 @@ func weightedRegister(f *excelize.File, d dataset, o Options, kind string) error
 		row := i + 8
 		values := []any{i + 1, st.Username, st.DisplayName, d.class.Name}
 		missing := []string{}
-		for _, column := range columns {
+		var labTotals []string
+		for j, column := range columns {
+			if o.Kind == "labs" && column.weight > 0 {
+				labTotals = append(labTotals, cellAt(5+j, row))
+			}
 			value, ok := column.score(st)
 			if ok {
 				// Keep full precision for the total; the cell format controls display.
 				values = append(values, value)
 			} else {
 				values = append(values, "")
-				missing = append(missing, column.title)
+				if column.weight > 0 {
+					missing = append(missing, column.title)
+				}
 			}
 		}
 		if err := f.SetSheetRow(name, cellAt(1, row), &values); err != nil {
@@ -170,6 +209,9 @@ func weightedRegister(f *excelize.File, d dataset, o Options, kind string) error
 			}
 		}
 		rangeRef := fmt.Sprintf("E%d:%s", row, cellAt(4+count, row))
+		if len(labTotals) > 0 {
+			rangeRef = strings.Join(labTotals, ",")
+		}
 		formula := fmt.Sprintf(`IF(COUNT(%s)=0,"",ROUND(AVERAGE(%s),2))`, rangeRef, rangeRef)
 		if kind == "summary" {
 			end, _ := excelize.ColumnNumberToName(4 + count)
