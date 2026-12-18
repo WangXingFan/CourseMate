@@ -95,7 +95,7 @@ func TestLabAnalysisMultipartPreviewAndEvidence(t *testing.T) {
 		return out.Body
 	}
 	var result struct {
-		Data app.LabAnalysisPreview `json:"data"`
+		Data LabAnalysisPreview `json:"data"`
 	}
 	if err := json.Unmarshal(post("preview").Bytes(), &result); err != nil {
 		t.Fatal(err)

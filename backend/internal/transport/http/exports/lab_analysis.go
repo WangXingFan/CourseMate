@@ -13,6 +13,45 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+type labAnalysisRequest struct {
+	Courses        []string          `json:"courses"`
+	Threshold      float64           `json:"threshold"`
+	Samples        int               `json:"samples"`
+	IncludeOngoing bool              `json:"includeOngoing"`
+	CohortID       uint              `json:"cohortId"`
+	Mapping        map[string]string `json:"mapping"`
+	UploadName     string            `json:"uploadName"`
+}
+
+type LabAnalysisRow struct {
+	Course    string   `json:"course"`
+	Available bool     `json:"available"`
+	Ongoing   bool     `json:"ongoing"`
+	Eligible  int      `json:"eligible"`
+	Completed int      `json:"completed"`
+	Mean      *float64 `json:"mean" extensions:"x-nullable"`
+	Before    *float64 `json:"before" extensions:"x-nullable"`
+	BeforeN   int      `json:"beforeN"`
+	Pairs     int      `json:"pairs"`
+	First     *float64 `json:"first" extensions:"x-nullable"`
+	Second    *float64 `json:"second" extensions:"x-nullable"`
+}
+type LabAnalysisPreview struct {
+	Rows     []LabAnalysisRow `json:"rows"`
+	Baseline string           `json:"baseline"`
+	Students int              `json:"students"`
+	Samples  int              `json:"samples"`
+	Records  int              `json:"records"`
+}
+
+func labAnalysisView(p app.LabAnalysisPreview) LabAnalysisPreview {
+	v := LabAnalysisPreview{Baseline: p.Baseline, Students: p.Students, Samples: p.Samples, Records: p.Records}
+	for _, row := range p.Rows {
+		v.Rows = append(v.Rows, LabAnalysisRow(row))
+	}
+	return v
+}
+
 // LabAnalysisPreview godoc
 // @Summary Preview anonymous experiment results and comparison coverage
 // @Tags exports
@@ -22,7 +61,7 @@ import (
 // @Param id path string true "Owned classroom ID"
 // @Param options formData string true "JSON: courses, threshold, samples, includeOngoing, cohortId, mapping, uploadName"
 // @Param baseline formData file false "Optional comparison XLSX"
-// @Success 200 {object} response.Envelope{data=app.LabAnalysisPreview}
+// @Success 200 {object} response.Envelope{data=LabAnalysisPreview}
 // @Failure 400,403,404,500 {object} response.Envelope
 // @Router /classrooms/{id}/lab-analysis/preview [post]
 func (m *Module) LabAnalysisPreview(c *gin.Context) { m.labAnalysis(c, "preview") }
@@ -56,7 +95,7 @@ func (m *Module) labAnalysis(c *gin.Context, format string) {
 		gradeError(c, app.ErrAnalysisInput)
 		return
 	}
-	var in app.AnalysisOptions
+	var in labAnalysisRequest
 	if err := json.Unmarshal([]byte(c.PostForm("options")), &in); err != nil {
 		gradeError(c, app.ErrAnalysisInput)
 		return
@@ -74,13 +113,13 @@ func (m *Module) labAnalysis(c *gin.Context, format string) {
 		gradeError(c, app.ErrBaseline)
 		return
 	}
-	preview, f, err := m.service.LabAnalysis(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), in, upload, format)
+	preview, f, err := m.service.LabAnalysis(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), app.AnalysisOptions(in), upload, format)
 	if err != nil {
 		gradeError(c, err)
 		return
 	}
 	if format == "preview" {
-		response.Success(c, preview)
+		response.Success(c, labAnalysisView(preview))
 		return
 	}
 	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": f.Name}))

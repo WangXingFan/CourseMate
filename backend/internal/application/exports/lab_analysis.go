@@ -14,13 +14,6 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labreport"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/teaching"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
-)
-
-var (
-	ErrAnalysisInput = apperr.New("exports.analysis_input", "invalid lab analysis settings")
-	ErrAnalysisEmpty = apperr.New("exports.analysis_empty", "no valid lab assessments in scope")
-	ErrBaseline      = apperr.New("exports.baseline", "check baseline scores and lab mapping")
 )
 
 type analysisHistory interface {
@@ -32,34 +25,34 @@ func (s *Service) SetAnalysisSources(h analysisHistory, reports repository.LabRe
 }
 
 type AnalysisOptions struct {
-	Courses        []string          `json:"courses"`
-	Threshold      float64           `json:"threshold"`
-	Samples        int               `json:"samples"`
-	IncludeOngoing bool              `json:"includeOngoing"`
-	CohortID       uint              `json:"cohortId"`
-	Mapping        map[string]string `json:"mapping"`
-	UploadName     string            `json:"uploadName"`
+	Courses        []string
+	Threshold      float64
+	Samples        int
+	IncludeOngoing bool
+	CohortID       uint
+	Mapping        map[string]string
+	UploadName     string
 }
 
 type LabAnalysisRow struct {
-	Course    string   `json:"course"`
-	Available bool     `json:"available"`
-	Ongoing   bool     `json:"ongoing"`
-	Eligible  int      `json:"eligible"`
-	Completed int      `json:"completed"`
-	Mean      *float64 `json:"mean" extensions:"x-nullable"`
-	Before    *float64 `json:"before" extensions:"x-nullable"`
-	BeforeN   int      `json:"beforeN"`
-	Pairs     int      `json:"pairs"`
-	First     *float64 `json:"first" extensions:"x-nullable"`
-	Second    *float64 `json:"second" extensions:"x-nullable"`
+	Course    string
+	Available bool
+	Ongoing   bool
+	Eligible  int
+	Completed int
+	Mean      *float64
+	Before    *float64
+	BeforeN   int
+	Pairs     int
+	First     *float64
+	Second    *float64
 }
 type LabAnalysisPreview struct {
-	Rows     []LabAnalysisRow `json:"rows"`
-	Baseline string           `json:"baseline"`
-	Students int              `json:"students"`
-	Samples  int              `json:"samples"`
-	Records  int              `json:"records"`
+	Rows     []LabAnalysisRow
+	Baseline string
+	Students int
+	Samples  int
+	Records  int
 }
 
 type analysisReport struct {

@@ -3,6 +3,9 @@ package exports
 import "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 
 var (
+	ErrAnalysisInput   = apperr.New("exports.analysis_input", "invalid lab analysis settings")
+	ErrAnalysisEmpty   = apperr.New("exports.analysis_empty", "no valid lab assessments in scope")
+	ErrBaseline        = apperr.New("exports.baseline", "check baseline scores and lab mapping")
 	ErrProfileRequired = apperr.New("exports.profile_required", "complete and save the archive header information in the export center before exporting grades")
 	ErrStalePreview    = apperr.New("exports.stale_preview", "grade data changed; refresh the preview before finalizing")
 	// ErrInvalid indicates malformed export options.
