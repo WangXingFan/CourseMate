@@ -30,6 +30,8 @@ type Service struct {
 	users      userReader
 	now        func() time.Time
 	reviewer   reportReviewer
+	history    analysisHistory
+	reviews    repository.LabReportRepository
 }
 
 func NewService(c repository.ClassroomRepository, l repository.LabAssessmentRepository, a repository.AttendanceRepository, v repository.LearningVirtualLabRepository, u userReader) *Service {

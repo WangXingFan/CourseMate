@@ -1,8 +1,18 @@
 import type { ClassroomExportProfile, ClassroomExportRequest } from "@deeix/api-contract";
 import { authedFetch } from "@/shared/api/authed-client";
 import { authedRequest } from "@/shared/api/authed-client";
-import type { GradePreviewResponse, GradeRecordResponse, GradeRecordListResponse } from "@deeix/api-contract";
+import type { GradePreviewResponse, GradeRecordResponse, GradeRecordListResponse, LabAnalysisPreview } from "@deeix/api-contract";
 import { pathParam } from "@/shared/api/http-client";
+
+export type { LabAnalysisPreview };
+export type AnalysisFormat = "effects" | "skills" | "data";
+export function previewLabAnalysis(accessToken: string, classroom: string, body: FormData, signal: AbortSignal) {
+  return authedRequest<LabAnalysisPreview>(`/api/v1/classrooms/${pathParam(classroom)}/lab-analysis/preview`, { accessToken, method: "POST", body, signal });
+}
+export async function downloadLabAnalysis(accessToken: string, classroom: string, body: FormData, format: AnalysisFormat, signal: AbortSignal) {
+  const response = await authedFetch(`/api/v1/classrooms/${pathParam(classroom)}/lab-analysis/export?format=${format}`, { accessToken, method: "POST", body, signal });
+  return response.blob();
+}
 
 export type { ClassroomExportProfile, ClassroomExportRequest };
 export type { GradePreviewResponse, GradeRecordResponse, GradeRecordInfoResponse } from "@deeix/api-contract";

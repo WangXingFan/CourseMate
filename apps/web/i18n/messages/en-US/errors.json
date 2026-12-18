@@ -437,6 +437,9 @@
     "classroom": "This classroom is unavailable."
   },
   "exports": {
+    "analysis_input": "Check the experiments, threshold and sample size.",
+    "analysis_empty": "No valid submissions. Select another experiment or include ongoing assessments.",
+    "baseline": "No usable comparison scores. Check the mapping, scores out of 100 and spreadsheet headers.",
     "invalid": "Invalid export settings. Check the weights or filename template.",
     "forbidden": "Only teachers can export their own classroom data.",
     "not_found": "Classroom not found or not owned by this teacher.",

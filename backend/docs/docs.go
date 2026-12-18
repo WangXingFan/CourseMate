@@ -8782,6 +8782,176 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/lab-analysis/export": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "exports"
+                ],
+                "summary": "Export teaching effects or skills as Word, or anonymized evidence as Excel",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "effects",
+                            "skills",
+                            "data"
+                        ],
+                        "type": "string",
+                        "description": "Report type",
+                        "name": "format",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "JSON: courses, threshold, samples, includeOngoing, cohortId, mapping, uploadName",
+                        "name": "options",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Optional comparison XLSX",
+                        "name": "baseline",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
+        "/classrooms/{id}/lab-analysis/preview": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "exports"
+                ],
+                "summary": "Preview anonymous experiment results and comparison coverage",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "JSON: courses, threshold, samples, includeOngoing, cohortId, mapping, uploadName",
+                        "name": "options",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Optional comparison XLSX",
+                        "name": "baseline",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/LabAnalysisPreview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/lab-assessments": {
             "get": {
                 "security": [
@@ -26513,6 +26683,91 @@ const docTemplate = `{
             "properties": {
                 "errorMsg": {
                     "type": "string"
+                }
+            }
+        },
+        "LabAnalysisPreview": {
+            "type": "object",
+            "required": [
+                "baseline",
+                "records",
+                "rows",
+                "samples",
+                "students"
+            ],
+            "properties": {
+                "baseline": {
+                    "type": "string"
+                },
+                "records": {
+                    "type": "integer"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabAnalysisRow"
+                    }
+                },
+                "samples": {
+                    "type": "integer"
+                },
+                "students": {
+                    "type": "integer"
+                }
+            }
+        },
+        "LabAnalysisRow": {
+            "type": "object",
+            "required": [
+                "available",
+                "before",
+                "beforeN",
+                "completed",
+                "course",
+                "eligible",
+                "first",
+                "mean",
+                "ongoing",
+                "pairs",
+                "second"
+            ],
+            "properties": {
+                "available": {
+                    "type": "boolean"
+                },
+                "before": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "beforeN": {
+                    "type": "integer"
+                },
+                "completed": {
+                    "type": "integer"
+                },
+                "course": {
+                    "type": "string"
+                },
+                "eligible": {
+                    "type": "integer"
+                },
+                "first": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "mean": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "ongoing": {
+                    "type": "boolean"
+                },
+                "pairs": {
+                    "type": "integer"
+                },
+                "second": {
+                    "type": "number",
+                    "x-nullable": true
                 }
             }
         },

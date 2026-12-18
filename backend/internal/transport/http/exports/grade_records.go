@@ -79,7 +79,7 @@ func recordView(r *domain.GradeRecord) GradeRecordResponse {
 }
 func gradeError(c *gin.Context, err error) {
 	switch {
-	case errors.Is(err, app.ErrInvalid), errors.Is(err, app.ErrProfileRequired):
+	case errors.Is(err, app.ErrInvalid), errors.Is(err, app.ErrProfileRequired), errors.Is(err, app.ErrAnalysisInput), errors.Is(err, app.ErrAnalysisEmpty), errors.Is(err, app.ErrBaseline):
 		response.ErrorFrom(c, 400, err)
 	case errors.Is(err, app.ErrForbidden):
 		response.ErrorFrom(c, 403, err)

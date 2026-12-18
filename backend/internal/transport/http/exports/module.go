@@ -20,6 +20,8 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.GET("/classrooms/:id/export-profile", m.ExportProfile)
 	g.PUT("/classrooms/:id/export-profile", m.SaveExportProfile)
 	g.POST("/classrooms/:id/exports", m.Export)
+	g.POST("/classrooms/:id/lab-analysis/preview", m.LabAnalysisPreview)
+	g.POST("/classrooms/:id/lab-analysis/export", m.LabAnalysisExport)
 	g.POST("/classrooms/:id/grade-preview", m.GradePreview)
 	g.GET("/classrooms/:id/grade-records", m.GradeRecords)
 	g.POST("/classrooms/:id/grade-records", m.FinalizeGrades)

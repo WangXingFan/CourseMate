@@ -5076,6 +5076,68 @@ definitions:
     required:
     - errorMsg
     type: object
+  LabAnalysisPreview:
+    properties:
+      baseline:
+        type: string
+      records:
+        type: integer
+      rows:
+        items:
+          $ref: '#/definitions/LabAnalysisRow'
+        type: array
+      samples:
+        type: integer
+      students:
+        type: integer
+    required:
+    - baseline
+    - records
+    - rows
+    - samples
+    - students
+    type: object
+  LabAnalysisRow:
+    properties:
+      available:
+        type: boolean
+      before:
+        type: number
+        x-nullable: true
+      beforeN:
+        type: integer
+      completed:
+        type: integer
+      course:
+        type: string
+      eligible:
+        type: integer
+      first:
+        type: number
+        x-nullable: true
+      mean:
+        type: number
+        x-nullable: true
+      ongoing:
+        type: boolean
+      pairs:
+        type: integer
+      second:
+        type: number
+        x-nullable: true
+    required:
+    - available
+    - before
+    - beforeN
+    - completed
+    - course
+    - eligible
+    - first
+    - mean
+    - ongoing
+    - pairs
+    - second
+    type: object
   LabAnswersRequest:
     properties:
       answers:
@@ -18082,6 +18144,117 @@ paths:
       summary: 选择作业库作业并设置开始与截止时间发布
       tags:
       - classrooms
+  /classrooms/{id}/lab-analysis/export:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Owned classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Report type
+        enum:
+        - effects
+        - skills
+        - data
+        in: query
+        name: format
+        required: true
+        type: string
+      - description: 'JSON: courses, threshold, samples, includeOngoing, cohortId,
+          mapping, uploadName'
+        in: formData
+        name: options
+        required: true
+        type: string
+      - description: Optional comparison XLSX
+        in: formData
+        name: baseline
+        type: file
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Export teaching effects or skills as Word, or anonymized evidence as
+        Excel
+      tags:
+      - exports
+  /classrooms/{id}/lab-analysis/preview:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Owned classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'JSON: courses, threshold, samples, includeOngoing, cohortId,
+          mapping, uploadName'
+        in: formData
+        name: options
+        required: true
+        type: string
+      - description: Optional comparison XLSX
+        in: formData
+        name: baseline
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/LabAnalysisPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Preview anonymous experiment results and comparison coverage
+      tags:
+      - exports
   /classrooms/{id}/lab-assessments:
     get:
       parameters:

@@ -2195,6 +2195,28 @@ export interface KnowledgebaseErrorDoc {
   errorMsg: string;
 }
 
+export interface LabAnalysisPreview {
+  baseline: string;
+  records: number;
+  rows: LabAnalysisRow[];
+  samples: number;
+  students: number;
+}
+
+export interface LabAnalysisRow {
+  available: boolean;
+  before?: number | null;
+  beforeN: number;
+  completed: number;
+  course: string;
+  eligible: number;
+  first?: number | null;
+  mean?: number | null;
+  ongoing: boolean;
+  pairs: number;
+  second?: number | null;
+}
+
 export interface LabAnswersRequest {
   answers: Record<string, string>;
   confirmBlank: boolean;
@@ -8688,6 +8710,59 @@ export namespace Classrooms {
     export type RequestBody = HomeworkPublishRequest;
     export type RequestHeaders = {};
     export type ResponseBody = HomeworkResponse;
+  }
+
+  /**
+   * No description
+   * @tags exports
+   * @name LabAnalysisExportCreate
+   * @summary Export teaching effects or skills as Word, or anonymized evidence as Excel
+   * @request POST:/classrooms/{id}/lab-analysis/export
+   * @secure
+   */
+  export namespace LabAnalysisExportCreate {
+    export type RequestParams = {
+      /** Owned classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {
+      /** Report type */
+      format: "effects" | "skills" | "data";
+    };
+    export type RequestBody = {
+      /** Optional comparison XLSX */
+      baseline?: File;
+      /** JSON: courses, threshold, samples, includeOngoing, cohortId, mapping, uploadName */
+      options: string;
+    };
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags exports
+   * @name LabAnalysisPreviewCreate
+   * @summary Preview anonymous experiment results and comparison coverage
+   * @request POST:/classrooms/{id}/lab-analysis/preview
+   * @secure
+   */
+  export namespace LabAnalysisPreviewCreate {
+    export type RequestParams = {
+      /** Owned classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = {
+      /** Optional comparison XLSX */
+      baseline?: File;
+      /** JSON: courses, threshold, samples, includeOngoing, cohortId, mapping, uploadName */
+      options: string;
+    };
+    export type RequestHeaders = {};
+    export type ResponseBody = Envelope & {
+      data?: LabAnalysisPreview;
+    };
   }
 
   /**
