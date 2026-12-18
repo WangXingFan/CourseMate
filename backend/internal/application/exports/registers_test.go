@@ -96,6 +96,9 @@ func TestArchiveRegistersKeepSchoolLayoutAndCurrentScores(t *testing.T) {
 	check("作业成绩登记表", "K10", "0")
 	check("实验成绩登记表", "G5", "实验三")
 	check("实验成绩登记表", "H8", "23")
+	if got, err := f.GetCellValue("实验成绩登记表", "E8"); err != nil || got != "23.00" {
+		t.Fatalf("summary lab score displayed as %q, want 23.00 (%v)", got, err)
+	}
 	check("学生考勤登记表", "B6", "=同学")
 	check("学生考勤登记表", "D6", "示例班级")
 	check("学生考勤登记表", "F6", "○")
@@ -207,6 +210,11 @@ func TestStandaloneLabRegisterShowsTasksAndAveragesOnlyExperimentTotals(t *testi
 		got, err := f.GetCellValue(name, cell, excelize.Options{RawCellValue: true})
 		if err != nil || got != want {
 			t.Errorf("%s!%s = %q, want %q (%v)", name, cell, got, want, err)
+		}
+	}
+	for cell, want := range map[string]string{"I8": "25", "J8": "20", "H8": "21.5", "O8": "44.25", "O9": "0", "E9": ""} {
+		if got, err := f.GetCellValue(name, cell); err != nil || got != want {
+			t.Errorf("%s!%s displayed as %q, want %q (%v)", name, cell, got, want, err)
 		}
 	}
 	if got, err := f.CalcCellValue(name, "O8"); err != nil || got != "44.25" {

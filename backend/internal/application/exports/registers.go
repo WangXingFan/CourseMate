@@ -247,8 +247,12 @@ func weightedRegister(f *excelize.File, d dataset, o Options, kind string) error
 			}
 		}
 	}
+	scoreFormat := "0.00"
+	if o.Kind == "labs" {
+		scoreFormat = "General"
+	}
 	for col := 5; col <= 5+count; col++ {
-		if err := registerNumberFormat(f, name, cellAt(col, 8), cellAt(col, max(8, 7+len(d.students))), "0.00"); err != nil {
+		if err := registerNumberFormat(f, name, cellAt(col, 8), cellAt(col, max(8, 7+len(d.students))), scoreFormat); err != nil {
 			return err
 		}
 	}
