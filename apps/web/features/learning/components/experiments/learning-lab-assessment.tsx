@@ -4,6 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog";
@@ -12,11 +13,24 @@ import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/fe
 import { LabAssessmentSequence } from "@/features/learning/components/experiments/lab-assessment-sequence";
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
 import { LAPLACE_CHECKPOINT_TASKS } from "@/features/learning/model/lab-paper-answers";
+import type { LabTaskResponse } from "@/shared/api/lab-assessments";
 import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 const LabAssessmentWorkbench = dynamic(() => import("./lab-assessment-workbench").then((module) => module.LabAssessmentWorkbench), { ssr: false, loading: () => <Spinner /> });
+
+function TaskCompletion({ task }: { task: LabTaskResponse }) {
+  const t = useTranslations("learning.assessment");
+  const latest = task.attempts.at(-1);
+  if (!latest?.submittedAt || latest.disqualified) return null;
+
+  const missing = ["O1", "O2"].filter((id) => !task.checkpoints.some((point) => point.id === id && point.passed));
+  if (missing.length) return <span className="max-w-1/2 shrink-0 text-right text-sm text-balance text-muted-foreground">{t("submittedPending", { checkpoints: missing.join(" / ") })}</span>;
+  return <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-success">
+    <CheckCircle2 aria-hidden className="size-4" strokeWidth={1.6} />{t("taskComplete")}
+  </span>;
+}
 
 export function LearningLabAssessment() {
   const { accessToken, user } = useAuthSession();
@@ -103,7 +117,12 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-y border-border py-5">
         <div className="space-y-1 text-sm text-muted-foreground"><p>{t(scheduled ? "scheduled" : active ? "open" : "closed")}</p><p>{t("startsAt")} {new Date(model.data.assignment.startsAt).toLocaleString()}</p><p>{t("deadline")} {model.data.assignment.deadline ? new Date(model.data.assignment.deadline).toLocaleString() : t("noDeadline")}</p></div>
       </div>
-      <nav className="mb-7 grid gap-2 sm:grid-cols-2" aria-label={t("task")}>{model.data.tasks.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={taskID === item.id ? "page" : undefined} className={`flex items-center justify-between gap-3 border-b border-border px-3 py-4 text-sm ${taskID === item.id ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "hover:bg-accent/50"}`}><span>{item.id} · {item.title}</span></a>)}</nav>
+      <nav className="mb-7 grid gap-2 sm:grid-cols-2" aria-label={t("task")}>
+        {model.data.tasks.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={taskID === item.id ? "page" : undefined} className={`flex items-center justify-between gap-3 border-b border-border px-3 py-4 text-sm ${taskID === item.id ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "hover:bg-accent/50"}`}>
+          <span>{item.id} · {item.title}</span>
+          <TaskCompletion task={item} />
+        </a>)}
+      </nav>
       {task && <section key={`${model.data.assignment.id}:${taskID}`} className="space-y-7">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{task.title}</h2><span className="text-sm text-muted-foreground">{t(task.status === "missing" ? "notSubmitted" : `status.${task.status}`)}</span></div>
         <div className="space-y-3"><h3 className="font-display text-xl font-normal">{t("operationTitle")}</h3><p className="text-sm leading-7">{taskID === "L1-2" ? b("operationInstruction") : taskID === "L1-3" ? d("operationInstruction") : taskID === "L1-4" ? e("operationInstruction") : t(guided ? "laplace.instructions" : "operationHint")}</p>
