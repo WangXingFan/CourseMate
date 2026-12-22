@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chapterProgress, graphNeighbors, groupChapters, layoutCourseMap, nodeHeight, nodeWidth, suggestedLesson } from "../features/teaching/model/course-map.ts";
+import { chapterProgress, chapterWidth, graphNeighbors, groupChapters, layoutCourseMap, nodeHeight, nodeWidth, suggestedLesson } from "../features/teaching/model/course-map.ts";
 
 const nodes = [
   { id: "a", kind: "knowledge", chapter: "1", lessonId: "a" },
@@ -34,6 +34,20 @@ test("chapter mastery counts unique assessed and unassessed course lessons, excl
   const summary = chapterProgress([...nodes, { ...nodes[0], id: "copy" }], mastery);
   assert.deepEqual(summary, { statuses: ["secure", "weak", "unassessed"], total: 3, secure: 1, weak: 1 });
   assert.equal(chapterProgress(nodes, new Map()).total, 0);
+});
+
+test("the two appendix trees share a row even with different lesson counts", () => {
+  const appendix = (title, count) => ({
+    title, nodes: Array.from({ length: count }, (_, i) => ({ id: `${title}.${i + 1}` })),
+  });
+  const a = appendix("附录A 公式与变换对总表", 7);
+  const b = appendix("附录B 解题方法与易错点", 10);
+  const map = layoutCourseMap([a, b], []);
+  const [left, right] = map.hubs;
+  assert.equal(left.y, right.y);
+  assert.ok(left.branches.every((point) => point.x + nodeWidth < right.x));
+  assert.ok(right.branches.every((point) => point.x > right.x + chapterWidth));
+  assert.equal(map.height, layoutCourseMap([b], []).height);
 });
 
 test("filtering clips drawing only, and details keep upstream, downstream and related nodes separate", () => {

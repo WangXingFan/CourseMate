@@ -71,9 +71,9 @@ export function layoutCourseMap(chapters: Chapter[], edges: GraphEdge[]) {
 
   const items = new Map<string, MapItem>();
   const hubs: (Point & { chapter: Chapter; branches: MapItem[] })[] = [];
-  let width = 0;
-  let top = margin;
-  for (const chapter of chapters) {
+  function placeChapter(chapter: Chapter, left: number, top: number) {
+    let right = left + chapterWidth;
+    const points: MapItem[] = [];
     const children = new Map<string | undefined, GraphNode[]>();
     for (const node of chapter.nodes) {
       const parent = parents.get(node.id);
@@ -91,12 +91,34 @@ export function layoutCourseMap(chapters: Chapter[], edges: GraphEdge[]) {
       nextRow.set(x, y + rowHeight);
       const item = { node, chapter, x, y };
       items.set(node.id, item);
-      width = Math.max(width, x + nodeWidth + margin);
+      points.push(item);
+      right = Math.max(right, x + nodeWidth);
       return item;
     }
-    const branches = (children.get(undefined) ?? []).map((node) => place(node, margin + chapterWidth + gap, top + rowHeight / 2));
-    if (branches.length) hubs.push({ x: margin, y: (branches[0].y + branches[branches.length - 1].y) / 2, chapter, branches });
-    top = Math.max(...nextRow.values()) - rowHeight / 2 + gap;
+    const branches = (children.get(undefined) ?? []).map((node) => place(node, left + chapterWidth + gap, top + rowHeight / 2));
+    const hub = { x: left, y: (branches[0].y + branches[branches.length - 1].y) / 2, chapter, branches };
+    hubs.push(hub);
+    return { hub, points, right, bottom: Math.max(...nextRow.values()) - rowHeight / 2 };
+  }
+
+  let width = 0;
+  let top = margin;
+  for (let i = 0; i < chapters.length; i++) {
+    const first = placeChapter(chapters[i], margin, top);
+    const row = [first];
+    if (/^(?:附录|Appendix)\s*A\b/i.test(chapters[i].title) && /^(?:附录|Appendix)\s*B\b/i.test(chapters[i + 1]?.title ?? "")) {
+      i++;
+      row.push(placeChapter(chapters[i], first.right + 2 * gap, top));
+    }
+    // Align the two appendix hubs while keeping each tree's internal spacing.
+    const center = Math.max(...row.map((tree) => tree.hub.y));
+    for (const tree of row) {
+      const shift = center - tree.hub.y;
+      tree.hub.y = center;
+      if (shift) for (const point of tree.points) point.y += shift;
+      width = Math.max(width, tree.right + margin);
+      top = Math.max(top, tree.bottom + shift + gap);
+    }
   }
   const links = visible.flatMap((edge) => {
     const from = items.get(edge.from);
