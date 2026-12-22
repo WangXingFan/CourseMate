@@ -2,9 +2,59 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { MathFormula } from "@/features/learning/components/shared/math-formula";
 import type { LabScene, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import { NativeLabParameter } from "./native-lab-parameter";
 import { NativeLabPlot } from "./native-lab-plot";
+
+export function NativeLabFirstOrderGuide({ initial }: { initial: number }) {
+  const t = useTranslations("learning.virtualLab.flow.tasks.L3-2.guide");
+  const numerator = initial === 0 ? "1" : `1+${initial}s`;
+  const steps = [
+    {
+      title: t("transform"),
+      hint: t("transformHint"),
+      formulas: [
+        String.raw`(s+1)Y=X\Rightarrow H(s)=\frac{Y}{X}=\frac{1}{s+1}`,
+        String.raw`X(s)=\int_0^\infty e^{-st}\,dt=\left[-\frac{e^{-st}}{s}\right]_0^\infty`,
+        String.raw`X(s)=0-\left(-\frac{1}{s}\right)=\frac{1}{s},\; \operatorname{Re}(s)>0`,
+      ],
+    },
+    {
+      title: t("initial"),
+      hint: t("initialHint", { initial }),
+      formulas: [
+        "(sY-y_0)+Y=X(s)",
+        "(s+1)Y=X(s)+y_0",
+        String.raw`Y(s)=\frac{1/s+${initial}}{s+1}=\frac{${numerator}}{s(s+1)}`,
+      ],
+    },
+    {
+      title: t("fractions"),
+      hint: t("fractionsHint"),
+      formulas: [
+        String.raw`\frac{C}{s}+\frac{D}{s+1}=\frac{C(s+1)+Ds}{s(s+1)}`,
+        `C+(C+D)s=${numerator}`,
+      ],
+    },
+  ];
+  return <details className="col-span-full min-w-0 border-y border-border" data-first-order-guide>
+    <summary className="cursor-pointer py-3 text-base font-medium text-primary">{t("title")}</summary>
+    <ol className="divide-y divide-border">
+      {steps.map(({ title, hint, formulas }, index) => (
+        <li key={title} className="grid min-w-0 gap-3 py-4 lg:grid-cols-2 lg:gap-8">
+          <div className="space-y-2">
+            <h3 className="text-base font-medium"><span className="mr-3 font-mono text-primary">0{index + 1}</span>{title}</h3>
+            <p className="text-base leading-7">{hint}</p>
+          </div>
+          <div className="min-w-0 space-y-3 overflow-x-auto border-l-2 border-primary/30 py-1 pl-3">
+            {formulas.map((formula) => <div key={formula}><MathFormula>{formula}</MathFormula></div>)}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </details>;
+}
 
 export function NativeLabFirstOrder({ engine, scene, cursor, findTime, onMeasure }: {
   engine: VirtualLabEngine;

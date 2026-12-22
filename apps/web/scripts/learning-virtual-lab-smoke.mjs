@@ -625,6 +625,18 @@ try {
         await page.evaluate(() => document.documentElement.classList.remove("dark"));
       }
       const inputs = frame().locator("[data-answer]"), answers = labAnswers(id, params);
+      if (id === "L3-2") {
+        const guide = frame().locator("[data-first-order-guide]");
+        if (index === 0) {
+          assert.equal(await guide.locator("ol").isVisible(), false);
+          await guide.locator("summary").click();
+          assert.equal(await guide.locator("li").count(), 3);
+          assert.equal(await frame().locator("#answer-C").inputValue(), "");
+        }
+        await guide.getByText(`本组 y₀ = ${params.initial}。`, { exact: false }).waitFor();
+        assert.equal(await guide.locator(".katex-error").count(), 0);
+        if (index === flow.steps.length - 1) await guide.locator("summary").click();
+      }
       if (await inputs.count()) assert.ok(await frame().locator('[data-answer-formula] .katex').count());
       for (let j=0; j<await inputs.count(); j++) await inputs.nth(j).fill(answers[await inputs.nth(j).getAttribute("data-answer")]);
       if (id === "L3-2") {

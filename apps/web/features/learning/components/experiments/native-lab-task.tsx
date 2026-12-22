@@ -16,7 +16,7 @@ import { LearningHelp } from "@/features/learning/components/shared/learning-hel
 import { NativeLabComparison } from "./native-lab-comparison";
 import { NativeLabAudio } from "./native-lab-audio";
 import { NativeLabExplanation } from "./native-lab-explanation";
-import { NativeLabFirstOrder } from "./native-lab-first-order";
+import { NativeLabFirstOrder, NativeLabFirstOrderGuide } from "./native-lab-first-order";
 import { NativeLabGivens } from "./native-lab-givens";
 import { labReadingUnit, parseLabReading } from "@/features/learning/model/virtual-lab-reading";
 import { NativeLabPredictionSummary } from "./native-lab-prediction-summary";
@@ -310,7 +310,10 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       </fieldset>}
       {(!step.predictedReadingKey || readingEstimateRevealed) && <>
       {taskID !== "L1-2" && !!observationFormulas.length && <div className="space-y-2 overflow-x-auto border-l-2 border-seal pl-4" data-observation-formula>{observationFormulas.map((formula) => <div key={formula}><MathFormula>{formula}</MathFormula></div>)}</div>}
-      {!!scene.answerFeedback?.length && <div className={`grid gap-4 rounded-lg border border-border p-4 ${firstOrder ? "grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-2"}`}><div className="col-span-full space-y-2 overflow-x-auto" data-answer-formula>{labAnswerFormulas(taskID, record.params).map((formula) => <div key={formula}><MathFormula>{formula}</MathFormula></div>)}</div>{taskID === "L1-2" ? <section className="space-y-2 sm:col-span-2" data-parameter-record data-evidence={parameterEvidence}>
+      {!!scene.answerFeedback?.length && <div className={`grid gap-4 rounded-lg border border-border p-4 ${firstOrder ? "grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-2"}`}>
+      <div className="col-span-full space-y-2 overflow-x-auto" data-answer-formula>{labAnswerFormulas(taskID, record.params).map((formula) => <div key={formula}><MathFormula>{formula}</MathFormula></div>)}</div>
+      {firstOrder && <NativeLabFirstOrderGuide initial={Number(record.params.initial)} />}
+      {taskID === "L1-2" ? <section className="space-y-2 sm:col-span-2" data-parameter-record data-evidence={parameterEvidence}>
         <h3 className="text-base font-medium">{f("tasks.L1-2.parameterRecordTitle")}</h3>
         <p className="text-base leading-7">{parameterRecordSummary}</p>
         <p className="text-sm leading-6">{f("tasks.L1-2.parameterRecordHelp")}</p>

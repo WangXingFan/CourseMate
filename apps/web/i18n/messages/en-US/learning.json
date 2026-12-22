@@ -1162,6 +1162,15 @@
           "question": "How do the initial state and external input combine in the output of y′+y=u(t)?",
           "conclusion": "Use the three y(1) readings to explain how the initial value affects the starting point and direction. Which component changes? Does the final value change?",
           "fields": { "hShift": "Denominator aH", "xGain": "Input gain bX", "C": "Constant C", "D": "Exponential D", "b0": "Initial term b₀" },
+          "guide": {
+            "title": "How to derive the coefficients",
+            "transform": "Find H(s) and X(s)",
+            "transformHint": "Set the initial value to zero to find H(s). The unit step equals 1 for t ≥ 0. When the real part of s is positive, the exponential in the integral starts at 1 and tends to 0. Find aH and bX by comparing with the template above.",
+            "initial": "Use the current initial value to find Y(s)",
+            "initialHint": "Here y₀ = {initial}. Keep −y₀ when taking the unilateral Laplace transform of y′. Move that term to the right and identify the initial term b₀ added to X(s).",
+            "fractions": "Find C and D by partial fractions",
+            "fractionsHint": "Use a common denominator and compare the numerator with the one in step 2. Match the constants to find C, then the coefficients of s to find D. If there is no s term on the right, its coefficient is zero."
+          },
           "fill": "Enter aH, bX and b₀, then expand in partial fractions to find C and D. The solid blue line is the RK4 solution.",
           "review": "Check {fields}. Orange dashes show the result from C and D. Green dots show the result from H, X and b₀ when the two derivations differ.",
           "matched": "Correct. The dashed orange line follows the blue RK4 curve. Both plots share a cursor.",
