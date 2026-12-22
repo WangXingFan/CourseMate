@@ -1,14 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import type { LabPaperResponse, LabResultResponse } from "@/shared/api/lab-assessments";
 import { QuestionContent } from "@/shared/components/question-content";
 import { createSecureUUID } from "@/shared/lib/secure-id";
-import { labPaperAnswers } from "@/features/learning/model/lab-paper-answers";
+import { labPaperAnswers, LAPLACE_CHECKPOINT_TASKS } from "@/features/learning/model/lab-paper-answers";
 import { responseSetupFromPoints } from "@/features/learning/model/virtual-lab-response-diagnosis";
 import { ResponseComparisonPlot } from "./response-comparison-plot";
 import { EcgObservationPlot } from "./ecg-observation-plot";
@@ -56,9 +56,10 @@ export function LabAssessmentResult({ paper, result, showScores = false, conditi
   </div>;
 }
 
-export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, showScores = false, checkpoint = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit }: {
+export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, showScores = false, checkpoint = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit, renderWorkbench }: {
   paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; legacyDraftKey?: string; pending: boolean; disabled: boolean; showScores?: boolean; checkpoint?: boolean; practice?: boolean; confirmBlankSubmission?: boolean; submitLabel?: string;
   onSubmit: (answers: Record<string, string>, requestID: string, confirmBlank: boolean) => Promise<void>;
+  renderWorkbench?: (answers: Record<string, string>) => ReactNode;
 }) {
   const t = useTranslations("learning.assessment");
   const d = useTranslations("learning.virtualLab.responseDiagnosis");
@@ -95,14 +96,20 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
     try { sessionStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* The form remains usable if browser storage is full. */ }
   };
   const submit = (confirmBlank: boolean) => onSubmit(labPaperAnswers(paper.fields, answers), requestID, confirmBlank);
+  const laplace = LAPLACE_CHECKPOINT_TASKS.includes(paper.taskId);
+  const numberHint = !laplace ? "numberHint" : checkpoint ? "laplace.numberHint" : `laplace.${paper.taskId}.formal`;
+  const fields = checkpoint && paper.taskId === "L3-3"
+    ? paper.fields.map((field) => field.id === "zero" && field.unit === "Hz" ? { ...field, label: t("laplace.L3-3.zeroFrequency") } : field)
+    : paper.fields;
   return <>
     <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (confirmBlankSubmission && !checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
       <LabAssessmentPaper paper={paper} onObservationView={(id) => setBlackBoxSeen((seen) => seen.includes(id) ? seen : [...seen, id])} />
       {!blackBoxReady && !disabled && <p className="text-base leading-7">{b("compareFirst")}</p>}
       {ecgMode && <div className="space-y-5" data-ecg-operation={ecgMode}><div className="flex flex-wrap gap-3">{ecgWidths.map((width) => <Button key={width} type="button" variant={width === ecgWidth ? "default" : "outline"} aria-pressed={width === ecgWidth} data-ecg-width={width} onClick={() => { setEcgWidth(width); setEcgSeen((seen) => seen.includes(width) ? seen : [...seen, width]); }}>{width} ms</Button>)}</div><EcgObservationPlot station={ecgMode} widthMs={ecgWidth} timeMs={ecgTime} onTime={setEcgTime} />{!ecgReady && !disabled && <p className="text-base leading-7">{e(ecgMode === "timing" ? "moveFirst" : "compareFirst")}</p>}</div>}
-      {paper.fields.some((field) => field.kind !== "choice") && <p className="text-sm text-muted-foreground">{t("numberHint")}</p>}
-      <div className="space-y-5">
-        {paper.fields.map((f) => <div key={f.id} className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
+      {renderWorkbench?.(answers)}
+      {fields.some((field) => field.kind !== "choice") && <p className={laplace ? "text-sm leading-6" : "text-sm text-muted-foreground"}>{t(numberHint)}</p>}
+      <div className={laplace && checkpoint ? "grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-5"}>
+        {fields.map((f) => <div key={f.id} className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
           <span className="mb-2 block">{f.label}{f.unit ? ` (${f.unit})` : ""}{showScores && !checkpoint && f.points != null && <span className="ml-2 font-mono text-muted-foreground">{t("points", { value: f.points })}</span>}</span>
           {f.kind === "choice" ? <select id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady || ecgMode !== null && !ecgReady || operation && f.id === "observation" && !hasRun} className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
             <option value="">{t("choose")}</option>{f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}

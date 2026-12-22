@@ -29,6 +29,7 @@ export function PoleZeroPlot({
   roc,
   xDomain = [-6, 6],
   yDomain = [-5, 5],
+  frequencyAxis = false,
   height = HEIGHT,
   className,
   onPoleMove,
@@ -38,6 +39,7 @@ export function PoleZeroPlot({
   roc: RocRegion;
   xDomain?: readonly [number, number];
   yDomain?: readonly [number, number];
+  frequencyAxis?: boolean;
   height?: number;
   className?: string;
   onPoleMove?: (point: ComplexPoint) => void;
@@ -58,7 +60,8 @@ export function PoleZeroPlot({
   );
 
   const xTicks = buildTicks(xMin, xMax, mobile ? 6 : 10);
-  const yTicks = buildTicks(yMin, yMax, 10);
+  const yUnit = frequencyAxis ? 2 * Math.PI : 1;
+  const yTicks = buildTicks(yMin / yUnit, yMax / yUnit, frequencyAxis ? 13 : 10);
   const rocLeft = roc.kind === "right" ? xScale(roc.boundary) : PADDING.left;
   const rocRight = roc.kind === "right" ? width - PADDING.right : xScale(roc.boundary);
   const movePole = (event: React.PointerEvent<SVGSVGElement>) => {
@@ -114,8 +117,8 @@ export function PoleZeroPlot({
           key={`gy-${tick}`}
           x1={PADDING.left}
           x2={width - PADDING.right}
-          y1={yScale(tick)}
-          y2={yScale(tick)}
+          y1={yScale(tick * yUnit)}
+          y2={yScale(tick * yUnit)}
           stroke="var(--border)"
           strokeOpacity={0.45}
           strokeWidth={1}
@@ -212,7 +215,7 @@ export function PoleZeroPlot({
         <text
           key={`ty-${tick}`}
           x={PADDING.left - 9}
-          y={yScale(tick) + 5}
+          y={yScale(tick * yUnit) + 5}
           textAnchor="end"
           fontSize={14}
           fontFamily="var(--font-mono)"
@@ -225,7 +228,7 @@ export function PoleZeroPlot({
         Re(s)
       </text>
       <text x={PADDING.left} y={15} fontSize={14} fontStyle="italic" fontFamily="var(--font-display)" fill="var(--muted-foreground)">
-        Im(s)
+        {frequencyAxis ? "Im(s) / 2π (Hz)" : "Im(s)"}
       </text>
     </svg>
   );

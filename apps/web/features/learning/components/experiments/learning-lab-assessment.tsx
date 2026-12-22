@@ -11,6 +11,7 @@ import { LessonShell } from "@/features/learning/components/shared/lesson-shell"
 import { LabAssessmentForm, LabAssessmentPaper, LabAssessmentResult } from "@/features/learning/components/experiments/lab-assessment-paper";
 import { LabAssessmentSequence } from "@/features/learning/components/experiments/lab-assessment-sequence";
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
+import { LAPLACE_CHECKPOINT_TASKS } from "@/features/learning/model/lab-paper-answers";
 import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -37,6 +38,9 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
   const course = taskID.slice(0, 2);
   const model = useLearningLabAssessment(accessToken, course);
   const task = model.data?.tasks.find((item) => item.id === taskID);
+  const guided = LAPLACE_CHECKPOINT_TASKS.includes(taskID);
+  const [expandedCheckpoint, setExpandedCheckpoint] = useState("");
+  const nextCheckpoint = task?.checkpoints.find((point) => !point.passed);
   useTeachingMessageRead(accessToken, model.loading ? undefined : task?.id);
   const active = !!model.data?.assignment.active;
   const scheduled = !!model.data?.assignment.open && Date.parse(model.data.assignment.startsAt) > Date.now();
@@ -102,10 +106,19 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
       <nav className="mb-7 grid gap-2 sm:grid-cols-2" aria-label={t("task")}>{model.data.tasks.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={taskID === item.id ? "page" : undefined} className={`flex items-center justify-between gap-3 border-b border-border px-3 py-4 text-sm ${taskID === item.id ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "hover:bg-accent/50"}`}><span>{item.id} · {item.title}</span></a>)}</nav>
       {task && <section key={`${model.data.assignment.id}:${taskID}`} className="space-y-7">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{task.title}</h2><span className="text-sm text-muted-foreground">{t(task.status === "missing" ? "notSubmitted" : `status.${task.status}`)}</span></div>
-        <div className="space-y-3"><h3 className="font-display text-xl font-normal">{t("operationTitle")}</h3><p className="text-sm leading-7">{taskID === "L1-2" ? b("operationInstruction") : taskID === "L1-3" ? d("operationInstruction") : taskID === "L1-4" ? e("operationInstruction") : t("operationHint")}</p>
-          {active && !["L1-2", "L1-3", "L1-4"].includes(taskID) && <LabAssessmentWorkbench taskID={taskID} />}
-          {task.checkpoints.map((point) => <details key={point.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-sm">{point.id} · {t(point.passed ? "passed" : "notPassed")}</summary><div className="mt-5 space-y-5">
-            <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint pending={model.pending} disabled={!active || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)} />
+        <div className="space-y-3"><h3 className="font-display text-xl font-normal">{t("operationTitle")}</h3><p className="text-sm leading-7">{taskID === "L1-2" ? b("operationInstruction") : taskID === "L1-3" ? d("operationInstruction") : taskID === "L1-4" ? e("operationInstruction") : t(guided ? "laplace.instructions" : "operationHint")}</p>
+          {active && !guided && !["L1-2", "L1-3", "L1-4"].includes(taskID) && <LabAssessmentWorkbench taskID={taskID} />}
+          {task.checkpoints.map((point) => <details key={point.id} className="rounded-lg border border-border p-4 sm:p-5"
+            name={guided ? "laplace-checkpoint" : undefined} open={guided && active && nextCheckpoint?.id === point.id}
+            onToggle={guided ? (event) => {
+              if (event.currentTarget.open) setExpandedCheckpoint(point.id);
+              else setExpandedCheckpoint((current) => current === point.id ? "" : current);
+            } : undefined}>
+            <summary className="cursor-pointer text-sm">{point.id} · {guided && <>{t(`laplace.${taskID}.${point.id}`)} · </>}{t(point.passed ? "passed" : "notPassed")}</summary><div className="mt-5 space-y-5">
+            <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint pending={model.pending} disabled={!active || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)}
+              renderWorkbench={guided && active && expandedCheckpoint === point.id
+                ? (answers) => <LabAssessmentWorkbench taskID={taskID} checkpoint={point.id} answers={answers} />
+                : undefined} />
             {point.result && <div className="space-y-3">
               {point.resultPaper && <><h4 className="text-base font-medium">{t("previousCheckpoint")}</h4><LabAssessmentPaper paper={point.resultPaper} /></>}
               <LabAssessmentResult paper={point.resultPaper ?? point.paper} result={point.result} conditionsOnly />

@@ -17,7 +17,7 @@ import { NativeLabComparison } from "./native-lab-comparison";
 import { NativeLabAudio } from "./native-lab-audio";
 import { NativeLabExplanation } from "./native-lab-explanation";
 import { NativeLabFirstOrder, NativeLabFirstOrderGuide, NativeLabFirstOrderSummary } from "./native-lab-first-order";
-import { NativeLabNotchGuide } from "./native-lab-notch-guide";
+import { NativeLabNotchGuide, NotchFrequencyButtons } from "./native-lab-notch-guide";
 import { NativeLabGivens } from "./native-lab-givens";
 import { labReadingUnit, parseLabReading } from "@/features/learning/model/virtual-lab-reading";
 import { NativeLabPredictionSummary } from "./native-lab-prediction-summary";
@@ -238,11 +238,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const plotFigure = (plot: typeof plotted) => <figure key={plot.key} className="min-w-0">
     <figcaption className="mb-2 text-sm">{plotTitle(plot)}</figcaption>
     <NativeLabPlot engine={engine} taskID={taskID} plot={systemPropertyReadout ? { ...plot, marker: systemPropertyReadout.time } : plot} cursor={systemPropertyReadout?.time ?? (cursor?.chart === plot.key ? cursor.value : taskID === "L1-3" ? 1 : null)} onCursor={systemPropertyReadout ? undefined : (value) => setCursor({ chart: plot.key, value })} yRange={taskID === "L1-3" ? [-1.1, 3.1] : undefined} yTicks={taskID === "L1-3" ? [-1, 0, 1, 2, 3] : undefined} extremaSeries={taskID === "L2-4" && record.params.mode === "audio" && plot.key === "main" ? "重建信号" : undefined} />
-    {notch && plot.key === "frequency" && <div className="mt-3 flex flex-wrap gap-3">
-      {[10, 50].map((frequency) => <Button key={frequency} type="button" variant="outline" onClick={() => setCursor({ chart: plot.key, value: frequency })}>
-        {f("tasks.L3-3.locate", { frequency })}
-      </Button>)}
-    </div>}
+    {notch && plot.key === "frequency" && <NotchFrequencyButtons onLocate={(value) => setCursor({ chart: plot.key, value })} />}
   </figure>;
   return <div className="space-y-6" data-native-task={taskID}>
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">

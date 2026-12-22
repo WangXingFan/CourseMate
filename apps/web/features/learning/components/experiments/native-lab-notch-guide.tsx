@@ -1,7 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
+
+export function NotchFrequencyButtons({ onLocate }: { onLocate: (frequency: number) => void }) {
+  const t = useTranslations("learning.virtualLab.flow");
+  return <div className="mt-3 flex flex-wrap gap-3">
+    {[10, 50].map((frequency) => <Button key={frequency} type="button" variant="outline" onClick={() => onLocate(frequency)}>
+      {t("tasks.L3-3.locate", { frequency })}
+    </Button>)}
+  </div>;
+}
 
 export function NativeLabNotchGuide({ center, alpha }: { center: number; alpha: number }) {
   const t = useTranslations("learning.virtualLab.flow");

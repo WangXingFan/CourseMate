@@ -1684,6 +1684,32 @@
     "resetWorkbench": "Reset parameters",
     "plotView": "Plot views",
     "poleZeroView": "Poles and zeros",
+    "laplace": {
+      "instructions": "Open O1 or O2 and use the plots to complete the fields. Each checkpoint requires all answers to be correct and can be retried. The formal assessment gives its own parameters.",
+      "numberHint": "Enter your readings manually as numbers or fractions in the units shown.",
+      "L3-1": {
+        "O1": "Transform an exponential",
+        "O2": "Find the start and end of a delayed pulse",
+        "O1Guide": "Identify the amplitude, decay rate and start time. Enter c, b and d₁ to compare your inverse transform with the original signal.",
+        "O2Guide": "Read the height and the times of the two vertical edges. The fields d₁ and d₂ give the switch-on and switch-off times. Adjust the coefficients and compare the two curves.",
+        "formal": "Use the amplitude and timing given in this question. Both d₁ and d₂ are times measured from t = 0 in seconds. Enter a number or fraction."
+      },
+      "L3-2": {
+        "O1": "Measure t₉₀ with zero initial value",
+        "O2": "Compare y(1) for two initial values",
+        "O1Guide": "Use b₀ for the initial term in the Laplace transform. Enter C and D and compare the curves. For t₉₀, enter the horizontal time coordinate in seconds.",
+        "O2Guide": "Select each initial value and check where the curve starts and which way it moves. Read the total response at t = 1 s and enter it in the corresponding y(1) field.",
+        "formal": "Use the equation and initial value in this question for the total response. Calculate t₉₀ separately for the same system starting from zero. Enter a number or fraction."
+      },
+      "L3-3": {
+        "O1": "Compare poles and zeros for three settings",
+        "zeroFrequency": "Zero frequency f₀",
+        "O2": "Check the ECG and both amplitude ratios",
+        "O1Guide": "Switch between α values. Circles mark zeros and crosses mark poles. Read the upper circle’s frequency in Hz and the horizontal coordinate of the crosses for each setting. Use their position relative to the imaginary axis to assess stability.",
+        "O2Guide": "Compare the filtered output with the clean ECG. Locate 10 Hz and 50 Hz and enter the vertical readings from the frequency plot as R(10) and R(50).",
+        "formal": "Use f₀ and α from this question. The workspace uses Hz for frequency. Positive imaginary parts here use rad/s, with ω₀ = 2πf₀. Enter numbers and evaluate expressions containing π first."
+      }
+    },
     "teacherManagement": "Manage experiments",
     "scheduled": "Not started yet"
   },
