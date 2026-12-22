@@ -1205,22 +1205,54 @@
             "how": [{"text":"For "},{"formula":"H(s)=\\frac{s^2+\\omega_0^2}{(s+\\alpha)^2+\\omega_0^2}"},{"text":", the zeros are "},{"formula":"\\pm j\\omega_0"},{"text":" and the poles are "},{"formula":"-\\alpha\\pm j\\omega_0"},{"text":". For "},{"formula":"\\alpha>0"},{"text":", the poles are in the left half-plane, the causal ROC is "},{"formula":"\\operatorname{Re}(s)>-\\alpha"},{"text":" and contains the imaginary axis. For "},{"formula":"\\alpha<0"},{"text":" the system is unstable. At "},{"formula":"\\alpha=0"},{"text":", all zeros and poles cancel exactly, giving "},{"formula":"H=1"},{"text":" with no notch."}],
             "takeaway": [{"text":"Imaginary-axis zeros create the null at "},{"formula":"f_0"},{"text":", while pole locations determine stability and transient decay. "},{"formula":"H(j\\omega)"},{"text":" is a stable frequency response only when the ROC contains the imaginary axis; an algebraic slice of an unstable system is not a steady-state frequency response."}]
           },
-          "question": "What do the notch zeros and poles each determine?",
-          "conclusion": "Derive zeros, poles and the causal ROC; explain how alpha affects transients, bandwidth and stability, using the same notch design as Lab 2.",
+          "question": "Where would you set the notch center f₀ to remove 50 Hz interference? What happens to the range of affected frequencies as positive α increases?",
+          "conclusion": "Compare the notch width and how quickly the ripples fade at α = 5 and 60. What changes at α = −10? Use both amplitude ratios to explain how well your final design works.",
           "steps": {
             "initial0": "y₀=0: update coefficients; compare the start and y(1)",
             "initial1": "y₀=0.5: update coefficients; compare the start and y(1)",
             "initial2": "y₀=2: update coefficients; compare the start and y(1)",
-            "under": "Alpha=5: zeros, poles and a narrow notch",
-            "over": "Alpha=60: compare decay and bandwidth",
-            "unstable": "Alpha=−10: right-half-plane poles and divergence",
-            "design": "Reuse the Lab 2 notch, or tune center and alpha until both limits pass",
-            "frequency": "Keep the same parameters and compare the ECG output with the frequency response"
+            "under": "α = 5 · Measure how much of the 50 Hz signal remains",
+            "over": "α = 60 · Compare notch width and how quickly ripples fade",
+            "unstable": "α = −10 · Check whether the output is stable",
+            "design": "Tune f₀ and α to meet both amplitude limits",
+            "frequency": "Verify the frequency response and ECG with the settings from set 4"
           },
-          "derivation": "Find zeros, poles and the causal ROC; invert H(s)−1 for the non-impulsive part of h(t), and explain cancellation at alpha=0.",
-          "given": "H(s)=(s²+ω₀²)/((s+α)²+ω₀²), ω₀=2πf₀. Notch targets: amplitude ratio ≥0.95 at 10 Hz and ≤0.05 at 50 Hz. Input: synthetic ECG with mains interference.",
-          "objective": "Compare narrow and wide notches and unstable poles, then design a stable notch to the stated limits and inspect its frequency response.",
-          "target": "The parameters or reading do not meet this target."
+          "derivation": "Find the zeros and poles by setting the numerator and denominator to zero separately. State the causal region of convergence. Invert H(s) − 1 to find the transient term. Why does filtering have no effect at α = 0?",
+          "given": "The fine ripples come from 50 Hz mains interference. A notch filter attenuates a narrow range of frequencies. The amplitude ratio R is output amplitude divided by input amplitude. Values near 1 mean little loss. Values near 0 mean strong attenuation.",
+          "objective": "Remove 50 Hz mains interference from an ECG. Preserve at least 95% of the amplitude at 10 Hz, leave at most 5% at 50 Hz and keep the output stable.",
+          "target": "Check that the poles are left of the imaginary axis, the 10 Hz ratio is at least 0.95 and the 50 Hz ratio is at most 0.05.",
+          "predictionPlaceholder": "I would set f₀ to … Hz. As α increases from 5 to 60, I expect the affected range to …",
+          "estimate": {
+            "under": "Estimate a number first. With the notch centered at 50 Hz, do you expect the ratio there to be closer to 0 or 1? Submit your estimate to check the plot.",
+            "unstable": "Predict what happens when α changes sign. Will the oscillations fade away or grow larger?"
+          },
+          "instructions": {
+            "under": "Fill in the three pole and zero values. Select “Locate 50 Hz” on the frequency plot and enter the vertical reading |H| as the 50 Hz amplitude ratio below.",
+            "over": "The center stays at 50 Hz. Update the pole real part in the middle field. Check whether the notch widens and the initial ripples fade faster. Then check and continue.",
+            "unstable": "Check the sign of −α. Update the pole real part, locate the crosses relative to the imaginary axis and see whether the ECG oscillations grow. Record your stability observation below.",
+            "design": "Set f₀ to 50 Hz and try a positive α such as 10. Update your answers to match and check stability and both amplitude limits. A passing L2-3 design loads automatically if available.",
+            "frequency": "Keep the settings and answers. Locate 10 Hz and 50 Hz to check the ratios, then compare the filtered output with the clean ECG. Check and continue to the conclusion."
+          },
+          "fields": {
+            "zeroFrequency": "Zero frequency f₀ (Hz)",
+            "poleReal": "Pole real part −α (s⁻¹)",
+            "poleFrequency": "Pole frequency |Im| ÷ 2π (Hz)"
+          },
+          "guide": {
+            "title": "How do I find these three values?",
+            "zeros": "Set the numerator to zero to get the two zeros. Divide the magnitude of the imaginary part by 2π to get {center} Hz.",
+            "poles": "Set the denominator to zero to get the two poles. Their real part is the negative of α, which is {real}. Their imaginary parts match those of the zeros, so the frequency is also {center} Hz.",
+            "fill": "Enter f₀ in the first and last fields and −α in the middle. The parameters control the plots. These fields check your calculations.",
+            "review": "Update these values to match the current parameters — {fields}.",
+            "matched": "All three values match the current parameters.",
+            "cancelled": "At α = 0 the numerator and denominator are identical. The poles and zeros cancel, so the output equals the input and the 50 Hz interference remains."
+          },
+          "poleChartGuide": "Circles mark zeros. The vertical line through both circles is the imaginary axis. Crosses mark poles. Oscillations decay when the crosses are to the left of the axis and grow when they are to the right.",
+          "mainPlotTitle": "ECG waveforms · Compare the filtered output with the clean ECG",
+          "frequencyPlotTitle": "Frequency response · A deeper dip means stronger attenuation at that frequency",
+          "unstablePlotTitle": "Diverging output · Watch the oscillations grow over time",
+          "algebraicPlotTitle": "Unstable system · This curve shows algebraic values only. There is no steady-state frequency response.",
+          "locate": "Locate {frequency} Hz"
         },
         "L3-4": {
           "explanation": {

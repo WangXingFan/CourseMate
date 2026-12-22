@@ -17,6 +17,7 @@ import { NativeLabComparison } from "./native-lab-comparison";
 import { NativeLabAudio } from "./native-lab-audio";
 import { NativeLabExplanation } from "./native-lab-explanation";
 import { NativeLabFirstOrder, NativeLabFirstOrderGuide, NativeLabFirstOrderSummary } from "./native-lab-first-order";
+import { NativeLabNotchGuide } from "./native-lab-notch-guide";
 import { NativeLabGivens } from "./native-lab-givens";
 import { labReadingUnit, parseLabReading } from "@/features/learning/model/virtual-lab-reading";
 import { NativeLabPredictionSummary } from "./native-lab-prediction-summary";
@@ -64,6 +65,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const heading = useRef<HTMLHeadingElement>(null);
   const step = flow.steps[stepIndex];
   const firstOrder = taskID === "L3-2";
+  const notch = taskID === "L3-3";
   const findingTime = firstOrder && step.key === "ninety";
   const needsCursor = firstOrder && cursor?.value !== record.params.measureTime;
   const observationSignature = `${taskID}:${step.key}:${JSON.stringify(record.params)}`;
@@ -101,6 +103,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const primaryPlot = labObservationPlotKey(taskID, step.key);
   const systemPropertyRoutes = taskID === "L1-2" ? labSystemPropertyRoutes(record.params) : null;
   const rawPlot = scene.plots.find((plot) => plot.key === primaryPlot) ?? scene.plots[0];
+  const otherNotchPlot = notch ? scene.plots.find((plot) => plot.key === (primaryPlot === "frequency" ? "main" : "frequency")) : null;
   const reviewFields = scene.answerFeedback?.filter((item) => item.status === "review") ?? [];
   const missingAnswers = scene.answerFeedback?.some((item) => item.status === "missing");
   const fields = task.answers?.filter((answer) => scene.answerFeedback?.some((item) => item.key === answer.key)) ?? [];
@@ -108,7 +111,10 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     const order = Object.keys(responseSymbols);
     fields.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
   }
-  const answerHint = firstOrder
+  const answerHint = notch
+    ? reviewFields.length ? f("tasks.L3-3.guide.review", { fields: reviewFields.map(({ key }) => f(`tasks.L3-3.fields.${key}`)).join(" / ") })
+      : missingAnswers ? "" : f("tasks.L3-3.guide.matched")
+    : firstOrder
     ? missingAnswers ? f("tasks.L3-2.fill")
       : reviewFields.length ? f("tasks.L3-2.review", { fields: reviewFields.map(({ key }) => responseSymbols[key]).join(", ") })
       : f("tasks.L3-2.matched")
@@ -214,7 +220,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     if (!matchesLabStep(step, { params: record.params, answers: sceneAnswers })) {
       throw new Error(scene.answerFeedback?.some((item) => item.status === "missing") ? f("fillAnswers") : step.controls?.length ? f("reachSetup") : f("restoreStep"));
     }
-    if (scene.answerFeedback?.some((item) => item.status !== "correct")) throw new Error(f("reviewCoefficients"));
+    if (scene.answerFeedback?.some((item) => item.status !== "correct")) throw new Error(notch && answerHint ? answerHint : f("reviewCoefficients"));
     if (step.predictedReadingKey && !readingEstimateRevealed) throw new Error(f("enterEstimate"));
     if (!validLabObservation(step, scene.readings, observationText)) throw new Error(f("checkReading"));
     if (!hasLabStepEvidence(step, { params: record.params, answers: sceneAnswers, measurements: { ...scene.readings, exerciseStep: step.key, observation: { step: step.key, value: observationValue } } })) throw new Error(f(taskID === "L2-4" && step.key === "filtered" ? "tasks.L2-4.filterTarget" : `tasks.${taskID}.target`));
@@ -223,9 +229,20 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     if (nextMissing < 0) { setObservation({ signature: "", text: "" }); go("conclude"); }
     else { applyStep(nextMissing); heading.current?.scrollIntoView({ block: "start" }); }
   };
+  const plotTitle = (plot: typeof plotted) => {
+    if (taskID === "L1-2") return f(plot.key === "difference" ? "tasks.L1-2.differencePlotTitle" : "tasks.L1-2.outputPlotTitle");
+    if (notch && plot.key === "main") return f(scene.readings.stable ? "tasks.L3-3.mainPlotTitle" : "tasks.L3-3.unstablePlotTitle");
+    if (notch && plot.key === "frequency") return f(scene.readings.stable ? "tasks.L3-3.frequencyPlotTitle" : "tasks.L3-3.algebraicPlotTitle");
+    return plot.title;
+  };
   const plotFigure = (plot: typeof plotted) => <figure key={plot.key} className="min-w-0">
-    <figcaption className="mb-2 text-sm">{taskID === "L1-2" ? f(plot.key === "difference" ? "tasks.L1-2.differencePlotTitle" : "tasks.L1-2.outputPlotTitle") : plot.title}</figcaption>
+    <figcaption className="mb-2 text-sm">{plotTitle(plot)}</figcaption>
     <NativeLabPlot engine={engine} taskID={taskID} plot={systemPropertyReadout ? { ...plot, marker: systemPropertyReadout.time } : plot} cursor={systemPropertyReadout?.time ?? (cursor?.chart === plot.key ? cursor.value : taskID === "L1-3" ? 1 : null)} onCursor={systemPropertyReadout ? undefined : (value) => setCursor({ chart: plot.key, value })} yRange={taskID === "L1-3" ? [-1.1, 3.1] : undefined} yTicks={taskID === "L1-3" ? [-1, 0, 1, 2, 3] : undefined} extremaSeries={taskID === "L2-4" && record.params.mode === "audio" && plot.key === "main" ? "重建信号" : undefined} />
+    {notch && plot.key === "frequency" && <div className="mt-3 flex flex-wrap gap-3">
+      {[10, 50].map((frequency) => <Button key={frequency} type="button" variant="outline" onClick={() => setCursor({ chart: plot.key, value: frequency })}>
+        {f("tasks.L3-3.locate", { frequency })}
+      </Button>)}
+    </div>}
   </figure>;
   return <div className="space-y-6" data-native-task={taskID}>
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
@@ -246,7 +263,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       <NativeLabGivens engine={engine} taskID={taskID} />
       <h2 className="font-display text-2xl font-normal leading-relaxed">{f(`tasks.${taskID}.question`)}</h2>
       {["L1-2", "L1-3"].includes(taskID) && <p className="text-base leading-7" data-prediction-guide>{f(`tasks.${taskID}.predictionGuide`)}</p>}
-      <textarea id="prediction" aria-label={t("prediction")} maxLength={12000} placeholder={f(["L1-2", "L1-3"].includes(taskID) ? `tasks.${taskID}.predictionPlaceholder` : "predictionPlaceholder")} value={record.predictionDraft} onChange={(event) => saveText("predictionDraft", event.target.value)} className={`${inputClass} min-h-28 resize-y leading-7`} />
+      <textarea id="prediction" aria-label={t("prediction")} maxLength={12000} placeholder={f(["L1-2", "L1-3", "L3-3"].includes(taskID) ? `tasks.${taskID}.predictionPlaceholder` : "predictionPlaceholder")} value={record.predictionDraft} onChange={(event) => saveText("predictionDraft", event.target.value)} className={`${inputClass} min-h-28 resize-y leading-7`} />
       <div className="flex justify-end"><Button data-action="prediction" onClick={begin}>{f(taskID === "L1-2" ? "tasks.L1-2.startComparisons" : "start")}<ArrowRight aria-hidden className="size-4" /></Button></div>
       {record.prediction && <details className="border-t border-border pt-4 text-sm leading-7"><summary className="cursor-pointer">{t("predictionHistory", { count: record.revisions.length })}</summary><p className="mt-3 whitespace-pre-wrap">{record.prediction}</p>{record.revisions.map((item, index) => <p key={`${item.time}-${index}`} className="mt-3 whitespace-pre-wrap">{t("revision", { number: index + 1 })}：{item.text}</p>)}</details>}
     </section>}
@@ -266,6 +283,9 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       </div>
       {taskID === "L1-2" && <h2 className="font-display text-xl font-normal leading-relaxed">{f(`tasks.${taskID}.steps.${step.key}`)}</h2>}
       {taskID === "L1-3" && <p className="text-base leading-7" data-response-instructions>{f(`tasks.L1-3.instructions.${step.key}`)}</p>}
+      {notch && <p className="border-l-2 border-primary pl-4 text-base leading-7" data-notch-instructions>
+        {f(`tasks.L3-3.${step.predictedReadingKey && !readingEstimateRevealed ? "estimate" : "instructions"}.${step.key}`)}
+      </p>}
       {systemPropertyRoutes && <section className="space-y-4 border-y border-border py-4" data-system-property-routes>
         <p className="text-base leading-7">{f(`tasks.L1-2.instructions.${step.key}`)}</p>
         <div className="overflow-x-auto border-l-2 border-seal pl-4"><MathFormula>{systemPropertyRoutes.system}</MathFormula></div>
@@ -310,26 +330,31 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       </fieldset>}
       {(!step.predictedReadingKey || readingEstimateRevealed) && <>
       {taskID !== "L1-2" && !!observationFormulas.length && <div className="space-y-2 overflow-x-auto border-l-2 border-seal pl-4" data-observation-formula>{observationFormulas.map((formula) => <div key={formula}><MathFormula>{formula}</MathFormula></div>)}</div>}
-      {!!scene.answerFeedback?.length && <div className={`grid gap-4 rounded-lg border border-border p-4 ${firstOrder ? "grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-2"}`}>
+      {!!scene.answerFeedback?.length && <div className={`grid gap-4 rounded-lg border border-border p-4 ${firstOrder ? "grid-cols-2 lg:grid-cols-5" : notch ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>
       <div className="col-span-full space-y-2 overflow-x-auto" data-answer-formula>{labAnswerFormulas(taskID, record.params).map((formula) => <div key={formula}><MathFormula>{formula}</MathFormula></div>)}</div>
       {firstOrder && <NativeLabFirstOrderGuide initial={Number(record.params.initial)} />}
+      {notch && <NativeLabNotchGuide center={Number(record.params.center)} alpha={Number(record.params.alpha)} />}
       {taskID === "L1-2" ? <section className="space-y-2 sm:col-span-2" data-parameter-record data-evidence={parameterEvidence}>
         <h3 className="text-base font-medium">{f("tasks.L1-2.parameterRecordTitle")}</h3>
         <p className="text-base leading-7">{parameterRecordSummary}</p>
         <p className="text-sm leading-6">{f("tasks.L1-2.parameterRecordHelp")}</p>
       </section> : fields.map((answer) => (
-        <AnswerControl key={answer.key} label={firstOrder ? f(`tasks.L3-2.fields.${answer.key}`) : answer.label} fieldKey={answer.key} isText={answer.type === "text"} placeholder={answer.placeholder}
+        <AnswerControl key={answer.key} label={firstOrder || notch ? f(`tasks.${taskID}.fields.${answer.key}`) : answer.label} fieldKey={answer.key} isText={answer.type === "text"} placeholder={answer.placeholder}
           value={invalidDrafts[answer.key] ?? record.answers[answer.key] ?? ""} invalid={answer.key in invalidDrafts} onChange={(value) => updateAnswer(answer.key, value)} />
       ))}{answerHint && <p role="status" className="col-span-full text-sm leading-6">{answerHint}</p>}</div>}
-      {taskID === "L3-3" && scene.poles && Number(record.params.alpha) !== 0 && <div className="max-w-2xl" data-lab-poles><PoleZeroPlot poles={scene.poles} zeros={scene.zeros} roc={{ kind: "right", boundary: Math.max(...scene.poles.map((pole) => pole.re)) }} xDomain={[-85, 25]} yDomain={[-400, 400]} onPoleMove={step.controls?.includes("alpha") ? (point) => {
-        const center = Math.max(40, Math.min(60, Math.abs(point.im) / (2 * Math.PI)));
-        const alpha = Math.max(-20, Math.min(80, -point.re));
-        model.updateParams(taskID, { center: Math.round(center * 10) / 10, alpha: Math.round(alpha) });
-      } : undefined} /></div>}
+      {notch && scene.poles && Number(record.params.alpha) !== 0 && <div className="max-w-2xl" data-lab-poles>
+        <p className="mb-2 text-base leading-7">{f("tasks.L3-3.poleChartGuide")}</p>
+        <PoleZeroPlot poles={scene.poles} zeros={scene.zeros} roc={{ kind: "right", boundary: Math.max(...scene.poles.map((pole) => pole.re)) }} xDomain={[-85, 25]} yDomain={[-400, 400]} onPoleMove={step.controls?.includes("alpha") ? (point) => {
+          const center = Math.max(40, Math.min(60, Math.abs(point.im) / (2 * Math.PI)));
+          const alpha = Math.max(-20, Math.min(80, -point.re));
+          model.updateParams(taskID, { center: Math.round(center * 10) / 10, alpha: Math.round(alpha) });
+        } : undefined} />
+      </div>}
       {taskID === "L2-4" && step.key === "filtered" && <NativeLabSamplingGuide reading />}
       {firstOrder
         ? <NativeLabFirstOrder engine={engine} scene={scene} cursor={cursor?.value ?? null} findTime={findingTime} onMeasure={measureResponse} />
         : <div className="min-w-0">{plotFigure(plotted)}</div>}
+      {otherNotchPlot && plotFigure(otherNotchPlot)}
       {taskID === "L2-4" && step.key === "filtered" && <NativeLabSamplingPractice />}
       {taskID === "L1-3" && ["total", "lower", "amplitude"].includes(step.key) && <NativeLabResponse engine={engine} readings={scene.readings} />}
       {taskID === "L1-2" && differencePlot && <div className="space-y-2 border-t border-border pt-4" data-system-property-difference>
@@ -346,7 +371,6 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
           <div className="border-l-2 border-border pl-3"><dt className="text-sm text-muted-foreground">{f("tasks.L1-2.result")}</dt><dd className="mt-1 break-words text-base font-medium">{f(systemPropertyReadout.counterexample ? "tasks.L1-2.different" : "tasks.L1-2.same")}</dd></div>
         </dl>
       </section>}
-      {taskID === "L3-3" && step.key === "frequency" && scene.plots.filter((plot) => plot.key === "main").map(plotFigure)}
       {taskID === "L2-4" && record.params.mode === "audio" && <NativeLabAudio engine={engine} params={record.params} />}
       {taskID !== "L1-3" && visibleMetrics.length > 0 && <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">{visibleMetrics.map((metric) => <div key={metric.label} className="border-l-2 border-border pl-3"><dt className="text-sm text-muted-foreground">{metric.label}</dt><dd className="mt-1 break-words font-mono text-lg">{metric.value} <span className="text-sm">{metric.unit}</span></dd></div>)}</dl>}
       {step.observation && <div className="space-y-3 border-t border-border pt-4" data-lab-observation>
@@ -365,7 +389,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       </div>
       <details className="border-t border-border pt-4 text-sm" data-lab-tools><summary className="cursor-pointer">{f("tools")}</summary><div className="mt-5 space-y-5">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{task.params.filter((spec) => !step.controls?.includes(spec.key)).map((spec) => <NativeLabParameter key={spec.key} taskID={taskID} spec={spec} value={record.params[spec.key]} onChange={(value) => model.updateParams(taskID, { [spec.key]: value })} />)}</div>
-        {!firstOrder && scene.plots.filter((plot) => plot.key !== plotted.key && !(taskID === "L1-2" && plot.key === "difference")).map(plotFigure)}
+        {!firstOrder && scene.plots.filter((plot) => plot.key !== plotted.key && plot !== otherNotchPlot && !(taskID === "L1-2" && plot.key === "difference")).map(plotFigure)}
         <p className="overflow-x-auto border-l-2 border-seal pl-4 font-mono leading-7">{scene.formula}</p><p className="leading-7">{scene.note}</p>
         {scene.answerFeedback?.map((item) => <p key={item.key} className="leading-6">{item.label}：{item.message}</p>)}
         <div className="flex flex-wrap gap-3"><Button variant="outline" size="sm" data-action="extra-trial" disabled={scene.answerFeedback?.some((item) => item.key in invalidDrafts)} onClick={() => attempt(() => saveCurrent(true))}>{f("recordExtra")}</Button><Button variant="outline" size="sm" data-action="png" onClick={() => { void exportLabPNG(engine, taskID, scene, cursor?.value ?? null, cursor?.chart ?? "").catch((error: unknown) => setMessage(error instanceof Error ? error.message : t("actionFailed"))); }}><Download aria-hidden className="size-4" />{t("exportPNG")}</Button></div>
@@ -374,7 +398,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     </section>}
     {phase === "conclude" && <section className="space-y-6" data-lab-phase="conclude">
       <NativeLabPredictionSummary engine={engine} taskID={taskID} />
-      <details className="border-b border-border pb-4" open={["L1-1", "L1-3", "L3-2"].includes(taskID)}><summary className="cursor-pointer text-sm">{f("results", { count: completedSteps })}</summary><div className="mt-5"><NativeLabComparison engine={engine} taskID={taskID} /></div></details>
+      <details className="border-b border-border pb-4" open={["L1-1", "L1-3", "L3-2", "L3-3"].includes(taskID)}><summary className="cursor-pointer text-sm">{f("results", { count: completedSteps })}</summary><div className="mt-5"><NativeLabComparison engine={engine} taskID={taskID} /></div></details>
       {firstOrder && <NativeLabFirstOrderSummary engine={engine} />}
       {predictionNeedsRevision && <p role="status" className="border-l-2 border-seal pl-4 text-base leading-7">{f(numericPredictionDiffers ? "predictionLargeDifference" : categoricalPredictionDiffers ? "predictionDifferent" : "predictionLargeDifference")}</p>}
       <label htmlFor="analysis" className="block space-y-3"><span className="font-display text-xl leading-8">{f(`tasks.${taskID}.conclusion`)}</span>{taskID === "L1-2" && <span className="block text-base leading-7">{f(`tasks.${taskID}.conclusionGuide`)}</span>}<textarea id="analysis" maxLength={12000} placeholder={f(["L1-2", "L1-3"].includes(taskID) ? `tasks.${taskID}.conclusionPlaceholder` : "conclusionPlaceholder")} value={record.analysis} onChange={(event) => saveText("analysis", event.target.value)} className={`${inputClass} ${taskID === "L1-2" ? "min-h-48" : "min-h-28"} resize-y leading-7`} /></label>

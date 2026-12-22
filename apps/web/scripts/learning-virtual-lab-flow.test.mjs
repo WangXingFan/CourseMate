@@ -117,6 +117,11 @@ test("all guided comparisons have valid setups, bilingual prompts and portable e
         assert.ok(message.showReading);
         if (step.observation) assert.ok(message.readings[step.observation.reading.replaceAll(".", "_")]);
         assert.ok(message.tasks[id].steps[step.key]);
+        if (id === "L3-3") {
+          assert.ok(message.tasks[id].guide.title);
+          assert.ok(message.tasks[id].instructions[step.key]);
+          if (step.predictedReadingKey) assert.ok(message.tasks[id].estimate[step.key]);
+        }
         if (flow.derivation) assert.ok(message.tasks[id].derivation);
       }
       record.params = { ...engine.defaults(id), ...step.initial, ...step.params };
