@@ -1,0 +1,113 @@
+import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, CircleDashed, CircleDot, CircleHelp, CircleAlert, Compass, Flag, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import type { MasteryConcept } from "@/shared/api/learning-mastery";
+import type { CourseGraph, GraphNode } from "@/shared/api/teaching";
+import { type Chapter, graphNeighbors } from "../model/course-map";
+
+export type GraphView = {
+  chapters: Chapter[];
+  selected: string;
+  onSelect: (id: string) => void;
+  concepts: Map<string, MasteryConcept>;
+};
+
+export const nodeIcons: Record<string, typeof BookOpen> = { knowledge: BookOpen, problem: CircleHelp, ability: Compass, ethics: Flag };
+const statuses = {
+  secure: { icon: CircleCheck, color: "text-success" },
+  developing: { icon: CircleDot, color: "text-primary" },
+  weak: { icon: CircleAlert, color: "text-warning" },
+  unassessed: { icon: CircleDashed, color: "text-muted-foreground" },
+};
+
+export function MasteryMark({ status, label = false }: { status?: string; label?: boolean }) {
+  const m = useTranslations("learning.mastery");
+  if (!status) return null;
+  const key = status === "secure" || status === "developing" || status === "weak" ? status : "unassessed";
+  const { icon: Icon, color } = statuses[key];
+  return <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground" title={m(`status.${key}`)}>
+    <Icon className={cn("size-4", color)} strokeWidth={1.6} aria-hidden />
+    <span className={label ? "" : "sr-only"}>{m(`status.${key}`)}</span>
+  </span>;
+}
+
+export function CourseGraphList({ chapters, selected, onSelect, concepts }: GraphView) {
+  const t = useTranslations("teaching");
+  const current = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (selected) current.current?.scrollIntoView({ block: "nearest" });
+  }, [selected]);
+  return <nav className="min-w-0 flex-1 overflow-y-auto" aria-label={t("graphList")}>
+    {chapters.map((group) => <section key={group.title}>
+      <h2 className="border-b border-border bg-secondary/60 px-5 py-4 font-display text-lg font-normal">{group.title || t("otherChapter")}</h2>
+      {group.nodes.map((item) => {
+        const Icon = nodeIcons[item.kind];
+        return <button type="button" key={item.id} ref={item.id === selected ? current : undefined}
+          aria-current={item.id === selected ? "true" : undefined} onClick={() => onSelect(item.id)}
+          className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-4 text-left hover:bg-accent aria-current:bg-accent aria-current:shadow-[inset_2px_0_0_var(--primary)]">
+          <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.6} aria-hidden />
+          <span className="sr-only">{t(item.kind)}</span>
+          <span className="min-w-0 flex-1 text-sm leading-6 wrap-anywhere">{item.title}</span>
+          {item.kind === "knowledge" && <MasteryMark status={concepts.get(`lesson:${item.lessonId}`)?.status} />}
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.6} aria-hidden />
+        </button>;
+      })}
+    </section>)}
+  </nav>;
+}
+
+type DetailsProps = Pick<GraphView, "concepts" | "onSelect"> & {
+  graph: CourseGraph;
+  node: GraphNode;
+  onEdit?: () => void;
+  children: ReactNode;
+};
+
+export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, children }: DetailsProps) {
+  const t = useTranslations("teaching");
+  const m = useTranslations("learning.mastery");
+  const topics = useTranslations("learningLabs.progress.topics");
+  const neighbors = graphNeighbors(graph, node.id);
+  const lesson = node.kind === "knowledge" ? concepts.get(`lesson:${node.lessonId}`) : undefined;
+  const Icon = nodeIcons[node.kind];
+  const links = new Map(node.resources.map((item) => [item.url, item.title]));
+  if (lesson) {
+    if (lesson.reviewHref && !links.has(lesson.reviewHref)) links.set(lesson.reviewHref, m("review"));
+    if (lesson.practiceHref && !links.has(lesson.practiceHref)) links.set(lesson.practiceHref, m("practice"));
+    for (const concept of concepts.values()) {
+      if (concept.reviewHref !== lesson.reviewHref || !concept.experimentHref || links.has(concept.experimentHref)) continue;
+      const topic = concept.topic && topics.has(concept.topic) ? topics(concept.topic) : "";
+      links.set(concept.experimentHref, topic ? `${m("experiment")} · ${topic}` : m("experiment"));
+    }
+  }
+  return <div className="space-y-6 wrap-anywhere">
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 pr-9 text-sm text-primary"><Icon className="size-4" strokeWidth={1.6} aria-hidden />{t(node.kind)}</div>
+      <h2 className="font-display text-2xl leading-snug font-normal">{node.title}</h2>
+      {lesson && <div className="flex flex-wrap items-center gap-3">
+        <MasteryMark status={lesson.status} label />
+        {!!lesson.questions && <span className="text-sm">{m("sample", { correct: lesson.correct, total: lesson.questions })}</span>}
+      </div>}
+      {node.description && <p className="text-base leading-8 whitespace-pre-wrap">{node.description}</p>}
+      {onEdit && <Button variant="outline" size="sm" onClick={onEdit}><Pencil aria-hidden />{t("edit")}</Button>}
+    </div>
+    {!!links.size && <section className="border-t border-border pt-4">
+      <h3 className="mb-2 font-display text-lg font-normal">{t("resources")}</h3>
+      {Array.from(links, ([url, title]) => <a key={url} href={url} className="flex min-h-10 items-center justify-between gap-3 py-2 text-sm text-primary hover:underline">
+        {title}<ArrowUpRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
+      </a>)}
+    </section>}
+    {(["prerequisite", "nextLesson", "related"] as const).map((kind) => neighbors[kind].length > 0 && (
+      <section key={kind} className="border-t border-border pt-4">
+        <h3 className="mb-2 font-display text-lg font-normal">{t(kind)}</h3>
+        {neighbors[kind].map((other) => <button type="button" key={other.id} onClick={() => onSelect(other.id)}
+          className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm hover:text-primary">
+          {other.title}<ArrowRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
+        </button>)}
+      </section>
+    ))}
+    {children}
+  </div>;
+}
