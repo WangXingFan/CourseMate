@@ -35,6 +35,7 @@ function groupLegacyArguments(source: string): string {
 
 function legacyLatex(source: string): string {
   let value = source
+    .replace(/(?<![A-Za-z\\])exp[ \t]*\(/g, "e^(")
     .replace(/∫₀∞/g, "\\int_{0}^{\\infty}")
     .replace(/∫₋∞ᵗ/g, "\\int_{-\\infty}^{t}")
     .replace(/Σ(?=[₀-₉ₙᵢ])/g, "\\sum ")
