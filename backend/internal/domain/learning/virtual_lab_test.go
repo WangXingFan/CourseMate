@@ -32,6 +32,33 @@ func TestVirtualLabAcceptsShippedEngineEvidenceAndRejectsCorruption(t *testing.T
 	}
 }
 
+func TestGuidedLabCompletionUsesPredictionAndTrialsWithoutWrittenAnalysis(t *testing.T) {
+	document, err := os.ReadFile("testdata/virtual-lab-v1.2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(document, &raw); err != nil {
+		t.Fatal(err)
+	}
+	tasks := raw["tasks"].(map[string]any)
+	for _, id := range []string{"L1-1", "L2-1", "L3-4"} {
+		task := tasks[id].(map[string]any)
+		task["prediction"] = "Prediction"
+		task["analysis"], task["derivation"] = "", ""
+		task["completion"] = map[string]any{"confirmed": true, "confirmedAt": raw["updatedAt"]}
+	}
+	encoded, _ := json.Marshal(raw)
+	if err := ValidateVirtualLab(string(encoded)); err != nil {
+		t.Fatal(err)
+	}
+	tasks["L3-4"].(map[string]any)["trials"] = []any{}
+	encoded, _ = json.Marshal(raw)
+	if ValidateVirtualLab(string(encoded)) == nil {
+		t.Fatal("confirmed task without trials accepted")
+	}
+}
+
 func TestECGObservationCompletionDoesNotRequireAnAdvancePrediction(t *testing.T) {
 	document, err := os.ReadFile("testdata/virtual-lab.json")
 	if err != nil {

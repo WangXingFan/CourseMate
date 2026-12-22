@@ -364,7 +364,7 @@
     "guideSubtitle": "Teaching steps, reference results and checkpoints for all three labs",
     "teacherOnly": "Only teachers and administrators can access this guide.",
     "workflowTitle": "Complete a lab session",
-    "workflow": "Save a prediction → Change parameters and read plots → Save trials → Write derivations and analysis → Check evidence requirements → Export JSON / print PDF.",
+    "workflow": "Save a prediction → Change parameters and read plots → Save trials → Review results → Complete the self-check → Export JSON / print PDF.",
     "accountNote": "Records are saved to your account. Check the saved status before leaving. Submit JSON / PDF as instructed; completion markers are not grades.",
     "frameTitle": "Signals and systems lab workspace",
     "retry": "Retry",
@@ -504,7 +504,7 @@
       "measurements": "Parameters, answers and measurements",
       "actions": "Actions",
       "restore": "Restore",
-      "explain": "Explain, revise and complete",
+      "explain": "Review results and complete the self-check",
       "derivation": "Derivation and reasoning",
       "analysis": "Analysis and prediction revision",
       "selfCheckHint": "Completion is a self-check; your teacher grades the work.",
@@ -554,8 +554,8 @@
           "body": "Use precise values, sliders or presets. Click plots for readings, then choose “Check and continue” to record the step. Restore saved parameters or export PNG figures."
         },
         "explain": {
-          "title": "Explain using evidence",
-          "body": "Record derivations and analysis, check the required evidence and confirm your self-check. Teachers evaluate the work."
+          "title": "Review results",
+          "body": "Compare predictions with measurements under Results. Finish any remaining comparisons, then mark the self-check complete. The graded assessment determines your score."
         },
         "backup": {
           "title": "Sync and back up",
@@ -801,7 +801,7 @@
       "steps": "Experiment steps",
       "predict": "Predict",
       "observe": "Compare",
-      "conclude": "Conclude",
+      "conclude": "Results",
       "predictionPlaceholder": "Your prediction in one sentence.",
       "conclusionPlaceholder": "Answer using your readings.",
       "start": "Start experiment",
@@ -811,8 +811,8 @@
       "showReading": "Submit estimate and show plot",
       "predictedValue": "Your prediction",
       "measuredValue": "Your reading",
-      "predictionLargeDifference": "Your reading differs from the prediction by more than 20%. Explain the difference and how you revised your reasoning in the conclusion.",
-      "predictionDifferent": "Your choice differs from your reading. Explain your reasoning in the conclusion.",
+      "predictionLargeDifference": "Your reading differs from the prediction by more than 20%.",
+      "predictionDifferent": "Your choice differs from your reading.",
       "enterEstimate": "Estimate this reading before showing the plot.",
       "resetStep": "Load this setup",
       "recorded": "Recorded {count}/{total}",
@@ -1231,7 +1231,7 @@
             "over": "The center stays at 50 Hz. Update the pole real part in the middle field. Check whether the notch widens and the initial ripples fade faster. Then check and continue.",
             "unstable": "Check the sign of −α. Update the pole real part, locate the crosses relative to the imaginary axis and see whether the ECG oscillations grow. Record your stability observation below.",
             "design": "Set f₀ to 50 Hz and try a positive α such as 10. Update your answers to match and check stability and both amplitude limits. A passing L2-3 design loads automatically if available.",
-            "frequency": "Keep the settings and answers. Locate 10 Hz and 50 Hz to check the ratios, then compare the filtered output with the clean ECG. Check and continue to the conclusion."
+            "frequency": "Keep the settings and answers. Locate 10 Hz and 50 Hz to check the ratios, then compare the filtered output with the clean ECG. Check and continue to see the results."
           },
           "fields": {
             "zeroFrequency": "Zero frequency f₀ (Hz)",

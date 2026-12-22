@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import katex from "katex";
 import { createVirtualLabEngine } from "../public/vendor/signal-lab/core.mjs";
-import { LAB_FLOWS, firstMissingLabStep, hasLabStepEvidence, labMeasurementAt, labPredictionDiffers, labReading, labStepTrials, labTrialPrediction, matchesLabStep, resumeLabStep, validLabObservation } from "../features/learning/model/virtual-lab-flow.ts";
+import { LAB_FLOWS, firstMissingLabStep, hasLabStepEvidence, labMeasurementAt, labMissingWork, labPredictionDiffers, labReading, labStepTrials, labTaskComplete, labTrialPrediction, matchesLabStep, resumeLabStep, validLabObservation } from "../features/learning/model/virtual-lab-flow.ts";
 import { LAB_PREDICTION_FORMULAS, labAnswerFormulas, labAssessmentMetrics, labObservationFormulas, labObservationPlotKey, labPredictionPlot, labSystemPropertyReadout, labWorkbenchParameterChange } from "../features/learning/model/virtual-lab-presentation.ts";
 import { labAnswers } from "./virtual-lab-fixtures.mjs";
 
@@ -106,7 +106,6 @@ test("all guided comparisons have valid setups, bilingual prompts and portable e
     for (const step of flow.steps) {
       for (const message of messages) {
         assert.ok(message.tasks[id].question);
-        assert.ok(message.tasks[id].conclusion);
         assert.ok(message.tasks[id].given);
         assert.ok(message.tasks[id].objective);
         assert.ok(message.tasks[id].explanation.what);
@@ -122,7 +121,6 @@ test("all guided comparisons have valid setups, bilingual prompts and portable e
           assert.ok(message.tasks[id].instructions[step.key]);
           if (step.predictedReadingKey) assert.ok(message.tasks[id].estimate[step.key]);
         }
-        if (flow.derivation) assert.ok(message.tasks[id].derivation);
       }
       record.params = { ...engine.defaults(id), ...step.initial, ...step.params };
       if (step.key === "ninety") record.params.measureTime = 2.3;
@@ -143,10 +141,20 @@ test("all guided comparisons have valid setups, bilingual prompts and portable e
       engine.records.trial(id, observedScene(engine, id, step), null);
     }
     assert.equal(firstMissingLabStep(flow, record), -1, id);
+    if (["L1-2", "L1-3", "L1-4"].includes(id)) continue;
+    assert.deepEqual(labMissingWork(id, record), ["enterPrediction"], id);
+    record.prediction = "Initial prediction";
+    assert.deepEqual(labMissingWork(id, record), [], id);
+    assert.equal(labTaskComplete(id, record), false, id);
+    record.completion = { confirmed: true, confirmedAt: new Date().toISOString() };
   }
   const restored = createVirtualLabEngine();
   restored.records.import(JSON.parse(JSON.stringify(engine.records.data)));
-  for (const [id, flow] of Object.entries(LAB_FLOWS)) assert.equal(firstMissingLabStep(flow, restored.records.data.tasks[id]), -1, id);
+  for (const [id, flow] of Object.entries(LAB_FLOWS)) {
+    const record = restored.records.data.tasks[id];
+    assert.equal(firstMissingLabStep(flow, record), -1, id);
+    if (engine.records.data.tasks[id].completion.confirmed) assert.ok(labTaskComplete(id, record), id);
+  }
 });
 
 test("response comparisons isolate sources and show opposite directions with the same input", () => {

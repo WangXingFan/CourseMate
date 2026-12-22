@@ -9,7 +9,7 @@ export type LabStep = { key: string; params: LabParameters; controls?: string[];
   observation?: { reading: string; tolerance: number };
   target?: { reading: string; min?: number; max?: number };
 };
-export type LabFlow = { steps: LabStep[]; derivation?: boolean };
+export type LabFlow = { steps: LabStep[] };
 
 const responseReading = { reading: "yAtTime", tolerance: 0.005 };
 
@@ -56,7 +56,7 @@ export const LAB_FLOWS: Record<string, LabFlow> = {
     { key: "audio", params: { mode: "audio", fs: "4000", antiAlias: "off" }, hiddenMetrics: ["混叠频率"], predictedReadingKey: "aliasFrequency", observation: { reading: "aliasFrequency", tolerance: 10 } },
     { key: "filtered", params: { mode: "audio", fs: "4000", antiAlias: "on" }, controls: ["filterOrder", "filterCutoff"], hiddenMetrics: ["混叠幅度"], predictedReadingKey: "aliasedAmplitude", observation: { reading: "aliasedAmplitude", tolerance: 0.002 }, target: { reading: "aliasedAmplitude", max: 0.05 } },
   ] },
-  "L3-1": { derivation: true, steps: [
+  "L3-1": { steps: [
     { key: "exponential1", params: { mode: "exp", A: 1, a: 1 } },
     { key: "pulse", params: { mode: "pulse", A: 1, T: 1 } },
     { key: "delayed", params: { mode: "delayed", A: 3, start: 1, T: 2 } },
@@ -68,14 +68,14 @@ export const LAB_FLOWS: Record<string, LabFlow> = {
     { key: "initial1", params: { initial: "0.5", measureTime: 1 }, observation: responseReading },
     { key: "initial2", params: { initial: "2", measureTime: 1 }, observation: responseReading },
   ] },
-  "L3-3": { derivation: true, steps: [
+  "L3-3": { steps: [
     { key: "under", params: { center: 50, alpha: 5 }, predictedReadingKey: "components.1.ratio", observation: { reading: "components.1.ratio", tolerance: 0.005 }, hiddenMetrics: ["50 Hz 幅度比"] },
     { key: "over", params: { center: 50, alpha: 60 } },
     { key: "unstable", params: { center: 50, alpha: -10 }, predictedReadingKey: "stable", observation: { reading: "stable", tolerance: 0 }, hiddenMetrics: ["稳定性"] },
     { key: "design", params: {}, controls: ["center", "alpha"], target: { reading: "passed", min: 1 } },
     { key: "frequency", params: {}, target: { reading: "passed", min: 1 } },
   ] },
-  "L3-4": { derivation: true, steps: [
+  "L3-4": { steps: [
     ...[{ key: "width0", T: 0.5 }, { key: "width2", T: 2 }].map(({ key, T }) => ({ key, params: { T }, hiddenMetrics: ["测量峰值", "理论峰值", "测量峰时"], predictedReadingKey: "peak", observation: { reading: "peak", tolerance: 0.02 } })),
     { key: "refine", params: {}, controls: ["T"], exclude: [0.5, 1, 2, 3].map((T) => ({ T })), target: { reading: "peak", min: 0.8, max: 0.802 } },
   ] },
@@ -186,8 +186,6 @@ export function labMissingWork(id: string, record: LabTaskRecord): string[] {
   const flow = LAB_FLOWS[id], missing: string[] = [];
   if (!record.prediction.trim()) missing.push("enterPrediction");
   if (firstMissingLabStep(flow, record) >= 0) missing.push("continueComparisons");
-  if (!record.analysis.trim()) missing.push("conclusionMissing");
-  if (flow.derivation && !record.derivation.trim()) missing.push("derivationMissing");
   return missing;
 }
 

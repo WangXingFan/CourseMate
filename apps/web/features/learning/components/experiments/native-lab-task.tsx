@@ -54,7 +54,8 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const completedSteps = stepTrials.filter(Boolean).length;
   const courseTasks = engine.courseIds(taskID.slice(0, 2)), taskIndex = courseTasks.indexOf(taskID);
   const nextHref = taskIndex < 3 ? `#task/${courseTasks[taskIndex + 1]}` : `#records/${taskID.slice(0, 2)}`;
-  const [phase, setPhase] = useState<Phase>(() => record.analysis.trim() ? "conclude" : record.prediction ? "observe" : "predict");
+  const hasPrediction = !!record.prediction.trim();
+  const [phase, setPhase] = useState<Phase>(() => !hasPrediction ? "predict" : missingStep < 0 ? "conclude" : "observe");
   const [stepIndex, setStepIndex] = useState(() => taskID === "L1-3" && missingStep >= 0 ? missingStep : resumeLabStep(flow, record));
   const [cursor, setCursor] = useState<{ chart: string; value: number } | null>(null);
   const [message, setMessage] = useState("");
@@ -149,17 +150,14 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     const prediction = labTrialPrediction(item, stepTrials[index]);
     return prediction ? [{ categorical: typeof prediction.predictedValue === "boolean", differs: labPredictionDiffers(prediction.predictedValue, prediction.value) }] : [];
   });
-  const predictionNeedsRevision = predictionDifferences.some((item) => item.differs);
   const numericPredictionDiffers = predictionDifferences.some((item) => !item.categorical && item.differs);
   const categoricalPredictionDiffers = predictionDifferences.some((item) => item.categorical && item.differs);
-  const hasPrediction = !!record.prediction.trim();
-  const ready = hasPrediction && missingStep < 0 && !!record.analysis.trim() && (!flow.derivation || !!record.derivation.trim());
   const go = (next: Phase) => {
     setMessage(""); setCursor(null); setInvalidDrafts({}); setPhase(next);
     requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: "start" }); });
   };
-  const saveText = (field: "predictionDraft" | "derivation" | "analysis", value: string) => {
-    record[field] = value; record.completion = { confirmed: false, confirmedAt: null }; engine.records.save();
+  const savePredictionDraft = (value: string) => {
+    record.predictionDraft = value; record.completion = { confirmed: false, confirmedAt: null }; engine.records.save();
   };
   const updateAnswer = (key: string, value: string) => {
     const next = { ...record.answers, [key]: value };
@@ -259,7 +257,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       <NativeLabGivens engine={engine} taskID={taskID} />
       <h2 className="font-display text-2xl font-normal leading-relaxed">{f(`tasks.${taskID}.question`)}</h2>
       {["L1-2", "L1-3"].includes(taskID) && <p className="text-base leading-7" data-prediction-guide>{f(`tasks.${taskID}.predictionGuide`)}</p>}
-      <textarea id="prediction" aria-label={t("prediction")} maxLength={12000} placeholder={f(["L1-2", "L1-3", "L3-3"].includes(taskID) ? `tasks.${taskID}.predictionPlaceholder` : "predictionPlaceholder")} value={record.predictionDraft} onChange={(event) => saveText("predictionDraft", event.target.value)} className={`${inputClass} min-h-28 resize-y leading-7`} />
+      <textarea id="prediction" aria-label={t("prediction")} maxLength={12000} placeholder={f(["L1-2", "L1-3", "L3-3"].includes(taskID) ? `tasks.${taskID}.predictionPlaceholder` : "predictionPlaceholder")} value={record.predictionDraft} onChange={(event) => savePredictionDraft(event.target.value)} className={`${inputClass} min-h-28 resize-y leading-7`} />
       <div className="flex justify-end"><Button data-action="prediction" onClick={begin}>{f(taskID === "L1-2" ? "tasks.L1-2.startComparisons" : "start")}<ArrowRight aria-hidden className="size-4" /></Button></div>
       {record.prediction && <details className="border-t border-border pt-4 text-sm leading-7"><summary className="cursor-pointer">{t("predictionHistory", { count: record.revisions.length })}</summary><p className="mt-3 whitespace-pre-wrap">{record.prediction}</p>{record.revisions.map((item, index) => <p key={`${item.time}-${index}`} className="mt-3 whitespace-pre-wrap">{t("revision", { number: index + 1 })}：{item.text}</p>)}</details>}
     </section>}
@@ -396,16 +394,10 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       <NativeLabPredictionSummary engine={engine} taskID={taskID} />
       <details className="border-b border-border pb-4" open={["L1-1", "L1-3", "L3-2", "L3-3"].includes(taskID)}><summary className="cursor-pointer text-sm">{f("results", { count: completedSteps })}</summary><div className="mt-5"><NativeLabComparison engine={engine} taskID={taskID} /></div></details>
       {firstOrder && <NativeLabFirstOrderSummary engine={engine} />}
-      {predictionNeedsRevision && <p role="status" className="border-l-2 border-seal pl-4 text-base leading-7">{f(numericPredictionDiffers ? "predictionLargeDifference" : categoricalPredictionDiffers ? "predictionDifferent" : "predictionLargeDifference")}</p>}
-      <label htmlFor="analysis" className="block space-y-3"><span className="font-display text-xl leading-8">{f(`tasks.${taskID}.conclusion`)}</span>{taskID === "L1-2" && <span className="block text-base leading-7">{f(`tasks.${taskID}.conclusionGuide`)}</span>}<textarea id="analysis" maxLength={12000} placeholder={f(["L1-2", "L1-3"].includes(taskID) ? `tasks.${taskID}.conclusionPlaceholder` : "conclusionPlaceholder")} value={record.analysis} onChange={(event) => saveText("analysis", event.target.value)} className={`${inputClass} ${taskID === "L1-2" ? "min-h-48" : "min-h-28"} resize-y leading-7`} /></label>
-      {!firstOrder && (flow.derivation ? <label htmlFor="derivation" className="block space-y-3"><span className="text-sm">{f(`tasks.${taskID}.derivation`)}</span><textarea id="derivation" maxLength={12000} value={record.derivation} onChange={(event) => saveText("derivation", event.target.value)} className={`${inputClass} min-h-24 resize-y leading-7`} /></label> : <details className="text-sm"><summary className="cursor-pointer">{f("extraDerivation")}</summary><textarea id="derivation" aria-label={t("derivation")} maxLength={12000} value={record.derivation} onChange={(event) => saveText("derivation", event.target.value)} className={`${inputClass} mt-3 min-h-24 resize-y leading-7`} /></details>)}
+      {(numericPredictionDiffers || categoricalPredictionDiffers) && <p role="status" className="border-l-2 border-seal pl-4 text-base leading-7">{f(numericPredictionDiffers ? "predictionLargeDifference" : "predictionDifferent")}</p>}
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-        <div role="group" className="flex flex-wrap gap-3 text-sm" aria-label={f("checklist")}>
-          <span className={missingStep < 0 ? "text-primary" : "text-muted-foreground"}>{f("recorded", { count: completedSteps, total: flow.steps.length })}</span>
-          <span className={record.analysis.trim() ? "text-primary" : "text-muted-foreground"}>{f(record.analysis.trim() ? "conclusionDone" : "conclusionMissing")}</span>
-          {flow.derivation && <span className={record.derivation.trim() ? "text-primary" : "text-muted-foreground"}>{f(record.derivation.trim() ? "derivationDone" : "derivationMissing")}</span>}
-        </div>
-        {missingStep >= 0 ? <Button onClick={() => attempt(() => { applyStep(missingStep); go("observe"); })}>{f("continueComparisons")}<ArrowRight aria-hidden className="size-4" /></Button> : record.completion.confirmed && ready ? <Button asChild><a href={nextHref}>{taskIndex < 3 ? t("next") : t("records")}<ArrowRight aria-hidden className="size-4" /></a></Button> : <Button data-action="complete" disabled={!ready} onClick={() => { record.completion = { confirmed: true, confirmedAt: new Date().toISOString() }; engine.records.save(); }}><Check aria-hidden className="size-4" />{f("finish")}</Button>}
+        <span className={`text-sm ${missingStep < 0 ? "text-primary" : "text-muted-foreground"}`}>{f("recorded", { count: completedSteps, total: flow.steps.length })}</span>
+        {missingStep >= 0 ? <Button onClick={() => attempt(() => { applyStep(missingStep); go("observe"); })}>{f("continueComparisons")}<ArrowRight aria-hidden className="size-4" /></Button> : record.completion.confirmed ? <Button asChild><a href={nextHref}>{taskIndex < 3 ? t("next") : t("records")}<ArrowRight aria-hidden className="size-4" /></a></Button> : <Button data-action="complete" disabled={!hasPrediction} onClick={() => { record.completion = { confirmed: true, confirmedAt: new Date().toISOString() }; engine.records.save(); }}><Check aria-hidden className="size-4" />{f("finish")}</Button>}
       </div>
     </section>}
     {phase !== "predict" && <div className="space-y-4 border-t border-border pt-5">

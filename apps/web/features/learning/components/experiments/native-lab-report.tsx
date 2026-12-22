@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
-import { LAB_FLOWS, labMeasurementAt, labMissingWork, labTaskComplete } from "@/features/learning/model/virtual-lab-flow";
+import { labMeasurementAt, labMissingWork, labTaskComplete } from "@/features/learning/model/virtual-lab-flow";
 import { labMeasurementText, labParameterText } from "@/features/learning/model/virtual-lab-native";
 import { LAB_PREDICTION_FORMULAS } from "@/features/learning/model/virtual-lab-presentation";
 import { labReportFigures, labReportTrials, labReportScene } from "@/features/learning/model/virtual-lab-report";
@@ -118,14 +118,14 @@ export function NativeLabReportContent({ engine, courseID, options, grade = null
         <h3>{n("prediction")}</h3><p>{record.prediction || t("unfilled")}</p>
         {!!record.revisions.length && <><h3>{t("latestRevision")}</h3><p>{record.revisions.at(-1)?.text}</p></>}
         {record.predictionDraft.trim() && record.predictionDraft.trim() !== (record.revisions.at(-1)?.text ?? record.prediction) && <><h3>{n("draft")}</h3><p>{record.predictionDraft}</p></>}
-        {(record.derivation || LAB_FLOWS[id].derivation) && <><h3>{n("derivation")}</h3><p>{record.derivation || t("unfilled")}</p></>}
+        {record.derivation.trim() && <><h3>{n("derivation")}</h3><p>{record.derivation}</p></>}
         <h3>{t("results")}</h3><p>{t("selection", { saved: record.trials.length, shown: trials.length, figures: figures.length })}</p>
         {trials.some((trial) => id === "L1-2" ? readBlackBoxTrial(trial) : id === "L1-3" ? readDiagnosisTrial(trial) : id === "L1-4" ? readEcgObservation(trial) : false) ? <NativeLabTrials engine={engine} taskID={id} trials={trials} report /> : trials.length ? <table className="native-lab-report-results"><thead><tr><th>{t("procedure")}</th><th>{t("measurements")}</th></tr></thead><tbody>{trials.map((trial, index) => {
           const step = typeof trial.measurements.exerciseStep === "string" ? trial.measurements.exerciseStep : "";
           const stepMessage = `tasks.${id}.steps.${step}`;
           return <tr key={`${trial.time}-${index}`}><td><strong>{index + 1}. {step && f.has(stepMessage) ? f(stepMessage) : n("trialNumber", { number: index + 1 })}</strong><p>{labParameterText(engine, id, trial.params)}</p>{task.answers?.some((answer) => trial.answers[answer.key]) && <p>{task.answers.filter((answer) => trial.answers[answer.key]).map((answer) => `${answer.label}=${trial.answers[answer.key]}`).join("；")}</p>}</td><td><ReportMeasurements trial={trial} /></td></tr>;
         })}</tbody></table> : <p>{n("noTrials")}</p>}
-        <h3>{n("analysis")}</h3><p>{record.analysis || t("unfilled")}</p>
+        {record.analysis.trim() && <><h3>{n("analysis")}</h3><p>{record.analysis}</p></>}
         <p>{n("selfCheck")}：{labTaskComplete(id, record) ? n("confirmed") : labMissingWork(id, record).map((key) => f(key)).join("；") || n("notConfirmed")}</p>
         <ReportFigures engine={engine} taskID={id} trials={figures} />
         {result && <section data-python-report><h3>{t("program")}</h3><p>{new Date(result.time).toLocaleString()} · {labParameterText(engine, id, result.params)}</p><pre>{result.code}</pre>{result.stdout && <><h4>{t("output")}</h4><pre>{result.stdout}</pre></>}{result.stderr && <><h4>{t("runError")}</h4><pre>{result.stderr}</pre></>}{result.plots.map((chunks, index) => <figure key={`${result.time}-${index}`} className="native-lab-report-figure"><figcaption>{t("pythonPlot", { number: index + 1 })}</figcaption><img src={`data:image/png;base64,${chunks.join("")}`} alt={t("pythonPlot", { number: index + 1 })} /></figure>)}</section>}

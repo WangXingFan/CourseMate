@@ -272,11 +272,11 @@ try {
     }
     await frame().locator('[data-action="trial"]').click();
   }
-  await frame().locator("#analysis").fill("组合变换改变了峰值位置和高度；窄脉冲面积保持为 1。");
+  assert.equal(await frame().locator('[data-lab-phase="conclude"] textarea').count(), 0);
   await frame().locator('[data-action="complete"]').click();
   await saved();
   await frame().locator("[data-lab-prediction-summary]").waitFor();
-  assert.equal(await frame().locator("[data-lab-prediction-summary] tbody tr").count(), 4, "Conclusion compares every saved estimate with its reading");
+  assert.equal(await frame().locator("[data-lab-prediction-summary] tbody tr").count(), 4, "Results compare every saved estimate with its reading");
   assert.match(await frame().locator("[data-lab-prediction-summary]").innerText(), /预测值[\s\S]*实测值[\s\S]*1\.5/);
   await frame().getByRole("status").filter({ hasText: "20%" }).waitFor();
   let document = JSON.parse(records.get(101).document);
@@ -290,8 +290,8 @@ try {
   assert.equal(await page.locator("iframe").count(), 0, "workspace must be native React");
   assert.equal(await page.evaluate(() => Object.hasOwn(window, "SignalLab")), false);
   await page.reload();
-  await frame().locator("#analysis").waitFor();
-  assert.equal(await frame().locator("#analysis").inputValue(), document.tasks["L1-1"].analysis);
+  await frame().locator('[data-lab-phase="conclude"]').waitFor();
+  assert.equal(await frame().locator("#analysis, #derivation").count(), 0);
   await frame().locator('[data-phase="observe"]').click();
   await frame().getByLabel("当前对照", { exact: true }).selectOption("1");
   await frame().locator("#param-a").fill("2");
@@ -684,42 +684,39 @@ try {
       }
       await frame().locator('[data-action="trial"]').click();
     }
-    assert.equal(await frame().locator("[data-lab-prediction-summary] tbody tr").count(), flow.steps.filter((step) => step.predictedReadingKey).length, `${id}: all saved estimates appear in the conclusion`);
+    assert.equal(await frame().locator("[data-lab-prediction-summary] tbody tr").count(), flow.steps.filter((step) => step.predictedReadingKey).length, `${id}: all saved estimates appear in the results`);
     if (id === "L3-2") {
       assert.equal(await frame().locator("[data-first-order-summary]").count(), 1);
       assert.equal(await frame().locator("[data-first-order-summary] [data-series]").count(), 4);
-      assert.equal(await frame().locator("#derivation").count(), 0);
     }
     if (id === "L1-3") assert.equal(await frame().locator('[data-lab-comparison] tbody tr').count(), 5, "The compact comparison includes the input-amplitude experiment");
     if (id === "L2-3") await frame().getByRole("status").filter({ hasText: "你的判断与读数不一致" }).waitFor();
-    await frame().locator("#analysis").fill("已记录各组参数与读数，并比较变化。");
-    if (flow.derivation) {
-      assert.equal(await frame().locator('[data-action="complete"]').isDisabled(), true);
-      await frame().locator("#derivation").fill("推导过程与数值核验记录。");
-    }
+    await frame().locator('[data-lab-phase="conclude"]').waitFor();
+    assert.equal(await frame().locator("#analysis, #derivation").count(), 0, id);
+    assert.equal(await frame().locator('[data-action="complete"]').isEnabled(), true, id);
     await frame().locator('[data-action="complete"]').click();
     assert.equal(await frame().locator("[data-python-task], [data-python-editor]").count(), 0);
     await saved();
     assert.equal(JSON.parse(records.get(101).document).tasks[id].completion.confirmed, true);
   }
   await page.goto(`${base}/learn/experiments/workspace#task/L1-1`);
-  await frame().locator("#analysis").waitFor();
+  await frame().locator('[data-phase="predict"]').click();
   failSave = true;
-  await frame().locator("#analysis").fill("断网时保留的草稿");
+  await frame().locator("#prediction").fill("断网时保留的草稿");
   await page.getByText("同步失败，请重试或下载备份", { exact: true }).waitFor();
   const failedRequest = writes.at(-1);
   await page.getByRole("button", { name: "重试", exact: true }).click();
   await saved();
   assert.equal(writes.at(-1).revision, failedRequest.revision);
-  assert.equal(JSON.parse(records.get(101).document).tasks["L1-1"].analysis, "断网时保留的草稿");
+  assert.equal(JSON.parse(records.get(101).document).tasks["L1-1"].predictionDraft, "断网时保留的草稿");
   // Stale revisions must pause and preserve the current draft for download.
   const previous = records.get(101);
-  const remote = JSON.parse(previous.document); remote.tasks["L1-1"].analysis = "另一窗口的记录";
+  const remote = JSON.parse(previous.document); remote.tasks["L1-1"].predictionDraft = "另一窗口的记录";
   records.set(101, { ...previous, revision: previous.revision + 1, document: JSON.stringify(remote) });
-  await frame().locator("#analysis").fill("本窗口冲突草稿");
+  await frame().locator("#prediction").fill("本窗口冲突草稿");
   await page.getByText("记录冲突，上传已暂停", { exact: true }).waitFor();
   const count = writes.length;
-  await frame().locator("#analysis").fill("冲突后继续保留的草稿");
+  await frame().locator("#prediction").fill("冲突后继续保留的草稿");
   await assertEventually(async () => assert.equal(writes.length, count));
   const backup = page.waitForEvent("download");
   await page.locator("[data-record-tools] > summary").click();
@@ -727,9 +724,10 @@ try {
   await page.locator("[data-record-tools] > summary").click();
   const downloaded = await backup;
   document = JSON.parse(await readFile(await downloaded.path(), "utf8"));
-  assert.equal(document.tasks["L1-1"].analysis, "冲突后继续保留的草稿");
+  assert.equal(document.tasks["L1-1"].predictionDraft, "冲突后继续保留的草稿");
   await page.getByRole("button", { name: "载入服务器记录（放弃当前草稿）", exact: true }).click();
-  await assertEventually(async () => assert.equal(await frame().locator("#analysis").inputValue(), "另一窗口的记录"));
+  await frame().locator('[data-phase="predict"]').click();
+  await assertEventually(async () => assert.equal(await frame().locator("#prediction").inputValue(), "另一窗口的记录"));
   // Native JSON download retains the schema and current account identity.
   await page.evaluate(() => { window.location.hash = "records/L1"; });
   await frame().locator("#student-number").waitFor();
@@ -768,6 +766,7 @@ try {
   await page.locator("#print-report").waitFor({ state: "attached" });
   const report = await page.locator("#print-report").textContent();
   assert.match(report, /教师评语[\s\S]*实验观测证据完整/);
+  assert.ok(report.includes("导入的备份记录"), "Reports retain previously saved analysis");
   for (const id of ["L1-1", "L1-2", "L1-3", "L1-4"]) assert.ok(report.includes(id));
   assert.match(report, /黑箱 A[\s\S]*幅度加倍[\s\S]*黑箱 C/);
   assert.ok(await page.locator('#print-report svg[data-chart="black-box-input"]').count());
@@ -798,22 +797,21 @@ try {
   // Pending drafts are isolated by account, including a switch in the same tab.
   failSave = true;
   await page.evaluate(() => { window.location.hash = "task/L1-1"; });
-  await frame().locator("#analysis").fill("账号101的待上传草稿");
+  await frame().locator('[data-phase="predict"]').click();
+  await frame().locator("#prediction").fill("账号101的待上传草稿");
   await page.getByText("同步失败，请重试或下载备份", { exact: true }).waitFor();
   actor = 102;
   await page.reload();
+  assert.equal(await frame().locator("#prediction").inputValue(), "");
   await frame().locator("#prediction").fill("账号102的独立判断");
   await frame().locator('[data-action="prediction"]').click();
-  await frame().locator('[data-phase="conclude"]').click();
-  await frame().locator("#analysis").waitFor();
-  assert.equal(await frame().locator("#analysis").inputValue(), "");
-  await frame().locator("#analysis").fill("账号102独立内容");
   await saved();
   assert.equal(JSON.parse(records.get(102).document).student.number, "student102");
   assert.deepEqual(JSON.parse(records.get(102).document).tasks["L1-1"].python, { code: "", result: null }, "Python evidence must be account scoped");
   actor = 101;
   await page.reload();
-  await assertEventually(async () => assert.equal(await frame().locator("#analysis").inputValue(), "账号101的待上传草稿"));
+  await frame().locator('[data-phase="predict"]').click();
+  await assertEventually(async () => assert.equal(await frame().locator("#prediction").inputValue(), "账号101的待上传草稿"));
   await saved();
   for (const [legacy, route] of [["signal-basics", "course/L1"], ["time-domain", "task/L1-3"], ["frequency-domain", "course/L2"], ["s-domain", "course/L3"]]) {
     await page.goto(`${base}/learn/experiments/${legacy}`);
@@ -827,11 +825,11 @@ try {
   }
   records.set(101, { ...validRecord, document: JSON.stringify(legacyRecord) });
   await page.goto(`${base}/learn/experiments/workspace#task/L1-1`);
-  await frame().locator("#analysis").waitFor();
+  await frame().locator('[data-lab-phase="conclude"]').waitFor();
   assert.equal(await frame().locator("[data-lab-prediction-summary]").count(), 0, "Legacy records without numeric estimates keep the original result table");
   assert.equal(await frame().locator("[data-lab-comparison] tbody tr").count(), 4);
   assert.match(await frame().locator("[data-lab-comparison]").innerText(), /1\.5/);
-  assert.equal(await frame().locator("#analysis").inputValue(), legacyRecord.tasks["L1-1"].analysis);
+  assert.equal(await frame().locator("#analysis, #derivation").count(), 0);
   // Phase-two evidence has its own model and must remain visible after import.
   const phaseTwo = createPhaseTwoEngine(), phaseTwoTask = phaseTwo.records.data.tasks["L3-3"];
   phaseTwoTask.predictionDraft = "阶段二极点预测"; phaseTwo.records.prediction("L3-3");
