@@ -197,11 +197,26 @@ export function installPhaseTwo(L) {
     }
     if (id === 'L3-2') {
       const initial = Number(p.initial), response = M.response(1, initial), C = L.answerNumber(answers, 'C'), D = L.answerNumber(answers, 'D');
+      const a = L.answerNumber(answers, 'hShift'), gain = L.answerNumber(answers, 'xGain'), b0 = L.answerNumber(answers, 'b0');
+      const curves = [line('系统响应 · RK4', response.numerical.filter((_, i) => i % 5 === 0), { color: '#3276cf' })];
+      if (C !== null && D !== null) {
+        curves.push(line('部分分式 · C、D', M.sample(t => C + D * Math.exp(-t), 0, 5), { color: '#e47716', dash: '8 6' }));
+      }
+      // Invert (gain/s + b0)/(s+a) separately when the two derivations differ.
+      if (a !== null && gain !== null && b0 !== null && (a !== 1 || C !== gain || D !== b0 - gain)) {
+        const transformed = M.sample(t => a === 0 ? b0 + gain * t : b0 - (gain - a * b0) * Math.expm1(-a * t) / a, 0, 5);
+        if (transformed.every(([, value]) => Math.abs(value) <= 1e9)) {
+          curves.push(line('变换式 · H、X、b₀', transformed, { color: '#119782', dash: '3 5' }));
+        }
+      }
       const checks = [['hShift', 1, 'H 分母'], ['xGain', 1, 'X 分子'], ['C', 1, 'C'], ['D', initial - 1, 'D'], ['b0', initial, '初始项']];
       const answerFeedback = checks.map(([key, expected, label]) => feedback(key, L.answerNumber(answers, key), expected, label));
       const baseline = M.response(1, 0); let t90 = null;
       for (let i = 1; i < baseline.numerical.length; i++) if (baseline.numerical[i][1] >= 0.9) { const [t, y] = baseline.numerical[i], [a, b] = baseline.numerical[i - 1]; t90 = a + (0.9 - b) * (t - a) / (y - b); break; }
-      return { plots: [{ key: 'main', title: '解析与数值响应', range: [0, 5], marker: p.measureTime, series: [line('系统响应 · RK4', response.numerical.filter((_, i) => i % 5 === 0)), ...(C === null || D === null ? [] : [line('学生解析式', M.sample(t => C + D * Math.exp(-t), 0, 5), { dash: '7 4' })])] }, { key: 'decomposition', title: '响应分解', range: [0, 5], series: [line('零输入', M.sample(response.zeroInput, 0, 5)), line('零状态', M.sample(response.zeroState, 0, 5))] }],
+      return { plots: [
+        { key: 'main', title: '解析与数值响应', range: [0, 5], marker: p.measureTime, series: curves },
+        { key: 'decomposition', title: '响应分解', range: [0, 5], marker: p.measureTime, series: [line('零输入 · 初始状态', M.sample(response.zeroInput, 0, 5)), line('零状态 · 单位阶跃', M.sample(response.zeroState, 0, 5), { dash: '8 5' })] }
+      ],
         metrics: [metric('初始值', initial), metric('数值响应 y(t)', M.at(response.numerical, p.measureTime)), metric('数值 t90', t90, 's'), metric('分解最大差', response.error)],
         readings: { initial, initialValue: initial, decompositionError: response.error, yAtTime: M.at(response.numerical, p.measureTime), measureTime: p.measureTime, t90, answerStatus: answerFeedback, studentExpression: C === null || D === null ? '' : `y=${C}+(${D})e^(−t)` }, answerFeedback,
         formula: 'sY−y₀+Y=1/s；(s+1)Y=1/s+b₀；Y=C/s+D/(s+1)', note: 't90 对应零初值的阶跃响应。' };

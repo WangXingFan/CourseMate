@@ -25,13 +25,13 @@ function ReportMeasurements({ trial }: { trial: LabTrial }) {
   const observation = trial.measurements.observation;
   const observed = observation && typeof observation === "object" && !Array.isArray(observation) ? observation : null;
   return <>
-    {readingPaths.filter((path) => trial.measurements[path] !== undefined).map((path) => <span key={path} className="native-lab-report-reading">{t(`readings.${path}`)}：{labMeasurementText(trial.measurements[path])}</span>)}
+    {readingPaths.filter((path) => trial.measurements[path] !== undefined && (path !== "t90" || trial.measurements.exerciseStep === "ninety")).map((path) => <span key={path} className="native-lab-report-reading">{t(`readings.${path}`)}：{labMeasurementText(trial.measurements[path])}</span>)}
     {[0, 1].map((index) => {
       const ratio = labMeasurementAt(trial.measurements, `components.${index}.ratio`);
       if (ratio === null) return null;
       return <span key={index} className="native-lab-report-reading">{labMeasurementText(labMeasurementAt(trial.measurements, `components.${index}.frequency`))} Hz · {t("amplitudeRatio")} {labMeasurementText(ratio)} · {t("theory")} {labMeasurementText(labMeasurementAt(trial.measurements, `components.${index}.theoryRatio`))}</span>;
     })}
-    {observed && <span className="native-lab-report-reading">{t("observed")}：{labMeasurementText(observed.value)}{observed.predictedValue !== undefined && <> · {t("predicted")}：{labMeasurementText(observed.predictedValue)}</>}</span>}
+    {observed && <span className="native-lab-report-reading">{t("observed")}：{labMeasurementText(observed.value)}{observed.reading === "measureTime" && " s"}{observed.predictedValue !== undefined && <> · {t("predicted")}：{labMeasurementText(observed.predictedValue)}</>}</span>}
   </>;
 }
 

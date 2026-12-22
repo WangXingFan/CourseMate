@@ -83,6 +83,16 @@ test('L3-2 student zero-state coefficients and measured t90',()=>{
 test('L3-2 independent initial states, decomposition and answer checks',()=>{
  for(const y0 of [0,.5,2]){const p={initial:String(y0),measureTime:1},a={hShift:'1',xGain:'1',b0:String(y0),C:'1',D:String(y0-1)},s=L.scene('L3-2',p,a);assert.ok(s.answerFeedback.every(a=>a.status==='correct'));close(s.readings.initialValue,y0);assert.ok(s.readings.decompositionError<1e-3);close(s.readings.yAtTime,1+(y0-1)*Math.exp(-1),1e-3);assert.equal(s.plots[0].series.length,2);}
 });
+test("L3-2 compares the transform with the partial fractions without changing the RK4 reference", () => {
+  const p = L.defaults("L3-2"), answers = { hShift: "1", xGain: "1", b0: "0", C: "1", D: "-1" };
+  const plot = (values) => L.scene("L3-2", p, { ...answers, ...values }).plots[0].series;
+  for (const [values, expected] of [[{ hShift: "2" }, (1 - Math.exp(-2)) / 2], [{ xGain: "2" }, 2 * (1 - Math.exp(-1))], [{ b0: "1" }, 1], [{ hShift: "0" }, 1]]) {
+    const [reference, fractions, transformed] = plot(values);
+    close(L.plot.read(reference, 1), 1 - Math.exp(-1), 1e-5);
+    close(L.plot.read(fractions, 1), 1 - Math.exp(-1), 1e-5);
+    close(L.plot.read(transformed, 1), expected, 1e-5);
+  }
+});
 test('L3-4 exact peak at pulse boundary, strict threshold and convergence',()=>{
  evidence.pulse=[];
  for(const T of [.1,.5,.737,1,1.60,Math.log(5)-1e-10,Math.log(5),Math.log(5)+1e-10,1.61,2,3,4]){const r=M.pulseResponse(T);close(r.peakTime,T,1e-10);close(r.peak,1-Math.exp(-T),1e-3);assert.ok(r.error<1e-3);evidence.pulse.push({T,peak:r.peak,peakTime:r.peakTime,error:r.error,passed:r.passed});}

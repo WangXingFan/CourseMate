@@ -1155,12 +1155,23 @@
         },
         "L3-2": {
           "explanation": {
-            "what": [{"text":"This task starts from "},{"formula":"y'+y=u(t)"},{"text":", uses the Laplace transform to find the zero-state response, and compares it with an independent numerical integration curve."}],
-            "how": [{"text":"With zero initial state, "},{"formula":"H(s)=1/(s+1)"},{"text":", "},{"formula":"X(s)=1/s"},{"text":", and "},{"formula":"Y(s)=1/[s(s+1)]"},{"text":". Partial fractions give "},{"formula":"C/s+D/(s+1)"},{"text":", so "},{"formula":"y(t)=C+De^{-t}"},{"text":". Use "},{"formula":"y(0)=0"},{"text":" and the long-term value as "},{"formula":"t\\to\\infty"},{"text":" to check the coefficients."}],
+            "what": [{"text":"For the same unit step in "},{"formula":"y'+y=u(t)"},{"text":", how does the initial value affect the starting point, direction and final value of the response?"}],
+            "how": [{"text":"Use "},{"formula":"\\mathcal{L}\\{y'\\}=sY-y_0"},{"text":" to find the transfer function, input and initial term. Expand "},{"formula":"Y(s)"},{"text":" in partial fractions. Compare your solution with the RK4 curve, then use the cursor to measure a response or a crossing time."}],
             "takeaway": [{"formula":"H(s)"},{"text":" is defined only for a zero initial state. With a nonzero initial value, "},{"formula":"b_0=y_0"},{"text":" must remain in the transformed equation. Writing only "},{"formula":"Y=HX"},{"text":" omits the initial-state contribution, and "},{"formula":"t_{90}"},{"text":" must be defined from the zero-state response."}]
           },
           "question": "How do the initial state and external input combine in the output of y′+y=u(t)?",
-          "conclusion": "Write the zero-input, zero-state and total responses. Check y(0) and y(1), find when the zero-state response first reaches 0.9, and explain what changes with the initial value.",
+          "conclusion": "Use the three y(1) readings to explain how the initial value affects the starting point and direction. Which component changes? Does the final value change?",
+          "fields": { "hShift": "Denominator aH", "xGain": "Input gain bX", "C": "Constant C", "D": "Exponential D", "b0": "Initial term b₀" },
+          "fill": "Enter aH, bX and b₀, then expand in partial fractions to find C and D. The solid blue line is the RK4 solution.",
+          "review": "Check {fields}. Orange dashes show the result from C and D. Green dots show the result from H, X and b₀ when the two derivations differ.",
+          "matched": "Correct. The dashed orange line follows the blue RK4 curve. Both plots share a cursor.",
+          "readResponse": "Locate t = {time} s and read the vertical value of the blue RK4 curve. Compare the total with the sum of the two components.",
+          "findTime": "Click a plot or adjust the time until the blue RK4 curve reaches 0.900 (±0.002). Read the time on the horizontal axis.",
+          "locate": "Locate t = {time} s",
+          "moveCursor": "Move the cursor to the measurement point first",
+          "total": "Total response · Analytical and numerical",
+          "components": "Components · Zero-input and zero-state",
+          "reference": "Numerical solution",
           "steps": {
             "initial": "y₀=0: write H, X, Y and partial fractions; check y(0)",
             "one": "Keep y₀=0 and compare the analytical value with the numerical result at t=1 s",
@@ -1168,7 +1179,7 @@
             "initial1": "Set y₀=0.5: update Y and its coefficients, then compare y(1)",
             "initial2": "Set y₀=2: update Y and its coefficients, then compare y(1)"
           },
-          "derivation": "Show H(s), Y(s), partial fractions and y(t).",
+          "derivation": "Derive H(s), X(s) and Y(s) including the initial term. Show the partial fractions, zero-input, zero-state and total responses, then check your measured t₉₀.",
           "given": "y′+y=u(t), initial values 0, 0.5 and 2.",
           "objective": "Apply a unit step and solve the responses for y₀=0, 0.5 and 2, checking each expression against the numerical curve.",
           "target": "Adjust the measurement time until y(t) is within 0.002 of 0.900."
@@ -1243,6 +1254,8 @@
       "comparisonPredicted": "Predicted",
       "comparisonMeasured": "Measured",
       "readings": {
+        "yAtTime": "Enter the value of y(t) on the blue RK4 curve at the specified time",
+        "measureTime": "Enter the time t₉₀ when the response first reaches 0.900",
         "peakTime": "At what time does the current signal peak (s)?",
         "supportStart": "After reversal, when does the signal start (s)?",
         "supportEnd": "After compression, when does the signal end (s)?",

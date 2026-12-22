@@ -321,13 +321,33 @@ test("independent searches must achieve the target, and incorrect coefficients c
   const e = createVirtualLabEngine();
   for (const [id, key, good, bad] of [["L2-4", "candidate", 5, 10], ["L3-2", "measureTime", 2.3, 2], ["L3-4", "T", 1.61, 1.4]]) {
     const step = LAB_FLOWS[id].steps.find((step) => step.key === ({ "L2-4": "candidate", "L3-2": "ninety", "L3-4": "refine" })[id]), params = { ...e.defaults(id), ...step.params, [key]: good }, answers = labAnswers(id, params);
-    const evidence = () => ({ params, answers, measurements: { ...e.scene(id, params, answers).readings, exerciseStep: step.key } });
+    const evidence = () => ({ params, answers, measurements: { ...e.scene(id, params, answers).readings, exerciseStep: step.key, observation: step.observation && { step: step.key, value: params[key] } } });
     assert.equal(hasLabStepEvidence(step, evidence()), true, id);
     params[key] = bad;
     assert.equal(hasLabStepEvidence(step, evidence()), false, id);
   }
   const id = "L3-1", step = LAB_FLOWS[id].steps[0], params = { ...e.defaults(id), ...step.params }, answers = { coefficient: "0", denShift: "0", delay1: "0", delay2: "" };
   assert.equal(hasLabStepEvidence(step, { params, answers, measurements: e.scene(id, params, answers).readings }), false);
+});
+
+test("L3-2 checks the response at fixed times and the cursor time at 90%, preserving earlier trials", () => {
+  const e = createVirtualLabEngine(), id = "L3-2", flow = LAB_FLOWS[id];
+  const record = e.records.data.tasks[id], step = flow.steps[1], search = flow.steps[2];
+  record.params = { ...record.params, ...step.params };
+  record.answers = labAnswers(id, record.params);
+  const scene = e.scene(id, record.params, record.answers);
+  assert.ok(validLabObservation(step, scene.readings, "0.6321"));
+  assert.equal(validLabObservation(step, scene.readings, "1 s"), false);
+  assert.equal(hasLabStepEvidence(step, { ...record, measurements: scene.readings }), false);
+  scene.readings.exerciseStep = "extra";
+  e.records.trial(id, scene, 1);
+  assert.equal(labStepTrials(flow, record)[1], undefined);
+  scene.readings = { ...scene.readings, exerciseStep: step.key, observation: null };
+  e.records.trial(id, scene, 1);
+  assert.equal(labStepTrials(flow, record)[1], record.trials[1]);
+  const readings = e.scene(id, { ...record.params, measureTime: 2.3 }, record.answers).readings;
+  assert.ok(validLabObservation(search, readings, "2.30 s"));
+  assert.equal(validLabObservation(search, readings, "0.900"), false);
 });
 
 // A changing pulse width must never replace the fixed reference with the answer.

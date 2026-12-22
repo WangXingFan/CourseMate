@@ -558,7 +558,7 @@ try {
         assert.equal(await frame().locator('svg[data-chart="main"]').count(), 0, `${id}/${step.key}: hide the result before an estimate`);
         for (const label of step.hiddenMetrics ?? []) assert.equal(await frame().locator("dl dt").filter({ hasText: label }).count(), 0, `${id}/${step.key}: hide ${label}`);
       }
-      await fillObservation(id, step, params, id === "L2-3" && index === 0 ? "1" : undefined);
+      if (id !== "L3-2") await fillObservation(id, step, params, id === "L2-3" && index === 0 ? "1" : undefined);
       if (id === "L1-3") {
         const controls = frame().locator('[data-response-controls]');
         await controls.waitFor();
@@ -627,6 +627,16 @@ try {
       const inputs = frame().locator("[data-answer]"), answers = labAnswers(id, params);
       if (await inputs.count()) assert.ok(await frame().locator('[data-answer-formula] .katex').count());
       for (let j=0; j<await inputs.count(); j++) await inputs.nth(j).fill(answers[await inputs.nth(j).getAttribute("data-answer")]);
+      if (id === "L3-2") {
+        assert.equal(await frame().locator('[data-first-order] svg[data-chart]').count(), 2);
+        if (index < 3) assert.ok(!(await frame().locator('[data-native-task]').textContent()).includes("2.30258"));
+        if (step.key !== "ninety") {
+          assert.ok(await frame().locator("#observation").isDisabled());
+          await frame().locator('[data-action="locate-response"]').click();
+        }
+        assert.equal(await frame().locator('[data-first-order] [data-cursor-marker]').count(), 2);
+        await fillObservation(id, step, params);
+      }
       if (id === "L3-3") {
         const polePlot = frame().locator('[data-lab-poles] svg');
         assert.equal(await polePlot.count(),1);

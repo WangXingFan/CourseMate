@@ -11,6 +11,8 @@ export type LabStep = { key: string; params: LabParameters; controls?: string[];
 };
 export type LabFlow = { steps: LabStep[]; derivation?: boolean };
 
+const responseReading = { reading: "yAtTime", tolerance: 0.005 };
+
 // Each step is a reproducible comparison. Progress is derived from saved trials,
 // so existing account records, JSON imports and reports remain compatible.
 export const LAB_FLOWS: Record<string, LabFlow> = {
@@ -60,11 +62,11 @@ export const LAB_FLOWS: Record<string, LabFlow> = {
     { key: "delayed", params: { mode: "delayed", A: 3, start: 1, T: 2 } },
   ] },
   "L3-2": { derivation: true, steps: [
-    { key: "initial", params: { initial: "0", measureTime: 0 } },
-    { key: "one", params: { initial: "0", measureTime: 1 } },
-    { key: "ninety", params: { initial: "0" }, controls: ["measureTime"], exclude: [{ measureTime: 0 }, { measureTime: 1 }], hiddenMetrics: ["数值 t90"], target: { reading: "yAtTime", min: 0.898, max: 0.902 } },
-    { key: "initial1", params: { initial: "0.5", measureTime: 1 } },
-    { key: "initial2", params: { initial: "2", measureTime: 1 } },
+    { key: "initial", params: { initial: "0", measureTime: 0 }, observation: responseReading },
+    { key: "one", params: { initial: "0", measureTime: 1 }, observation: responseReading },
+    { key: "ninety", params: { initial: "0" }, controls: ["measureTime"], exclude: [{ measureTime: 0 }, { measureTime: 1 }], observation: { reading: "measureTime", tolerance: 0.005 }, target: { reading: "yAtTime", min: 0.898, max: 0.902 } },
+    { key: "initial1", params: { initial: "0.5", measureTime: 1 }, observation: responseReading },
+    { key: "initial2", params: { initial: "2", measureTime: 1 }, observation: responseReading },
   ] },
   "L3-3": { derivation: true, steps: [
     { key: "under", params: { center: 50, alpha: 5 }, predictedReadingKey: "components.1.ratio", observation: { reading: "components.1.ratio", tolerance: 0.005 }, hiddenMetrics: ["50 Hz 幅度比"] },
@@ -160,7 +162,14 @@ export function labStepTrials(flow: LabFlow, record: LabTaskRecord): (LabTrial |
   const matches: (LabTrial | undefined)[] = Array.from({ length: flow.steps.length });
   const ordered = flow.steps.map((step, index) => ({ step, index })).sort((a, b) => Object.keys(b.step.params).length - Object.keys(a.step.params).length);
   for (const { step, index } of ordered) {
-    const found = record.trials.findLastIndex((trial, i) => !used.has(i) && hasLabStepEvidence(step, trial));
+    const found = record.trials.findLastIndex((trial, i) => {
+      if (used.has(i)) return false;
+      // Earlier L3-2 trials saved the numerical result without a student reading.
+      if (flow === LAB_FLOWS["L3-2"] && trial.measurements.observation == null) {
+        return trial.measurements.exerciseStep !== "extra" && hasLabStepEvidence({ ...step, observation: undefined }, trial);
+      }
+      return hasLabStepEvidence(step, trial);
+    });
     if (found >= 0) { matches[index] = record.trials[found]; used.add(found); }
   }
   return matches;

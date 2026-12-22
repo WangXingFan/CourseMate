@@ -7,14 +7,14 @@ import { plotGeometry, plotGroups } from "@/features/learning/model/virtual-lab-
 import type { LabPlot, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 
-export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, yRange, yTicks, extremaSeries, printing = false }: {
-  engine: VirtualLabEngine; plot: LabPlot; taskID: string; cursor?: number | null; onCursor?: (value: number) => void; yRange?: readonly [number, number]; yTicks?: readonly number[]; extremaSeries?: string; printing?: boolean;
+export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, yRange, yTicks, extremaSeries, printing = false, compact = false }: {
+  engine: VirtualLabEngine; plot: LabPlot; taskID: string; cursor?: number | null; onCursor?: (value: number) => void; yRange?: readonly [number, number]; yTicks?: readonly number[]; extremaSeries?: string; printing?: boolean; compact?: boolean;
 }) {
   const t = useTranslations("learning.virtualLab.native");
   const clip = useId().replaceAll(":", "");
   const isMobile = useIsMobile();
   const mobile = isMobile && !printing;
-  const width = mobile ? 400 : 900, right = width - 23, ticks = mobile ? 4 : 6;
+  const width = mobile ? 400 : compact ? 520 : 900, right = width - 23, ticks = mobile ? 4 : 6;
   const measuredSeries = plot.series.find((series) => series.label === extremaSeries);
   const points = measuredSeries ? plotGroups(measuredSeries).flat().filter(([px]) => px >= plot.range[0] && px <= plot.range[1]) : [];
   const maximum = points.reduce<[number, number] | null>((best, point) => !best || point[1] > best[1] ? point : best, null);
@@ -25,7 +25,7 @@ export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, y
   const timeAxis = !plot.xUnit || plot.xUnit === "s";
   const span = plot.range[1] - plot.range[0];
   const precision = ["L1-4", "L2-1", "L2-3", "L2-4", "L3-3"].includes(taskID) ? 3 : taskID === "L3-4" || span < 1 ? 2 : 1;
-  const cursorPrecision = Math.min(12, Math.max(precision, Math.ceil(-Math.log10(span / 1000))));
+  const cursorPrecision = taskID === "L3-2" ? 2 : Math.min(12, Math.max(precision, Math.ceil(-Math.log10(span / 1000))));
   const axisLabel = (value: number) => timeAxis ? value.toFixed(precision) : engine.format(value, 3);
   const cursorLabel = (value: number) => timeAxis ? value.toFixed(cursorPrecision) : engine.format(value, 6);
   const readingLabel = (value: number) => engine.format(value, extremaSeries ? 6 : 4);
@@ -89,9 +89,9 @@ export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, y
             {readings.length === 1 && <path d={`M62 ${y(value)}H${x(activeCursor)}`} stroke="var(--foreground)" strokeDasharray="3 3" />}
             <circle cx={x(activeCursor)} cy={y(value)} r="4" fill={plot.series[index].color || colors[index % colors.length]} />
           </g> : null;
-        })}<rect x={tooltipX - 4} y="45" width="156" height={readings.length === 1 ? 42 : 22} rx="4" fill="var(--card)" fillOpacity="0.95" />
-          <text x={tooltipX} y="61" fill="var(--foreground)">{cursorLabel(activeCursor)} {plot.xUnit || "s"}</text>
-          {readings.length === 1 && <text x={tooltipX} y="80" fill="var(--foreground)">{t("cursorY")} = {readings[0].value === null ? "—" : readingLabel(readings[0].value)}</text>}
+        })}{!compact && <rect x={tooltipX - 4} y="45" width="156" height={readings.length === 1 ? 42 : 22} rx="4" fill="var(--card)" fillOpacity="0.95" />}
+          <text x={compact ? width / 2 : tooltipX} y={compact ? 25 : 61} fill="var(--foreground)">{cursorLabel(activeCursor)} {plot.xUnit || "s"}</text>
+          {!compact && readings.length === 1 && <text x={tooltipX} y="80" fill="var(--foreground)">{t("cursorY")} = {readings[0].value === null ? "—" : readingLabel(readings[0].value)}</text>}
         </g>}
       </g>
     </svg>
@@ -101,7 +101,7 @@ export function NativeLabPlot({ engine, plot, taskID, cursor = null, onCursor, y
     </div>}
     {activeCursor !== null && <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-3 rounded-md border border-border bg-card p-3 text-sm" data-lab-cursor-readout aria-live="polite">
       <div><dt className="text-muted-foreground">{t("cursorX")}</dt><dd className="mt-1 font-mono text-base">{cursorLabel(activeCursor)} {plot.xUnit || "s"}</dd></div>
-      {readings.map(({ label, value }) => <div key={label}><dt className="text-muted-foreground">{label} · {plot.yLabel || t("defaultYLabel")}</dt><dd className="mt-1 font-mono text-base">{value === null ? "—" : readingLabel(value)}</dd></div>)}
+      {readings.map(({ label, value }) => <div key={label}><dt className="text-muted-foreground">{label}{!compact && <> · {plot.yLabel || t("defaultYLabel")}</>}</dt><dd className="mt-1 font-mono text-base">{value === null ? "—" : readingLabel(value)}</dd></div>)}
     </dl>}
     </div>
   );

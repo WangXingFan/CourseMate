@@ -8,6 +8,28 @@ export function NativeLabComparison({ engine, taskID }: { engine: VirtualLabEngi
   const t = useTranslations("learning.virtualLab.flow");
   const flow = LAB_FLOWS[taskID];
   const trials = labStepTrials(flow, engine.records.data.tasks[taskID]);
+  if (taskID === "L3-2") return <div className="overflow-x-auto" data-lab-comparison>
+    <table className="w-full text-left text-sm">
+      <thead className="border-b border-border text-muted-foreground">
+        <tr>{["y₀", t("comparisonReading"), t("measuredValue"), t("tasks.L3-2.reference")].map((label) =>
+          <th scope="col" key={label} className="px-2 py-3 font-normal first:pl-0">{label}</th>)}</tr>
+      </thead>
+      <tbody>{flow.steps.map((step, index) => {
+        const saved = trials[index]?.measurements;
+        const time = step.key === "ninety";
+        const value = (key: string) => {
+          const reading = saved && labReading(saved, key);
+          return reading == null ? "—" : engine.format(reading, 4);
+        };
+        return <tr key={step.key} className="border-b border-border/50 font-mono last:border-0">
+          <td className="py-3 pr-2">{step.params.initial}</td>
+          <th scope="row" className="px-2 py-3 font-normal">{time ? "t₉₀ (s)" : `y(${step.params.measureTime})`}</th>
+          <td className="px-2 py-3">{value("observation.value")}</td>
+          <td className="px-2 py-3">{value(time ? "t90" : "yAtTime")}</td>
+        </tr>;
+      })}</tbody>
+    </table>
+  </div>;
   if (taskID === "L1-3") return <div className="overflow-x-auto" data-lab-comparison>
     <table className="w-full min-w-[34rem] text-left text-sm">
       <thead className="border-b border-border"><tr>{["comparisonStep", "tasks.L1-3.controls.initial", "tasks.L1-3.inputPlot", "tasks.L1-3.outputAtOne"].map((key) => <th key={key} scope="col" className="h-10 px-3 py-2 text-xs font-normal">{t(key)}</th>)}</tr></thead>

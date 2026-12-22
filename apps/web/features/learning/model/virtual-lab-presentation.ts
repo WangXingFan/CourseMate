@@ -128,7 +128,7 @@ export function labAnswerFormulas(id: string, params: LabParameters): string[] {
     : String.raw`X(s)=\frac{c\,e^{-d_1s}}{s+b}`];
   if (id === "L1-2") return [String.raw`x_1,\ x_2,\ \alpha,\ \beta\quad\text{or}\quad x,\ d`];
   if (id === "L2-3") return [String.raw`n_{\min}=?`];
-  if (id === "L3-2") return [String.raw`H(s)=\frac{1}{s+a_H},\quad X(s)=\frac{b_X}{s}`, String.raw`(s+1)Y=X+b_0,\quad Y(s)=\frac{C}{s}+\frac{D}{s+1}`];
+  if (id === "L3-2") return [String.raw`H(s)=\frac{1}{s+a_H},\quad X(s)=\frac{b_X}{s}`, String.raw`Y(s)=\frac{X(s)+b_0}{s+a_H}=\frac{C}{s}+\frac{D}{s+1}`];
   if (id === "L3-3") return [String.raw`z_{1,2}=\pm j2\pi f_0,\quad p_{1,2}=-\alpha\pm j2\pi f_0`];
   return [];
 }

@@ -48,6 +48,11 @@ export function NativeLabTrials({ engine, taskID, onRestore, report = false, tri
         <p>{b(`observations.${test.probe}`, pulse)}</p>
         {test.guess && <p>{b("guessRecord", { id: test.box.id, model: b(`models.${test.guess}`) })} · {b(test.identified ? "identified" : "revise")}</p>}
         {test.guess && test.reasoning && <p>{b("reasoningRecord", { height: test.reasoning.height ?? "—", shift: test.reasoning.shift ?? "—" })}</p>}
+      </> : taskID === "L3-2" ? <>
+        <p>{labParameterText(engine, taskID, trial.params)}</p>
+        <p className="font-mono">aH={trial.answers.hShift || "—"} · bX={trial.answers.xGain || "—"} · b₀={trial.answers.b0 || "—"} · C={trial.answers.C || "—"} · D={trial.answers.D || "—"}</p>
+        <p className="font-mono">RK4 y({trial.params.measureTime}) = {labMeasurementText(trial.measurements.yAtTime)}</p>
+        {trial.measurements.exerciseStep === "ninety" && <p className="font-mono">t₉₀ ≈ {labMeasurementText(trial.measurements.t90)} s</p>}
       </> : <><p>{labParameterText(engine, taskID, trial.params)}</p>{Object.keys(trial.answers).length > 0 && <p className="font-mono text-muted-foreground">{Object.entries(trial.answers).map(([key, value]) => `${key}=${value || "—"}`).join("；")}</p>}<p className="break-words font-mono text-sm text-muted-foreground">{Object.entries(trial.measurements).map(([key, value]) => `${key}: ${labMeasurementText(value)}`).join("；")}</p><p className="text-sm text-muted-foreground">{trial.window.map((item) => `${item.key}: [${item.range.join(", ")}]`).join("；")} · {Object.values(trial.units).join(" / ")}</p></>}</td>
       {!report && onRestore && <td className="py-3 pl-3"><Button type="button" variant="ghost" size="sm" onClick={() => onRestore?.(index)}><RotateCcw aria-hidden className="size-4" />{t("restore")}</Button></td>}
     </tr>; })}</tbody>
