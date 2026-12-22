@@ -12,6 +12,7 @@ export { LearningQuiz } from "@/features/learning/components/quiz/learning-quiz"
 export { LearningProgress } from "@/features/learning/components/learning-progress";
 export { LearningMastery } from "@/features/learning/components/learning-mastery";
 export { useLearningMastery } from "./hooks/use-learning-mastery";
+export { useLearningReading } from "./hooks/use-learning-reading";
 export { LearningPractice } from "@/features/learning/components/learning-practice";
 export { MasteryProfile } from "@/features/learning/components/mastery-profile";
 export { MasteryPeriodFilter } from "@/features/learning/components/shared/mastery-period-filter";

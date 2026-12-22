@@ -1,7 +1,16 @@
 import type { CourseGraph, GraphEdge, GraphNode } from "@/shared/api/teaching";
+import type { MasteryConcept } from "@/shared/api/learning-mastery";
 
 export const graphKinds = ["knowledge", "problem", "ability", "ethics"] as const;
 export type Chapter = { title: string; nodes: GraphNode[] };
+
+export function chapterProgress(nodes: GraphNode[], concepts: Map<string, MasteryConcept>) {
+  const ids = new Set(nodes.filter((node) => node.kind === "knowledge" && node.lessonId).map((node) => node.lessonId));
+  const statuses = Array.from(ids, (id) => concepts.get(`lesson:${id}`)?.status).filter(Boolean);
+  const secure = statuses.filter((status) => status === "secure").length;
+  const weak = statuses.filter((status) => status === "weak").length;
+  return { statuses, total: statuses.length, secure, weak };
+}
 
 export function groupChapters(nodes: GraphNode[]): Chapter[] {
   const lessons = new Map(nodes.filter((n) => n.kind === "knowledge" && n.lessonId && n.chapter).map((n) => [n.lessonId, n.chapter]));
@@ -25,6 +34,12 @@ export function graphNeighbors(graph: CourseGraph, id: string) {
     if (other && !groups[kind].includes(other)) groups[kind].push(other);
   }
   return groups;
+}
+
+export function suggestedLesson(graph: CourseGraph, candidates: GraphNode[], concepts: Map<string, MasteryConcept>) {
+  const status = new Map(graph.nodes.filter((n) => n.kind === "knowledge").map((n) => [n.id, concepts.get(`lesson:${n.lessonId}`)?.status]));
+  return candidates.find((candidate) => status.get(candidate.id) && status.get(candidate.id) !== "secure" &&
+    graph.edges.every((edge) => edge.kind !== "prerequisite" || edge.to !== candidate.id || status.get(edge.from) === "secure"));
 }
 
 export const nodeWidth = 202;
@@ -86,11 +101,10 @@ export function layoutCourseMap(chapters: Chapter[], edges: GraphEdge[]) {
   const links = visible.flatMap((edge) => {
     const from = items.get(edge.from);
     const to = items.get(edge.to);
-    return from && to ? [{ edge, path: connectionPath(from, to) }] : [];
+    return from && to ? [{ edge, crossChapter: from.chapter !== to.chapter, path: connectionPath(from, to) }] : [];
   });
   const firstColumn = margin + chapterWidth + gap + nodeWidth;
-  const firstThree = firstColumn + 2 * (nodeWidth + gap);
-  return { items, hubs, links, width, height: top - gap + margin, firstColumn, firstThree };
+  return { items, hubs, links, width, height: top - gap + margin, firstColumn };
 }
 
 export function branchPath(x: number, y: number, to: Point) {

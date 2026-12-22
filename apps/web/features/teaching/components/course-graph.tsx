@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, List, Map as MapIcon, Plus, Save, Search, Settings2, X } from "lucide-react";
+import { ArrowLeft, CircleAlert, List, Map as MapIcon, MapPin, Plus, Save, Search, Settings2, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { useLearningMastery } from "@/features/learning";
+import { useLearningMastery, useLearningReading } from "@/features/learning";
 import { cn } from "@/lib/utils";
 import type { CourseGraph, GraphNode } from "@/shared/api/teaching";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -17,9 +17,10 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useTeachingGraphFiles } from "../hooks/use-teaching-graph-files";
 import { useTeachingGraph, useTeachingMutations } from "../hooks/use-teaching-workflows";
-import { graphKinds, groupChapters } from "../model/course-map";
+import { chapterProgress, graphKinds, groupChapters } from "../model/course-map";
 import { CourseGraphDetails, CourseGraphList, nodeIcons } from "./course-graph-nodes";
 import { CourseMap } from "./course-map";
+import { CourseOverview } from "./course-overview";
 import { TeachingReadouts, TeachingStatus } from "./teaching-shared";
 
 export function CourseGraphPage() {
@@ -28,6 +29,7 @@ export function CourseGraphPage() {
   const m = useTranslations("learning.mastery");
   const model = useTeachingGraph(accessToken);
   const mastery = useLearningMastery();
+  const reading = useLearningReading();
   const action = useTeachingMutations(accessToken);
   const files = useTeachingGraphFiles();
   const graph = model.data?.graph;
@@ -38,37 +40,58 @@ export function CourseGraphPage() {
   const [layers, setLayers] = useState<string[]>([]);
   const [chapter, setChapter] = useState("");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState<string>();
+  const [expanded, setExpanded] = useState(false);
+  const [weakOnly, setWeakOnly] = useState(false);
   const [editing, setEditing] = useState<GraphNode>();
   const [relation, setRelation] = useState("related");
   const [target, setTarget] = useState("");
   const [managing, setManaging] = useState(false);
 
   const chapters = useMemo(() => groupChapters(graph?.nodes ?? []), [graph]);
+  const concepts = useMemo(() => new Map(mastery.data?.concepts.map((item) => [item.id, item])), [mastery.data]);
+  const last = reading.data.last && graph?.nodes.find((n) => n.kind === "knowledge" && n.lessonId === reading.data.last);
+  // Locate the last lesson without opening a details sheet over the map on arrival.
+  const focused = selected ?? (last ? last.id : "");
+  const overview = !expanded && !focused && !chapter && !search.trim() && !weakOnly && !layers.length;
+  const { weak } = chapterProgress(graph?.nodes ?? [], concepts);
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return chapters.filter((group) => !chapter || (group.title || t("otherChapter")) === chapter)
       .map((group) => ({
         title: group.title,
         nodes: group.nodes.filter((item) => (!layers.length || layers.includes(item.kind)) &&
+          (!weakOnly || (item.kind === "knowledge" && concepts.get(`lesson:${item.lessonId}`)?.status === "weak")) &&
           (item.title + item.description).toLocaleLowerCase().includes(query)),
       })).filter((group) => group.nodes.length);
-  }, [chapters, chapter, layers, search, t]);
-  const concepts = useMemo(() => new Map(mastery.data?.concepts.map((item) => [item.id, item])), [mastery.data]);
+  }, [chapters, chapter, layers, search, weakOnly, concepts, t]);
   const node = graph?.nodes.find((item) => item.id === selected);
   const linked = graph?.edges.filter((edge) => edge.from === node?.id || edge.to === node?.id) ?? [];
 
   function resetFilters() {
     setLayers([]);
+    setWeakOnly(false);
     setChapter("");
     setSearch("");
   }
+  function openChapter(title: string) {
+    setChapter(title);
+    setExpanded(true);
+    selectNode("");
+  }
+  function showOverview() {
+    resetFilters();
+    setExpanded(false);
+    selectNode("");
+  }
   function selectNode(id: string) {
     if (id && !visible.some((group) => group.nodes.some((item) => item.id === id))) resetFilters();
+    if (id) setExpanded(true);
     setSelected(id);
     setTarget("");
   }
   function toggleLayer(kind: string) {
+    setWeakOnly(false);
     const next = layers.includes(kind) ? layers.filter((layer) => layer !== kind) : [...layers, kind];
     setLayers(next.length === graphKinds.length ? [] : next);
     selectNode("");
@@ -92,7 +115,7 @@ export function CourseGraphPage() {
     void saveGraph({ ...course, nodes });
   }
 
-  const view = { chapters: visible, selected, onSelect: selectNode, concepts };
+  const view = { chapters: visible, selected: focused, onSelect: selectNode, concepts, last: last ? last.id : "" };
   const details = node && graph && (
     <CourseGraphDetails key={node.id} graph={graph} node={node} concepts={concepts}
       onSelect={selectNode} onEdit={teacher ? () => setEditing(structuredClone(node)) : undefined}>
@@ -120,9 +143,16 @@ export function CourseGraphPage() {
       <Link href="/learn/knowledge" className="inline-flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" strokeWidth={1.6} aria-hidden />{t("back")}
       </Link>
-      <header className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-8">
+      <header className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4 md:gap-4 md:pb-8">
         <h1 className="font-display text-3xl font-normal tracking-[-0.015em] md:text-4xl">{t("graph")}</h1>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 md:gap-3">
+          {last && <Button variant="outline" size={mobile ? "icon" : "default"} onClick={() => selectNode(last.id)} aria-label={t("graphLast")} title={last.title}>
+            <MapPin aria-hidden /><span className="hidden md:block">{t("graphLast")}</span><span className="hidden max-w-44 truncate xl:block">{last.title}</span>
+          </Button>}
+          {weak > 0 && <Button variant={weakOnly ? "secondary" : "outline"} aria-pressed={weakOnly} aria-label={t("graphWeak", { count: weak })}
+            onClick={() => { resetFilters(); setWeakOnly(!weakOnly); selectNode(""); }}>
+            <CircleAlert className="text-warning" aria-hidden />{mobile ? weak : t("graphWeak", { count: weak })}
+          </Button>}
           {teacher && <>
             <Button variant="outline" onClick={() => setEditing({ id: createSecureUUID(), kind: layers[0] ?? "knowledge", title: "", description: "", chapter: "", lessonId: "", resources: [] })}>
               <Plus aria-hidden />{t("newNode")}
@@ -130,8 +160,8 @@ export function CourseGraphPage() {
             <Button variant="outline" size="icon" title={t("graphManage")} aria-label={t("graphManage")} aria-expanded={managing} onClick={() => setManaging(!managing)}><Settings2 aria-hidden /></Button>
           </>}
           <div className="flex gap-1 rounded-lg border border-border bg-card p-1">
-            <Button size="sm" variant={showMap ? "default" : "ghost"} aria-pressed={showMap} onClick={() => setMapMode(true)}><MapIcon aria-hidden />{t("graphMap")}</Button>
-            <Button size="sm" variant={!showMap ? "default" : "ghost"} aria-pressed={!showMap} onClick={() => setMapMode(false)}><List aria-hidden />{t("graphList")}</Button>
+            <Button size={mobile ? "icon-sm" : "sm"} variant={showMap ? "default" : "ghost"} aria-label={t("graphMap")} aria-pressed={showMap} onClick={() => setMapMode(true)}><MapIcon aria-hidden />{!mobile && t("graphMap")}</Button>
+            <Button size={mobile ? "icon-sm" : "sm"} variant={!showMap ? "default" : "ghost"} aria-label={t("graphList")} aria-pressed={!showMap} onClick={() => setMapMode(false)}><List aria-hidden />{!mobile && t("graphList")}</Button>
           </div>
         </div>
       </header>
@@ -142,7 +172,7 @@ export function CourseGraphPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div role="group" aria-label={t("graphLayers")} className="flex max-w-full gap-1 overflow-x-auto">
-            <Button variant={!layers.length ? "secondary" : "ghost"} size="sm" aria-pressed={!layers.length} className={cn(!layers.length && "bg-accent text-primary")} onClick={() => { setLayers([]); selectNode(""); }}>{t("all")}</Button>
+            <Button variant={!layers.length ? "secondary" : "ghost"} size="sm" aria-pressed={!layers.length} className={cn(!layers.length && "bg-accent text-primary")} onClick={() => { setLayers([]); setWeakOnly(false); selectNode(""); }}>{t("all")}</Button>
             {graphKinds.map((kind) => {
               const Icon = nodeIcons[kind];
               return <Button key={kind} size="sm" variant="ghost" aria-label={t(kind)} aria-pressed={layers.includes(kind)} onClick={() => toggleLayer(kind)}
@@ -154,7 +184,7 @@ export function CourseGraphPage() {
           </div>
           <div className="flex w-full min-w-0 flex-1 basis-72 gap-3 md:max-w-md">
             <select className="h-9 min-w-0 flex-1 truncate rounded-md border border-input/70 bg-card px-2 text-sm" aria-label={m("filterChapter")} value={chapter}
-              onChange={(e) => { setChapter(e.target.value); selectNode(""); }}>
+              onChange={(e) => { setChapter(e.target.value); setExpanded(false); selectNode(""); }}>
               <option value="">{m("allChapters")}</option>
               {chapters.map((group) => <option key={group.title}>{group.title || t("otherChapter")}</option>)}
             </select>
@@ -171,7 +201,9 @@ export function CourseGraphPage() {
           {!visible.length ? <div className="m-auto space-y-4 text-center">
             <p role="status" className="text-sm">{t("graphEmpty")}</p>
             <Button variant="outline" onClick={resetFilters}>{t("graphReset")}</Button>
-          </div> : showMap ? <CourseMap {...view} edges={graph.edges} /> : <CourseGraphList {...view} />}
+          </div> : !showMap ? <CourseGraphList {...view} />
+            : overview && visible.length > 1 ? <CourseOverview {...view} onOpen={openChapter} />
+            : <CourseMap {...view} edges={graph.edges} onOverview={showOverview} filtered={!!(weakOnly || layers.length || search.trim())} />}
           {mobile ? <Sheet open={!!node} onOpenChange={(open) => { if (!open) selectNode(""); }}>
             <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto p-5" aria-describedby={undefined}>
               <SheetTitle className="sr-only">{node?.title}</SheetTitle>

@@ -1,20 +1,22 @@
-import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, CircleDashed, CircleDot, CircleHelp, CircleAlert, Compass, Flag, Pencil } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, CircleDashed, CircleDot, CircleHelp, CircleAlert, Compass, Flag, MapPin, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MasteryConcept } from "@/shared/api/learning-mastery";
 import type { CourseGraph, GraphNode } from "@/shared/api/teaching";
-import { type Chapter, graphNeighbors } from "../model/course-map";
+import { type Chapter, graphNeighbors, suggestedLesson } from "../model/course-map";
 
 export type GraphView = {
   chapters: Chapter[];
   selected: string;
+  last: string;
   onSelect: (id: string) => void;
   concepts: Map<string, MasteryConcept>;
 };
 
 export const nodeIcons: Record<string, typeof BookOpen> = { knowledge: BookOpen, problem: CircleHelp, ability: Compass, ethics: Flag };
+export const nodeColors: Record<string, string> = { knowledge: "text-primary", problem: "text-chart-2", ability: "text-chart-5", ethics: "text-chart-3" };
 const statuses = {
   secure: { icon: CircleCheck, color: "text-success" },
   developing: { icon: CircleDot, color: "text-primary" },
@@ -33,13 +35,16 @@ export function MasteryMark({ status, label = false }: { status?: string; label?
   </span>;
 }
 
-export function CourseGraphList({ chapters, selected, onSelect, concepts }: GraphView) {
+export function CourseGraphList({ chapters, selected, onSelect, concepts, last }: GraphView) {
   const t = useTranslations("teaching");
+  const list = useRef<HTMLElement>(null);
   const current = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
-    if (selected) current.current?.scrollIntoView({ block: "nearest" });
+    const box = list.current;
+    const row = current.current;
+    if (selected && box && row) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2;
   }, [selected]);
-  return <nav className="min-w-0 flex-1 overflow-y-auto" aria-label={t("graphList")}>
+  return <nav ref={list} className="relative min-w-0 flex-1 overflow-y-auto" aria-label={t("graphList")}>
     {chapters.map((group) => <section key={group.title}>
       <h2 className="border-b border-border bg-secondary/60 px-5 py-4 font-display text-lg font-normal">{group.title || t("otherChapter")}</h2>
       {group.nodes.map((item) => {
@@ -47,9 +52,10 @@ export function CourseGraphList({ chapters, selected, onSelect, concepts }: Grap
         return <button type="button" key={item.id} ref={item.id === selected ? current : undefined}
           aria-current={item.id === selected ? "true" : undefined} onClick={() => onSelect(item.id)}
           className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-4 text-left hover:bg-accent aria-current:bg-accent aria-current:shadow-[inset_2px_0_0_var(--primary)]">
-          <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.6} aria-hidden />
+          <Icon className={cn("size-4 shrink-0", nodeColors[item.kind])} strokeWidth={1.6} aria-hidden />
           <span className="sr-only">{t(item.kind)}</span>
           <span className="min-w-0 flex-1 text-sm leading-6 wrap-anywhere">{item.title}</span>
+          {last === item.id && <MapPin className="size-4 shrink-0 text-primary" strokeWidth={1.6} aria-label={t("graphLast")} />}
           {item.kind === "knowledge" && <MasteryMark status={concepts.get(`lesson:${item.lessonId}`)?.status} />}
           <ArrowRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.6} aria-hidden />
         </button>;
@@ -71,20 +77,21 @@ export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, ch
   const topics = useTranslations("learningLabs.progress.topics");
   const neighbors = graphNeighbors(graph, node.id);
   const lesson = node.kind === "knowledge" ? concepts.get(`lesson:${node.lessonId}`) : undefined;
+  const suggested = lesson?.status === "secure" ? suggestedLesson(graph, neighbors.nextLesson, concepts) : undefined;
   const Icon = nodeIcons[node.kind];
   const links = new Map(node.resources.map((item) => [item.url, item.title]));
   if (lesson) {
     if (lesson.reviewHref && !links.has(lesson.reviewHref)) links.set(lesson.reviewHref, m("review"));
-    if (lesson.practiceHref && !links.has(lesson.practiceHref)) links.set(lesson.practiceHref, m("practice"));
     for (const concept of concepts.values()) {
       if (concept.reviewHref !== lesson.reviewHref || !concept.experimentHref || links.has(concept.experimentHref)) continue;
       const topic = concept.topic && topics.has(concept.topic) ? topics(concept.topic) : "";
       links.set(concept.experimentHref, topic ? `${m("experiment")} · ${topic}` : m("experiment"));
     }
+    if (lesson.practiceHref && !links.has(lesson.practiceHref)) links.set(lesson.practiceHref, m("practice"));
   }
   return <div className="space-y-6 wrap-anywhere">
     <div className="space-y-3">
-      <div className="flex items-center gap-2 pr-9 text-sm text-primary"><Icon className="size-4" strokeWidth={1.6} aria-hidden />{t(node.kind)}</div>
+      <div className={cn("flex items-center gap-2 pr-9 text-sm", nodeColors[node.kind])}><Icon className="size-4" strokeWidth={1.6} aria-hidden />{t(node.kind)}</div>
       <h2 className="font-display text-2xl leading-snug font-normal">{node.title}</h2>
       {lesson && <div className="flex flex-wrap items-center gap-3">
         <MasteryMark status={lesson.status} label />
@@ -95,16 +102,30 @@ export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, ch
     </div>
     {!!links.size && <section className="border-t border-border pt-4">
       <h3 className="mb-2 font-display text-lg font-normal">{t("resources")}</h3>
-      {Array.from(links, ([url, title]) => <a key={url} href={url} className="flex min-h-10 items-center justify-between gap-3 py-2 text-sm text-primary hover:underline">
-        {title}<ArrowUpRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
-      </a>)}
+      {Array.from(links, ([url, title]) => {
+        const priority = lesson?.status === "weak" && url === lesson.practiceHref;
+        return <a key={url} href={url} className={cn("flex min-h-10 items-center justify-between gap-3 py-2 text-sm text-primary hover:underline",
+          priority && "rounded-md bg-accent px-3 font-medium")}>
+          {priority ? t("graphPractice") : title}<ArrowUpRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
+        </a>;
+      })}
+      {lesson && <a className="flex min-h-10 items-center justify-between gap-3 text-sm text-primary hover:underline" href="/learn/mastery">
+        {m("title")}<ArrowUpRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
+      </a>}
     </section>}
-    {(["prerequisite", "nextLesson", "related"] as const).map((kind) => neighbors[kind].length > 0 && (
+    {suggested && <button type="button" onClick={() => onSelect(suggested.id)}
+      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md bg-accent p-3 text-left text-sm hover:text-primary">
+      <span><span className="mb-1 block text-xs font-medium text-primary">{t("graphRecommended")}</span>{suggested.title}</span>
+      <ArrowRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
+    </button>}
+    {(["prerequisite", "nextLesson", "related"] as const).map((kind) => neighbors[kind].some((other) => other !== suggested) && (
       <section key={kind} className="border-t border-border pt-4">
         <h3 className="mb-2 font-display text-lg font-normal">{t(kind)}</h3>
-        {neighbors[kind].map((other) => <button type="button" key={other.id} onClick={() => onSelect(other.id)}
+        {neighbors[kind].map((other) => other !== suggested && <button type="button" key={other.id} onClick={() => onSelect(other.id)}
           className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm hover:text-primary">
-          {other.title}<ArrowRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
+          <span className="min-w-0 flex-1">{other.title}</span>
+          {other.kind === "knowledge" && <MasteryMark status={concepts.get(`lesson:${other.lessonId}`)?.status} />}
+          <ArrowRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
         </button>)}
       </section>
     ))}

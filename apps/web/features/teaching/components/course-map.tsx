@@ -1,22 +1,17 @@
-import { Maximize, Minus, Plus } from "lucide-react";
+import { ArrowLeft, MapPin, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { GraphEdge } from "@/shared/api/teaching";
-import { branchPath, chapterHeight, chapterWidth, layoutCourseMap, nodeHeight, nodeWidth } from "../model/course-map";
-import { type GraphView, MasteryMark, nodeIcons } from "./course-graph-nodes";
+import { branchPath, chapterHeight, chapterProgress, chapterWidth, layoutCourseMap, nodeHeight, nodeWidth } from "../model/course-map";
+import { type GraphView, MasteryMark, nodeColors, nodeIcons } from "./course-graph-nodes";
+import { CourseMinimap } from "./course-minimap";
+import { ChapterWave, mapGrid, MasteryLegend } from "./course-overview";
 
-function ChapterWave() {
-  return <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 w-full" viewBox="0 0 184 40" fill="none" stroke="currentColor">
-    {Array.from({ length: 6 }, (_, i) => (
-      <path key={i} opacity={0.21 + i * 0.07} strokeWidth="1.25"
-        d={`M-2 ${28 - i * 3} C35 ${-15 + i * 4} 59 ${60 - i * 2} 96 ${22 + i * 2} S154 ${20 - i * 6} 190 ${20 + i * 3}`} />
-    ))}
-  </svg>;
-}
+type MapProps = GraphView & { edges: GraphEdge[]; onOverview: () => void; filtered: boolean };
 
-export function CourseMap({ chapters, edges, selected, onSelect, concepts }: GraphView & { edges: GraphEdge[] }) {
+export function CourseMap({ chapters, edges, selected, onSelect, concepts, last, onOverview, filtered }: MapProps) {
   const t = useTranslations("teaching");
   const layout = useMemo(() => layoutCourseMap(chapters, edges), [chapters, edges]);
   const neighbors = new Set(layout.links.flatMap(({ edge }) => edge.from === selected ? [edge.to] : edge.to === selected ? [edge.from] : []));
@@ -30,36 +25,41 @@ export function CourseMap({ chapters, edges, selected, onSelect, concepts }: Gra
     const box = viewport.current;
     if (!box) return;
     const width = box.clientWidth;
-    // Frame the chapter and first column on a phone, up to three columns on desktop.
+    // Keep the first lesson in view on phones and fit shorter chapters on desktop.
     const compact = width < layout.firstColumn;
-    const scale = compact ? width / layout.firstColumn : Math.min(1, Math.max(0.8, width / Math.min(layout.width, layout.firstThree + 24)));
+    const scale = compact ? 0.9 : Math.min(1, Math.max(0.8, width / layout.width));
     setZoom(scale);
     const center = layout.hubs[0].y * scale;
-    box.scrollTo(compact ? 12 : 0, Math.max(0, center - box.clientHeight / 2));
+    box.scrollTo(compact ? (layout.firstColumn - nodeWidth) * scale - 16 : 0, Math.max(0, center - box.clientHeight / 2));
   }, [layout]);
 
   useLayoutEffect(() => {
     const box = viewport.current;
-    if (!box || !active) return;
-    const button = box.querySelector("button[aria-current]");
-    button?.scrollIntoView({ block: "center", inline: "center" });
-  }, [active]);
+    if (!box || !active || anchor.current) return;
+    box.scrollTo((active.x + nodeWidth / 2) * zoom - box.clientWidth / 2, active.y * zoom - box.clientHeight / 2);
+  }, [active, zoom]);
 
   const zoomTo = useCallback((scale: number, x?: number, y?: number) => {
     const box = viewport.current;
     if (!box) return;
-    const fit = Math.min(1, box.clientWidth / layout.width, box.clientHeight / layout.height);
-    const next = Math.max(Math.min(0.4, fit), Math.min(2, scale || fit));
+    if (scale < 0.65) {
+      onOverview();
+      return;
+    }
+    const next = Math.min(2, scale);
     if (next === zoom) return;
     const px = x ?? box.clientWidth / 2;
     const py = y ?? box.clientHeight / 2;
-    const offset = (scale: number) => Math.max(0, (box.clientWidth - layout.width * scale) / 2);
+    const anchored = (position: number, pixel: number, size: number, extent: number) => {
+      const offset = (factor: number) => Math.max(0, (size - extent * factor) / 2);
+      return (position + pixel - offset(zoom)) * next / zoom - pixel + offset(next);
+    };
     anchor.current = {
-      left: (box.scrollLeft + px - offset(zoom)) * next / zoom - px + offset(next),
-      top: (box.scrollTop + py) * next / zoom - py,
+      left: anchored(box.scrollLeft, px, box.clientWidth, layout.width),
+      top: anchored(box.scrollTop, py, box.clientHeight, layout.height),
     };
     setZoom(next);
-  }, [layout, zoom]);
+  }, [layout, zoom, onOverview]);
 
   useLayoutEffect(() => {
     if (anchor.current) viewport.current?.scrollTo(anchor.current);
@@ -82,8 +82,8 @@ export function CourseMap({ chapters, edges, selected, onSelect, concepts }: Gra
   return <div className="flex min-w-0 flex-1 flex-col">
     <div className="relative min-h-0 flex-1">
       <div ref={viewport} role="region" aria-label={t("graphMap")}
-        className="absolute inset-0 cursor-grab overflow-auto overscroll-contain bg-background/50 select-none active:cursor-grabbing [scrollbar-width:thin]"
-        style={{ backgroundImage: "radial-gradient(circle, color-mix(in oklab, var(--primary) 15%, transparent) 1px, transparent 1px)", backgroundSize: "22px 22px", backgroundAttachment: "local" }}
+        className="absolute inset-0 flex cursor-grab overflow-auto overscroll-contain bg-background/50 select-none active:cursor-grabbing [scrollbar-width:thin]"
+        style={mapGrid}
         onPointerDown={(event) => {
           if (event.button !== 0 || event.pointerType === "touch" || (event.target instanceof Element && event.target.closest("button"))) return;
           const box = event.currentTarget;
@@ -95,7 +95,7 @@ export function CourseMap({ chapters, edges, selected, onSelect, concepts }: Gra
           if (start) event.currentTarget.scrollTo(start.left + start.x - event.clientX, start.top + start.y - event.clientY);
         }}
         onLostPointerCapture={() => { drag.current = null; }}>
-        <div className="mx-auto overflow-clip" style={{ width: layout.width * zoom, height: layout.height * zoom }}>
+        <div className="m-auto shrink-0 overflow-clip" style={{ width: layout.width * zoom, height: layout.height * zoom }}>
           <div className="relative origin-top-left" style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})` }}>
             <svg aria-hidden width={layout.width} height={layout.height} className="pointer-events-none absolute inset-0" fill="none">
               <defs>
@@ -107,45 +107,53 @@ export function CourseMap({ chapters, edges, selected, onSelect, concepts }: Gra
                 {hub.branches.map((point) => <path key={point.node.id} d={branchPath(hub.x + chapterWidth, hub.y, point)}
                   opacity={point === active ? 0.9 : 0.4} />)}
               </g>)}
-              {layout.links.map(({ edge, path }) => {
+              {layout.links.map(({ edge, path, crossChapter }) => {
                 const highlight = edge.from === selected || edge.to === selected;
                 const prerequisite = edge.kind === "prerequisite";
                 return <path key={JSON.stringify(edge)} d={path} stroke={highlight || prerequisite ? "var(--primary)" : "var(--muted-foreground)"}
-                  strokeWidth={highlight ? 2.5 : 1.6} opacity={highlight ? 1 : selected ? 0.25 : 0.65}
+                  strokeWidth={highlight ? 2.5 : 1.6} opacity={highlight ? 1 : crossChapter ? 0.12 : selected ? 0.25 : 0.65}
                   strokeLinejoin="round" strokeDasharray={prerequisite ? undefined : "6 5"} markerEnd={prerequisite ? "url(#course-map-arrow)" : undefined} />;
               })}
             </svg>
             {layout.hubs.map(({ x, y, chapter }) => {
               const title = chapter.title || t("otherChapter");
               const prefix = /^(第\S+章|附录\S+)\s+/.exec(title)?.[0];
-              return <h2 key={chapter.title} title={title} className="absolute overflow-hidden rounded-lg bg-primary px-3 pt-3 text-primary-foreground shadow-sm"
+              const { secure, total } = chapterProgress(chapter.nodes, concepts);
+              return <button key={chapter.title} type="button" onClick={onOverview} title={t("graphOverview")}
+                className="absolute flex cursor-pointer flex-col overflow-hidden rounded-lg bg-primary px-3 pt-3 text-left text-primary-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
                 style={{ left: x, top: y - chapterHeight / 2, width: chapterWidth, height: chapterHeight }}>
-                {prefix && <span className="block font-mono text-xs opacity-90">{prefix}</span>}
+                <span className="flex w-full items-center justify-between gap-1 text-xs opacity-95">
+                  <span className="font-mono">{prefix}</span>
+                  {!filtered && total > 0 && <span>{t("graphProgress", { secure, total })}</span>}
+                </span>
                 <span className="relative z-10 mt-1 line-clamp-2 font-display text-base leading-5 font-normal text-balance wrap-anywhere">{title.slice(prefix?.length)}</span>
                 <ChapterWave />
-              </h2>;
+              </button>;
             })}
             {chapters.flatMap((chapter) => chapter.nodes.map((node) => {
               const point = layout.items.get(node.id);
               if (!point) return null;
               const current = node.id === selected;
               const knowledge = node.kind === "knowledge";
+              const status = knowledge ? concepts.get(`lesson:${node.lessonId}`)?.status : undefined;
               const Icon = nodeIcons[node.kind];
               const number = knowledge && /^([\dA-Z]+\.\d+)\s+/.exec(node.title)?.[0];
               return <button key={node.id} type="button" title={node.title} aria-current={current ? "true" : undefined}
-                onClick={() => {
-                  if (zoom < 0.55) setZoom(1);
-                  onSelect(node.id);
-                }}
+                onClick={() => onSelect(node.id)}
                 style={{ left: point.x, top: point.y - nodeHeight / 2, width: nodeWidth, height: nodeHeight }}
                 className={cn("absolute flex cursor-pointer flex-col gap-1 rounded-lg border border-input bg-card px-3.5 py-2.5 text-left shadow-sm hover:border-primary focus-visible:outline-2 focus-visible:outline-ring",
-                  !knowledge && "border-dashed bg-secondary", selected && !current && !neighbors.has(node.id) && "text-muted-foreground shadow-none",
+                  node.kind === "problem" && "border-dashed border-chart-2/60 bg-chart-2/5",
+                  node.kind === "ability" && "border-l-4 border-l-chart-5 bg-card",
+                  node.kind === "ethics" && "border-chart-3/30 bg-card",
+                  status === "weak" && "border-warning/75 shadow-[inset_3px_0_0_var(--warning)]",
+                  selected && !current && !neighbors.has(node.id) && "text-muted-foreground shadow-none",
                   neighbors.has(node.id) && "border-primary/70", current && "border-primary bg-accent ring-2 ring-primary/25")}>
-                <span className="flex w-full items-center gap-1.5 text-xs font-medium text-primary">
+                <span className={cn("flex w-full items-center gap-1.5 text-xs font-medium", nodeColors[node.kind])}>
                   <Icon className="size-4" strokeWidth={1.6} aria-hidden />
                   {number ? <span className="font-mono">{number}</span> : t(node.kind)}
                   <span className="grow" />
-                  {knowledge && <MasteryMark status={concepts.get(`lesson:${node.lessonId}`)?.status} />}
+                  {last === node.id && <MapPin className="size-4" strokeWidth={1.6} aria-label={t("graphLast")} />}
+                  <MasteryMark status={status} label={zoom > 1.1} />
                 </span>
                 <span className="line-clamp-2 text-sm leading-5 font-medium wrap-anywhere">{node.title.slice(number ? number.length : 0)}</span>
               </button>;
@@ -153,18 +161,19 @@ export function CourseMap({ chapters, edges, selected, onSelect, concepts }: Gra
           </div>
         </div>
       </div>
+      <CourseMinimap viewport={viewport} layout={layout} zoom={zoom} selected={selected} />
     </div>
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-3 py-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-px w-5 bg-primary" />{t("prerequisite")}</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="w-5 border-t border-dashed border-muted-foreground" />{t("related")}</span>
-        {!!concepts.size && ["secure", "developing", "weak", "unassessed"].map((status) => <MasteryMark key={status} status={status} label />)}
+        {!!concepts.size && <div className="hidden md:block"><MasteryLegend /></div>}
       </div>
       <div className="ml-auto flex shrink-0 items-center">
         <Button variant="ghost" size="icon-sm" title={t("graphZoomOut")} aria-label={t("graphZoomOut")} onClick={() => zoomTo(zoom / 1.2)}><Minus aria-hidden /></Button>
         <Button variant="ghost" size="sm" className="w-16 font-mono" title={t("graphZoomReset")} aria-label={t("graphZoomReset")} onClick={() => zoomTo(1)}>{Math.round(zoom * 100)}%</Button>
         <Button variant="ghost" size="icon-sm" title={t("graphZoomIn")} aria-label={t("graphZoomIn")} onClick={() => zoomTo(zoom * 1.2)}><Plus aria-hidden /></Button>
-        <Button variant="ghost" size="icon-sm" title={t("graphFit")} aria-label={t("graphFit")} onClick={() => zoomTo(0)}><Maximize aria-hidden /></Button>
+        <Button variant="ghost" size="sm" onClick={onOverview}><ArrowLeft aria-hidden />{t("graphOverview")}</Button>
       </div>
     </div>
   </div>;

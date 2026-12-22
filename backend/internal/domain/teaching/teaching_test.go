@@ -1,9 +1,11 @@
 package teaching
 
 import (
-	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"slices"
 	"testing"
 	"time"
+
+	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 )
 
 func score(v float64) *float64 { return &v }
@@ -80,6 +82,11 @@ func TestCourseGraphReferencesAndCycles(t *testing.T) {
 	}
 	if knowledge != len(learning.CourseCatalog().Lessons) {
 		t.Fatal("missing course lessons")
+	}
+	for _, pair := range [][2]string{{"ss-2-5", "ss-2-7"}, {"ss-2-7", "ss-3-10"}, {"ss-3-7", "ss-3-8"}, {"ss-5-5", "ss-5-8"}} {
+		if !slices.Contains(g.Edges, GraphEdge{From: pair[0], To: pair[1], Kind: "prerequisite"}) {
+			t.Errorf("missing prerequisite %s -> %s", pair[0], pair[1])
+		}
 	}
 	g.Edges = append(g.Edges, GraphEdge{From: "ss-1-2", To: "ss-1-1", Kind: "prerequisite"})
 	if ValidateGraph(g) == nil {

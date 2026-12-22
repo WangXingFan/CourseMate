@@ -2,9 +2,10 @@ package teaching
 
 import (
 	"fmt"
-	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"net/url"
 	"strings"
+
+	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 )
 
 type GraphResource struct {
@@ -39,11 +40,23 @@ func DefaultGraph() CourseGraph {
 			Resources: []GraphResource{{Title: "课程讲义与阶段练习", URL: "/learn/knowledge?lesson=" + lesson.ID, Source: "CourseMate 课程内容包"}}})
 	}
 	for _, pair := range [][2]string{
-		{"ss-1-1", "ss-1-2"}, {"ss-1-2", "ss-1-3"}, {"ss-1-3", "ss-2-4"}, {"ss-1-4", "ss-2-4"},
-		{"ss-2-4", "ss-2-5"}, {"ss-1-2", "ss-2-5"}, {"ss-2-5", "ss-2-6"}, {"ss-3-1", "ss-3-2"},
-		{"ss-3-2", "ss-3-3"}, {"ss-3-2", "ss-3-4"}, {"ss-3-4", "ss-3-5"}, {"ss-3-4", "ss-3-7"},
-		{"ss-3-4", "ss-3-9"}, {"ss-3-9", "ss-3-10"}, {"ss-5-1", "ss-5-2"}, {"ss-5-2", "ss-5-3"},
-		{"ss-5-3", "ss-5-4"}, {"ss-5-1", "ss-5-5"}, {"ss-5-5", "ss-5-6"}, {"ss-5-6", "ss-5-8"},
+		// Signals, system models and the LTI analysis methods.
+		{"ss-1-1", "ss-1-2"}, {"ss-1-2", "ss-1-3"}, {"ss-1-1", "ss-1-4"},
+		{"ss-1-4", "ss-1-5"}, {"ss-1-5", "ss-1-6"},
+		// Initial conditions, response decomposition and convolution.
+		{"ss-1-5", "ss-2-1"}, {"ss-1-3", "ss-2-2"}, {"ss-2-1", "ss-2-3"}, {"ss-2-2", "ss-2-3"},
+		{"ss-1-3", "ss-2-4"}, {"ss-1-4", "ss-2-4"}, {"ss-2-3", "ss-2-4"},
+		{"ss-2-4", "ss-2-5"}, {"ss-1-2", "ss-2-5"}, {"ss-2-5", "ss-2-6"},
+		{"ss-2-5", "ss-2-7"}, {"ss-2-1", "ss-2-8"}, {"ss-2-3", "ss-2-9"}, {"ss-2-6", "ss-2-9"},
+		// Spectra, filtering, sampling and correlation.
+		{"ss-1-1", "ss-3-1"}, {"ss-3-1", "ss-3-2"}, {"ss-3-2", "ss-3-3"}, {"ss-3-2", "ss-3-4"},
+		{"ss-3-4", "ss-3-5"}, {"ss-3-3", "ss-3-6"}, {"ss-3-4", "ss-3-6"}, {"ss-2-4", "ss-3-7"},
+		{"ss-3-4", "ss-3-7"}, {"ss-3-7", "ss-3-8"}, {"ss-3-4", "ss-3-9"}, {"ss-3-6", "ss-3-9"},
+		{"ss-3-4", "ss-3-10"}, {"ss-2-7", "ss-3-10"},
+		// Chapter 4 retains the published ss-5 lesson IDs.
+		{"ss-3-4", "ss-5-1"}, {"ss-5-1", "ss-5-2"}, {"ss-5-2", "ss-5-3"}, {"ss-5-3", "ss-5-4"},
+		{"ss-2-2", "ss-5-4"}, {"ss-5-1", "ss-5-5"}, {"ss-5-5", "ss-5-6"}, {"ss-5-5", "ss-5-7"},
+		{"ss-3-7", "ss-5-7"}, {"ss-5-5", "ss-5-8"}, {"ss-5-8", "ss-5-9"}, {"ss-5-7", "ss-5-10"},
 	} {
 		graph.Edges = append(graph.Edges, GraphEdge{From: pair[0], To: pair[1], Kind: "prerequisite"})
 	}
