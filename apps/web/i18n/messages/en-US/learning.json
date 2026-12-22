@@ -1257,8 +1257,8 @@
         "L3-4": {
           "explanation": {
             "what": [{"text":"This task designs the shortest rectangular pulse duration "},{"formula":"T"},{"text":" that makes the zero-initial-state output peak reach at least "},{"formula":"0.8"},{"text":"."}],
-            "how": [{"text":"For the input "},{"formula":"u(t)-u(t-T)"},{"text":" and "},{"formula":"y'+y=x"},{"text":", the zero-state output peaks at "},{"formula":"1-e^{-T}"},{"text":" when "},{"formula":"t=T"},{"text":". Requiring "},{"formula":"1-e^{-T}\\ge0.8"},{"text":" gives the continuous lower bound "},{"formula":"T\\ge-\\ln(0.2)=\\ln5\\approx1.609\\,\\mathrm{s}"},{"text":". With a "},{"formula":"0.01\\,\\mathrm{s}"},{"text":" control step, the shortest selectable value is "},{"formula":"1.61\\,\\mathrm{s}"},{"text":"."}],
-            "takeaway": [{"text":"Finding one passing parameter does not prove it is shortest. Derive the lower bound from the peak condition, round up to the control grid, and verify that the next shorter choice fails. The output keeps decaying after the input ends, so it does not immediately drop to zero at "},{"formula":"t=T"},{"text":"."}]
+            "how": [{"text":"For the input "},{"formula":"u(t)-u(t-T)"},{"text":" and "},{"formula":"y'+y=x"},{"text":", the output peaks when the input ends. Adjust the width to find where the peak just reaches the threshold: this is the critical width. With a "},{"formula":"0.01\\,\\mathrm{s}"},{"text":" control step, the shortest selectable width is the first passing setting. Verify that the previous setting fails. The formal assessment provides a peak-versus-width plot for manual readings."}],
+            "takeaway": [{"text":"The critical width is a continuous reference value. The shortest selectable width is an allowed control setting. After finding a passing width, verify that the next shorter setting fails. The output keeps decaying after the input ends, so it does not immediately drop to zero at "},{"formula":"t=T"},{"text":"."}]
           },
           "question": "How does the duration of a unit rectangular pulse affect the output peak?",
           "conclusion": "What is the shortest pulse width reaching 0.8? Support it with a failing and a passing trial.",
@@ -1701,7 +1701,14 @@
         "O2": "Compare y(1) for two initial values",
         "O1Guide": "Use b₀ for the initial term in the Laplace transform. Enter C and D and compare the curves. For t₉₀, enter the horizontal time coordinate in seconds.",
         "O2Guide": "Select each initial value and check where the curve starts and which way it moves. Read the total response at t = 1 s and enter it in the corresponding y(1) field.",
-        "formal": "Use the equation and initial value in this question for the total response. Calculate t₉₀ separately for the same system starting from zero. Enter a number or fraction."
+        "formal": "Use the equation and initial value to calculate the coefficients. Enter a number or fraction. You can read y(1) and t₉₀ from the plots in the next questions.",
+        "valueGuide": "Drag the slider to 1.00 s on the horizontal axis. Enter the vertical reading of the total response for y(1).",
+        "timeGuide": "The curve starts at zero and approaches 100% of the final value. Drag the slider to where the solid curve crosses the dashed line. Fine-tune the reading as close to 90% as possible and enter the time on the horizontal axis for t₉₀.",
+        "cursor": "Measurement time in seconds",
+        "total": "Total response y(t)",
+        "zeroState": "Zero-state response (%)",
+        "percent": "% of final value",
+        "target": "90% of final value"
       },
       "L3-3": {
         "O1": "Compare poles and zeros for three settings",
@@ -1709,8 +1716,21 @@
         "O2": "Check the ECG and both amplitude ratios",
         "O1Guide": "Switch between α values. Circles mark zeros and crosses mark poles. Read the upper circle’s frequency in Hz and the horizontal coordinate of the crosses for each setting. Use their position relative to the imaginary axis to assess stability.",
         "O2Guide": "Compare the filtered output with the clean ECG. Locate 10 Hz and 50 Hz and enter the vertical readings from the frequency plot as R(10) and R(50).",
-        "formal": "Use f₀ and α from this question. The workspace uses Hz for frequency. Positive imaginary parts here use rad/s, with ω₀ = 2πf₀. Enter numbers and evaluate expressions containing π first."
+        "formal": "Use f₀ and α from this question. Enter the frequencies corresponding to the positive imaginary parts of zeros and poles in Hz, as in the workspace. Pole real parts and ROC boundaries remain in s⁻¹. Enter a number or fraction."
       }
+    },
+    "pulse": {
+      "title": "Peak versus pulse width",
+      "width": "Pulse width T / s",
+      "peak": "Output peak",
+      "threshold": "Target {target}",
+      "definition": "The critical width is the continuous value where the curve reaches the threshold. The shortest selectable width is the first passing 0.01 s setting.",
+      "lower": "Drag near the intersection of the solid curve and the dashed threshold. Read the approximate width on the horizontal axis; no logarithm calculation is needed.",
+      "grid": "Drag and fine-tune by 0.01 s to find the first passing width. Step back once to verify failure, then enter the passing width.",
+      "peakGuide": "Find the shortest passing width and read the vertical value of the solid curve. Enter the peak manually.",
+      "previous": "Find the shortest passing width, step back by 0.01 s, and check whether the peak still meets the threshold before choosing an answer.",
+      "passes": "The current peak meets the threshold",
+      "fails": "The current peak is below the threshold"
     },
     "teacherManagement": "Manage experiments",
     "scheduled": "Not started yet"

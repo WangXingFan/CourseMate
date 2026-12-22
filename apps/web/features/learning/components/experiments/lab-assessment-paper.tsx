@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import type { LabPaperResponse, LabResultResponse } from "@/shared/api/lab-assessments";
 import { QuestionContent } from "@/shared/components/question-content";
@@ -14,6 +16,19 @@ import { ResponseComparisonPlot } from "./response-comparison-plot";
 import { EcgObservationPlot } from "./ecg-observation-plot";
 import { BlackBoxObservationPlot } from "./black-box-observation-plot";
 
+const FirstOrderAssessmentPlot = dynamic(() => import("./first-order-assessment-plot").then((module) => module.FirstOrderAssessmentPlot), { ssr: false, loading: () => <Spinner /> });
+const PulseAssessmentPlot = dynamic(() => import("./pulse-assessment-plot").then((module) => module.PulseAssessmentPlot), { ssr: false, loading: () => <Spinner /> });
+
+function firstOrderReading(paper: LabPaperResponse) {
+  const id = paper.fields[0]?.id;
+  return paper.taskId === "L3-2" && paper.reference.length > 0 && (id === "y1" || id === "t90") ? id : null;
+}
+
+function pulseReading(paper: LabPaperResponse) {
+  const id = paper.fields[0]?.id;
+  return paper.taskId === "L3-4" && paper.reference.length > 0 && paper.referenceTarget != null && ["lower", "grid", "peak", "previous"].includes(id) ? id : null;
+}
+
 function diagnosisSetup(paper: LabPaperResponse) {
   return paper.taskId === "L1-3" && paper.fields.some((field) => field.id === "test") ? responseSetupFromPoints(paper.reference) : null;
 }
@@ -21,6 +36,8 @@ function diagnosisSetup(paper: LabPaperResponse) {
 export function LabAssessmentPaper({ paper, onObservationView }: { paper: LabPaperResponse; onObservationView?: (id: string) => void }) {
   const t = useTranslations("learning.assessment");
   const points = paper.reference;
+  const reading = firstOrderReading(paper);
+  const pulse = pulseReading(paper);
   const setup = paper.taskId === "L1-3" ? responseSetupFromPoints(paper.reference) : null;
   const minX = Math.min(...points.map((p) => p.x)), maxX = Math.max(...points.map((p) => p.x));
   const maxY = Math.max(1, ...points.map((p) => p.y));
@@ -30,7 +47,9 @@ export function LabAssessmentPaper({ paper, onObservationView }: { paper: LabPap
     <QuestionContent className="text-base leading-8" content={paper.prompt} />
     {paper.formula && <QuestionContent className="border-l-2 border-seal pl-4 text-sm leading-7 break-words" content={paper.formula} />}
     {!!paper.observations?.length && <BlackBoxObservationPlot observations={paper.observations} onView={onObservationView} />}
-    {paper.taskId === "L1-4" && paper.fields.some((field) => field.id === "ecgPlan") ? <EcgObservationPlot station="shape" widthMs={20} compare /> : setup ? <ResponseComparisonPlot setup={setup} /> : points.length > 0 && <figure className="max-w-2xl border-b border-border pb-3">
+    {reading && <FirstOrderAssessmentPlot key={reading} points={points} findTime={reading === "t90"} />}
+    {pulse && paper.referenceTarget != null && <PulseAssessmentPlot key={pulse} points={points} target={paper.referenceTarget} field={pulse} />}
+    {paper.taskId === "L1-4" && paper.fields.some((field) => field.id === "ecgPlan") ? <EcgObservationPlot station="shape" widthMs={20} compare /> : setup ? <ResponseComparisonPlot setup={setup} /> : !reading && !pulse && points.length > 0 && <figure className="max-w-2xl border-b border-border pb-3">
       <figcaption className="text-sm text-muted-foreground">{t("reference")}</figcaption>
       <svg viewBox="0 0 600 210" role="img" aria-label={t("reference")} className="w-full">
         <path d="M40 20V170H565" fill="none" stroke="currentColor" opacity=".45" />
@@ -107,7 +126,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
       {!blackBoxReady && !disabled && <p className="text-base leading-7">{b("compareFirst")}</p>}
       {ecgMode && <div className="space-y-5" data-ecg-operation={ecgMode}><div className="flex flex-wrap gap-3">{ecgWidths.map((width) => <Button key={width} type="button" variant={width === ecgWidth ? "default" : "outline"} aria-pressed={width === ecgWidth} data-ecg-width={width} onClick={() => { setEcgWidth(width); setEcgSeen((seen) => seen.includes(width) ? seen : [...seen, width]); }}>{width} ms</Button>)}</div><EcgObservationPlot station={ecgMode} widthMs={ecgWidth} timeMs={ecgTime} onTime={setEcgTime} />{!ecgReady && !disabled && <p className="text-base leading-7">{e(ecgMode === "timing" ? "moveFirst" : "compareFirst")}</p>}</div>}
       {renderWorkbench?.(answers)}
-      {fields.some((field) => field.kind !== "choice") && <p className={laplace ? "text-sm leading-6" : "text-sm text-muted-foreground"}>{t(numberHint)}</p>}
+      {!firstOrderReading(paper) && !pulseReading(paper) && fields.some((field) => field.kind !== "choice") && <p className={laplace ? "text-sm leading-6" : "text-sm text-muted-foreground"}>{t(numberHint)}</p>}
       <div className={laplace && checkpoint ? "grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-5"}>
         {fields.map((f) => <div key={f.id} className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
           <span className="mb-2 block">{f.label}{f.unit ? ` (${f.unit})` : ""}{showScores && !checkpoint && f.points != null && <span className="ml-2 font-mono text-muted-foreground">{t("points", { value: f.points })}</span>}</span>

@@ -44,13 +44,14 @@ type LabObservationResponse struct {
 	Output []LabPointResponse `json:"output"`
 }
 type LabPaperResponse struct {
-	TaskID       string                   `json:"taskId"`
-	Title        string                   `json:"title"`
-	Prompt       string                   `json:"prompt"`
-	Formula      string                   `json:"formula"`
-	Fields       []LabFieldResponse       `json:"fields"`
-	Reference    []LabPointResponse       `json:"reference"`
-	Observations []LabObservationResponse `json:"observations,omitempty"`
+	ReferenceTarget *float64                 `json:"referenceTarget,omitempty"`
+	TaskID          string                   `json:"taskId"`
+	Title           string                   `json:"title"`
+	Prompt          string                   `json:"prompt"`
+	Formula         string                   `json:"formula"`
+	Fields          []LabFieldResponse       `json:"fields"`
+	Reference       []LabPointResponse       `json:"reference"`
+	Observations    []LabObservationResponse `json:"observations,omitempty"`
 }
 type LabFieldResultResponse struct {
 	ID          string   `json:"id"`
@@ -355,6 +356,16 @@ func questionView(attempt domain.Attempt, index int) (LabPaperResponse, string, 
 	}
 	paper := attempt.Paper
 	paper.Fields = []domain.Field{attempt.Paper.Fields[index]}
+	paper.Reference = paper.QuestionReference(paper.Fields[0].ID)
 	answer, answered := attempt.DraftAnswers[paper.Fields[0].ID]
-	return paperView(paper, false), answer, answered, nil
+	paper, answer = paper.QuestionInHz(answer)
+	out := paperView(paper, false)
+	if paper.TaskID == "L3-4" && len(paper.Reference) > 0 {
+		target := paper.Parameters["rho"]
+		out.ReferenceTarget = &target
+		if out.Fields[0].ID == "lower" {
+			out.Fields[0].Label = "临界脉宽（峰值刚好达到阈值，近似读数）"
+		}
+	}
+	return out, answer, answered, nil
 }

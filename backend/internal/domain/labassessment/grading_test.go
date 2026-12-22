@@ -1,6 +1,7 @@
 package labassessment
 
 import (
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"math"
 	"reflect"
 	"strconv"
@@ -18,6 +19,76 @@ func answerKey(p Paper) map[string]string {
 	}
 	return out
 }
+
+func TestNotchFrequencyAnswersUseHz(t *testing.T) {
+	for variant := range 3 {
+		p, _ := PaperFor("L3-3", variant)
+		answers := answerKey(p)
+		for _, index := range []int{0, 2} {
+			field := p.Fields[index]
+			if field.Unit != "Hz" || field.Expected != p.Parameters["center"] {
+				t.Fatal("frequency fields must match the workspace in Hz")
+			}
+			answers[field.ID] += " Hz"
+		}
+		result, err := Grade(p, answers)
+		if err != nil || result.Score != 20 {
+			t.Fatalf("Hz readings should earn full credit: %+v %v", result, err)
+		}
+		answers["zeroImag"] = strconv.FormatFloat(2*math.Pi*p.Parameters["center"], 'f', 4, 64)
+		result, err = Grade(p, answers)
+		if err != nil || result.Fields[0].Correct {
+			t.Fatal("an angular-frequency number must not pass a Hz field")
+		}
+	}
+}
+
+func TestLegacyFrequencyQuestionRoundTrip(t *testing.T) {
+	p, _ := PaperFor("L3-3", 0)
+	p.Prompt = "因果系统，虚部按 rad/s 填写。"
+	for _, index := range []int{0, 2} {
+		p.Fields[index].Unit = "rad/s"
+		p.Fields[index].Expected *= 2 * math.Pi
+	}
+	answers := answerKey(p)
+	for _, index := range []int{0, 2} {
+		field := p.Fields[index]
+		stored, err := p.StoredFrequencyAnswer(field, "45 Hz")
+		if err != nil {
+			t.Fatal(err)
+		}
+		question := p
+		question.Fields = []Field{field}
+		view, answer := question.QuestionInHz(stored)
+		if answer != "45" || view.Fields[0].Unit != "Hz" || p.Fields[index].Unit != "rad/s" {
+			t.Fatal("display conversion must preserve the saved paper", answer, view.Fields[0])
+		}
+		answers[field.ID] = stored
+	}
+	result, err := Grade(p, answers)
+	if err != nil || result.Score != 20 {
+		t.Fatalf("an ongoing old attempt should grade its Hz entries correctly: %+v %v", result, err)
+	}
+}
+
+func TestNotchLegacyTeacherEditsUseHz(t *testing.T) {
+	p, _ := PaperFor("L3-3", 0)
+	parts := make([]learning.BankPart, 5)
+	for i, field := range p.Fields[:5] {
+		parts[i] = learning.BankPart{Label: field.Label, Unit: field.Unit, Expected: field.Expected}
+	}
+	for _, i := range []int{0, 2} {
+		parts[i].Unit = "rad/s"
+		parts[i].Expected *= 2 * math.Pi
+	}
+	parts[4].Options = []string{"稳定", "不稳定"}
+	parts[4].Answers = []string{"A"}
+	p.ApplyEdits(learning.BankEdits{"L3-3-version-01": {Parts: parts}}, 0)
+	if p.Fields[0].Unit != "Hz" || math.Abs(p.Fields[0].Expected-45) > 1e-9 || math.Abs(p.Fields[2].Expected-45) > 1e-9 {
+		t.Fatal("teacher edits must retain their meaning after changing units")
+	}
+}
+
 func TestAllPapersAndReplacementParameters(t *testing.T) {
 	for task := range Titles {
 		for v := 0; v < 64; v++ {

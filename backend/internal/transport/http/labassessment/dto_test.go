@@ -3,10 +3,100 @@ package labassessment
 import (
 	"encoding/json"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
+	"math"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestFirstOrderQuestionReadingsMatchGrading(t *testing.T) {
+	for variant := range 3 {
+		p, _ := domain.PaperFor("L3-2", variant)
+		answers := map[string]string{}
+		attempt := domain.Attempt{Paper: p, DraftAnswers: answers}
+		for i, field := range p.Fields {
+			question, _, _, err := questionView(attempt, i)
+			if err != nil {
+				t.Fatal(err)
+			}
+			points := question.Reference
+			switch field.ID {
+			case "y1":
+				if len(points) <= 100 || points[100].X != 1 || points[0].Y != p.Parameters["y0"] {
+					t.Fatal("expected full response at the given initial value and at 1 s")
+				}
+				answers[field.ID] = strconv.FormatFloat(points[100].Y, 'f', 4, 64)
+			case "t90":
+				if len(points) == 0 || points[0].Y != 0 {
+					t.Fatal("expected zero-state response")
+				}
+				nearest := points[0]
+				for _, point := range points {
+					if math.Abs(point.Y-90) < math.Abs(nearest.Y-90) {
+						nearest = point
+					}
+				}
+				answers[field.ID] = strconv.FormatFloat(nearest.X, 'f', 2, 64)
+			default:
+				if len(points) != 0 {
+					t.Fatal("unexpected plot for", field.ID)
+				}
+				answers[field.ID] = ""
+			}
+		}
+		result, err := domain.Grade(p, answers)
+		if err != nil || result.Score != 6 {
+			t.Fatalf("variant %d: readings %v should earn both 3-point scores: %v", variant, answers, err)
+		}
+	}
+}
+
+func TestPulseQuestionReadingsMatchGrading(t *testing.T) {
+	for variant := range 4 {
+		p, _ := domain.PaperFor("L3-4", variant)
+		answers := map[string]string{}
+		attempt := domain.Attempt{Paper: p, DraftAnswers: answers}
+		var firstPassing LabPointResponse
+		for i, field := range p.Fields {
+			question, _, _, err := questionView(attempt, i)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if i >= 4 {
+				answers[field.ID] = field.Answer
+				continue
+			}
+			if question.ReferenceTarget == nil || *question.ReferenceTarget != p.Parameters["rho"] {
+				t.Fatal("missing the current question's threshold")
+			}
+			points := question.Reference
+			nearest := points[0]
+			for _, point := range points {
+				if math.Abs(point.Y-*question.ReferenceTarget) < math.Abs(nearest.Y-*question.ReferenceTarget) {
+					nearest = point
+				}
+				if firstPassing.X == 0 && point.Y >= *question.ReferenceTarget {
+					firstPassing = point
+				}
+			}
+			switch field.ID {
+			case "lower":
+				answers[field.ID] = strconv.FormatFloat(nearest.X, 'f', 2, 64)
+			case "grid":
+				answers[field.ID] = strconv.FormatFloat(firstPassing.X, 'f', 2, 64)
+			case "peak":
+				answers[field.ID] = strconv.FormatFloat(firstPassing.Y, 'f', 4, 64)
+			case "previous":
+				answers[field.ID] = field.Answer
+			}
+		}
+		result, err := domain.Grade(p, answers)
+		if err != nil || result.Score != 20 {
+			t.Fatalf("variant %d: plot readings %v should earn full credit: %+v %v", variant, answers, result, err)
+		}
+	}
+}
 
 func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 	p, _ := domain.PaperFor("L1-1", 0)

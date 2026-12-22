@@ -125,12 +125,11 @@ func PaperFor(task string, v int) (Paper, error) {
 		}
 	case "L3-3":
 		f, a := pick(v, 45, 50, 55), pick(v, 5, 10, 60)
-		w := 2 * math.Pi * f
 		p.Parameters = map[string]float64{"center": f, "alpha": a}
-		p.Prompt = fmt.Sprintf("因果系统 H(s)=(s²+ω₀²)/((s+α)²+ω₀²)，f₀=%.0f Hz，ω₀=2πf₀，α=%.0f s⁻¹。虚部按 rad/s 填写。", f, a)
-		add(number("zeroImag", "零点正虚部", "rad/s", 3, w, "零点为 ±jω₀。"))
+		p.Prompt = fmt.Sprintf("因果系统 H(s)=(s²+ω₀²)/((s+α)²+ω₀²)，f₀=%.0f Hz，ω₀=2πf₀，α=%.0f s⁻¹。零点和极点的正虚部均按 Im(s)/(2π) 对应的频率（Hz）填写，与工作台一致。", f, a)
+		add(number("zeroImag", "零点正虚部对应频率", "Hz", 3, f, "零点为 ±jω₀，正虚部对应频率为 ω₀/(2π)=f₀。"))
 		add(number("poleReal", "极点实部", "s⁻¹", 3, -a, "极点为 −α±jω₀。"))
-		add(number("poleImag", "极点正虚部", "rad/s", 3, w, "Hz 需乘 2π。"))
+		add(number("poleImag", "极点正虚部对应频率", "Hz", 3, f, "极点为 −α±jω₀，正虚部对应频率同样为 f₀。"))
 		add(number("roc", "因果 ROC：Re(s)> 的边界", "s⁻¹", 3, -a, "ROC 在最右极点右侧。"))
 		add(choice("stable", "该因果系统是否输入输出稳定？", 3, "稳定", []string{"不稳定"}, v))
 	case "L3-4":
@@ -139,7 +138,7 @@ func PaperFor(task string, v int) (Paper, error) {
 		grid := math.Ceil(lower*100) / 100
 		p.Parameters = map[string]float64{"rho": rho}
 		p.Prompt = fmt.Sprintf("y′+y=u(t)−u(t−T)，零初值。要求峰值≥%.2f，脉宽只能按 0.01 s 调节。", rho)
-		add(number("lower", "连续理论下界", "s", 4, lower, "T*=−ln(1−ρ)。"))
+		add(number("lower", "临界脉宽（峰值刚好达到阈值，近似读数）", "s", 4, lower, "在峰值随脉宽变化的曲线上，读取与阈值虚线交点的横坐标；也可用 T*=−ln(1−ρ) 核对。"))
 		f := number("grid", "最短可选脉宽", "s", 4, grid, "向上取到 0.01 s 格点；相邻更短格点必须不达标。")
 		f.Tolerance = 1e-9
 		add(f)
@@ -153,4 +152,35 @@ func PaperFor(task string, v int) (Paper, error) {
 		add(field)
 	}
 	return p, nil
+}
+
+// QuestionReference uses the attempt snapshot so ongoing attempts get the same
+// curve as new ones without storing plot samples or exposing grading fields.
+func (p Paper) QuestionReference(fieldID string) []Point {
+	if p.TaskID == "L3-4" && (fieldID == "lower" || fieldID == "grid" || fieldID == "peak" || fieldID == "previous") {
+		points := make([]Point, 501)
+		for i := range points {
+			width := float64(i) / 100
+			points[i] = Point{width, 1 - math.Exp(-width)}
+		}
+		return points
+	}
+	if p.TaskID != "L3-2" || (fieldID != "y1" && fieldID != "t90") {
+		return p.Reference
+	}
+	a := p.Parameters["a"]
+	if a <= 0 {
+		return p.Reference
+	}
+	initial, steady := p.Parameters["y0"], p.Parameters["A"]/a
+	if fieldID == "t90" {
+		// Show the zero-state response as a percentage of its own final value.
+		initial, steady = 0, 100
+	}
+	points := make([]Point, 501)
+	for i := range points {
+		t := float64(i) / 100
+		points[i] = Point{t, steady + (initial-steady)*math.Exp(-a*t)}
+	}
+	return points
 }

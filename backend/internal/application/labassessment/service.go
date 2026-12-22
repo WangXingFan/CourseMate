@@ -289,6 +289,10 @@ func (s *Service) AnswerQuestion(ctx context.Context, actor uint, id, task, atte
 			return domain.ErrConflict
 		}
 		field := attempt.Paper.Fields[index]
+		answer, err := attempt.Paper.StoredFrequencyAnswer(field, answer)
+		if err != nil {
+			return err
+		}
 		answers := make(map[string]string, len(attempt.DraftAnswers)+1)
 		for key, value := range attempt.DraftAnswers {
 			answers[key] = value

@@ -2347,6 +2347,7 @@ export interface LabPaperResponse {
   observations?: LabObservationResponse[];
   prompt: string;
   reference: LabPointResponse[];
+  referenceTarget?: number;
   taskId: string;
   title: string;
 }

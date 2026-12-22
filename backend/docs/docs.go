@@ -27242,6 +27242,9 @@ const docTemplate = `{
                         "$ref": "#/definitions/LabPointResponse"
                     }
                 },
+                "referenceTarget": {
+                    "type": "number"
+                },
                 "taskId": {
                     "type": "string"
                 },

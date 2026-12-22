@@ -3,6 +3,7 @@ package labassessment
 import (
 	"fmt"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"math"
 )
 
 // Apply edits to a newly generated paper before it becomes an attempt snapshot.
@@ -43,6 +44,12 @@ func (p *Paper) ApplyEdits(edits learning.BankEdits, checkpoint int) {
 		f.Explanation = part.Explanation
 		if f.Explanation == "" {
 			f.Explanation = q.Explanation
+		}
+		if p.TaskID == "L3-3" && f.Unit == "Hz" && part.Unit == "rad/s" && (f.ID == "zeroImag" || f.ID == "poleImag") {
+			// Teacher edits saved before the Hz change still contain angular values.
+			f.Expected /= 2 * math.Pi
+			f.Label += "对应频率"
+			f.Explanation = "按工作台的 Hz 坐标填写，正虚部对应频率为 Im(s)/(2π)。"
 		}
 		if f.Kind == "choice" {
 			for j, text := range part.Options {

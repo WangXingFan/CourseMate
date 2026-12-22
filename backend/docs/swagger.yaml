@@ -5452,6 +5452,8 @@ definitions:
         items:
           $ref: '#/definitions/LabPointResponse'
         type: array
+      referenceTarget:
+        type: number
       taskId:
         type: string
       title:
