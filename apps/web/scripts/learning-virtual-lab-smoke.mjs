@@ -259,6 +259,7 @@ try {
       await frame().locator("#observation").fill("99");
       await frame().locator('[data-action="trial"]').click();
       await frame().getByRole("alert").filter({ hasText: "读数与当前图形不符" }).waitFor();
+      assert.equal(await frame().getByLabel("当前对照", { exact: true }).inputValue(), "1", "A failed check keeps the current comparison");
       await saved();
       await page.reload();
       await frame().locator("#reading-estimate").fill("1.5");
@@ -271,10 +272,20 @@ try {
       for (const label of step.hiddenMetrics ?? []) assert.equal(await frame().locator("dl dt").filter({ hasText: label }).count(), 0);
     }
     await frame().locator('[data-action="trial"]').click();
+    if (index + 1 < LAB_FLOWS["L1-1"].steps.length) {
+      await assertEventually(async () => {
+        const start = await frame().locator('[data-lab-phase="observe"]').evaluate((section) => ({
+          top: section.getBoundingClientRect().top - section.closest("[data-native-lab]").getBoundingClientRect().top,
+          focused: document.activeElement === section,
+        }));
+        assert.ok(start.focused && start.top >= 0 && start.top < 40, "A successful check focuses the next comparison at the top");
+      });
+    }
   }
   assert.equal(await frame().locator('[data-lab-phase="conclude"] textarea').count(), 0);
   await frame().locator('[data-action="complete"]').click();
   await saved();
+  assert.ok(page.url().endsWith("#task/L1-1"), "Completing a practice task leaves its results open until the student chooses the next task");
   await frame().locator("[data-lab-prediction-summary]").waitFor();
   assert.equal(await frame().locator("[data-lab-prediction-summary] tbody tr").count(), 4, "Results compare every saved estimate with its reading");
   assert.match(await frame().locator("[data-lab-prediction-summary]").innerText(), /预测值[\s\S]*实测值[\s\S]*1\.5/);

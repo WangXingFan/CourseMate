@@ -33,10 +33,15 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [importError, setImportError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const workspace = useRef<HTMLElement>(null);
   const closeReport = useCallback(() => setPrintState(null), []);
   useEffect(() => { setPendingFile(null); setImportError(""); }, [snapshot?.nonce]);
   useEffect(() => {
-    const navigate = () => setRoute(parseLabRoute(window.location.hash, initialRoute));
+    const navigate = () => {
+      const next = parseLabRoute(window.location.hash, initialRoute);
+      setRoute(next);
+      if (next.page === "task" && workspace.current) workspace.current.scrollTop = 0;
+    };
     navigate();
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
@@ -44,7 +49,7 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
   const status = snapshot?.status ?? "loading";
   const onPrint = (course: string, options: LabReportOptions) => { if (snapshot && engine) setPrintState({ key: snapshot.nonce, course, options, engine: freezeLabReport(engine, course) }); };
   const links = [{ href: "#home", label: n("overview"), active: route.page === "home" }, ...(engine?.courses ?? []).filter((course) => access.courses?.[course.id]).map((course) => ({ href: `#course/${course.id}`, label: `${course.number} · ${course.short}`, active: ["course", "task"].includes(route.page) && route.id.startsWith(course.id) })), { href: "#records/L1", label: n("records"), active: route.page === "records" }, { href: "#help", label: n("help"), active: route.page === "help" }];
-  return <main className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-background" data-native-lab>
+  return <main ref={workspace} className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-background" data-native-lab>
     <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-7 md:py-7">
       <div className="mb-4"><LabMaterialLinks /></div>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4"><div className="min-w-0"><Link href="/learn/experiments" className="mb-1 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden className="size-4" />{t("back")}</Link>{!["task", "home"].includes(route.page) && <p className="flex items-center gap-2 text-sm font-medium"><FlaskConical aria-hidden className="size-4 text-primary" />{t("title")}</p>}</div><div className="flex flex-wrap items-center gap-2"><span role="status" className={`mr-1 rounded-md border px-2.5 py-1 text-sm ${status === "saved" ? "border-primary/20 text-primary dark:text-primary" : "border-border text-muted-foreground"}`}>{t(`status.${status}`)}</span>{(status === "error" || status === "closed") && <Button size="sm" variant="outline" onClick={retry}>{t("retry")}</Button>}<details key={`${route.page}/${route.id}`} className="relative" data-record-tools><summary className="cursor-pointer rounded-md border border-border px-3 py-2 text-sm">{n("records")}</summary><div className="absolute right-0 z-20 mt-2 grid min-w-64 gap-2 rounded-lg border border-border bg-card p-3 shadow-sm"><Button asChild size="sm" variant="ghost"><a href={`#records/${route.id.slice(0, 2)}`}>{n("records")}</a></Button>{snapshot?.available && <Button size="sm" variant="outline" onClick={backup}><Download aria-hidden className="size-4" />{t("backup")}</Button>}{engine && allOpen && <Button size="sm" variant="ghost" onClick={() => fileInput.current?.click()}><Upload aria-hidden className="size-4" />{n("import")}</Button>}</div></details></div></header>

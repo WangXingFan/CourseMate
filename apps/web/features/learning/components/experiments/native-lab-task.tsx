@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
 import { PoleZeroPlot } from "@/features/learning/components/shared/pole-zero-plot";
 import type { NativeLabModel } from "@/features/learning/hooks/use-learning-native-lab";
-import { exportLabPNG } from "@/features/learning/model/virtual-lab-native";
+import { exportLabPNG, focusLabStep } from "@/features/learning/model/virtual-lab-native";
 import type { VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import { LAB_FLOWS, firstMissingLabStep, hasLabStepEvidence, labMeasurementAt, labPredictionDiffers, labStepTrials, labTrialPrediction, matchesLabStep, resumeLabStep, validLabObservation } from "@/features/learning/model/virtual-lab-flow";
 import { labAnswerFormulas, labObservationFormulas, labObservationPlotKey, labSystemPropertyReadout, labSystemPropertyRoutes } from "@/features/learning/model/virtual-lab-presentation";
@@ -63,7 +63,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const [observation, setObservation] = useState({ signature: "", text: "" });
   const [readingEstimates, setReadingEstimates] = useState<Record<string, string>>({});
   const [revealedEstimates, setRevealedEstimates] = useState<Record<string, boolean>>({});
-  const heading = useRef<HTMLHeadingElement>(null);
+  const phaseStart = useRef<HTMLElement>(null);
   const step = flow.steps[stepIndex];
   const firstOrder = taskID === "L3-2";
   const notch = taskID === "L3-3";
@@ -154,7 +154,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const categoricalPredictionDiffers = predictionDifferences.some((item) => item.categorical && item.differs);
   const go = (next: Phase) => {
     setMessage(""); setCursor(null); setInvalidDrafts({}); setPhase(next);
-    requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: "start" }); });
+    focusLabStep(phaseStart);
   };
   const savePredictionDraft = (value: string) => {
     record.predictionDraft = value; record.completion = { confirmed: false, confirmedAt: null }; engine.records.save();
@@ -225,7 +225,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     saveCurrent();
     const nextMissing = firstMissingLabStep(flow, record);
     if (nextMissing < 0) { setObservation({ signature: "", text: "" }); go("conclude"); }
-    else { applyStep(nextMissing); heading.current?.scrollIntoView({ block: "start" }); }
+    else { applyStep(nextMissing); focusLabStep(phaseStart); }
   };
   const plotTitle = (plot: typeof plotted) => {
     if (taskID === "L1-2") return f(plot.key === "difference" ? "tasks.L1-2.differencePlotTitle" : "tasks.L1-2.outputPlotTitle");
@@ -252,16 +252,17 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     </nav>
     <NativeLabExplanation taskID={taskID} />
     {message && phase !== "observe" && <p role="alert" className="text-sm text-destructive">{message}</p>}
-    <h2 ref={heading} tabIndex={-1} className="sr-only">{f(phase)}</h2>
-    {phase === "predict" && <section className="mx-auto max-w-3xl space-y-5 py-4" data-lab-phase="predict">
+    <section ref={phaseStart} tabIndex={-1} data-lab-phase={phase} aria-label={phase === "observe" ? f(`tasks.${taskID}.steps.${step.key}`) : f(phase)}
+      className="min-h-[calc(100dvh-2rem)] scroll-mt-4 space-y-6 outline-none">
+    {phase === "predict" && <div className="mx-auto max-w-3xl space-y-5 py-4">
       <NativeLabGivens engine={engine} taskID={taskID} />
       <h2 className="font-display text-2xl font-normal leading-relaxed">{f(`tasks.${taskID}.question`)}</h2>
       {["L1-2", "L1-3"].includes(taskID) && <p className="text-base leading-7" data-prediction-guide>{f(`tasks.${taskID}.predictionGuide`)}</p>}
       <textarea id="prediction" aria-label={t("prediction")} maxLength={12000} placeholder={f(["L1-2", "L1-3", "L3-3"].includes(taskID) ? `tasks.${taskID}.predictionPlaceholder` : "predictionPlaceholder")} value={record.predictionDraft} onChange={(event) => savePredictionDraft(event.target.value)} className={`${inputClass} min-h-28 resize-y leading-7`} />
       <div className="flex justify-end"><Button data-action="prediction" onClick={begin}>{f(taskID === "L1-2" ? "tasks.L1-2.startComparisons" : "start")}<ArrowRight aria-hidden className="size-4" /></Button></div>
       {record.prediction && <details className="border-t border-border pt-4 text-sm leading-7"><summary className="cursor-pointer">{t("predictionHistory", { count: record.revisions.length })}</summary><p className="mt-3 whitespace-pre-wrap">{record.prediction}</p>{record.revisions.map((item, index) => <p key={`${item.time}-${index}`} className="mt-3 whitespace-pre-wrap">{t("revision", { number: index + 1 })}：{item.text}</p>)}</details>}
-    </section>}
-    {phase === "observe" && <section className="space-y-5" data-lab-phase="observe">
+    </div>}
+    {phase === "observe" && <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         {taskID === "L1-2" ? <nav aria-label={f("comparison")} className="grid w-full grid-cols-2 gap-2 sm:grid-cols-5">
           {flow.steps.map((item, index) => <button type="button" key={item.key} aria-current={stepIndex === index ? "step" : undefined} onClick={() => attempt(() => applyStep(index))}
@@ -320,6 +321,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
         <div className="flex justify-end"><Button data-action="reading-estimate" disabled={!validReadingEstimate} onClick={() => {
           setRevealedEstimates((current) => ({ ...current, [readingEstimateSignature]: true }));
           setObservation({ signature: "", text: "" }); setMessage("");
+          focusLabStep(phaseStart);
         }}>{f(taskID === "L1-2" ? "tasks.L1-2.showComparison" : "showReading")}<ArrowRight aria-hidden className="size-4" /></Button></div>
       </fieldset>}
       {(!step.predictedReadingKey || readingEstimateRevealed) && <>
@@ -389,8 +391,8 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
         <div className="flex flex-wrap gap-3"><Button variant="outline" size="sm" data-action="extra-trial" disabled={scene.answerFeedback?.some((item) => item.key in invalidDrafts)} onClick={() => attempt(() => saveCurrent(true))}>{f("recordExtra")}</Button><Button variant="outline" size="sm" data-action="png" onClick={() => { void exportLabPNG(engine, taskID, scene, cursor?.value ?? null, cursor?.chart ?? "").catch((error: unknown) => setMessage(error instanceof Error ? error.message : t("actionFailed"))); }}><Download aria-hidden className="size-4" />{t("exportPNG")}</Button></div>
       </div></details>
       </>}
-    </section>}
-    {phase === "conclude" && <section className="space-y-6" data-lab-phase="conclude">
+    </div>}
+    {phase === "conclude" && <div className="space-y-6">
       <NativeLabPredictionSummary engine={engine} taskID={taskID} />
       <details className="border-b border-border pb-4" open={["L1-1", "L1-3", "L3-2", "L3-3"].includes(taskID)}><summary className="cursor-pointer text-sm">{f("results", { count: completedSteps })}</summary><div className="mt-5"><NativeLabComparison engine={engine} taskID={taskID} /></div></details>
       {firstOrder && <NativeLabFirstOrderSummary engine={engine} />}
@@ -399,11 +401,12 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
         <span className={`text-sm ${missingStep < 0 ? "text-primary" : "text-muted-foreground"}`}>{f("recorded", { count: completedSteps, total: flow.steps.length })}</span>
         {missingStep >= 0 ? <Button onClick={() => attempt(() => { applyStep(missingStep); go("observe"); })}>{f("continueComparisons")}<ArrowRight aria-hidden className="size-4" /></Button> : record.completion.confirmed ? <Button asChild><a href={nextHref}>{taskIndex < 3 ? t("next") : t("records")}<ArrowRight aria-hidden className="size-4" /></a></Button> : <Button data-action="complete" disabled={!hasPrediction} onClick={() => { record.completion = { confirmed: true, confirmedAt: new Date().toISOString() }; engine.records.save(); }}><Check aria-hidden className="size-4" />{f("finish")}</Button>}
       </div>
-    </section>}
+    </div>}
     {phase !== "predict" && <div className="space-y-4 border-t border-border pt-5">
       <details className="text-sm"><summary className="cursor-pointer">{f("help")}</summary><ul className="mt-3 list-disc space-y-2 pl-5 leading-7">{task.hints.map((hint) => <li key={hint}>{hint}</li>)}</ul></details>
       <details className="text-sm" data-lab-history><summary className="cursor-pointer">{f("history", { count: record.trials.length })}</summary><NativeLabTrials engine={engine} taskID={taskID} onRestore={(index) => { const trial = record.trials[index]; record.answers = { ...engine.defaultAnswers(taskID), ...trial.answers }; model.updateParams(taskID, trial.params); const matching = flow.steps.findIndex((item) => matchesLabStep(item, trial)); if (matching >= 0) setStepIndex(matching); go("observe"); }} /></details>
     </div>}
     <a className="inline-flex items-center gap-2 text-sm text-muted-foreground" href={`#course/${taskID.slice(0, 2)}`}><ArrowLeft aria-hidden className="size-4" />{f("back")}</a>
+    </section>
   </div>;
 }

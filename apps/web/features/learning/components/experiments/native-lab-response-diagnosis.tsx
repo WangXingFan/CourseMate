@@ -2,8 +2,9 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { focusLabStep } from "@/features/learning/model/virtual-lab-native";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
 import { RESPONSE_PREDICTIONS, RESPONSE_SOURCES, RESPONSE_TESTS, checkDiagnosis, createDiagnosisCases, diagnosisAssignment, diagnosisCasePassed, diagnosisScene, expectedDiagnosis, readDiagnosisTrial, type DiagnosisAnswers, type DiagnosisCase } from "@/features/learning/model/virtual-lab-response-diagnosis";
 import type { VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
@@ -21,6 +22,7 @@ function DiagnosisExperiment({ engine, cases }: { engine: VirtualLabEngine; case
   const a = useTranslations("learning.assessment");
   const record = engine.records.data.tasks["L1-3"];
   const [selected, setSelected] = useState(() => Math.max(0, cases.findIndex((_, index) => !diagnosisCasePassed(record, cases, index))));
+  const navigation = useRef<HTMLElement>(null);
   const done = cases.filter((_, index) => diagnosisCasePassed(record, cases, index)).length;
   return <div className="space-y-6" data-native-task="L1-3" data-response-diagnosis>
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
@@ -30,8 +32,8 @@ function DiagnosisExperiment({ engine, cases }: { engine: VirtualLabEngine; case
     <p className="text-base leading-7">{t("mission")}</p>
     <p className="text-sm leading-7">{t("scoring")}</p>
     <div className="border-l-2 border-seal pl-4"><MathFormula>{"y'+y=x(t),\\quad x_{\\mathrm{before}}(t)=u(t),\\quad y_{\\mathrm{before}}(0)=2"}</MathFormula></div>
-    <nav aria-label={t("chooseCase")} className="grid grid-cols-3 gap-2">{cases.map((_, index) => <button key={index} type="button" data-diagnosis-case={index} aria-current={selected === index ? "step" : undefined} onClick={() => setSelected(index)} className={`flex min-h-12 items-center justify-between gap-2 rounded-md border px-3 py-3 text-sm ${selected === index ? "border-primary bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "border-border hover:bg-accent/60"}`}><span>{t("case", { number: index + 1 })}</span>{diagnosisCasePassed(record, cases, index) && <Check aria-label={t("passed")} className="size-4" />}</button>)}</nav>
-    <DiagnosisStation key={selected} engine={engine} cases={cases} index={selected} next={() => setSelected(selected + 1)} />
+    <nav ref={navigation} tabIndex={-1} aria-label={t("chooseCase")} className="grid scroll-mt-4 grid-cols-3 gap-2 outline-none">{cases.map((_, index) => <button key={index} type="button" data-diagnosis-case={index} aria-current={selected === index ? "step" : undefined} onClick={() => setSelected(index)} className={`flex min-h-12 items-center justify-between gap-2 rounded-md border px-3 py-3 text-sm ${selected === index ? "border-primary bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "border-border hover:bg-accent/60"}`}><span>{t("case", { number: index + 1 })}</span>{diagnosisCasePassed(record, cases, index) && <Check aria-label={t("passed")} className="size-4" />}</button>)}</nav>
+    <DiagnosisStation key={selected} engine={engine} cases={cases} index={selected} next={() => { setSelected(selected + 1); focusLabStep(navigation); }} />
     <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-5">
       <p role="status" className="text-sm">{t("progress", { done })}</p>
       <div className="flex flex-wrap gap-3"><Button asChild variant="outline"><a href="/learn/experiments/assessment#L1-3">{a("title")}</a></Button>{done === cases.length && (record.completion.confirmed ? <Button asChild><a href="#task/L1-4">{n("next")}<ArrowRight aria-hidden className="size-4" /></a></Button> : <Button data-action="complete" onClick={() => { record.completion = { confirmed: true, confirmedAt: new Date().toISOString() }; engine.records.save(); }}>{t("complete")}</Button>)}</div>

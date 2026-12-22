@@ -1,5 +1,13 @@
 import type { LabMeasurement, LabParameters, LabPlot, LabScene, LabSeries, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 
+export function focusLabStep(start: { current: HTMLElement | null }) {
+  // The next comparison can replace a long plot with a short prediction form.
+  requestAnimationFrame(() => {
+    start.current?.focus({ preventScroll: true });
+    start.current?.scrollIntoView({ block: "start" });
+  });
+}
+
 export type LabRoute = { page: "home" | "help" | "course" | "task" | "records"; id: string };
 export function parseLabRoute(hash: string, initialRoute = "home"): LabRoute {
   const [page, id] = (hash.replace(/^#/, "") || initialRoute).split("/");

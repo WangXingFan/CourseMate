@@ -2,8 +2,9 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { focusLabStep } from "@/features/learning/model/virtual-lab-native";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
 import { ECG_EXERCISES, ECG_STATIONS, ecgObservationPassed, ecgObservationScene, ecgStationPassed, readEcgObservation, type EcgObservation, type EcgStation } from "@/features/learning/model/virtual-lab-ecg";
 import type { VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
@@ -13,14 +14,15 @@ export function NativeLabEcg({ engine }: { engine: VirtualLabEngine }) {
   const t = useTranslations("learning.virtualLab.ecg"), n = useTranslations("learning.virtualLab.native"), a = useTranslations("learning.assessment");
   const record = engine.records.data.tasks["L1-4"];
   const [station, setStation] = useState<EcgStation>(() => ECG_STATIONS.find((station) => !ecgStationPassed(record, station)) ?? "timing");
+  const navigation = useRef<HTMLElement>(null);
   const done = ECG_STATIONS.filter((station) => ecgStationPassed(record, station)).length;
   return <div className="space-y-6" data-native-task="L1-4" data-ecg-experiment>
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
       <h1 className="font-display text-3xl font-normal tracking-[-0.015em] md:text-4xl">{t("title")}</h1>
       <select aria-label={n("chooseTask")} value="L1-4" onChange={(event) => { window.location.hash = `task/${event.target.value}`; }} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm sm:w-auto">{engine.courseIds("L1").map((id, index) => <option key={id} value={id}>{index + 1}. {engine.tasks[id].short || engine.tasks[id].title}</option>)}</select>
     </header>
-    <nav aria-label={t("chooseStation")} className="grid gap-2 sm:grid-cols-3">{ECG_STATIONS.map((item, index) => <button key={item} type="button" data-ecg-station={item} aria-current={station === item ? "step" : undefined} onClick={() => setStation(item)} className={`flex min-h-12 items-center justify-between gap-2 rounded-md border px-4 py-3 text-sm ${station === item ? "border-primary bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "border-border hover:bg-accent/60"}`}><span>{index + 1}. {t(`stations.${item}.title`)}</span>{ecgStationPassed(record, item) && <Check aria-label={t("passed")} className="size-4" />}</button>)}</nav>
-    <EcgObservationStation key={station} station={station} engine={engine} next={() => setStation(station === "noise" ? "shape" : "timing")} />
+    <nav ref={navigation} tabIndex={-1} aria-label={t("chooseStation")} className="grid scroll-mt-4 gap-2 outline-none sm:grid-cols-3">{ECG_STATIONS.map((item, index) => <button key={item} type="button" data-ecg-station={item} aria-current={station === item ? "step" : undefined} onClick={() => setStation(item)} className={`flex min-h-12 items-center justify-between gap-2 rounded-md border px-4 py-3 text-sm ${station === item ? "border-primary bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "border-border hover:bg-accent/60"}`}><span>{index + 1}. {t(`stations.${item}.title`)}</span>{ecgStationPassed(record, item) && <Check aria-label={t("passed")} className="size-4" />}</button>)}</nav>
+    <EcgObservationStation key={station} station={station} engine={engine} next={() => { setStation(station === "noise" ? "shape" : "timing"); focusLabStep(navigation); }} />
     {done === ECG_STATIONS.length && <section className="space-y-4 border-t border-border pt-6" data-ecg-summary><h2 className="font-display text-xl font-normal">{t("connection")}</h2><p className="text-base leading-7">{t("convolution")}</p><MathFormula>{"h_W(t)=\\frac{u(t)-u(t-W)}{W},\\qquad y(t)=(x*h_W)(t)=\\frac{1}{W}\\int_{t-W}^{t}x(\\tau)\\,d\\tau"}</MathFormula><p className="text-base leading-7">{t("takeaway")}</p></section>}
     <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-5"><p role="status" className="text-sm">{t("progress", { done })}</p><div className="flex flex-wrap gap-3"><Button asChild variant="outline"><a href="/learn/experiments/assessment#L1-4">{a("title")}</a></Button>{done === ECG_STATIONS.length && (record.completion.confirmed ? <Button asChild><a href="#course/L2">{n("next")}<ArrowRight aria-hidden className="size-4" /></a></Button> : <Button data-action="complete" onClick={() => { record.completion = { confirmed: true, confirmedAt: new Date().toISOString() }; engine.records.save(); }}>{t("complete")}</Button>)}</div></footer>
   </div>;

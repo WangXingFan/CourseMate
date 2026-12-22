@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LearningHelp } from "@/features/learning/components/shared/learning-help";
+import { focusLabStep } from "@/features/learning/model/virtual-lab-native";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
 import { BLACK_BOX_PROBES, blackBoxAnswerCorrect, blackBoxChoices, blackBoxEvidence, blackBoxIdentified, blackBoxParams, blackBoxPulse, blackBoxScene, blackBoxTested, createBlackBoxes, readBlackBoxTrial, type BlackBox, type BlackBoxProbe, type BlackBoxReasoning } from "@/features/learning/model/virtual-lab-black-box";
 import type { VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
@@ -23,7 +24,7 @@ function BlackBoxExperiment({ engine, boxes }: { engine: VirtualLabEngine; boxes
   const record = engine.records.data.tasks["L1-2"];
   const [selected, setSelected] = useState(() => Math.max(0, boxes.findIndex((box) => !blackBoxIdentified(record, box))));
   const navigation = useRef<HTMLElement>(null);
-  const selectBox = (index: number) => { setSelected(index); navigation.current?.scrollIntoView({ block: "start" }); };
+  const selectBox = (index: number) => { setSelected(index); focusLabStep(navigation); };
   const box = boxes[selected], done = boxes.filter((item) => blackBoxIdentified(record, item)).length;
   const ready = boxes.every((item) => blackBoxIdentified(record, item));
   return <div className="space-y-6" data-native-task="L1-2" data-black-box-lab>
@@ -35,7 +36,7 @@ function BlackBoxExperiment({ engine, boxes }: { engine: VirtualLabEngine; boxes
     </header>
     <div className="flex flex-wrap justify-end gap-3"><LearningHelp title={t("title")} context={JSON.stringify({ task: "L1-2", trials: record.trials.filter((trial) => readBlackBoxTrial(trial)).map((trial) => trial.measurements.blackBox), analysis: record.analysis })} returnHref="/learn/experiments/workspace#task/L1-2" /><Button asChild variant="outline"><a href="/learn/experiments/assessment#L1-2">{a("title")}</a></Button></div>
     <p className="max-w-3xl text-base leading-7">{t("mission")}</p>
-    <nav ref={navigation} aria-label={t("chooseBox")} className="grid grid-cols-3 gap-2 border-b border-border pb-5">
+    <nav ref={navigation} tabIndex={-1} aria-label={t("chooseBox")} className="grid scroll-mt-4 grid-cols-3 gap-2 border-b border-border pb-5 outline-none">
       {boxes.map((item, index) => <button type="button" key={item.id} data-box={item.id} aria-current={selected === index ? "step" : undefined} onClick={() => selectBox(index)} className={`flex min-h-12 items-center justify-between gap-2 rounded-md border px-4 py-3 text-sm ${selected === index ? "border-primary bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "border-border hover:bg-accent/60"}`}>
         <span>{t("box", { id: item.id })}</span>{blackBoxIdentified(record, item) && <Check aria-label={t("identified")} className="size-4 shrink-0" />}
       </button>)}
