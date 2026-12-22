@@ -1181,6 +1181,12 @@
           "total": "Total response · Analytical and numerical",
           "components": "Components · Zero-input and zero-state",
           "reference": "Numerical solution",
+          "summaryTitle": "Response comparison for three initial values",
+          "summaryGuide": "The blue, orange and green curves use y₀=0, 0.5 and 2. The gray dashed line is the shared steady value y=1. When the initial value is greater than 1, the curve descends toward the line.",
+          "summaryZero": "y₀ = 0",
+          "summaryHalf": "y₀ = 0.5",
+          "summaryTwo": "y₀ = 2",
+          "summarySteady": "Steady value y=1",
           "steps": {
             "initial": "y₀=0: write H, X, Y and partial fractions; check y(0)",
             "one": "Keep y₀=0 and compare the analytical value with the numerical result at t=1 s",

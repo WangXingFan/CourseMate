@@ -685,6 +685,11 @@ try {
       await frame().locator('[data-action="trial"]').click();
     }
     assert.equal(await frame().locator("[data-lab-prediction-summary] tbody tr").count(), flow.steps.filter((step) => step.predictedReadingKey).length, `${id}: all saved estimates appear in the conclusion`);
+    if (id === "L3-2") {
+      assert.equal(await frame().locator("[data-first-order-summary]").count(), 1);
+      assert.equal(await frame().locator("[data-first-order-summary] [data-series]").count(), 4);
+      assert.equal(await frame().locator("#derivation").count(), 0);
+    }
     if (id === "L1-3") assert.equal(await frame().locator('[data-lab-comparison] tbody tr').count(), 5, "The compact comparison includes the input-amplitude experiment");
     if (id === "L2-3") await frame().getByRole("status").filter({ hasText: "你的判断与读数不一致" }).waitFor();
     await frame().locator("#analysis").fill("已记录各组参数与读数，并比较变化。");

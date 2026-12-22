@@ -61,7 +61,7 @@ export const LAB_FLOWS: Record<string, LabFlow> = {
     { key: "pulse", params: { mode: "pulse", A: 1, T: 1 } },
     { key: "delayed", params: { mode: "delayed", A: 3, start: 1, T: 2 } },
   ] },
-  "L3-2": { derivation: true, steps: [
+  "L3-2": { steps: [
     { key: "initial", params: { initial: "0", measureTime: 0 }, observation: responseReading },
     { key: "one", params: { initial: "0", measureTime: 1 }, observation: responseReading },
     { key: "ninety", params: { initial: "0" }, controls: ["measureTime"], exclude: [{ measureTime: 0 }, { measureTime: 1 }], observation: { reading: "measureTime", tolerance: 0.005 }, target: { reading: "yAtTime", min: 0.898, max: 0.902 } },

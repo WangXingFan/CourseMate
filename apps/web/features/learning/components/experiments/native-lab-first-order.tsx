@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
-import type { LabScene, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
+import type { LabPlot, LabScene, VirtualLabEngine } from "@/public/vendor/signal-lab/core.mjs";
 import { NativeLabParameter } from "./native-lab-parameter";
 import { NativeLabPlot } from "./native-lab-plot";
 
@@ -83,5 +83,33 @@ export function NativeLabFirstOrder({ engine, scene, cursor, findTime, onMeasure
           yRange={matched ? [-0.08 * peak, 1.08 * peak] : undefined} yTicks={matched ? ticks : undefined} />
       </figure>)}
     </div>
+  </section>;
+}
+
+export function NativeLabFirstOrderSummary({ engine }: { engine: VirtualLabEngine }) {
+  const t = useTranslations("learning.virtualLab.flow.tasks.L3-2");
+  const cases = [
+    { initial: "0", label: t("summaryZero"), color: "#3276cf" },
+    { initial: "0.5", label: t("summaryHalf"), color: "#e47716" },
+    { initial: "2", label: t("summaryTwo"), color: "#119782" },
+  ];
+  const curves = cases.map(({ initial, label, color }) => {
+    const scene = engine.scene("L3-2", { ...engine.defaults("L3-2"), initial, measureTime: 1 });
+    return { label, color, points: scene.plots[0].series[0].points };
+  });
+  const points: [number, number][] = [];
+  for (const [time] of curves[0].points) points.push([time, 1]);
+  const plot: LabPlot = {
+    key: "initial-comparison",
+    title: t("summaryTitle"),
+    range: [0, 5],
+    series: [...curves, { label: t("summarySteady"), color: "#7f8794", dash: "5 5", points }],
+  };
+  return <section className="space-y-3 border-t border-border pt-5" data-first-order-summary>
+    <div>
+      <h3 className="font-display text-xl font-normal">{t("summaryTitle")}</h3>
+      <p className="text-base leading-7">{t("summaryGuide")}</p>
+    </div>
+    <NativeLabPlot engine={engine} taskID="L3-2" plot={plot} yRange={[-0.1, 2.1]} yTicks={[0, 0.5, 1, 1.5, 2]} />
   </section>;
 }

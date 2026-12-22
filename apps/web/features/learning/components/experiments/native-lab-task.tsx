@@ -16,7 +16,7 @@ import { LearningHelp } from "@/features/learning/components/shared/learning-hel
 import { NativeLabComparison } from "./native-lab-comparison";
 import { NativeLabAudio } from "./native-lab-audio";
 import { NativeLabExplanation } from "./native-lab-explanation";
-import { NativeLabFirstOrder, NativeLabFirstOrderGuide } from "./native-lab-first-order";
+import { NativeLabFirstOrder, NativeLabFirstOrderGuide, NativeLabFirstOrderSummary } from "./native-lab-first-order";
 import { NativeLabGivens } from "./native-lab-givens";
 import { labReadingUnit, parseLabReading } from "@/features/learning/model/virtual-lab-reading";
 import { NativeLabPredictionSummary } from "./native-lab-prediction-summary";
@@ -375,9 +375,10 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
     {phase === "conclude" && <section className="space-y-6" data-lab-phase="conclude">
       <NativeLabPredictionSummary engine={engine} taskID={taskID} />
       <details className="border-b border-border pb-4" open={["L1-1", "L1-3", "L3-2"].includes(taskID)}><summary className="cursor-pointer text-sm">{f("results", { count: completedSteps })}</summary><div className="mt-5"><NativeLabComparison engine={engine} taskID={taskID} /></div></details>
+      {firstOrder && <NativeLabFirstOrderSummary engine={engine} />}
       {predictionNeedsRevision && <p role="status" className="border-l-2 border-seal pl-4 text-base leading-7">{f(numericPredictionDiffers ? "predictionLargeDifference" : categoricalPredictionDiffers ? "predictionDifferent" : "predictionLargeDifference")}</p>}
       <label htmlFor="analysis" className="block space-y-3"><span className="font-display text-xl leading-8">{f(`tasks.${taskID}.conclusion`)}</span>{taskID === "L1-2" && <span className="block text-base leading-7">{f(`tasks.${taskID}.conclusionGuide`)}</span>}<textarea id="analysis" maxLength={12000} placeholder={f(["L1-2", "L1-3"].includes(taskID) ? `tasks.${taskID}.conclusionPlaceholder` : "conclusionPlaceholder")} value={record.analysis} onChange={(event) => saveText("analysis", event.target.value)} className={`${inputClass} ${taskID === "L1-2" ? "min-h-48" : "min-h-28"} resize-y leading-7`} /></label>
-      {flow.derivation ? <label htmlFor="derivation" className="block space-y-3"><span className="text-sm">{f(`tasks.${taskID}.derivation`)}</span><textarea id="derivation" maxLength={12000} value={record.derivation} onChange={(event) => saveText("derivation", event.target.value)} className={`${inputClass} min-h-24 resize-y leading-7`} /></label> : <details className="text-sm"><summary className="cursor-pointer">{f("extraDerivation")}</summary><textarea id="derivation" aria-label={t("derivation")} maxLength={12000} value={record.derivation} onChange={(event) => saveText("derivation", event.target.value)} className={`${inputClass} mt-3 min-h-24 resize-y leading-7`} /></details>}
+      {!firstOrder && (flow.derivation ? <label htmlFor="derivation" className="block space-y-3"><span className="text-sm">{f(`tasks.${taskID}.derivation`)}</span><textarea id="derivation" maxLength={12000} value={record.derivation} onChange={(event) => saveText("derivation", event.target.value)} className={`${inputClass} min-h-24 resize-y leading-7`} /></label> : <details className="text-sm"><summary className="cursor-pointer">{f("extraDerivation")}</summary><textarea id="derivation" aria-label={t("derivation")} maxLength={12000} value={record.derivation} onChange={(event) => saveText("derivation", event.target.value)} className={`${inputClass} mt-3 min-h-24 resize-y leading-7`} /></details>)}
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
         <div role="group" className="flex flex-wrap gap-3 text-sm" aria-label={f("checklist")}>
           <span className={missingStep < 0 ? "text-primary" : "text-muted-foreground"}>{f("recorded", { count: completedSteps, total: flow.steps.length })}</span>

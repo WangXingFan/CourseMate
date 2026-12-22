@@ -1181,6 +1181,12 @@
           "total": "全响应 · 解析解与数值解",
           "components": "响应分解 · 零输入与零状态",
           "reference": "数值解",
+          "summaryTitle": "三种初始值的响应对比",
+          "summaryGuide": "蓝线、橙线、绿线分别对应 y₀=0、0.5、2；灰色虚线是共同稳态值 y=1。初始值大于 1 时，曲线从上方下降到灰线。",
+          "summaryZero": "y₀ = 0",
+          "summaryHalf": "y₀ = 0.5",
+          "summaryTwo": "y₀ = 2",
+          "summarySteady": "稳态值 y=1",
           "steps": {
             "initial": "y₀ = 0，推导系数并测量 y(0)",
             "one": "保持 y₀ = 0，测量 y(1)",

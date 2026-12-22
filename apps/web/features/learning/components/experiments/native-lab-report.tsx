@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
-import { labMeasurementAt, labMissingWork, labTaskComplete } from "@/features/learning/model/virtual-lab-flow";
+import { LAB_FLOWS, labMeasurementAt, labMissingWork, labTaskComplete } from "@/features/learning/model/virtual-lab-flow";
 import { labMeasurementText, labParameterText } from "@/features/learning/model/virtual-lab-native";
 import { LAB_PREDICTION_FORMULAS } from "@/features/learning/model/virtual-lab-presentation";
 import { labReportFigures, labReportTrials, labReportScene } from "@/features/learning/model/virtual-lab-report";
@@ -118,7 +118,7 @@ export function NativeLabReportContent({ engine, courseID, options, grade = null
         <h3>{n("prediction")}</h3><p>{record.prediction || t("unfilled")}</p>
         {!!record.revisions.length && <><h3>{t("latestRevision")}</h3><p>{record.revisions.at(-1)?.text}</p></>}
         {record.predictionDraft.trim() && record.predictionDraft.trim() !== (record.revisions.at(-1)?.text ?? record.prediction) && <><h3>{n("draft")}</h3><p>{record.predictionDraft}</p></>}
-        {(record.derivation || id.startsWith("L3")) && <><h3>{n("derivation")}</h3><p>{record.derivation || t("unfilled")}</p></>}
+        {(record.derivation || LAB_FLOWS[id].derivation) && <><h3>{n("derivation")}</h3><p>{record.derivation || t("unfilled")}</p></>}
         <h3>{t("results")}</h3><p>{t("selection", { saved: record.trials.length, shown: trials.length, figures: figures.length })}</p>
         {trials.some((trial) => id === "L1-2" ? readBlackBoxTrial(trial) : id === "L1-3" ? readDiagnosisTrial(trial) : id === "L1-4" ? readEcgObservation(trial) : false) ? <NativeLabTrials engine={engine} taskID={id} trials={trials} report /> : trials.length ? <table className="native-lab-report-results"><thead><tr><th>{t("procedure")}</th><th>{t("measurements")}</th></tr></thead><tbody>{trials.map((trial, index) => {
           const step = typeof trial.measurements.exerciseStep === "string" ? trial.measurements.exerciseStep : "";
