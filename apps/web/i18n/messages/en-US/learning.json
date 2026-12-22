@@ -1136,6 +1136,10 @@
             "takeaway": [{"formula":"e^{-ds}"},{"text":" represents delay without changing amplitude. A finite rectangle is the difference of two delayed steps. The second time shift is the end time "},{"formula":"t_1+T"},{"text":"; the duration "},{"formula":"T"},{"text":" by itself is not the end time."}]
           },
           "question": "What factor appears in the Laplace transform when a signal is delayed?",
+          "fillToCompare": "The solid blue line is the original signal. Fill in all coefficients to see the inverse of your X(s) as a dashed orange line.",
+          "compare": "Compare the solid blue and dashed orange lines and check {fields}.",
+          "matched": "The coefficients are correct. The dashed orange line overlaps the solid blue line.",
+          "outOfRange": "The inverse transform exceeds the plot range. Check b and the time shifts.",
           "conclusion": "A rectangle starts at 1 s and lasts 2 s. When do its two steps occur?",
           "steps": {
             "exponential0": "a=0.5: fill the exponential transform coefficients",

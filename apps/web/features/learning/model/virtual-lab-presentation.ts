@@ -108,7 +108,7 @@ export function labPredictionPlot(engine: VirtualLabEngine, id: string, current?
   const source = id === "L1-4" && params.kind === "ecg" ? plots.find((plot) => plot.key === "output") ?? plots[0] : plots[0];
   const labels: Record<string, string> = {
     "L1-1": "原信号 f(t)", "L1-4": "含工频心电", "L2-1": "目标方波", "L2-2": "x(t)",
-    "L2-3": "含工频心电", "L3-3": "含工频心电", "L2-4": "10 Hz 原信号", "L3-1": "x(t)", "L3-4": "单位矩形输入",
+    "L2-3": "含工频心电", "L3-3": "含工频心电", "L2-4": "10 Hz 原信号", "L3-1": "原信号 x(t)", "L3-4": "单位矩形输入",
   };
   if (id === "L2-4" && params.mode === "audio") labels[id] = "3 kHz 输入";
   const input = source.series.find((series) => series.label === labels[id]);

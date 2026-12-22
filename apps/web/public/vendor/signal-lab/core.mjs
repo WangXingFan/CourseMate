@@ -427,19 +427,45 @@ L.plot.svg=svg;L.plot.read=read;
   const line=(label,points,extra={})=>({label,points,...extra}),metric=(label,value,unit='')=>({label,value:typeof value==='number'?f(value,6):value,unit});
   function feedback(checks,answers){return checks.map(([key,expected,label])=>{const value=L.answerNumber(answers,key);return{key,label,status:value===null?'missing':Math.abs(value-expected)<1e-8?'correct':'review',message:value===null?'尚未填写':Math.abs(value-expected)<1e-8?'此项与当前模型一致':'请检查 '+label+'，可结合性质与推导人工复核'};});}
   const t90=data=>{for(let i=1;i<data.length;i++)if(data[i][1]>=0.9){const a=data[i-1],b=data[i];return a[0]+(0.9-a[1])*(b[0]-a[0])/(b[1]-a[1]);}return null;};
+  // Each term ±c·exp(−ds)/(s+b) jumps by ±c at d, then evolves at rate −b.
+  function laplacePoints(c, b, d1, d2, lo, hi) {
+    if (c === 0 || d1 === d2) return [[lo, 0], [hi, 0]];
+    const jumps = [[d1, c]];
+    if (d2 !== null) jumps.push([d2, -c]);
+    jumps.sort(([left], [right]) => left - right);
+    const points = [[lo, 0], [jumps[0][0], 0]];
+    for (const [index, [delay, jump]] of jumps.entries()) {
+      const initial = points.at(-1)[1] + jump;
+      const stop = jumps[index + 1]?.[0] ?? hi;
+      if (b === 0) points.push([delay, initial], [stop, initial]);
+      else points.push(...M.sample(t => initial * Math.exp(-b * (t - delay)), delay, stop, 1000));
+    }
+    return points;
+  }
   L.scene=function(id,p,answers={}){
     if(!id.startsWith('L3-'))return prior(id,p,answers);
     const plots=[],metrics=[],readings={};let formula='',note='',answerFeedback=[],studentExpression='';
     if(id==='L3-1'){
       const{mode,A,a,T,start}=p;const begin=mode==='delayed'?start:mode==='step'?T:0,end=mode==='exp'||mode==='step'?null:begin+T;
-      const hi=mode==='exp'?Math.max(5,6/a):Math.max(5,(end??begin)+2),lo=-0.5;
-      const value=t=>t<begin?0:mode==='exp'?A*Math.exp(-a*t):end!==null&&t>=end?0:A;
-      const points=mode==='exp'?M.sample(value,lo,hi,1000):[[lo,0],[begin,0],[begin,A],...(end!==null?[[end,A],[end,0],[hi,0]]:[[hi,A]])];
-      plots.push({key:'main',title:'当前时域信号',range:[lo,hi],series:[line('x(t)',points,{fill:true})]});
       const expected=[['coefficient',A,'幅度系数'],['denShift',mode==='exp'?a:0,'分母常数'],['delay1',begin,'第一时移']];
       if(end!==null)expected.push(['delay2',end,'第二时移']);
-      answerFeedback=feedback(expected,answers);const c=L.answerNumber(answers,'coefficient'),b=L.answerNumber(answers,'denShift'),d1=L.answerNumber(answers,'delay1'),d2=L.answerNumber(answers,'delay2');
-      studentExpression=c===null||b===null||d1===null||end!==null&&d2===null?'请在模板区补齐当前模型所需参数。':mode==='exp'?`学生模板：${c}·e^(−${d1}s)/(s+${b})`:end!==null?`学生模板：${c}[e^(−${d1}s)−e^(−${d2}s)]/(s+${b})`:`学生模板：${c}·e^(−${d1}s)/(s+${b})`;
+      answerFeedback = feedback(expected, answers);
+      const complete = answerFeedback.every(item => item.status !== 'missing');
+      const c = L.answerNumber(answers, 'coefficient'), b = L.answerNumber(answers, 'denShift');
+      const d1 = L.answerNumber(answers, 'delay1'), d2 = end === null ? null : L.answerNumber(answers, 'delay2');
+      const lo = complete ? Math.min(0, d1, d2 ?? 0) - 0.5 : -0.5;
+      const hi = Math.max(5, mode === 'exp' ? 6 / a : (end ?? begin) + 2, complete ? Math.max(d1, d2 ?? 0) + 1 : 0);
+      const original = laplacePoints(A, mode === 'exp' ? a : 0, begin, end, lo, hi);
+      const series = [line('原信号 x(t)', original, { color: '#3276cf', fill: true })];
+      if (complete) {
+        const inverse = laplacePoints(c, b, d1, d2, lo, hi);
+        // A negative b can grow beyond the limit for saved cursor readings.
+        if (inverse.every(([, value]) => Math.abs(value) <= 1e9)) {
+          series.push(line('你的答案（拉氏反变换）', inverse, { color: '#e47716', dash: '8 6' }));
+        }
+      }
+      plots.push({key:'main',title:'当前时域信号',range:[lo,hi],series});
+      studentExpression=!complete?'请在模板区补齐当前模型所需参数。':end!==null?`学生模板：${c}[e^(−${d1}s)−e^(−${d2}s)]/(s+${b})`:`学生模板：${c}·e^(−${d1}s)/(s+${b})`;
       formula=mode==='exp'?`x(t)=${f(A)}e^(−${f(a)}t)u(t)`:`x(t)=${f(A)}[u(t−${f(begin)})${end!==null?'−u(t−'+f(end)+')':''}]`;
       metrics.push(metric('输入幅度',A),metric('开始时刻',begin,'s'),metric('结束时刻',end===null?'无有限结束':end,'s'),metric('已填写模板项',answerFeedback.filter(v=>v.status!=='missing').length+' / '+answerFeedback.length));
       Object.assign(readings,{model:mode,support:[begin,end],answerStatus:answerFeedback,studentExpression});

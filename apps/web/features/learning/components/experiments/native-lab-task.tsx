@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Download, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
@@ -27,15 +27,15 @@ import { NativeLabSamplingPractice } from "./native-lab-sampling-practice";
 import { NativeLabSamplingGuide } from "./native-lab-sampling-guide";
 
 const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 aria-invalid:border-destructive";
+const laplaceSymbols: Record<string, string> = { coefficient: "c", denShift: "b", delay1: "d₁", delay2: "d₂" };
 
-
-function AnswerControl({ label, fieldKey, placeholder, value, onChange, isText = false }: { label: string; fieldKey: string; placeholder: string; value: string; onChange: (value: string) => boolean; isText?: boolean }) {
+function AnswerControl({ label, fieldKey, placeholder, value, invalid, onChange, isText = false }: { label: string; fieldKey: string; placeholder: string; value: string; invalid: boolean; onChange: (value: string) => void; isText?: boolean }) {
   const t = useTranslations("learning.virtualLab.native");
-  const [text, setText] = useState(value);
-  const [invalid, setInvalid] = useState(false);
-  useEffect(() => { setText(value); setInvalid(false); }, [value]);
-  return <label htmlFor={`answer-${fieldKey}`} className="block space-y-2 text-sm leading-6"><span>{label}</span><input id={`answer-${fieldKey}`} data-answer={fieldKey} inputMode={isText ? "text" : "decimal"} maxLength={100} placeholder={placeholder} value={text} aria-invalid={invalid} className={inputClass}
-    onChange={(event) => { setText(event.target.value); setInvalid(!onChange(event.target.value)); }} />{invalid && <span role="alert" className="block text-sm text-destructive">{t("invalidAnswer")}</span>}</label>;
+  return <label htmlFor={`answer-${fieldKey}`} className="block space-y-2 text-sm leading-6">
+    <span>{label}</span>
+    <input id={`answer-${fieldKey}`} data-answer={fieldKey} inputMode={isText ? "text" : "decimal"} maxLength={100} placeholder={placeholder} value={value} aria-invalid={invalid} className={inputClass} onChange={(event) => onChange(event.target.value)} />
+    {invalid && <span role="alert" className="block text-sm text-destructive">{t("invalidAnswer")}</span>}
+  </label>;
 }
 
 type Phase = "predict" | "observe" | "conclude";
@@ -55,6 +55,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const [stepIndex, setStepIndex] = useState(() => taskID === "L1-3" && missingStep >= 0 ? missingStep : resumeLabStep(flow, record));
   const [cursor, setCursor] = useState<{ chart: string; value: number } | null>(null);
   const [message, setMessage] = useState("");
+  const [invalidDrafts, setInvalidDrafts] = useState<Record<string, string>>({});
   const [observation, setObservation] = useState({ signature: "", text: "" });
   const [readingEstimates, setReadingEstimates] = useState<Record<string, string>>({});
   const [revealedEstimates, setRevealedEstimates] = useState<Record<string, boolean>>({});
@@ -84,11 +85,24 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
           delay: String(record.params.delay),
         })
     : "";
-  const sceneAnswers = useMemo(() => taskID === "L1-2" ? { ...record.answers, evidence: parameterEvidence } : record.answers, [taskID, record.answers, parameterEvidence]);
+  const sceneAnswers = useMemo(() => {
+    if (taskID === "L1-2") return { ...record.answers, evidence: parameterEvidence };
+    // Keep the last saved answer intact, but don't plot or grade it while its input is invalid.
+    const answers = { ...record.answers };
+    for (const key of Object.keys(invalidDrafts)) answers[key] = "";
+    return answers;
+  }, [taskID, record.answers, parameterEvidence, invalidDrafts]);
   const scene = useMemo(() => engine.scene(taskID, record.params, sceneAnswers), [engine, taskID, record.params, sceneAnswers]);
   const primaryPlot = labObservationPlotKey(taskID, step.key);
   const systemPropertyRoutes = taskID === "L1-2" ? labSystemPropertyRoutes(record.params) : null;
   const rawPlot = scene.plots.find((plot) => plot.key === primaryPlot) ?? scene.plots[0];
+  const reviewFields = scene.answerFeedback?.filter((item) => item.status === "review") ?? [];
+  const missingAnswers = scene.answerFeedback?.some((item) => item.status === "missing");
+  const answerHint = taskID !== "L3-1" ? (reviewFields.length ? f("reviewCoefficients") : "")
+    : missingAnswers ? f("tasks.L3-1.fillToCompare")
+    : rawPlot.series.length < 2 ? f("tasks.L3-1.outOfRange")
+    : reviewFields.length ? f("tasks.L3-1.compare", { fields: reviewFields.map(({ key }) => laplaceSymbols[key]).join(", ") })
+    : f("tasks.L3-1.matched");
   const differencePlot = taskID === "L1-2" ? scene.plots.find((plot) => plot.key === "difference") : null;
   const systemPropertyReadout = taskID === "L1-2" ? labSystemPropertyReadout(engine, scene) : null;
   const responseSeries = record.params.enabled === "off" ? ["initial"] : Number(record.params.initial) === 0 ? ["input"] : ["total", "initial", "input"];
@@ -121,11 +135,26 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
   const hasPrediction = !!record.prediction.trim();
   const ready = hasPrediction && missingStep < 0 && !!record.analysis.trim() && (!flow.derivation || !!record.derivation.trim());
   const go = (next: Phase) => {
-    setMessage(""); setCursor(null); setPhase(next);
+    setMessage(""); setCursor(null); setInvalidDrafts({}); setPhase(next);
     requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: "start" }); });
   };
   const saveText = (field: "predictionDraft" | "derivation" | "analysis", value: string) => {
     record[field] = value; record.completion = { confirmed: false, confirmedAt: null }; engine.records.save();
+  };
+  const updateAnswer = (key: string, value: string) => {
+    const next = { ...record.answers, [key]: value };
+    setMessage("");
+    if (!engine.validAnswers(taskID, next)) {
+      setInvalidDrafts({ ...invalidDrafts, [key]: value });
+      return;
+    }
+    if (key in invalidDrafts) {
+      const { [key]: _corrected, ...remaining } = invalidDrafts;
+      setInvalidDrafts(remaining);
+    }
+    record.answers = next;
+    record.completion = { confirmed: false, confirmedAt: null };
+    engine.records.save();
   };
   const applyStep = (index: number) => {
     const next = flow.steps[index];
@@ -139,7 +168,7 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       if (design) { params.center = design.params.center; params.alpha = design.params.alpha; }
     }
     if (!model.updateParams(taskID, params)) throw new Error(t("invalidParameter"));
-    setStepIndex(index); setCursor(null); setMessage(""); setObservation({ signature: "", text: "" });
+    setStepIndex(index); setCursor(null); setMessage(""); setInvalidDrafts({}); setObservation({ signature: "", text: "" });
   };
   const attempt = (action: () => void) => {
     try { action(); } catch (error) { setMessage(error instanceof Error ? error.message : t("actionFailed")); }
@@ -262,10 +291,10 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
         <h3 className="text-base font-medium">{f("tasks.L1-2.parameterRecordTitle")}</h3>
         <p className="text-base leading-7">{parameterRecordSummary}</p>
         <p className="text-sm leading-6">{f("tasks.L1-2.parameterRecordHelp")}</p>
-      </section> : task.answers?.filter((answer) => scene.answerFeedback?.some((item) => item.key === answer.key)).map((answer) => <AnswerControl key={answer.key} label={answer.label} fieldKey={answer.key} isText={answer.type === "text"} placeholder={answer.placeholder} value={record.answers[answer.key] || ""} onChange={(value) => {
-        const next = { ...record.answers, [answer.key]: value }; if (!engine.validAnswers(taskID, next)) return false;
-        record.answers = next; record.completion = { confirmed: false, confirmedAt: null }; engine.records.save(); return true;
-      }} />)}{scene.answerFeedback?.some((item) => item.status === "review") && <p role="status" className="text-sm sm:col-span-2">{f("reviewCoefficients")}</p>}</div>}
+      </section> : task.answers?.filter((answer) => scene.answerFeedback?.some((item) => item.key === answer.key)).map((answer) => (
+        <AnswerControl key={answer.key} label={answer.label} fieldKey={answer.key} isText={answer.type === "text"} placeholder={answer.placeholder}
+          value={invalidDrafts[answer.key] ?? record.answers[answer.key] ?? ""} invalid={answer.key in invalidDrafts} onChange={(value) => updateAnswer(answer.key, value)} />
+      ))}{answerHint && <p role="status" className="text-sm leading-6 sm:col-span-2">{answerHint}</p>}</div>}
       {taskID === "L3-3" && scene.poles && Number(record.params.alpha) !== 0 && <div className="max-w-2xl" data-lab-poles><PoleZeroPlot poles={scene.poles} zeros={scene.zeros} roc={{ kind: "right", boundary: Math.max(...scene.poles.map((pole) => pole.re)) }} xDomain={[-85, 25]} yDomain={[-400, 400]} onPoleMove={step.controls?.includes("alpha") ? (point) => {
         const center = Math.max(40, Math.min(60, Math.abs(point.im) / (2 * Math.PI)));
         const alpha = Math.max(-20, Math.min(80, -point.re));
@@ -304,14 +333,14 @@ export function NativeLabTask({ model, engine, taskID }: { model: NativeLabModel
       {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <span className="text-sm text-muted-foreground" role="status">{f("recorded", { count: completedSteps, total: flow.steps.length })}</span>
-        <Button data-action="trial" disabled={taskID === "L1-3" && setupChanged || !!step.observation && !observationText.trim() || !!scene.answerFeedback?.some((item) => item.status === "missing")} onClick={() => attempt(saveTrial)}>{f(taskID === "L1-2" ? "tasks.L1-2.recordAndContinue" : taskID === "L1-3" ? "tasks.L1-3.recordNext" : "recordNext")}<ArrowRight aria-hidden className="size-4" /></Button>
+        <Button data-action="trial" disabled={taskID === "L1-3" && setupChanged || !!step.observation && !observationText.trim() || missingAnswers} onClick={() => attempt(saveTrial)}>{f(taskID === "L1-2" ? "tasks.L1-2.recordAndContinue" : taskID === "L1-3" ? "tasks.L1-3.recordNext" : "recordNext")}<ArrowRight aria-hidden className="size-4" /></Button>
       </div>
       <details className="border-t border-border pt-4 text-sm" data-lab-tools><summary className="cursor-pointer">{f("tools")}</summary><div className="mt-5 space-y-5">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{task.params.filter((spec) => !step.controls?.includes(spec.key)).map((spec) => <NativeLabParameter key={spec.key} taskID={taskID} spec={spec} value={record.params[spec.key]} onChange={(value) => model.updateParams(taskID, { [spec.key]: value })} />)}</div>
         {scene.plots.filter((plot) => plot.key !== plotted.key && !(taskID === "L1-2" && plot.key === "difference")).map(plotFigure)}
         <p className="overflow-x-auto border-l-2 border-seal pl-4 font-mono leading-7">{scene.formula}</p><p className="leading-7">{scene.note}</p>
         {scene.answerFeedback?.map((item) => <p key={item.key} className="leading-6">{item.label}：{item.message}</p>)}
-        <div className="flex flex-wrap gap-3"><Button variant="outline" size="sm" data-action="extra-trial" onClick={() => attempt(saveCurrent)}>{f("recordExtra")}</Button><Button variant="outline" size="sm" data-action="png" onClick={() => { void exportLabPNG(engine, taskID, scene, cursor?.value ?? null, cursor?.chart ?? "").catch((error: unknown) => setMessage(error instanceof Error ? error.message : t("actionFailed"))); }}><Download aria-hidden className="size-4" />{t("exportPNG")}</Button></div>
+        <div className="flex flex-wrap gap-3"><Button variant="outline" size="sm" data-action="extra-trial" disabled={scene.answerFeedback?.some((item) => item.key in invalidDrafts)} onClick={() => attempt(saveCurrent)}>{f("recordExtra")}</Button><Button variant="outline" size="sm" data-action="png" onClick={() => { void exportLabPNG(engine, taskID, scene, cursor?.value ?? null, cursor?.chart ?? "").catch((error: unknown) => setMessage(error instanceof Error ? error.message : t("actionFailed"))); }}><Download aria-hidden className="size-4" />{t("exportPNG")}</Button></div>
       </div></details>
       </>}
     </section>}

@@ -47,8 +47,34 @@ test('L2-4 sinc reconstruction and sample ambiguity',()=>{
 });
 test('L3-1 four templates preserve student inputs and correct absolute delays',()=>{
  const cases=[['exp',{coefficient:'2',denShift:'1.5',delay1:'0',delay2:''}],['step',{coefficient:'2',denShift:'0',delay1:'1.25',delay2:''}],['pulse',{coefficient:'2',denShift:'0',delay1:'0',delay2:'1.25'}],['delayed',{coefficient:'2',denShift:'0',delay1:'1.5',delay2:'2.75'}]];
- for(const [mode,a]of cases){const p={mode,A:2,a:1.5,T:1.25,start:1.5},before=clone(a),s=L.scene('L3-1',p,a);assert.ok(s.answerFeedback.every(a=>a.status==='correct'));assert.deepEqual(a,before);assert.ok(L.scene('L3-1',p,L.defaultAnswers('L3-1')).answerFeedback.every(a=>a.status==='missing'));}
+ for (const [mode, answers] of cases) {
+   const p = { mode, A: 2, a: 1.5, T: 1.25, start: 1.5 }, before = clone(answers);
+   const scene = L.scene('L3-1', p, answers), empty = L.scene('L3-1', p, L.defaultAnswers('L3-1'));
+   assert.ok(scene.answerFeedback.every(a => a.status === 'correct'));
+   assert.deepEqual(answers, before);
+   assert.ok(empty.answerFeedback.every(a => a.status === 'missing'));
+   assert.equal(empty.plots[0].series.length, 1);
+   const [original, inverse] = scene.plots[0].series;
+   assert.deepEqual(original, empty.plots[0].series[0]);
+   assert.deepEqual(inverse.points, original.points);
+   assert.ok(!original.dash && inverse.dash && inverse.color !== original.color);
+ }
  const bad=L.scene('L3-1',{...L.defaults('L3-1'),mode:'delayed'},{coefficient:'1',denShift:'0',delay1:'1',delay2:'1'});assert.ok(bad.answerFeedback.some(a=>a.status==='review'));
+});
+test('L3-1 reconstructs the entered shifts and decay independently of the given signal', () => {
+  const p = L.defaults('L3-1'), answers = { coefficient: '2', denShift: '2', delay1: '1', delay2: '3' };
+  const [original, inverse] = L.scene('L3-1', p, answers).plots[0].series;
+  close(L.plot.read(original, 0), 1);
+  close(L.plot.read(original, 1), Math.exp(-1), 1e-5);
+  close(L.plot.read(inverse, 0.99), 0);
+  close(L.plot.read(inverse, 1), 2);
+  close(L.plot.read(inverse, 2), 2 * Math.exp(-2), 1e-5);
+  close(L.plot.read(inverse, 3), 2 * Math.exp(-4), 1e-5);
+  const pulse = { ...p, mode: 'delayed', start: 1, T: 2 };
+  assert.equal(L.scene('L3-1', pulse, { ...answers, delay2: '' }).plots[0].series.length, 1);
+  const delayed = L.scene('L3-1', pulse, answers).plots[0].series[1];
+  close(L.plot.read(delayed, 3), 2 * (Math.exp(-4) - 1));
+  close(L.plot.read(delayed, 4), 2 * (Math.exp(-6) - Math.exp(-2)), 1e-5);
 });
 test('L3-2 student zero-state coefficients and measured t90',()=>{
  const a={hShift:'1',xGain:'1',C:'1',D:'-1',b0:'0'},s=L.scene('L3-2',L.defaults('L3-2'),a);assert.ok(s.answerFeedback.every(a=>a.status==='correct'));close(s.readings.yAtTime,1-Math.exp(-1),1e-3);close(s.readings.t90,Math.log(10),.01);assert.equal(s.plots[0].series.length,2);assert.equal(L.scene('L3-2',L.defaults('L3-2'),{}).plots[0].series.length,1);
