@@ -62,8 +62,8 @@ type Attempt struct {
 	RequestID        string
 	Answers          map[string]string
 	DraftAnswers     map[string]string
-	QuestionActivity map[string]QuestionActivity `json:",omitempty"`
-	OralReviews      []OralReview                `json:",omitempty"`
+	QuestionActivity map[string]QuestionActivity
+	OralReviews      []OralReview
 	Result           *Result
 	FocusEvents      []FocusEvent
 	Disqualified     bool
