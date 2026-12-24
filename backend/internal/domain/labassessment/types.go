@@ -143,9 +143,36 @@ type State struct {
 	UserID           uint
 	Tasks            map[string]*TaskState
 	TotalAdjustments []ScoreAdjustment
+	// Pre-policy exits stay in the attempt history without changing past grades.
+	FocusLeaves int
+}
+
+func (s State) FocusExceeded() bool { return s.FocusLeaves > MaxFocusLeaves }
+
+func (s *State) RecordLeave(attempt *Attempt, event FocusEvent) {
+	attempt.FocusEvents = append(attempt.FocusEvents, event)
+	s.FocusLeaves++
+	if !s.FocusExceeded() {
+		return
+	}
+	for _, task := range s.Tasks {
+		for i := range task.Attempts {
+			open := &task.Attempts[i]
+			if open.SubmittedAt != nil {
+				continue
+			}
+			open.Disqualified = true
+			open.SubmittedAt = &event.LeftAt
+			open.Result = &Result{}
+			open.Answers = map[string]string{}
+		}
+	}
 }
 
 func (s State) AdjustedTotal(total float64) float64 {
+	if s.FocusExceeded() {
+		return 0
+	}
 	for _, adjustment := range s.TotalAdjustments {
 		change := class.GradeAdjustment{Delta: adjustment.Delta, Factor: adjustment.Factor}
 		total = math.Round(change.Apply(total, 100)*100) / 100

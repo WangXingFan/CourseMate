@@ -26887,6 +26887,9 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "assignment",
+                "focusExceeded",
+                "focusLeaves",
+                "focusLimit",
                 "tasks"
             ],
             "properties": {
@@ -26898,6 +26901,15 @@ const docTemplate = `{
                 },
                 "assignment": {
                     "$ref": "#/definitions/LabAssignmentResponse"
+                },
+                "focusExceeded": {
+                    "type": "boolean"
+                },
+                "focusLeaves": {
+                    "type": "integer"
+                },
+                "focusLimit": {
+                    "type": "integer"
                 },
                 "tasks": {
                     "type": "array",

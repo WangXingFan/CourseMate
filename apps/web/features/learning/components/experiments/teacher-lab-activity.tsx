@@ -64,7 +64,7 @@ export function TeacherLabActivity({ summary, onSelectStudent }: { summary: LabA
     </details>
     <details className="space-y-2 text-sm leading-6">
       <summary className="cursor-pointer">{a("rules")}</summary>
-      <p>{a("timingRule")}</p><p>{a("reviewRule")}</p><p>{a("limits")}</p>
+      <p>{a("timingRule")}</p><p>{a("reviewRule")}</p><p>{a("limits")}</p><p>{a("focusRule")}</p>
     </details>
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
       <h4 className="font-display text-xl font-normal">{a("firstAttempts")}</h4>
@@ -94,13 +94,19 @@ export function TeacherLabActivity({ summary, onSelectStudent }: { summary: LabA
           </div> : row.samples ? a("noFlag") : row.first.some(Boolean) ? a("noInteraction") : "—"}
           {row.lastReview && <div className="mt-1 whitespace-nowrap text-sm">{oral("latest", { outcome: oral(row.lastReview.outcome) })}</div>}
         </TableCell>
-        <TableCell className="font-mono">{formatLabTime(row.total)}</TableCell>
-        <TableCell className="font-mono">{row.student.grade.total ?? "—"}</TableCell>
+        <TableCell className="font-mono">{formatLabTime(row.total)}
+          {row.totalRank && <div className="font-sans text-xs text-muted-foreground">{a("speedRank", { rank: row.totalRank })}</div>}
+        </TableCell>
+        <TableCell className="font-mono">{row.student.grade.total ?? "—"}
+          {row.student.grade.focusExceeded && <div className="font-sans text-xs text-destructive">{t("focusExceeded")}</div>}
+        </TableCell>
         {row.times.map((ms, index) => <TableCell key={row.student.grade.tasks[index].id} className="font-mono">
           {formatLabTime(ms)}
-          {ms !== null && <div className="text-xs text-muted-foreground">P{row.percentiles[index]}</div>}
+          {row.ranks[index] && <div className="font-sans text-xs text-muted-foreground">{a("speedRank", { rank: row.ranks[index] })}</div>}
         </TableCell>)}
-        <TableCell className="font-mono">{row.leaves || "—"}</TableCell>
+        <TableCell className="font-mono">{row.student.grade.focusLeaves}/{row.student.grade.focusLimit}
+          {row.leaves > row.student.grade.focusLeaves && <div className="font-sans text-xs text-muted-foreground">{a("allLeaves", { count: row.leaves })}</div>}
+        </TableCell>
         <TableCell stickyEnd className="text-right"><Button variant="outline" onClick={() => onSelectStudent(row.student.id)}>{t("viewStudent")}</Button></TableCell>
       </TableRow>)}</TableBody>
     </Table>

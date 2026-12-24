@@ -52,12 +52,21 @@ test("historical times use one valid first submission per task without inventing
   assert.equal(stats.tasks[0].median, 120000);
   assert.equal(stats.rows[0].samples, 0);
   assert.equal(stats.rows[0].total, 40000);
-  assert.deepEqual(stats.rows[0].percentiles, [10, 10, 10, 10]);
+  assert.deepEqual(stats.rows[0].ranks, [1, 1, 1, 1]);
   assert.equal(stats.reviewCount, 1);
   assert.equal(formatLabTime(stats.average), "07:16");
   assert.equal(summarizeLabActivity({ students: students.slice(0, 9) }).reviewCount, 0);
   delete students[0].grade.tasks[1].attempts[0].startedAt;
   assert.equal(summarizeLabActivity({ students }).rows[0].total, null);
+});
+
+test("speed ranks start at one, share ties and omit absent times", () => {
+  const students = [24, 9, 9, 60].map((seconds, id) => timedStudent(id, seconds));
+  students[3].grade.tasks[3].attempts = [];
+  const { rows } = summarizeLabActivity({ students });
+  assert.deepEqual(rows.map((row) => row.ranks[0]), [3, 1, 1, 4]);
+  assert.deepEqual(rows.map((row) => row.totalRank), [3, 1, 1, null]);
+  assert.equal(rows[3].ranks[3], null);
 });
 
 test("question timings preserve gaps and review signals never change scores", () => {

@@ -290,9 +290,69 @@ func TestFocusLeavesRecordDurationAndZeroTheFourthLeave(t *testing.T) {
 			}
 		}
 	}
-	state, err = s.Start(ctx, 2, a.ID, "L1-1")
-	if err != nil || len(state.Task("L1-1").Attempts) != 2 {
-		t.Fatalf("second attempt after a disqualified attempt: %v", err)
+	if _, err = s.Start(ctx, 2, a.ID, "L1-1"); !errors.Is(err, domain.ErrLimit) {
+		t.Fatalf("retry allowed after the shared limit: %v", err)
+	}
+}
+
+func TestFocusLimitSharedByTasksAndRetries(t *testing.T) {
+	s, _ := setup(t)
+	ctx := context.Background()
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var state domain.State
+	for i, task := range []string{"L1-1", "L1-1", "L1-2", "L1-3"} {
+		state, err = s.Start(ctx, 2, a.ID, task)
+		if err != nil {
+			t.Fatal(err)
+		}
+		attempts := state.Task(task).Attempts
+		attempt := attempts[len(attempts)-1]
+		state, err = s.RecordFocus(ctx, 2, a.ID, task, attempt.ID, uuid.NewString(), "leave")
+		if err != nil || state.FocusLeaves != i+1 || state.FocusExceeded() != (i == 3) {
+			t.Fatalf("leave %d: counter %d, exceeded %v, err %v", i+1, state.FocusLeaves, state.FocusExceeded(), err)
+		}
+		if i == 0 {
+			answers := key(attempt.Paper)
+			for index, field := range attempt.Paper.Fields {
+				if _, err = s.AnswerQuestion(ctx, 2, a.ID, task, attempt.ID, index, answers[field.ID], nil); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err = s.Submit(ctx, 2, a.ID, task, attempt.ID, uuid.NewString(), nil, false); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if state.Task("L1-1").Attempts[0].Result.Score != 20 || state.AdjustedTotal(20) != 0 {
+		t.Fatal("the original grade should remain visible with zero lab credit")
+	}
+	for _, task := range []string{"L1-1", "L1-2", "L1-3"} {
+		attempts := state.Task(task).Attempts
+		if !attempts[len(attempts)-1].Disqualified {
+			t.Fatalf("open attempt on %s survived disqualification", task)
+		}
+	}
+	if id, pending := pendingTask(a, state); id != "" || pending {
+		t.Fatalf("locked assessment still prompts the student: %s", id)
+	}
+	if err = s.ResetAttempts(ctx, 1, a.ID, "student", "L1-1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Start(ctx, 2, a.ID, "L1-4"); !errors.Is(err, domain.ErrLimit) {
+		t.Fatalf("single task reset unlocked a new task: %v", err)
+	}
+	if _, err = s.Checkpoint(ctx, 2, a.ID, "L1-4", "O1", nil); !errors.Is(err, domain.ErrLimit) {
+		t.Fatalf("checkpoint after the limit: %v", err)
+	}
+	if err = s.ResetAllAttempts(ctx, 1, a.ID, "student"); err != nil {
+		t.Fatal(err)
+	}
+	state, err = s.Start(ctx, 2, a.ID, "L1-4")
+	if err != nil || state.FocusLeaves != 0 || state.AdjustedTotal(20) != 20 || len(state.Task("L1-1").Attempts[0].FocusEvents) != 1 {
+		t.Fatalf("full reset should restore grading and preserve history: %v", err)
 	}
 }
 

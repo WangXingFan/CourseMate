@@ -137,6 +137,9 @@ func reportBody(d dataset, st class.Student, course string) (*fpdf.Fpdf, string,
 	line("每项任务仅保留计入成绩的较高分已提交试卷；同分保留先提交的一份。操作检查点计分与教师更正按当前正式成绩列示。")
 	score, completed := labScore(state, course)
 	line(fmt.Sprintf("正式成绩：%.2f", score))
+	if state.FocusExceeded() {
+		line(fmt.Sprintf("正式验收累计离开页面 %d 次，实验总分记 0 分。下方保留各项原始成绩。", state.FocusLeaves))
+	}
 	line(fmt.Sprintf("已提交任务：%d 项", completed))
 	for _, adjustment := range state.TotalAdjustments {
 		if adjustment.Factor != 0 {

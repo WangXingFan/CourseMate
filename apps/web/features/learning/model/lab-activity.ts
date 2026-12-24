@@ -31,12 +31,22 @@ function mean(times: number[]) {
   return times.length ? times.reduce((sum, ms) => sum + ms, 0) / times.length : null;
 }
 
+function speedRanks(sortedTimes: number[]) {
+  const ranks = new Map<number, number>();
+  for (const [index, ms] of sortedTimes.entries()) {
+    const seconds = Math.round(ms / 1000);
+    if (!ranks.has(seconds)) ranks.set(seconds, index + 1);
+  }
+  return ranks;
+}
+
 function taskSummary(attempts: LabAttemptResponse[]) {
   const times = attempts.map(attemptMs).filter((ms) => ms !== null).sort((a, b) => a - b);
   const mid = Math.floor(times.length / 2);
   const median = times.length ? (times[mid] + times[Math.floor((times.length - 1) / 2)]) / 2 : null;
-  // Equal times share the upper rank, so ties cannot flag a whole group as fastest.
-  const ranks = new Map(times.map((ms, i) => [ms, (i + 1) / times.length]));
+  const ranks = speedRanks(times);
+  // Keep the existing review threshold independent of rounded display ranks.
+  const fastCutoff = times[Math.floor(times.length / 10)] ?? 0;
   const fields = new Map<string, { label: string; correct: number; count: number }>();
   for (const attempt of attempts) {
     for (const field of attempt.result?.fields ?? []) {
@@ -48,7 +58,7 @@ function taskSummary(attempts: LabAttemptResponse[]) {
       fields.set(key, entry);
     }
   }
-  return { times, ranks, median, average: mean(times), fields };
+  return { times, ranks, fastCutoff, median, average: mean(times), fields };
 }
 
 export function summarizeLabActivity(report: LabReportResponse) {
@@ -76,22 +86,23 @@ export function summarizeLabActivity(report: LabReportResponse) {
     return { student, first, times, total, leaves, samples, webDriver, untrusted, rapid, lastReview };
   });
   const tasks = [0, 1, 2, 3].map((index) => taskSummary(entries.flatMap(({ first }) => first[index] ?? [])));
+  const totals = entries.map(({ total }) => total).filter((ms) => ms !== null).sort((a, b) => a - b);
+  const totalRanks = speedRanks(totals);
   const rows = entries.map((entry) => {
     const fastTasks: number[] = [];
-    const percentiles = entry.times.map((ms, index) => {
-      const { times, ranks, median } = tasks[index];
-      const rank = ms === null ? undefined : ranks.get(ms);
-      if (ms === null || median === null || rank === undefined) return null;
-      if (times.length >= 10 && rank <= 0.1 && ms < median / 2 && entry.first[index]?.result?.score === 20) fastTasks.push(index + 1);
-      return Math.ceil(rank * 100);
+    const ranks = entry.times.map((ms, index) => {
+      if (ms === null) return null;
+      const task = tasks[index];
+      if (task.times.length >= 10 && ms < task.fastCutoff && task.median !== null && ms < task.median / 2 && entry.first[index]?.result?.score === 20) fastTasks.push(index + 1);
+      return task.ranks.get(Math.round(ms / 1000));
     });
+    const totalRank = entry.total === null ? null : totalRanks.get(Math.round(entry.total / 1000));
     const review = entry.webDriver || entry.untrusted >= 2 || entry.rapid >= 3 || fastTasks.length >= 2;
-    return { ...entry, review, fastTasks, percentiles };
+    return { ...entry, review, fastTasks, ranks, totalRank };
   });
-  const totals = rows.map(({ total }) => total).filter((ms) => ms !== null);
   const fullScores = rows.flatMap(({ student, total }) => student.grade.total === 100 && total !== null ? [total] : []);
   return {
-    rows, tasks, average: mean(totals), fastest: totals.length ? Math.min(...totals) : null,
+    rows, tasks, average: mean(totals), fastest: totals[0] ?? null,
     complete: totals.length, reviewCount: rows.filter((row) => row.review).length,
     fullScores: fullScores.sort((a, b) => a - b),
   };

@@ -1,8 +1,8 @@
 // Run after the web build. Go tests cover the real question access and grading rules.
 import assert from "node:assert/strict";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { mkdir, readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_PACKAGE_JSON)("playwright-core");
@@ -31,6 +31,8 @@ const fields = [
 const paper = { taskId: "L1-1", title: "信号变换", prompt: "原信号支撑为 [0,3] s，峰值位于 (1 s,1)。", formula: "y(t)=2f(2t)", reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 3, y: 0 }], fields };
 const checkpoints = ["O1", "O2"].map((id, index) => ({ id, paper: { ...paper, fields: [fields[index]] }, answers: {}, passed: index === 0 }));
 let started = false;
+let focusLeaves = 0;
+const focusPhases = [];
 let submitted = false;
 let explained = false;
 let failSave = false;
@@ -40,10 +42,10 @@ const requestedQuestions = [];
 const submitRequests = [];
 const errors = [];
 const state = () => ({
-  assignment,
+  assignment, focusLeaves, focusLimit: 3, focusExceeded: focusLeaves > 3,
   total: submitted ? 20 : 0,
-  tasks: [{ id: "L1-1", title: paper.title, status: submitted ? "graded" : "awaiting", explained, remaining: explained ? 0 : 1, operations: 0, independent: submitted ? 14 : 0, concepts: submitted ? 6 : 0, total: submitted ? 20 : 0, checkpoints, corrections: [], attempts: started ? [{
-    id: "attempt-1", cycle: 0, startedAt: now, submittedAt: submitted ? now : null,
+  tasks: [{ id: "L1-1", title: paper.title, status: submitted ? "graded" : "awaiting", explained, remaining: explained || focusLeaves > 3 ? 0 : 1, operations: 0, independent: submitted ? 14 : 0, concepts: submitted ? 6 : 0, total: submitted ? 20 : 0, checkpoints, corrections: [], attempts: started ? [{
+    id: "attempt-1", cycle: 0, startedAt: now, submittedAt: submitted || focusLeaves > 3 ? now : null, disqualified: focusLeaves > 3,
     paper: submitted ? paper : { ...paper, prompt: "", formula: "", reference: [], fields: [] },
     questionIndex: saved.size, questionTotal: fields.length,
     answers: Object.fromEntries([...saved].map(([index, answer]) => [fields[index].id, answer])),
@@ -106,7 +108,12 @@ try {
         return;
       }
       data = state();
-    } else if (path.endsWith("/focus")) data = state();
+    } else if (path.endsWith("/focus")) {
+      const { phase } = req.postDataJSON();
+      focusPhases.push(phase);
+      if (phase === "leave") focusLeaves++;
+      data = state();
+    }
     else if (path.endsWith("/student/teaching-messages")) data = { items: [], unreadCount: 0 };
     await route.fulfill({ json: { errorMsg: "", data } });
   });
@@ -205,8 +212,32 @@ try {
   await page.getByRole("button", { name: "结束重试并查看解析", exact: true }).click();
   await page.getByText("解析已开放；本任务不能再新建验收。", { exact: true }).waitFor();
   assert.equal(explained, true);
+  // Resume an active paper with two exits already counted across the assessment.
+  assignment.open = assignment.active = true;
+  submitted = explained = false;
+  saved.clear();
+  focusLeaves = 2;
+  focusPhases.length = 0;
+  await page.reload();
+  await input.waitFor();
+  for (const count of [3, 4]) {
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    const notice = page.getByRole("alertdialog");
+    await notice.getByText(new RegExp(`累计离开页面 ${count} 次`)).waitFor();
+    const returned = page.waitForResponse((response) => response.url().endsWith("/focus") && response.request().postDataJSON().phase === "return");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await returned;
+    await notice.getByRole("button", { name: "返回", exact: true }).click();
+    if (count === 3) await input.waitFor();
+  }
+  assert.deepEqual(focusPhases, ["leave", "return", "leave", "return"]);
+  await page.reload();
+  await page.getByText(/本实验总分记 0 分/).waitFor();
+  assert.equal(await sequence.count(), 0);
+  assert.ok(await page.getByRole("button", { name: /再验一次/ }).isDisabled());
+  await page.screenshot({ path: join(artifacts, "exit-limit.png"), animations: "disabled" });
   assert.deepEqual(errors, []);
-  console.log("Assessment sequence passed: locked content, one expanded question, legacy/current drafts, refresh, failure/retry, review edits, final submit, 1440/390 light/dark.");
+  console.log("Assessment sequence passed: locked content, one expanded question, legacy/current drafts, refresh, failure/retry, review edits, final submit, shared exit limit across reloads, 1440/390 light/dark.");
 } finally {
   await browser?.close();
   await new Promise((done) => server.close(done));

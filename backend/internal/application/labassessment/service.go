@@ -135,6 +135,9 @@ func (s *Service) StudentList(ctx context.Context, actor uint) ([]StudentAssignm
 }
 
 func pendingTask(a domain.Assignment, state domain.State) (string, bool) {
+	if state.FocusExceeded() {
+		return "", false
+	}
 	pending, inProgress := "", false
 	for _, taskID := range domain.TaskIDs(a.CourseID) {
 		task := state.Tasks[taskID]
@@ -216,6 +219,9 @@ func (s *Service) mutate(ctx context.Context, actor uint, id, task string, fn fu
 	return s.repo.Mutate(ctx, id, actor, func(current domain.Assignment, state *domain.State) error {
 		if !current.Active(s.now()) {
 			return domain.ErrClosed
+		}
+		if state.FocusExceeded() {
+			return domain.ErrLimit
 		}
 		return fn(state.Task(task))
 	})
@@ -331,6 +337,9 @@ func (s *Service) Question(ctx context.Context, actor uint, id, task, attemptID 
 	if err != nil {
 		return domain.Attempt{}, err
 	}
+	if state.FocusExceeded() {
+		return domain.Attempt{}, domain.ErrLimit
+	}
 	t := state.Task(task)
 	attempt := findAttempt(t, attemptID)
 	if attempt == nil {
@@ -380,13 +389,10 @@ func (s *Service) RecordFocus(ctx context.Context, actor uint, id, task, attempt
 			if !current.Active(now) || !classOpen(c, current.CourseID) {
 				return domain.ErrClosed
 			}
-			attempt.FocusEvents = append(attempt.FocusEvents, domain.FocusEvent{ID: eventID, LeftAt: now})
-			if len(attempt.FocusEvents) > domain.MaxFocusLeaves {
-				attempt.Disqualified = true
-				attempt.SubmittedAt = &now
-				attempt.Result = &domain.Result{Score: 0}
-				attempt.Answers = map[string]string{}
+			if state.FocusExceeded() {
+				return domain.ErrLimit
 			}
+			state.RecordLeave(attempt, domain.FocusEvent{ID: eventID, LeftAt: now})
 			return nil
 		}
 		for index := range attempt.FocusEvents {
@@ -449,7 +455,7 @@ func (s *Service) Submit(ctx context.Context, actor uint, id, task, attempt, req
 			if !current.Active(s.now()) || !classOpen(c, current.CourseID) {
 				return domain.ErrClosed
 			}
-			if t.Explained {
+			if state.FocusExceeded() || t.Explained {
 				return domain.ErrLimit
 			}
 			if len(at.DraftAnswers) < len(at.Paper.Fields) {
@@ -667,6 +673,7 @@ func (s *Service) ResetAllAttempts(ctx context.Context, actor uint, id, studentI
 	}
 	_, err = s.repo.Mutate(ctx, id, target, func(a domain.Assignment, state *domain.State) error {
 		now := s.now().UTC()
+		state.FocusLeaves = 0
 		for _, task := range domain.TaskIDs(a.CourseID) {
 			resetTaskAttempts(state.Task(task), actor, now)
 		}

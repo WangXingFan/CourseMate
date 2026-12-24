@@ -177,10 +177,13 @@ type LabTaskResponse struct {
 	Corrections   []LabCorrectionResponse   `json:"corrections,omitempty"`
 }
 type LabAssessmentResponse struct {
-	Assignment  LabAssignmentResponse        `json:"assignment"`
-	Tasks       []LabTaskResponse            `json:"tasks"`
-	Total       *float64                     `json:"total,omitempty"`
-	Adjustments []LabScoreAdjustmentResponse `json:"adjustments,omitempty"`
+	Assignment    LabAssignmentResponse        `json:"assignment"`
+	FocusLeaves   int                          `json:"focusLeaves"`
+	FocusLimit    int                          `json:"focusLimit"`
+	FocusExceeded bool                         `json:"focusExceeded"`
+	Tasks         []LabTaskResponse            `json:"tasks"`
+	Total         *float64                     `json:"total,omitempty"`
+	Adjustments   []LabScoreAdjustmentResponse `json:"adjustments,omitempty"`
 }
 type LabStudentGradeResponse struct {
 	ID       string                `json:"id"`
@@ -283,7 +286,10 @@ func resultView(r domain.Result, reveal, teacher bool) LabResultResponse {
 	return out
 }
 func assessmentView(a domain.Assignment, s domain.State, teacher bool, checkpoints map[string][]domain.Checkpoint) LabAssessmentResponse {
-	out := LabAssessmentResponse{Assignment: assignmentView(a), Tasks: []LabTaskResponse{}}
+	out := LabAssessmentResponse{
+		Assignment: assignmentView(a), Tasks: []LabTaskResponse{},
+		FocusLeaves: s.FocusLeaves, FocusLimit: domain.MaxFocusLeaves, FocusExceeded: s.FocusExceeded(),
+	}
 	if teacher {
 		out.Total = new(float64)
 		for _, adjustment := range s.TotalAdjustments {
@@ -304,7 +310,7 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool, checkpoin
 		if row.Status == "awaiting" && a.Final(time.Now()) {
 			row.Status = "missing"
 		}
-		if t.Explained {
+		if t.Explained || out.FocusExceeded {
 			row.Remaining = 0
 		}
 		attempts := currentAttempts

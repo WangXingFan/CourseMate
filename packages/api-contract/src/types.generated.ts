@@ -2226,6 +2226,9 @@ export interface LabAnswersRequest {
 export interface LabAssessmentResponse {
   adjustments?: LabScoreAdjustmentResponse[];
   assignment: LabAssignmentResponse;
+  focusExceeded: boolean;
+  focusLeaves: number;
+  focusLimit: number;
   tasks: LabTaskResponse[];
   total?: number;
 }

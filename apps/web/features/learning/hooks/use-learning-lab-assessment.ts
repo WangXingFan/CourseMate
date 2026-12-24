@@ -37,7 +37,7 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
     } catch (cause) {
       if (stamp === generation.current) {
         setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
-        if (cause instanceof ApiError && cause.errorCode === "lab.conflict") setRevision((value) => value + 1);
+        if (cause instanceof ApiError && (cause.errorCode === "lab.conflict" || cause.errorCode === "lab.limit")) setRevision((value) => value + 1);
       }
     } finally { if (stamp === generation.current) setPending(false); }
   };
@@ -51,7 +51,7 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
     } catch (cause) {
       if (stamp === generation.current) {
         setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
-        if (cause instanceof ApiError && cause.errorCode === "lab.conflict") setRevision((value) => value + 1);
+        if (cause instanceof ApiError && (cause.errorCode === "lab.conflict" || cause.errorCode === "lab.limit")) setRevision((value) => value + 1);
       }
       return undefined;
     }
@@ -71,7 +71,7 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
       } catch (cause) {
         if (stamp === generation.current) {
           setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));
-          if (cause instanceof ApiError && cause.errorCode === "lab.conflict") setRevision((value) => value + 1);
+          if (cause instanceof ApiError && (cause.errorCode === "lab.conflict" || cause.errorCode === "lab.limit")) setRevision((value) => value + 1);
         }
         return undefined;
       } finally { if (stamp === generation.current) setPending(false); }

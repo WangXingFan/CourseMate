@@ -199,6 +199,9 @@ func detailSheets(d dataset, kind string) []sheet {
 				if completed == 4 {
 					status = "已完成"
 				}
+				if state.FocusExceeded() {
+					status += "（离开超限，实验记 0 分）"
+				}
 				phase := "进行中"
 				if l.item.Final(d.now) {
 					phase = "已结束"

@@ -26880,6 +26880,9 @@
             "type": "object",
             "required": [
                 "assignment",
+                "focusExceeded",
+                "focusLeaves",
+                "focusLimit",
                 "tasks"
             ],
             "properties": {
@@ -26891,6 +26894,15 @@
                 },
                 "assignment": {
                     "$ref": "#/definitions/LabAssignmentResponse"
+                },
+                "focusExceeded": {
+                    "type": "boolean"
+                },
+                "focusLeaves": {
+                    "type": "integer"
+                },
+                "focusLimit": {
+                    "type": "integer"
                 },
                 "tasks": {
                     "type": "array",

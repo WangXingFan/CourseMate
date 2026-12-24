@@ -57,12 +57,16 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
   const nextCheckpoint = task?.checkpoints.find((point) => !point.passed);
   useTeachingMessageRead(accessToken, model.loading ? undefined : task?.id);
   const active = !!model.data?.assignment.active;
+  const canAnswer = active && !model.data?.focusExceeded;
+  const focusMessage = model.data && (model.data.focusExceeded
+    ? t("focusExceeded", { count: model.data.focusLeaves })
+    : t("focusWarning", { count: model.data.focusLeaves, limit: model.data.focusLimit, next: model.data.focusLimit + 1 }));
   const scheduled = !!model.data?.assignment.open && Date.parse(model.data.assignment.startsAt) > Date.now();
   const latest = task?.attempts.at(-1);
   const unfinished = latest && !latest.submittedAt;
   const [focusAway, setFocusAway] = useState<{ taskID: string; attemptID: string } | null>(null);
   const monitoredTaskID = focusAway?.taskID ?? taskID;
-  const focusAttemptID = focusAway?.attemptID ?? (unfinished && !task?.explained ? latest.id : "");
+  const focusAttemptID = focusAway?.attemptID ?? (canAnswer && unfinished && !task?.explained ? latest.id : "");
   const focusRecorder = useRef(model.recordFocus);
   focusRecorder.current = model.recordFocus;
   const focusQueue = useRef<Promise<void>>(Promise.resolve());
@@ -75,7 +79,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
       const request = focusQueue.current.then(() => focusRecorder.current(monitoredTaskID, focusAttemptID, id, phase));
       focusQueue.current = request.then(() => undefined, () => undefined);
       void request.then((next) => {
-        if (next?.tasks.find((item) => item.id === monitoredTaskID)?.attempts.find((item) => item.id === focusAttemptID)?.disqualified) setFocusNotice("terminated");
+        if (phase === "leave" && next?.focusExceeded) setFocusNotice("terminated");
       });
     };
     const leave = () => {
@@ -117,6 +121,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-y border-border py-5">
         <div className="space-y-1 text-sm text-muted-foreground"><p>{t(scheduled ? "scheduled" : active ? "open" : "closed")}</p><p>{t("startsAt")} {new Date(model.data.assignment.startsAt).toLocaleString()}</p><p>{t("deadline")} {model.data.assignment.deadline ? new Date(model.data.assignment.deadline).toLocaleString() : t("noDeadline")}</p></div>
       </div>
+      {(active || model.data.focusExceeded) && <p role={model.data.focusExceeded ? "alert" : undefined} className="mb-5 border-l-2 border-seal pl-4 text-sm leading-6">{focusMessage}</p>}
       <nav className="mb-7 grid gap-2 sm:grid-cols-2" aria-label={t("task")}>
         {model.data.tasks.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={taskID === item.id ? "page" : undefined} className={`flex items-center justify-between gap-3 border-b border-border px-3 py-4 text-sm ${taskID === item.id ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "hover:bg-accent/50"}`}>
           <span>{item.id} · {item.title}</span>
@@ -126,16 +131,16 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
       {task && <section key={`${model.data.assignment.id}:${taskID}`} className="space-y-7">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{task.title}</h2><span className="text-sm text-muted-foreground">{t(task.status === "missing" ? "notSubmitted" : `status.${task.status}`)}</span></div>
         <div className="space-y-3"><h3 className="font-display text-xl font-normal">{t("operationTitle")}</h3><p className="text-sm leading-7">{taskID === "L1-2" ? b("operationInstruction") : taskID === "L1-3" ? d("operationInstruction") : taskID === "L1-4" ? e("operationInstruction") : t(guided ? "laplace.instructions" : "operationHint")}</p>
-          {active && !guided && !["L1-2", "L1-3", "L1-4"].includes(taskID) && <LabAssessmentWorkbench taskID={taskID} />}
+          {canAnswer && !guided && !["L1-2", "L1-3", "L1-4"].includes(taskID) && <LabAssessmentWorkbench taskID={taskID} />}
           {task.checkpoints.map((point) => <details key={point.id} className="rounded-lg border border-border p-4 sm:p-5"
-            name={guided ? "laplace-checkpoint" : undefined} open={guided && active && nextCheckpoint?.id === point.id}
+            name={guided ? "laplace-checkpoint" : undefined} open={guided && canAnswer && nextCheckpoint?.id === point.id}
             onToggle={guided ? (event) => {
               if (event.currentTarget.open) setExpandedCheckpoint(point.id);
               else setExpandedCheckpoint((current) => current === point.id ? "" : current);
             } : undefined}>
             <summary className="cursor-pointer text-sm">{point.id} · {guided && <>{t(`laplace.${taskID}.${point.id}`)} · </>}{t(point.passed ? "passed" : "notPassed")}</summary><div className="mt-5 space-y-5">
-            <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint pending={model.pending} disabled={!active || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)}
-              renderWorkbench={guided && active && expandedCheckpoint === point.id
+            <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint pending={model.pending} disabled={!canAnswer || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)}
+              renderWorkbench={guided && canAnswer && expandedCheckpoint === point.id
                 ? (answers) => <LabAssessmentWorkbench taskID={taskID} checkpoint={point.id} answers={answers} />
                 : undefined} />
             {point.result && <div className="space-y-3">
@@ -146,9 +151,9 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
         </div>
         <section className="space-y-5 border-t border-border pt-6"><h3 className="font-display text-xl font-normal">{t("formalTitle")}</h3>
           <p className="text-sm text-muted-foreground">{t("attemptRule", { count: task.remaining })}</p>
-          {active && !task.explained && !unfinished && task.remaining > 0 && <p className="text-sm leading-6">{t("activityNotice")}</p>}
-          {latest?.disqualified && <p role="alert" className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}
-          {unfinished && (active || task.explained) ? <div key={latest.id} className="space-y-5">
+          {canAnswer && !task.explained && !unfinished && task.remaining > 0 && <p className="text-sm leading-6">{t("activityNotice")}</p>}
+          {!model.data.focusExceeded && latest?.disqualified && <p role="alert" className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}
+          {unfinished && (canAnswer || task.explained) ? <div key={latest.id} className="space-y-5">
             <p className="font-mono text-sm">{t("attempt", { count: task.attempts.length })}</p>
             {task.explained ? <LabAssessmentForm paper={latest.paper} initial={latest.answers} draftKey={`lab:${accountID}:${model.data.assignment.id}:${latest.id}`} pending={false} disabled onSubmit={async () => {}} /> : <LabAssessmentSequence
               assignmentID={model.data.assignment.id}
@@ -158,14 +163,14 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
               questionTotal={latest.questionTotal}
               answers={latest.answers}
               accountID={accountID}
-              disabled={!active}
+              disabled={!canAnswer}
               pending={model.pending}
               loadQuestion={model.question}
               answerQuestion={model.answerQuestion}
               submitAttempt={model.submit}
             />}
           </div> : <div className="flex flex-wrap gap-3">
-            <Button disabled={!active || model.pending || task.remaining === 0} onClick={() => void model.start(taskID)}>{t(latest ? "retry" : "start")}</Button>
+            <Button disabled={!canAnswer || model.pending || task.remaining === 0} onClick={() => void model.start(taskID)}>{t(latest ? "retry" : "start")}</Button>
             {task.attempts.some((attempt) => attempt.result) && !task.explained && <Button variant="outline" disabled={model.pending} onClick={() => setExplain(true)}>{t("explain")}</Button>}
           </div>}
           {task.explained && <p className="text-sm text-muted-foreground">{t("explanationOpen")}</p>}
@@ -173,7 +178,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
         </section>
       </section>}
     </>}
-    <AlertDialog open={focusNotice !== null} onOpenChange={(open) => { if (!open) setFocusNotice(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t(focusNotice === "terminated" ? "focusTerminatedTitle" : "focusWarningTitle")}</AlertDialogTitle><AlertDialogDescription>{t(focusNotice === "terminated" ? "focusTerminated" : "focusWarning")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogAction onClick={() => setFocusNotice(null)}>{t("back")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={focusNotice !== null} onOpenChange={(open) => { if (!open) setFocusNotice(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t(focusNotice === "terminated" ? "focusTerminatedTitle" : "focusWarningTitle")}</AlertDialogTitle><AlertDialogDescription>{focusMessage}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogAction onClick={() => setFocusNotice(null)}>{t("back")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={explain} onOpenChange={setExplain}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("explainTitle")}</AlertDialogTitle><AlertDialogDescription>{t("explainDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setExplain(false); void model.explain(taskID); }}>{t("confirmExplain")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </LessonShell>;
 }

@@ -98,6 +98,34 @@ func TestPulseQuestionReadingsMatchGrading(t *testing.T) {
 	}
 }
 
+func TestSharedFocusLimitPreservesHistoricalScoresAndOverridesAdjustments(t *testing.T) {
+	a := domain.Assignment{CourseID: "L1", Open: true}
+	s := domain.State{TotalAdjustments: []domain.ScoreAdjustment{{Delta: 5}}}
+	task := s.Task("L1-1")
+	task.Checkpoints["O1"] = domain.CheckpointResult{Passed: true}
+	s.Task("L1-2").Correction = &domain.Correction{Score: 25}
+	now := time.Now()
+	task.Attempts = []domain.Attempt{{SubmittedAt: &now, Result: &domain.Result{}, FocusEvents: make([]domain.FocusEvent, 5)}}
+	legacy := testAssessmentView(a, s, true)
+	if legacy.FocusLeaves != 0 || legacy.FocusExceeded || *legacy.Total != 32 || legacy.Tasks[0].Attempts[0].FocusCount != 5 {
+		t.Fatal("historical events must remain visible without affecting grades")
+	}
+	s.FocusLeaves = domain.MaxFocusLeaves + 1
+	teacher := testAssessmentView(a, s, true)
+	if !teacher.FocusExceeded || *teacher.Total != 0 || *teacher.Tasks[1].Total != 25 {
+		t.Fatal("the lab total must be zero even with operations, corrections and class adjustments")
+	}
+	student := testAssessmentView(a, s, false)
+	if !student.FocusExceeded || student.FocusLeaves != 4 || student.FocusLimit != 3 || student.Total != nil {
+		t.Fatal("student view must show the shared limit without exposing grade details")
+	}
+	for _, row := range student.Tasks {
+		if row.Remaining != 0 {
+			t.Fatalf("%s still has attempts", row.ID)
+		}
+	}
+}
+
 func TestQuestionActivityOnlyAppearsInTeacherReport(t *testing.T) {
 	p, _ := domain.PaperFor("L1-1", 0)
 	s := domain.State{}

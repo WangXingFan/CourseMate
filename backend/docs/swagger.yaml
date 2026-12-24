@@ -5161,6 +5161,12 @@ definitions:
         type: array
       assignment:
         $ref: '#/definitions/LabAssignmentResponse'
+      focusExceeded:
+        type: boolean
+      focusLeaves:
+        type: integer
+      focusLimit:
+        type: integer
       tasks:
         items:
           $ref: '#/definitions/LabTaskResponse'
@@ -5169,6 +5175,9 @@ definitions:
         type: number
     required:
     - assignment
+    - focusExceeded
+    - focusLeaves
+    - focusLimit
     - tasks
     type: object
   LabAssignmentResponse:
