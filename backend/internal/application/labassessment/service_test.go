@@ -141,6 +141,68 @@ func TestSubmitWithSingleDatabaseConnection(t *testing.T) {
 	}
 }
 
+func TestOralReviewOfSubmittedAttempt(t *testing.T) {
+	s, _ := setup(t)
+	ctx := context.Background()
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := s.Start(ctx, 2, a.ID, "L1-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := state.Task("L1-1").Attempts[0]
+	record := func(actor uint, outcome string) (domain.OralReview, error) {
+		return s.RecordOralReview(ctx, actor, a.ID, "student", "L1-1", at.ID, "predict", outcome)
+	}
+	if _, err = record(1, "passed"); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("reviewed draft", err)
+	}
+	for i, field := range at.Paper.Fields {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", at.ID, i, key(at.Paper)[field.ID], nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", at.ID, uuid.NewString(), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.SetOpen(ctx, 1, a.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.OralQuestions(ctx, 2, a.ID, "student"); !errors.Is(err, domain.ErrForbidden) {
+		t.Fatal("student accessed prompts", err)
+	}
+	if _, err = s.OralQuestions(ctx, 1, a.ID, "other"); !errors.Is(err, domain.ErrNotFound) {
+		t.Fatal("cross-class read", err)
+	}
+	if _, err = record(2, "passed"); !errors.Is(err, domain.ErrForbidden) {
+		t.Fatal("student wrote review", err)
+	}
+	if _, err = record(1, "unknown"); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatal("accepted invalid outcome", err)
+	}
+	bank, err := s.OralQuestions(ctx, 1, a.ID, "student")
+	if err != nil || len(bank[at.ID]) != 3 {
+		t.Fatal("missing review questions", err)
+	}
+	for _, outcome := range []string{"partial", "passed"} {
+		r, err := record(1, outcome)
+		if err != nil || r.Question != bank[at.ID][0] || r.Outcome != outcome {
+			t.Fatal("wrong review snapshot", err)
+		}
+	}
+	_, state, err = s.Read(ctx, 2, a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	task := state.Task("L1-1")
+	_, _, _, total := task.Scores()
+	if total != 20 || len(task.Attempts) != 1 || len(task.Attempts[0].OralReviews) != 2 || task.Attempts[0].OralReviews[0].TeacherID != 1 || len(task.Corrections) != 0 {
+		t.Fatal("review history or grade changed unexpectedly")
+	}
+}
+
 func TestDashboardProgressDoesNotForfeitAttempts(t *testing.T) {
 	s, db := setup(t)
 	ctx := context.Background()

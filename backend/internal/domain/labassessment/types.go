@@ -63,6 +63,7 @@ type Attempt struct {
 	Answers          map[string]string
 	DraftAnswers     map[string]string
 	QuestionActivity map[string]QuestionActivity `json:",omitempty"`
+	OralReviews      []OralReview                `json:",omitempty"`
 	Result           *Result
 	FocusEvents      []FocusEvent
 	Disqualified     bool

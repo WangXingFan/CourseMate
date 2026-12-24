@@ -1,4 +1,4 @@
-import type { LabGradeAdjustmentRequest, LabQuestionRequest } from "@deeix/api-contract";
+import type { LabGradeAdjustmentRequest, LabQuestionRequest, LabOralQuestionsResponse, LabOralReviewRequest, LabOralReviewResponse } from "@deeix/api-contract";
 import type { LabAssessmentResponse, LabAssignmentsResponse, LabAssignmentResponse, LabAnswersRequest, LabFocusRequest, LabPublishRequest, LabReportResponse, LabPreviewResponse, LabResultResponse, LabQuestionResponse } from "@deeix/api-contract";
 import { authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
@@ -27,6 +27,15 @@ export function setLabAssessmentOpen(accessToken: string, id: string, open: bool
 }
 export function getLabReport(accessToken: string, id: string, signal?: AbortSignal): Promise<LabReportResponse> {
   return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/report`, { accessToken, signal });
+}
+function oralReviewPath(id: string, student: string) {
+  return `/api/v1/lab-assessments/${pathParam(id)}/students/${pathParam(student)}/oral-reviews`;
+}
+export function getLabOralQuestions(accessToken: string, id: string, student: string): Promise<LabOralQuestionsResponse> {
+  return authedRequest(oralReviewPath(id, student), { accessToken });
+}
+export function recordLabOralReview(accessToken: string, id: string, student: string, body: LabOralReviewRequest): Promise<LabOralReviewResponse> {
+  return authedRequest(oralReviewPath(id, student), { accessToken, method: "POST", body });
 }
 export function getLabPreview(accessToken: string, id: string, task: string): Promise<LabPreviewResponse> {
   return authedRequest(`/api/v1/lab-assessments/${pathParam(id)}/preview?task=${pathParam(task)}`, { accessToken });

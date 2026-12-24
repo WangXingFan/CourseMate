@@ -13576,6 +13576,96 @@ const docTemplate = `{
                 }
             }
         },
+        "/lab-assessments/{id}/students/{student_id}/oral-reviews": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Get teacher-only oral questions for a student's submitted attempts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student public ID",
+                        "name": "student_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabOralQuestionsResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "lab-assessments"
+                ],
+                "summary": "Record an oral review without changing the assessment grade",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assessment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student public ID",
+                        "name": "student_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Question and outcome",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LabOralReviewRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/LabOralReviewResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset": {
             "post": {
                 "security": [
@@ -26936,6 +27026,12 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "oralReviews": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabOralReviewResponse"
+                    }
+                },
                 "paper": {
                     "$ref": "#/definitions/LabPaperResponse"
                 },
@@ -27210,6 +27306,112 @@ const docTemplate = `{
                 },
                 "label": {
                     "type": "string"
+                }
+            }
+        },
+        "LabOralQuestionResponse": {
+            "type": "object",
+            "required": [
+                "criteria",
+                "fieldId",
+                "kind",
+                "prompt",
+                "reference"
+            ],
+            "properties": {
+                "criteria": {
+                    "type": "string"
+                },
+                "fieldId": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "predict",
+                        "explain",
+                        "operate"
+                    ]
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "reference": {
+                    "type": "string"
+                }
+            }
+        },
+        "LabOralQuestionsResponse": {
+            "type": "object",
+            "required": [
+                "attempts"
+            ],
+            "properties": {
+                "attempts": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/definitions/LabOralQuestionResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "LabOralReviewRequest": {
+            "type": "object",
+            "required": [
+                "attemptId",
+                "kind",
+                "outcome",
+                "taskId"
+            ],
+            "properties": {
+                "attemptId": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "predict",
+                        "explain",
+                        "operate"
+                    ]
+                },
+                "outcome": {
+                    "type": "string",
+                    "enum": [
+                        "passed",
+                        "partial",
+                        "failed"
+                    ]
+                },
+                "taskId": {
+                    "type": "string"
+                }
+            }
+        },
+        "LabOralReviewResponse": {
+            "type": "object",
+            "required": [
+                "at",
+                "outcome",
+                "question"
+            ],
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "outcome": {
+                    "type": "string",
+                    "enum": [
+                        "passed",
+                        "partial",
+                        "failed"
+                    ]
+                },
+                "question": {
+                    "$ref": "#/definitions/LabOralQuestionResponse"
                 }
             }
         },

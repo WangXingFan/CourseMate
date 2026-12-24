@@ -83,6 +83,7 @@ type LabAttemptResponse struct {
 	FocusSeconds     int64                         `json:"focusSeconds,omitempty"`
 	FocusEvents      []LabFocusEventResponse       `json:"focusEvents,omitempty"`
 	QuestionActivity []LabQuestionActivityResponse `json:"questionActivity,omitempty"`
+	OralReviews      []LabOralReviewResponse       `json:"oralReviews,omitempty"`
 	Reset            bool                          `json:"reset,omitempty"`
 }
 type LabQuestionActivityResponse struct {
@@ -91,6 +92,32 @@ type LabQuestionActivityResponse struct {
 	LastEditedAt *time.Time              `json:"lastEditedAt,omitempty"`
 	Interaction  *LabQuestionInteraction `json:"interaction,omitempty"`
 }
+type LabOralQuestionResponse struct {
+	Kind      string `json:"kind" enums:"predict,explain,operate"`
+	FieldID   string `json:"fieldId"`
+	Prompt    string `json:"prompt"`
+	Reference string `json:"reference"`
+	Criteria  string `json:"criteria"`
+}
+type LabOralQuestionsResponse struct {
+	Attempts map[string][]LabOralQuestionResponse `json:"attempts"`
+}
+type LabOralReviewRequest struct {
+	TaskID    string `json:"taskId" binding:"required"`
+	AttemptID string `json:"attemptId" binding:"required"`
+	Kind      string `json:"kind" binding:"required" enums:"predict,explain,operate"`
+	Outcome   string `json:"outcome" binding:"required" enums:"passed,partial,failed"`
+}
+type LabOralReviewResponse struct {
+	Question LabOralQuestionResponse `json:"question"`
+	Outcome  string                  `json:"outcome" enums:"passed,partial,failed"`
+	At       time.Time               `json:"at"`
+}
+
+func oralReviewView(r domain.OralReview) LabOralReviewResponse {
+	return LabOralReviewResponse{Question: LabOralQuestionResponse(r.Question), Outcome: r.Outcome, At: r.At}
+}
+
 type LabQuestionInteraction struct {
 	InputCount  int   `json:"inputCount" binding:"min=0"`
 	InputSpanMs int64 `json:"inputSpanMs" binding:"min=0"`
@@ -301,6 +328,9 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool, checkpoin
 				v.Answers = map[string]string{}
 			}
 			if teacher {
+				for _, review := range at.OralReviews {
+					v.OralReviews = append(v.OralReviews, oralReviewView(review))
+				}
 				for _, field := range at.Paper.Fields {
 					if activity, ok := at.QuestionActivity[field.ID]; ok {
 						v.QuestionActivity = append(v.QuestionActivity, LabQuestionActivityResponse{

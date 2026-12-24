@@ -125,7 +125,7 @@ func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 	now := time.Now()
 	s := domain.State{}
 	task := s.Task("L1-1")
-	task.Attempts = []domain.Attempt{{Paper: p, Result: &r, SubmittedAt: &now}}
+	task.Attempts = []domain.Attempt{{Paper: p, Result: &r, SubmittedAt: &now, OralReviews: []domain.OralReview{{Outcome: "partial", Question: domain.OralQuestion{Reference: "private reference"}}}}}
 	a := domain.Assignment{CourseID: "L1", Open: true}
 	view := testAssessmentView(a, s, false)
 	payload, _ := json.Marshal(view.Tasks[0].Attempts)
@@ -136,6 +136,9 @@ func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 	}
 	task.Explained = true
 	view = testAssessmentView(a, s, false)
+	if view.Tasks[0].Attempts[0].OralReviews != nil || len(testAssessmentView(a, s, true).Tasks[0].Attempts[0].OralReviews) != 1 {
+		t.Fatal("oral reviews must only appear in the teacher report")
+	}
 	if view.Tasks[0].Attempts[0].Result.Fields[0].Expected == "" || view.Tasks[0].Remaining != 0 {
 		t.Fatal("explicit explanation missing")
 	}

@@ -12,6 +12,7 @@ import { formatLabTime, questionRows, type LabActivitySummary } from "@/features
 export function TeacherLabActivity({ summary, onSelectStudent }: { summary: LabActivitySummary; onSelectStudent: (id: string) => void }) {
   const t = useTranslations("learning.teacherExperiments");
   const a = useTranslations("learning.labActivity");
+  const oral = useTranslations("learning.oralReview");
   const [query, setQuery] = useState("");
   const [reviewOnly, setReviewOnly] = useState(false);
   const rows = summary.rows.filter(({ student, review }) => (!reviewOnly || review) &&
@@ -91,6 +92,7 @@ export function TeacherLabActivity({ summary, onSelectStudent }: { summary: LabA
               {row.rapid >= 3 && <li>{a("rapid", { count: row.rapid })}</li>}
             </ul>
           </div> : row.samples ? a("noFlag") : row.first.some(Boolean) ? a("noInteraction") : "—"}
+          {row.lastReview && <div className="mt-1 whitespace-nowrap text-sm">{oral("latest", { outcome: oral(row.lastReview.outcome) })}</div>}
         </TableCell>
         <TableCell className="font-mono">{formatLabTime(row.total)}</TableCell>
         <TableCell className="font-mono">{row.student.grade.total ?? "—"}</TableCell>

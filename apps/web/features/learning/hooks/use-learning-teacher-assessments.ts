@@ -1,6 +1,6 @@
 "use client";
 
-import type { GradeAdjustment } from "@deeix/api-contract";
+import type { GradeAdjustment, LabOralReviewResponse } from "@deeix/api-contract";
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -57,6 +57,21 @@ export function useLearningTeacherAssessments(accessToken: string, classroomID: 
     finally { if (alive.current) setPending(false); }
   };
   return { items, selected, report, preview, previewResult, error, pending, loading, reportLoading,
+    appendReview: (studentID: string, attemptID: string, review: LabOralReviewResponse) => {
+      setReport((current) => {
+        if (!current || current.assignment.id !== selected) return current;
+        const students = current.students.map((student) => {
+          if (student.id !== studentID) return student;
+          const tasks = student.grade.tasks.map((task) => ({
+            ...task,
+            attempts: task.attempts.map((attempt) => attempt.id === attemptID
+              ? { ...attempt, oralReviews: [...(attempt.oralReviews ?? []), review] } : attempt),
+          }));
+          return { ...student, grade: { ...student.grade, tasks } };
+        });
+        return { ...current, students };
+      });
+    },
     select: (id: string) => { setSelected(id); setPreview(undefined); setError(""); },
     closePreview: () => { setPreview(undefined); setPreviewResult(undefined); },
     refresh: () => { setError(""); setRevision((v) => v + 1); },

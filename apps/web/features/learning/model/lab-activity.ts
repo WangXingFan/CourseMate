@@ -54,6 +54,7 @@ function taskSummary(attempts: LabAttemptResponse[]) {
 export function summarizeLabActivity(report: LabReportResponse) {
   const entries = report.students.map((student) => {
     const attempts = student.grade.tasks.flatMap((task) => task.attempts);
+    const lastReview = attempts.flatMap((attempt) => attempt.oralReviews ?? []).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
     const first = student.grade.tasks.map((task) => task.attempts.find((a) => a.submittedAt && a.result && !a.reset && !a.disqualified));
     const times = first.map((a) => a ? attemptMs(a) : null);
     const total = times.length === 4 && times.every((time) => time !== null) ? times.reduce((sum, ms) => sum + ms, 0) : null;
@@ -72,7 +73,7 @@ export function summarizeLabActivity(report: LabReportResponse) {
           (attempt.answers[item.fieldId]?.trim().length ?? 0) >= 3) rapid++;
       }
     }
-    return { student, first, times, total, leaves, samples, webDriver, untrusted, rapid };
+    return { student, first, times, total, leaves, samples, webDriver, untrusted, rapid, lastReview };
   });
   const tasks = [0, 1, 2, 3].map((index) => taskSummary(entries.flatMap(({ first }) => first[index] ?? [])));
   const rows = entries.map((entry) => {

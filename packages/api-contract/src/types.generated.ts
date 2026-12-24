@@ -2260,6 +2260,7 @@ export interface LabAttemptResponse {
   focusEvents?: LabFocusEventResponse[];
   focusSeconds?: number;
   id: string;
+  oralReviews?: LabOralReviewResponse[];
   paper: LabPaperResponse;
   questionActivity?: LabQuestionActivityResponse[];
   questionIndex: number;
@@ -2340,6 +2341,31 @@ export interface LabOpenRequest {
 export interface LabOptionResponse {
   id: string;
   label: string;
+}
+
+export interface LabOralQuestionResponse {
+  criteria: string;
+  fieldId: string;
+  kind: "predict" | "explain" | "operate";
+  prompt: string;
+  reference: string;
+}
+
+export interface LabOralQuestionsResponse {
+  attempts: Record<string, LabOralQuestionResponse[]>;
+}
+
+export interface LabOralReviewRequest {
+  attemptId: string;
+  kind: "predict" | "explain" | "operate";
+  outcome: "passed" | "partial" | "failed";
+  taskId: string;
+}
+
+export interface LabOralReviewResponse {
+  at: string;
+  outcome: "passed" | "partial" | "failed";
+  question: LabOralQuestionResponse;
 }
 
 export interface LabPaperResponse {
@@ -10535,6 +10561,48 @@ export namespace LabAssessments {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = LabUpdatedResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
+   * @name StudentsOralReviewsList
+   * @summary Get teacher-only oral questions for a student's submitted attempts
+   * @request GET:/lab-assessments/{id}/students/{student_id}/oral-reviews
+   * @secure
+   */
+  export namespace StudentsOralReviewsList {
+    export type RequestParams = {
+      /** Assessment ID */
+      id: string;
+      /** Student public ID */
+      studentId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabOralQuestionsResponse;
+  }
+
+  /**
+   * No description
+   * @tags lab-assessments
+   * @name StudentsOralReviewsCreate
+   * @summary Record an oral review without changing the assessment grade
+   * @request POST:/lab-assessments/{id}/students/{student_id}/oral-reviews
+   * @secure
+   */
+  export namespace StudentsOralReviewsCreate {
+    export type RequestParams = {
+      /** Assessment ID */
+      id: string;
+      /** Student public ID */
+      studentId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = LabOralReviewRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = LabOralReviewResponse;
   }
 
   /**

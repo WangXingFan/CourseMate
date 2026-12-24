@@ -20,6 +20,8 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.POST("/classrooms/:id/lab-assessments", m.Publish)
 	g.PATCH("/lab-assessments/:id", m.SetOpen)
 	g.GET("/lab-assessments/:id/report", m.Report)
+	g.GET("/lab-assessments/:id/students/:student_id/oral-reviews", m.OralQuestions)
+	g.POST("/lab-assessments/:id/students/:student_id/oral-reviews", m.RecordOralReview)
 	g.GET("/lab-assessments/:id/preview", m.Preview)
 	g.POST("/lab-assessments/:id/preview", m.GradePreview)
 	g.PUT("/lab-assessments/:id/students/:student_id/tasks/:task/correction", m.Correct)
@@ -350,6 +352,55 @@ func (m *Module) Report(c *gin.Context) {
 		out.Students = append(out.Students, LabStudentGradeResponse{ID: u.PublicID, Name: u.DisplayName, Username: u.Username, Grade: assessmentView(r.Assignment, states[u.ID], true, points)})
 	}
 	success(c, out)
+}
+
+// OralQuestions godoc
+// @Summary Get teacher-only oral questions for a student's submitted attempts
+// @Tags lab-assessments
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param student_id path string true "Student public ID"
+// @Success 200 {object} LabOralQuestionsResponse
+// @Router /lab-assessments/{id}/students/{student_id}/oral-reviews [get]
+func (m *Module) OralQuestions(c *gin.Context) {
+	banks, err := m.service.OralQuestions(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("student_id"))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	out := LabOralQuestionsResponse{Attempts: map[string][]LabOralQuestionResponse{}}
+	for id, bank := range banks {
+		for _, q := range bank {
+			out.Attempts[id] = append(out.Attempts[id], LabOralQuestionResponse(q))
+		}
+	}
+	success(c, out)
+}
+
+// RecordOralReview godoc
+// @Summary Record an oral review without changing the assessment grade
+// @Tags lab-assessments
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Assessment ID"
+// @Param student_id path string true "Student public ID"
+// @Param body body LabOralReviewRequest true "Question and outcome"
+// @Success 200 {object} LabOralReviewResponse
+// @Router /lab-assessments/{id}/students/{student_id}/oral-reviews [post]
+func (m *Module) RecordOralReview(c *gin.Context) {
+	var in LabOralReviewRequest
+	if err := c.ShouldBindJSON(&in); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	record, err := m.service.RecordOralReview(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("student_id"), in.TaskID, in.AttemptID, in.Kind, in.Outcome)
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	success(c, oralReviewView(record))
 }
 
 // Preview godoc

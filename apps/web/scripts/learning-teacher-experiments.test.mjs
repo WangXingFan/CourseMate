@@ -81,6 +81,18 @@ test("question timings preserve gaps and review signals never change scores", ()
   assert.equal(student.grade.total, 100);
 });
 
+test("the latest oral review follows teacher time across tasks without clearing signals or changing grades", () => {
+  const student = timedStudent(1, 80);
+  const first = student.grade.tasks[0].attempts[0];
+  first.questionActivity = [{ fieldId: "a", interaction: { webDriver: true } }];
+  first.oralReviews = [{ at: "2026-11-05T10:30:00Z", outcome: "passed" }];
+  student.grade.tasks[2].attempts[0].oralReviews = [{ at: "2026-11-05T10:10:00Z", outcome: "partial" }];
+  const [row] = summarizeLabActivity({ students: [student] }).rows;
+  assert.equal(row.lastReview.outcome, "passed");
+  assert.equal(row.review, true);
+  assert.equal(row.student.grade.total, 100);
+});
+
 test("class averages include current scores while completed averages and bands exclude unfinished work", () => {
   const report = { students: [grade(4, 85), grade(4, 60), grade(1, 20), grade(0, 0)].map((grade, i) => ({ id: String(i), grade })) };
   const stats = summarizeLabReport(report);

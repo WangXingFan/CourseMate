@@ -5243,6 +5243,10 @@ definitions:
         type: integer
       id:
         type: string
+      oralReviews:
+        items:
+          $ref: '#/definitions/LabOralReviewResponse'
+        type: array
       paper:
         $ref: '#/definitions/LabPaperResponse'
       questionActivity:
@@ -5437,6 +5441,81 @@ definitions:
     required:
     - id
     - label
+    type: object
+  LabOralQuestionResponse:
+    properties:
+      criteria:
+        type: string
+      fieldId:
+        type: string
+      kind:
+        enum:
+        - predict
+        - explain
+        - operate
+        type: string
+      prompt:
+        type: string
+      reference:
+        type: string
+    required:
+    - criteria
+    - fieldId
+    - kind
+    - prompt
+    - reference
+    type: object
+  LabOralQuestionsResponse:
+    properties:
+      attempts:
+        additionalProperties:
+          items:
+            $ref: '#/definitions/LabOralQuestionResponse'
+          type: array
+        type: object
+    required:
+    - attempts
+    type: object
+  LabOralReviewRequest:
+    properties:
+      attemptId:
+        type: string
+      kind:
+        enum:
+        - predict
+        - explain
+        - operate
+        type: string
+      outcome:
+        enum:
+        - passed
+        - partial
+        - failed
+        type: string
+      taskId:
+        type: string
+    required:
+    - attemptId
+    - kind
+    - outcome
+    - taskId
+    type: object
+  LabOralReviewResponse:
+    properties:
+      at:
+        type: string
+      outcome:
+        enum:
+        - passed
+        - partial
+        - failed
+        type: string
+      question:
+        $ref: '#/definitions/LabOralQuestionResponse'
+    required:
+    - at
+    - outcome
+    - question
     type: object
   LabPaperResponse:
     properties:
@@ -21236,6 +21315,63 @@ paths:
       security:
       - BearerAuth: []
       summary: Reset all formal assessment attempts for one student in an experiment
+      tags:
+      - lab-assessments
+  /lab-assessments/{id}/students/{student_id}/oral-reviews:
+    get:
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Student public ID
+        in: path
+        name: student_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabOralQuestionsResponse'
+      security:
+      - BearerAuth: []
+      summary: Get teacher-only oral questions for a student's submitted attempts
+      tags:
+      - lab-assessments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Assessment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Student public ID
+        in: path
+        name: student_id
+        required: true
+        type: string
+      - description: Question and outcome
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/LabOralReviewRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/LabOralReviewResponse'
+      security:
+      - BearerAuth: []
+      summary: Record an oral review without changing the assessment grade
       tags:
       - lab-assessments
   /lab-assessments/{id}/students/{student_id}/tasks/{task}/attempts/reset:
