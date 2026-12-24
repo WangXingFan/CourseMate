@@ -1,5 +1,6 @@
 "use client";
 
+import type { LabQuestionRequest } from "@deeix/api-contract";
 import { useEffect, useRef, useState } from "react";
 import { LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -22,7 +23,7 @@ export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questio
   disabled: boolean;
   pending: boolean;
   loadQuestion: (task: string, attempt: string, index: number) => Promise<LabQuestionResponse>;
-  answerQuestion: (task: string, attempt: string, index: number, answer: string) => Promise<LabAssessmentResponse | undefined>;
+  answerQuestion: (task: string, attempt: string, body: LabQuestionRequest) => Promise<LabAssessmentResponse | undefined>;
   submitAttempt: (task: string, attempt: string, answers: Record<string, string>, requestID: string, confirmBlank: boolean) => Promise<void>;
 }) {
   const t = useTranslations("learning.assessment");
@@ -34,6 +35,7 @@ export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questio
   const [loadRevision, setLoadRevision] = useState(0);
   const [requestID] = useState(createSecureUUID);
   const loadQuestionRef = useRef(loadQuestion);
+  const input = useRef({ count: 0, first: 0, last: 0, untrusted: false });
   loadQuestionRef.current = loadQuestion;
   const draftKey = `lab:${accountID}:${assignmentID}:${attemptID}`;
 
@@ -43,7 +45,10 @@ export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questio
     setQuestion(undefined);
     setLoadError("");
     void loadQuestionRef.current(taskID, attemptID, activeIndex).then((next) => {
-      if (current) setQuestion(next);
+      if (current) {
+        input.current = { count: 0, first: 0, last: 0, untrusted: false };
+        setQuestion(next);
+      }
     }).catch((cause: unknown) => {
       if (current) setLoadError(resolveError(cause));
     });
@@ -57,7 +62,15 @@ export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questio
   const saveAnswer = async (values: Record<string, string>) => {
     const field = question?.paper.fields[0];
     if (!field) return;
-    const next = await answerQuestion(taskID, attemptID, activeIndex, values[field.id] ?? "");
+    const { count, first, last, untrusted } = input.current;
+    const next = await answerQuestion(taskID, attemptID, {
+      index: activeIndex, answer: values[field.id] ?? "",
+      interaction: question.answered ? undefined : {
+        inputCount: count, inputSpanMs: Math.round(last - first),
+        saveDelayMs: count ? Math.round(performance.now() - last) : 0,
+        webDriver: navigator.webdriver === true, untrusted,
+      },
+    });
     if (next) setActiveIndex(activeIndex + 1);
   };
 
@@ -77,7 +90,18 @@ export function LabAssessmentSequence({ assignmentID, taskID, attemptID, questio
             <span className="font-mono">{t("questionNumber", { count: index + 1 })}</span>
             <span className="flex items-center gap-2"><LockKeyhole aria-hidden="true" className="size-4" strokeWidth={1.6} />{t("locked")}</span>
           </div>}
-          {selected && <div id={panelID} className="space-y-4 pb-2">
+          {selected && <div id={panelID} className="space-y-4 pb-2"
+            onInputCapture={(event) => {
+              if (!(event.target instanceof HTMLElement) || event.target.id !== `${draftKey}:${index}:${currentQuestion?.paper.fields[0]?.id}`) return;
+              const sample = input.current;
+              sample.last = performance.now();
+              if (!sample.count) sample.first = sample.last;
+              sample.count++;
+              if (!event.isTrusted) sample.untrusted = true;
+            }}
+            onClickCapture={(event) => {
+              if (!event.isTrusted && event.target instanceof Element && event.target.closest('button[type="submit"]')) input.current.untrusted = true;
+            }}>
             {loadError ? <div className="space-y-3">
               <p role="alert" className="text-sm text-destructive">{loadError}</p>
               <Button type="button" variant="outline" onClick={() => setLoadRevision((revision) => revision + 1)}>{t("reloadQuestion")}</Button>

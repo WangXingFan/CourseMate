@@ -54,18 +54,33 @@ type Result struct {
 	Fields                       []FieldResult
 }
 type Attempt struct {
-	ID           string
-	Cycle        int
-	Paper        Paper
-	StartedAt    time.Time
-	SubmittedAt  *time.Time
-	RequestID    string
-	Answers      map[string]string
-	DraftAnswers map[string]string
-	Result       *Result
-	FocusEvents  []FocusEvent
-	Disqualified bool
-	Reset        bool
+	ID               string
+	Cycle            int
+	Paper            Paper
+	StartedAt        time.Time
+	SubmittedAt      *time.Time
+	RequestID        string
+	Answers          map[string]string
+	DraftAnswers     map[string]string
+	QuestionActivity map[string]QuestionActivity `json:",omitempty"`
+	Result           *Result
+	FocusEvents      []FocusEvent
+	Disqualified     bool
+	Reset            bool
+}
+type QuestionActivity struct {
+	FirstSavedAt time.Time
+	LastEditedAt *time.Time
+	Interaction  *QuestionInteraction
+}
+
+// QuestionInteraction contains browser-reported counts and timings for the first save only.
+type QuestionInteraction struct {
+	InputCount  int
+	InputSpanMs int64
+	SaveDelayMs int64
+	WebDriver   bool
+	Untrusted   bool
 }
 type FocusEvent struct {
 	ID         string

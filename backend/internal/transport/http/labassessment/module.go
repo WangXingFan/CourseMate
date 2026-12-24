@@ -238,7 +238,7 @@ func (m *Module) AnswerQuestion(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	_, err := m.service.AnswerQuestion(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("task"), c.Param("attempt"), in.Index, in.Answer)
+	_, err := m.service.AnswerQuestion(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("task"), c.Param("attempt"), in.Index, in.Answer, (*domain.QuestionInteraction)(in.Interaction))
 	m.changed(c, err)
 }
 

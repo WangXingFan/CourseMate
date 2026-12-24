@@ -86,6 +86,12 @@ try {
         return;
       }
       assert.ok(body.index <= saved.size);
+      if (saved.has(body.index)) assert.equal(body.interaction, undefined);
+      else {
+        assert.deepEqual(Object.keys(body.interaction).sort(), ["inputCount", "inputSpanMs", "saveDelayMs", "untrusted", "webDriver"]);
+        if (body.index === 0) assert.ok(body.interaction.inputCount > 0);
+        if (body.index === 1) assert.equal(body.interaction.inputCount, 0, "restored draft counted as typing");
+      }
       saved.set(body.index, body.answer);
       data = state();
     } else if (path.endsWith("/submit")) {

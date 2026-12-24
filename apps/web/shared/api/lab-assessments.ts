@@ -1,4 +1,4 @@
-import type { LabGradeAdjustmentRequest } from "@deeix/api-contract";
+import type { LabGradeAdjustmentRequest, LabQuestionRequest } from "@deeix/api-contract";
 import type { LabAssessmentResponse, LabAssignmentsResponse, LabAssignmentResponse, LabAnswersRequest, LabFocusRequest, LabPublishRequest, LabReportResponse, LabPreviewResponse, LabResultResponse, LabQuestionResponse } from "@deeix/api-contract";
 import { authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
@@ -16,8 +16,8 @@ export function mutateLabAssessment(accessToken: string, id: string, task: strin
 export function readLabAssessmentQuestion(accessToken: string, id: string, task: string, attempt: string, index: number): Promise<LabQuestionResponse> {
   return authedRequest(`/api/v1/learning/lab-assessments/${pathParam(id)}/tasks/${pathParam(task)}/attempts/${pathParam(attempt)}/questions/${index}`, { accessToken });
 }
-export function answerLabAssessmentQuestion(accessToken: string, id: string, task: string, attempt: string, index: number, answer: string): Promise<LabAssessmentResponse> {
-  return authedRequest(`/api/v1/learning/lab-assessments/${pathParam(id)}/tasks/${pathParam(task)}/attempts/${pathParam(attempt)}/questions`, { accessToken, method: "POST", body: { index, answer } });
+export function answerLabAssessmentQuestion(accessToken: string, id: string, task: string, attempt: string, body: LabQuestionRequest): Promise<LabAssessmentResponse> {
+  return authedRequest(`/api/v1/learning/lab-assessments/${pathParam(id)}/tasks/${pathParam(task)}/attempts/${pathParam(attempt)}/questions`, { accessToken, method: "POST", body });
 }
 export function publishLabAssessment(accessToken: string, classroomID: string, body: Omit<LabPublishRequest, "deadline"> & { deadline?: string }): Promise<LabAssignmentResponse> {
   return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/lab-assessments`, { accessToken, method: "POST", body });

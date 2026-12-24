@@ -98,6 +98,27 @@ func TestPulseQuestionReadingsMatchGrading(t *testing.T) {
 	}
 }
 
+func TestQuestionActivityOnlyAppearsInTeacherReport(t *testing.T) {
+	p, _ := domain.PaperFor("L1-1", 0)
+	s := domain.State{}
+	now := time.Now()
+	s.Task("L1-1").Attempts = []domain.Attempt{
+		{Paper: p, SubmittedAt: &now},
+		{Paper: p, SubmittedAt: &now, QuestionActivity: map[string]domain.QuestionActivity{
+			p.Fields[0].ID: {FirstSavedAt: now, Interaction: &domain.QuestionInteraction{WebDriver: true}},
+		}},
+	}
+	a := domain.Assignment{CourseID: "L1"}
+	teacher := testAssessmentView(a, s, true).Tasks[0].Attempts
+	if teacher[0].QuestionActivity != nil || len(teacher[1].QuestionActivity) != 1 || !teacher[1].QuestionActivity[0].Interaction.WebDriver {
+		t.Fatal("missing activity or invented historical data")
+	}
+	payload, _ := json.Marshal(testAssessmentView(a, s, false))
+	if strings.Contains(string(payload), "questionActivity") {
+		t.Fatal("student received teacher-only data")
+	}
+}
+
 func TestStudentProjectionDoesNotLeakAnswers(t *testing.T) {
 	p, _ := domain.PaperFor("L1-1", 0)
 	r, _ := domain.Grade(p, map[string]string{})

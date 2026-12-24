@@ -5245,6 +5245,10 @@ definitions:
         type: string
       paper:
         $ref: '#/definitions/LabPaperResponse'
+      questionActivity:
+        items:
+          $ref: '#/definitions/LabQuestionActivityResponse'
+        type: array
       questionIndex:
         type: integer
       questionTotal:
@@ -5499,6 +5503,42 @@ definitions:
     - deadline
     - startsAt
     type: object
+  LabQuestionActivityResponse:
+    properties:
+      fieldId:
+        type: string
+      firstSavedAt:
+        type: string
+      interaction:
+        $ref: '#/definitions/LabQuestionInteraction'
+      lastEditedAt:
+        type: string
+    required:
+    - fieldId
+    - firstSavedAt
+    type: object
+  LabQuestionInteraction:
+    properties:
+      inputCount:
+        minimum: 0
+        type: integer
+      inputSpanMs:
+        minimum: 0
+        type: integer
+      saveDelayMs:
+        minimum: 0
+        type: integer
+      untrusted:
+        type: boolean
+      webDriver:
+        type: boolean
+    required:
+    - inputCount
+    - inputSpanMs
+    - saveDelayMs
+    - untrusted
+    - webDriver
+    type: object
   LabQuestionRequest:
     properties:
       answer:
@@ -5506,6 +5546,8 @@ definitions:
       index:
         minimum: 0
         type: integer
+      interaction:
+        $ref: '#/definitions/LabQuestionInteraction'
     required:
     - answer
     - index

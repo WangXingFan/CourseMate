@@ -146,6 +146,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
         </div>
         <section className="space-y-5 border-t border-border pt-6"><h3 className="font-display text-xl font-normal">{t("formalTitle")}</h3>
           <p className="text-sm text-muted-foreground">{t("attemptRule", { count: task.remaining })}</p>
+          {active && !task.explained && !unfinished && task.remaining > 0 && <p className="text-sm leading-6">{t("activityNotice")}</p>}
           {latest?.disqualified && <p role="alert" className="border-l-2 border-seal pl-4 text-sm leading-7">{t("focusTerminated")}</p>}
           {unfinished && (active || task.explained) ? <div key={latest.id} className="space-y-5">
             <p className="font-mono text-sm">{t("attempt", { count: task.attempts.length })}</p>

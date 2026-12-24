@@ -266,7 +266,7 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 	})
 }
 
-func (s *Service) AnswerQuestion(ctx context.Context, actor uint, id, task, attemptID string, index int, answer string) (domain.State, error) {
+func (s *Service) AnswerQuestion(ctx context.Context, actor uint, id, task, attemptID string, index int, answer string, interaction *domain.QuestionInteraction) (domain.State, error) {
 	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
 		attempt := findAttempt(t, attemptID)
 		if attempt == nil {
@@ -300,6 +300,16 @@ func (s *Service) AnswerQuestion(ctx context.Context, actor uint, id, task, atte
 		answers[field.ID] = answer
 		if _, err := domain.Grade(attempt.Paper, answers); err != nil {
 			return err
+		}
+		now := s.now().UTC()
+		if index == progress {
+			if attempt.QuestionActivity == nil {
+				attempt.QuestionActivity = make(map[string]domain.QuestionActivity)
+			}
+			attempt.QuestionActivity[field.ID] = domain.QuestionActivity{FirstSavedAt: now, Interaction: interaction}
+		} else if activity, ok := attempt.QuestionActivity[field.ID]; ok && attempt.DraftAnswers[field.ID] != answer {
+			activity.LastEditedAt = &now
+			attempt.QuestionActivity[field.ID] = activity
 		}
 		attempt.DraftAnswers[field.ID] = answer
 		return nil

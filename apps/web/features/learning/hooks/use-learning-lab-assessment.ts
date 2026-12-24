@@ -1,5 +1,6 @@
 "use client";
 
+import type { LabQuestionRequest } from "@deeix/api-contract";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { listLabAssessments, readLabAssessment, mutateLabAssessment, readLabAssessmentQuestion, answerLabAssessmentQuestion, type LabAssessmentResponse, type LabFocusRequest } from "@/shared/api/lab-assessments";
@@ -58,12 +59,12 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
   return { data, loading, pending, error, refresh: () => setRevision((v) => v + 1),
     start: (task: string) => run(task, "attempts"),
     question: (task: string, attempt: string, index: number) => data ? readLabAssessmentQuestion(accessToken, data.assignment.id, task, attempt, index) : Promise.reject(new Error("assessment is not loaded")),
-    answerQuestion: async (task: string, attempt: string, index: number, answer: string) => {
+    answerQuestion: async (task: string, attempt: string, body: LabQuestionRequest) => {
       if (!data || pending) return undefined;
       const stamp = generation.current;
       setPending(true); setError("");
       try {
-        const next = await answerLabAssessmentQuestion(accessToken, data.assignment.id, task, attempt, index, answer);
+        const next = await answerLabAssessmentQuestion(accessToken, data.assignment.id, task, attempt, body);
         if (stamp !== generation.current) return undefined;
         setData(next);
         return next;

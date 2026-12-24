@@ -119,7 +119,7 @@ func TestSubmitWithSingleDatabaseConnection(t *testing.T) {
 	}
 	attempt := state.Task("L1-1").Attempts[0]
 	for index, field := range attempt.Paper.Fields {
-		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", attempt.ID, index, key(attempt.Paper)[field.ID]); err != nil {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", attempt.ID, index, key(attempt.Paper)[field.ID], nil); err != nil {
 			t.Fatal("save question", err)
 		}
 	}
@@ -264,7 +264,7 @@ func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
 		t.Fatalf("reset audit was not saved: %+v", state.Task("L1-1").AttemptResets)
 	}
 	for index, field := range current[0].Paper.Fields {
-		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", current[0].ID, index, key(current[0].Paper)[field.ID]); err != nil {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", current[0].ID, index, key(current[0].Paper)[field.ID], nil); err != nil {
 			t.Fatal("save reset-cycle question", err)
 		}
 	}
@@ -286,7 +286,7 @@ func TestTeacherResetAttemptsPreservesHistoryAndStartsNewCycle(t *testing.T) {
 		t.Fatalf("resuming the second attempt changed the current paper: %+v", current)
 	}
 	for index, field := range second.Paper.Fields {
-		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", second.ID, index, key(second.Paper)[field.ID]); err != nil {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", second.ID, index, key(second.Paper)[field.ID], nil); err != nil {
 			t.Fatal("save second reset-cycle question", err)
 		}
 	}
@@ -411,36 +411,46 @@ func TestAssessmentLifecycle(t *testing.T) {
 	first := task.Attempts[0]
 	bad := key(first.Paper)
 	bad["peakTime"] = "wrong format"
-	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, bad["peakTime"]); !errors.Is(err, domain.ErrInvalid) {
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, bad["peakTime"], nil); !errors.Is(err, domain.ErrInvalid) {
 		t.Fatal("invalid format should be rejected", err)
 	}
 	answers := key(first.Paper)
 	if _, err = s.Question(ctx, 2, a.ID, "L1-1", first.ID, 1); !errors.Is(err, domain.ErrConflict) {
 		t.Fatal("unopened question was readable", err)
 	}
-	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 1, answers["height"]); !errors.Is(err, domain.ErrConflict) {
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 1, answers["height"], nil); !errors.Is(err, domain.ErrConflict) {
 		t.Fatal("unopened question was answerable", err)
 	}
 	if _, err = s.Submit(ctx, 2, a.ID, "L1-1", first.ID, uuid.NewString(), answers, false); !errors.Is(err, domain.ErrConflict) {
 		t.Fatal("attempt was submittable before completing the sequence", err)
 	}
+	saved := time.Now().UTC().Add(time.Minute)
+	s.now = func() time.Time { return saved }
+	interaction := &domain.QuestionInteraction{InputCount: 3, InputSpanMs: 200, SaveDelayMs: 500}
 	for index, field := range first.Paper.Fields {
 		if _, err = s.Question(ctx, 2, a.ID, "L1-1", first.ID, index); err != nil {
 			t.Fatalf("read question %d: %v", index, err)
 		}
-		state, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, index, answers[field.ID])
+		state, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, index, answers[field.ID], interaction)
 		if err != nil {
 			t.Fatalf("save question %d: %v", index, err)
 		}
 	}
-	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, "wrong format"); !errors.Is(err, domain.ErrInvalid) {
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, "wrong format", nil); !errors.Is(err, domain.ErrInvalid) {
 		t.Fatal("an invalid edited answer was saved", err)
 	}
-	state, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, "99")
+	edited := saved.Add(time.Minute)
+	s.now = func() time.Time { return edited }
+	state, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, "99", nil)
 	if err != nil || len(state.Task("L1-1").Attempts[0].DraftAnswers) != len(first.Paper.Fields) || state.Task("L1-1").Attempts[0].DraftAnswers[first.Paper.Fields[1].ID] != answers[first.Paper.Fields[1].ID] {
 		t.Fatal("editing an earlier answer lost later answers", err)
 	}
-	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, answers[first.Paper.Fields[0].ID]); err != nil {
+	activity := state.Task("L1-1").Attempts[0].QuestionActivity[first.Paper.Fields[0].ID]
+	if !activity.FirstSavedAt.Equal(saved) || activity.LastEditedAt == nil || !activity.LastEditedAt.Equal(edited) || activity.Interaction == nil || *activity.Interaction != *interaction {
+		t.Fatalf("edit did not preserve the first save: %+v", activity)
+	}
+	s.now = time.Now
+	if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", first.ID, 0, answers[first.Paper.Fields[0].ID], nil); err != nil {
 		t.Fatal("restore edited answer", err)
 	}
 	request := uuid.NewString()
@@ -465,7 +475,7 @@ func TestAssessmentLifecycle(t *testing.T) {
 		t.Fatal("replacement did not change parameters and concept variant")
 	}
 	for index := range second.Paper.Fields {
-		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", second.ID, index, ""); err != nil {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L1-1", second.ID, index, "", nil); err != nil {
 			t.Fatalf("save blank question %d: %v", index, err)
 		}
 	}
@@ -523,7 +533,7 @@ func TestClosureExplanationAndDeadline(t *testing.T) {
 	}
 	at := st.Task("L2-1").Attempts[0]
 	for index, field := range at.Paper.Fields {
-		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L2-1", at.ID, index, key(at.Paper)[field.ID]); err != nil {
+		if _, err = s.AnswerQuestion(ctx, 2, a.ID, "L2-1", at.ID, index, key(at.Paper)[field.ID], nil); err != nil {
 			t.Fatal("save question before closure", err)
 		}
 	}

@@ -69,20 +69,34 @@ type LabResultResponse struct {
 	Fields      []LabFieldResultResponse `json:"fields"`
 }
 type LabAttemptResponse struct {
-	ID            string                  `json:"id"`
-	Cycle         int                     `json:"cycle"`
-	Paper         LabPaperResponse        `json:"paper"`
-	QuestionIndex int                     `json:"questionIndex"`
-	QuestionTotal int                     `json:"questionTotal"`
-	StartedAt     time.Time               `json:"startedAt"`
-	SubmittedAt   *time.Time              `json:"submittedAt" extensions:"x-nullable"`
-	Answers       map[string]string       `json:"answers"`
-	Result        *LabResultResponse      `json:"result" extensions:"x-nullable"`
-	Disqualified  bool                    `json:"disqualified,omitempty"`
-	FocusCount    int                     `json:"focusCount,omitempty"`
-	FocusSeconds  int64                   `json:"focusSeconds,omitempty"`
-	FocusEvents   []LabFocusEventResponse `json:"focusEvents,omitempty"`
-	Reset         bool                    `json:"reset,omitempty"`
+	ID               string                        `json:"id"`
+	Cycle            int                           `json:"cycle"`
+	Paper            LabPaperResponse              `json:"paper"`
+	QuestionIndex    int                           `json:"questionIndex"`
+	QuestionTotal    int                           `json:"questionTotal"`
+	StartedAt        time.Time                     `json:"startedAt"`
+	SubmittedAt      *time.Time                    `json:"submittedAt" extensions:"x-nullable"`
+	Answers          map[string]string             `json:"answers"`
+	Result           *LabResultResponse            `json:"result" extensions:"x-nullable"`
+	Disqualified     bool                          `json:"disqualified,omitempty"`
+	FocusCount       int                           `json:"focusCount,omitempty"`
+	FocusSeconds     int64                         `json:"focusSeconds,omitempty"`
+	FocusEvents      []LabFocusEventResponse       `json:"focusEvents,omitempty"`
+	QuestionActivity []LabQuestionActivityResponse `json:"questionActivity,omitempty"`
+	Reset            bool                          `json:"reset,omitempty"`
+}
+type LabQuestionActivityResponse struct {
+	FieldID      string                  `json:"fieldId"`
+	FirstSavedAt time.Time               `json:"firstSavedAt"`
+	LastEditedAt *time.Time              `json:"lastEditedAt,omitempty"`
+	Interaction  *LabQuestionInteraction `json:"interaction,omitempty"`
+}
+type LabQuestionInteraction struct {
+	InputCount  int   `json:"inputCount" binding:"min=0"`
+	InputSpanMs int64 `json:"inputSpanMs" binding:"min=0"`
+	SaveDelayMs int64 `json:"saveDelayMs" binding:"min=0"`
+	WebDriver   bool  `json:"webDriver"`
+	Untrusted   bool  `json:"untrusted"`
 }
 type LabQuestionResponse struct {
 	Index    int              `json:"index"`
@@ -169,8 +183,9 @@ type LabAnswersRequest struct {
 	ConfirmBlank bool              `json:"confirmBlank"`
 }
 type LabQuestionRequest struct {
-	Index  int    `json:"index" binding:"min=0"`
-	Answer string `json:"answer"`
+	Index       int                     `json:"index" binding:"min=0"`
+	Answer      string                  `json:"answer"`
+	Interaction *LabQuestionInteraction `json:"interaction,omitempty"`
 }
 type LabFocusRequest struct {
 	EventID string `json:"eventId" binding:"required"`
@@ -286,6 +301,14 @@ func assessmentView(a domain.Assignment, s domain.State, teacher bool, checkpoin
 				v.Answers = map[string]string{}
 			}
 			if teacher {
+				for _, field := range at.Paper.Fields {
+					if activity, ok := at.QuestionActivity[field.ID]; ok {
+						v.QuestionActivity = append(v.QuestionActivity, LabQuestionActivityResponse{
+							FieldID: field.ID, FirstSavedAt: activity.FirstSavedAt, LastEditedAt: activity.LastEditedAt,
+							Interaction: (*LabQuestionInteraction)(activity.Interaction),
+						})
+					}
+				}
 				v.FocusCount = len(at.FocusEvents)
 				v.FocusEvents = []LabFocusEventResponse{}
 				for _, event := range at.FocusEvents {

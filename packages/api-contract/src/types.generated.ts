@@ -2261,6 +2261,7 @@ export interface LabAttemptResponse {
   focusSeconds?: number;
   id: string;
   paper: LabPaperResponse;
+  questionActivity?: LabQuestionActivityResponse[];
   questionIndex: number;
   questionTotal: number;
   reset?: boolean;
@@ -2368,10 +2369,29 @@ export interface LabPublishRequest {
   startsAt: string;
 }
 
+export interface LabQuestionActivityResponse {
+  fieldId: string;
+  firstSavedAt: string;
+  interaction?: LabQuestionInteraction;
+  lastEditedAt?: string;
+}
+
+export interface LabQuestionInteraction {
+  /** @min 0 */
+  inputCount: number;
+  /** @min 0 */
+  inputSpanMs: number;
+  /** @min 0 */
+  saveDelayMs: number;
+  untrusted: boolean;
+  webDriver: boolean;
+}
+
 export interface LabQuestionRequest {
   answer: string;
   /** @min 0 */
   index: number;
+  interaction?: LabQuestionInteraction;
 }
 
 export interface LabQuestionResponse {

@@ -8,7 +8,7 @@ import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { ApiError } from "@/shared/api/http-client";
 import { listLabAssessments, publishLabAssessment, setLabAssessmentOpen, getLabReport, getLabPreview, gradeLabPreview, correctLabGrade, resetLabAttempts, resetAllLabAttempts, adjustLabClassGrades, type LabAssignmentResponse, type LabReportResponse, type LabPreviewResponse, type LabResultResponse } from "@/shared/api/lab-assessments";
 
-export function useLearningTeacherAssessments(accessToken: string, classroomID: string) {
+export function useLearningTeacherAssessments(accessToken: string, classroomID: string, watchReport: boolean) {
   const t = useTranslations("learning.assessment");
   const resolveError = useLocalizedErrorMessage();
   const [items, setItems] = useState<LabAssignmentResponse[]>([]);
@@ -35,6 +35,22 @@ export function useLearningTeacherAssessments(accessToken: string, classroomID: 
     if (selected) void getLabReport(accessToken, selected, controller.signal).then((data) => { if (!controller.signal.aborted) setReport(data); }).catch((cause: unknown) => { if (!controller.signal.aborted) setError(resolveError(cause)); }).finally(() => { if (!controller.signal.aborted) setReportLoading(false); });
     return () => controller.abort();
   }, [accessToken, selected, revision, resolveError]);
+  useEffect(() => {
+    if (!watchReport || !report?.assignment.active || report.assignment.id !== selected || pending || reportLoading) return;
+    const controller = new AbortController();
+    let refreshing = false;
+    const timer = window.setInterval(async () => {
+      if (document.hidden || refreshing) return;
+      refreshing = true;
+      try {
+        const next = await getLabReport(accessToken, selected, controller.signal);
+        if (!controller.signal.aborted) { setReport(next); setError(""); }
+      } catch (cause) {
+        if (!controller.signal.aborted) setError(resolveError(cause));
+      } finally { refreshing = false; }
+    }, 30000);
+    return () => { window.clearInterval(timer); controller.abort(); };
+  }, [accessToken, selected, report?.assignment.active, report?.assignment.id, pending, reportLoading, watchReport, resolveError]);
   const run = async (work: () => Promise<void>) => {
     if (pending) return false; setPending(true); setError("");
     try { await work(); return true; } catch (cause) { if (alive.current) setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause)); return false; }

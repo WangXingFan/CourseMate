@@ -26939,6 +26939,12 @@ const docTemplate = `{
                 "paper": {
                     "$ref": "#/definitions/LabPaperResponse"
                 },
+                "questionActivity": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LabQuestionActivityResponse"
+                    }
+                },
                 "questionIndex": {
                     "type": "integer"
                 },
@@ -27302,6 +27308,57 @@ const docTemplate = `{
                 }
             }
         },
+        "LabQuestionActivityResponse": {
+            "type": "object",
+            "required": [
+                "fieldId",
+                "firstSavedAt"
+            ],
+            "properties": {
+                "fieldId": {
+                    "type": "string"
+                },
+                "firstSavedAt": {
+                    "type": "string"
+                },
+                "interaction": {
+                    "$ref": "#/definitions/LabQuestionInteraction"
+                },
+                "lastEditedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "LabQuestionInteraction": {
+            "type": "object",
+            "required": [
+                "inputCount",
+                "inputSpanMs",
+                "saveDelayMs",
+                "untrusted",
+                "webDriver"
+            ],
+            "properties": {
+                "inputCount": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "inputSpanMs": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "saveDelayMs": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "untrusted": {
+                    "type": "boolean"
+                },
+                "webDriver": {
+                    "type": "boolean"
+                }
+            }
+        },
         "LabQuestionRequest": {
             "type": "object",
             "required": [
@@ -27315,6 +27372,9 @@ const docTemplate = `{
                 "index": {
                     "type": "integer",
                     "minimum": 0
+                },
+                "interaction": {
+                    "$ref": "#/definitions/LabQuestionInteraction"
                 }
             }
         },
