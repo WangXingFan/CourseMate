@@ -43,7 +43,10 @@ assert.deepEqual(new Set(lessons.map((lesson) => lesson.chapter)), new Set([
   "附录A 公式与变换对总表",
   "附录B 解题方法与易错点",
 ]));
-const summary = (lesson) => ({ id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, completedStages: 0, masteredStages: 0 });
+const summary = (lesson) => ({ id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, points: /^[AB]\./.test(lesson.number) || lesson.number === "2.9" ? [] : [{
+    id: `point:${lesson.number}.1`, title: lesson.title, summary: "", relatedIds: [], canPractice: true,
+    kind: ["2.7", "2.8", "3.10", "4.9", "4.10"].includes(lesson.number) ? "extension" : "core",
+  }], completedStages: 0, masteredStages: 0 });
 let quiz;
 let createBody;
 let followup;
@@ -275,15 +278,13 @@ try {
     "第2章 连续系统时域分析",
     "第3章 连续系统频域分析",
     "第4章 连续系统s域分析",
-    "附录A 公式与变换对总表",
-    "附录B 解题方法与易错点",
   ]);
   assert.equal(await student.getByRole("radio").count(), 0);
   assert.equal(await student.getByRole("button", { name: "提交答案", exact: true }).count(), 0);
   assert.ok(await student.getByText("本节知识讲义", { exact: true }).isVisible());
   await student.screenshot({ path: join(artifacts, "student-notes-mobile.png") });
   await student.locator("#knowledge-chapter").selectOption("第4章 连续系统s域分析");
-  assert.equal(await student.locator("aside nav a").count(), 10);
+  assert.equal(await student.locator("aside nav").getByRole("link").count(), 8);
   await student.locator("aside nav").getByRole("link", { name: "4.1 拉普拉斯变换的定义与收敛域", exact: true }).click();
   await student.getByRole("heading", { name: "4.1 拉普拉斯变换的定义与收敛域", exact: true }).waitFor();
   assert.equal(new URL(student.url()).searchParams.get("lesson"), "ss-5-1");

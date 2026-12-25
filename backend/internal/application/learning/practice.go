@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"maps"
+	"strings"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/google/uuid"
@@ -22,10 +23,22 @@ func (s *Service) PracticeBank(ctx context.Context, userID uint, conceptID, loca
 	if err != nil {
 		return nil, nil, err
 	}
-	attempts := []domain.LessonAttempt{}
+	// Old topic and lesson links use different prefixes for the same public
+	// question. Carry the latest attempt forward under its new practice ID.
+	latest := map[string]domain.LessonAttempt{}
 	for _, item := range all {
-		if item.ConceptID == conceptID {
-			attempts = append(attempts, item)
+		if item.ConceptID == conceptID || strings.HasPrefix(conceptID, "point:") {
+			id := item.QuestionID[strings.LastIndex(item.QuestionID, ":")+1:]
+			if previous, ok := latest[id]; !ok || !item.CreatedAt.Before(previous.CreatedAt) {
+				latest[id] = item
+			}
+		}
+	}
+	attempts := []domain.LessonAttempt{}
+	for _, question := range bank.Questions {
+		if attempt, ok := latest[question.CanonicalID]; ok {
+			attempt.QuestionID = question.ID
+			attempts = append(attempts, attempt)
 		}
 	}
 	return bank, attempts, nil

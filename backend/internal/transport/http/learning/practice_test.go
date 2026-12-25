@@ -23,7 +23,7 @@ func TestTopicPracticeGradingIsolationRetryAndMastery(t *testing.T) {
 		}
 		return response
 	}
-	concept := "topic:time-constant"
+	concept := "point:1.1.3"
 	path := "/learning/practice-bank?conceptId=" + url.QueryEscape(concept)
 	call(0, "GET", path, "", 401)
 	call(0, "POST", "/learning/practice-attempts", `{}`, 401)
@@ -115,8 +115,15 @@ func TestTopicPracticeGradingIsolationRetryAndMastery(t *testing.T) {
 	numeric := domain.FindPracticeBank("lesson:ss-2-8", "en-US").Questions[0]
 	numericBody, _ := json.Marshal(LearningPracticeAnswerRequest{ID: uuid.NewString(), ConceptID: "lesson:ss-2-8", QuestionID: numeric.ID, Locale: "en-US", Answers: map[string]string{"value": "4/2"}})
 	call(1, "POST", "/learning/practice-attempts", string(numericBody), 200)
-	if got := mastery("lesson:ss-2-8"); got.Status != "developing" || got.Correct != 1 {
-		t.Fatal("numeric practice did not update the course concept")
+	path = "/learning/practice-bank?conceptId=point:2.x.5"
+	if got := readProgress(1).Progress; len(got) != 1 || !got[0].Correct || !strings.HasPrefix(got[0].QuestionID, "sp:point:2.x.5:") {
+		t.Fatalf("legacy practice progress not carried forward: %+v", got)
+	}
+	var profile struct {
+		Data learningview.LearningMasteryResponse
+	}
+	if err := json.Unmarshal(call(1, "GET", "/learning/mastery", "", 200).Body.Bytes(), &profile); err != nil || profile.Data.Counts.Assessed != 1 {
+		t.Fatal("extension practice must not affect mastery")
 	}
 	call(1, "POST", "/learning/practice-attempts", strings.Replace(string(numericBody), "4/2", "not-a-number", 1), 400)
 	call(1, "GET", "/learning/question-bank", "", 403)

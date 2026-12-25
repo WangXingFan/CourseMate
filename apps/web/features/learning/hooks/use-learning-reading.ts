@@ -7,8 +7,8 @@ import { isRecord } from "@/shared/lib/type-guards";
 import { searchLearningCourse } from "@/shared/api/learning-corrections";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 
-type Reading = { last: string; title: string; positions: Record<string, number>; bookmarks: string[] };
-const empty: Reading = { last: "", title: "", positions: {}, bookmarks: [] };
+type Reading = { last: string; point: string; title: string; positions: Record<string, number>; bookmarks: string[] };
+const empty: Reading = { last: "", point: "", title: "", positions: {}, bookmarks: [] };
 export function useLearningReading() {
   const { user } = useAuthSession();
   const key = `coursemate.reading.v1:${JSON.stringify([resolveApiBaseURL(), user?.publicID ?? ""])}`;
@@ -22,7 +22,7 @@ export function useLearningReading() {
       if (isRecord(value) && typeof value.last === "string" && typeof value.title === "string" && isRecord(value.positions) && Array.isArray(value.bookmarks)) {
         const positions: Record<string, number> = {};
         for (const [id, position] of Object.entries(value.positions)) if (typeof position === "number" && Number.isFinite(position)) positions[id] = position;
-        data = { last: value.last, title: value.title, positions, bookmarks: value.bookmarks.filter((id): id is string => typeof id === "string") };
+        data = { last: value.last, point: typeof value.point === "string" ? value.point : "", title: value.title, positions, bookmarks: value.bookmarks.filter((id): id is string => typeof id === "string") };
       }
     } catch { setFailed(true); }
     current.current = data; setSnapshot({ key, data });
@@ -31,7 +31,7 @@ export function useLearningReading() {
     const data = update(current.current); current.current = data; setSnapshot({ key, data });
     try { localStorage.setItem(key, JSON.stringify(data)); } catch { setFailed(true); }
   }, [key]);
-  const remember = useCallback((id: string, title: string, position: number) => save((data) => ({ ...data, last: id, title, positions: { ...data.positions, [id]: position } })), [save]);
+  const remember = useCallback((id: string, title: string, position: number, point = "") => save((data) => ({ ...data, last: id, point, title, positions: { ...data.positions, [point || id]: position } })), [save]);
   const toggleBookmark = useCallback((id: string) => save((data) => ({ ...data, bookmarks: data.bookmarks.includes(id) ? data.bookmarks.filter((item) => item !== id) : [...data.bookmarks, id] })), [save]);
   return { data: snapshot?.key === key ? snapshot.data : empty, ready: snapshot?.key === key, failed, remember, toggleBookmark };
 }

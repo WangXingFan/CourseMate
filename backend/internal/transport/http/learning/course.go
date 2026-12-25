@@ -126,7 +126,10 @@ func (m *Module) SubmitLesson(c *gin.Context) {
 }
 
 func lessonSummary(lesson domain.CourseLesson, attempts []domain.LessonAttempt) LearningCourseLessonSummary {
-	view := LearningCourseLessonSummary{ID: lesson.ID, Number: lesson.Number, Title: lesson.Title, Chapter: lesson.Chapter}
+	view := LearningCourseLessonSummary{ID: lesson.ID, Number: lesson.Number, Title: lesson.Title, Chapter: lesson.Chapter, Points: []LearningKnowledgePoint{}}
+	for _, p := range lesson.KnowledgePoints() {
+		view.Points = append(view.Points, LearningKnowledgePoint{ID: p.ID(), RelatedIDs: append([]string{}, p.RelatedIDs()...), Kind: p.Kind, Title: p.Title, Summary: p.Summary, CanPractice: p.Kind != "extension" || p.PracticeKeys != ""})
+	}
 	for _, attempt := range attempts {
 		if attempt.LessonID != lesson.ID {
 			continue

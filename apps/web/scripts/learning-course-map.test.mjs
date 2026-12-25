@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chapterProgress, chapterWidth, graphNeighbors, groupChapters, layoutCourseMap, nodeHeight, nodeWidth, suggestedLesson } from "../features/teaching/model/course-map.ts";
+import { chapterProgress, chapterWidth, lessonStatus, graphNeighbors, groupChapters, layoutCourseMap, nodeHeight, nodeWidth, suggestedLesson } from "../features/teaching/model/course-map.ts";
 
 const nodes = [
   { id: "a", kind: "knowledge", chapter: "1", lessonId: "a" },
@@ -29,11 +29,13 @@ test("chapter layout keeps related cycles, cross-chapter links and isolated node
   }
 });
 
-test("chapter mastery counts unique assessed and unassessed course lessons, excluding other graph layers", () => {
-  const mastery = new Map([["lesson:a", { status: "secure" }], ["lesson:b", { status: "weak" }], ["lesson:c", { status: "unassessed" }]]);
+test("chapter mastery counts unique assessed and unassessed points, excluding other graph layers", () => {
+  const mastery = new Map([["point:a1", { lessonId: "a", status: "secure" }], ["point:a2", { lessonId: "a", status: "developing" }], ["point:b", { lessonId: "b", status: "weak" }], ["point:c", { lessonId: "c", status: "unassessed" }]]);
   const summary = chapterProgress([...nodes, { ...nodes[0], id: "copy" }], mastery);
-  assert.deepEqual(summary, { statuses: ["secure", "weak", "unassessed"], total: 3, secure: 1, weak: 1 });
+  assert.deepEqual(summary, { statuses: ["secure", "developing", "weak", "unassessed"], total: 4, secure: 1, weak: 1 });
   assert.equal(chapterProgress(nodes, new Map()).total, 0);
+  assert.equal(lessonStatus(mastery, "a"), "developing");
+  assert.equal(lessonStatus(mastery, "extra"), undefined);
 });
 
 test("the two appendix trees share a row even with different lesson counts", () => {
@@ -62,11 +64,11 @@ test("filtering clips drawing only, and details keep upstream, downstream and re
 
 test("next lesson needs evidence for every prerequisite and skips completed lessons", () => {
   const graph = { nodes, edges: [...edges, { from: "a", to: "c", kind: "prerequisite" }] };
-  const mastery = new Map([["lesson:b", { status: "secure" }], ["lesson:c", { status: "unassessed" }]]);
+  const mastery = new Map([["point:b", { lessonId: "b", status: "secure" }], ["point:c", { lessonId: "c", status: "unassessed" }]]);
   const next = () => suggestedLesson(graph, graphNeighbors(graph, "b").nextLesson, mastery);
   assert.equal(next(), undefined);
-  mastery.set("lesson:a", { status: "secure" });
+  mastery.set("point:a", { lessonId: "a", status: "secure" });
   assert.equal(next()?.id, "c");
-  mastery.set("lesson:c", { status: "secure" });
+  mastery.set("point:c", { lessonId: "c", status: "secure" });
   assert.equal(next(), undefined);
 });

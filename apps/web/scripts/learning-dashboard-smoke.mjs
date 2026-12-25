@@ -130,7 +130,7 @@ async function session(role, locale = "zh-CN") {
       return;
     }
     else if (path.endsWith("/classrooms/class-target/students")) data = {students:[{...roster[0],id:"target-student"}]};
-    else if (path.endsWith("/classrooms/class/mastery")) data = {classroomId:"class",concepts:[{concept:{id:"lesson:ss-1-1",title:"信号分类",kind:"lesson",topic:"",chapter:"",evidence:[],status:"weak"},assessed:1,weak:1,secure:0,developing:0}],students:[{id:"student-a",name:"示例学生",username:"001",weakConceptIds:["lesson:ss-1-1"],counts:{assessed:1,weak:1,secure:0,developing:0,unassessed:0}}]};
+    else if (path.endsWith("/classrooms/class/mastery")) data = {classroomId:"class",concepts:[{concept:{id:"lesson:ss-1-1",title:"信号分类",kind:"core",topic:"",chapter:"",evidence:[],status:"weak"},assessed:1,weak:1,secure:0,developing:0}],students:[{id:"student-a",name:"示例学生",username:"001",weakConceptIds:["lesson:ss-1-1"],counts:{assessed:1,weak:1,secure:0,developing:0,unassessed:0}}]};
     else if (path.endsWith("/classrooms/class/remediation-bank")) data = {questions:consolidation.questions};
     else if (path.endsWith("/classrooms/class/remediations")) {const body=request.postDataJSON();assert.deepEqual(body.studentIds,["student-a"]);assert.deepEqual(body.questionIds,["concept-q"]); remediationCreated=true;data={quiz:consolidation};}
     else if (path.endsWith("/quizzes/consolidation/open")) {consolidation.status="open";data={updated:true};}

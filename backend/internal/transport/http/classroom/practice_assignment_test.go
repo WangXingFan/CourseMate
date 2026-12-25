@@ -81,7 +81,7 @@ func TestAssignedPracticeHTTPWithDatabase(t *testing.T) {
 		}
 		return r
 	}
-	const conceptID = "lesson:ss-2-8"
+	const conceptID = "point:4.3.2"
 	bank := learning.FindPracticeBank(conceptID, "zh-CN")
 	if bank == nil || len(bank.Questions) < 3 {
 		t.Fatal("test needs a practice bank with three questions")

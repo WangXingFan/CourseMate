@@ -101,7 +101,7 @@ func (r *Repo) CorrectionSources(ctx context.Context, userID uint) ([]domain.Cor
 				original = map[string]string{"choice": strconv.Itoa(answers[i])}
 			}
 			concept := q.ConceptID
-			if !strings.HasPrefix(concept, "lesson:") && !strings.HasPrefix(concept, "topic:") {
+			if !strings.HasPrefix(concept, "point:") && !strings.HasPrefix(concept, "lesson:") && !strings.HasPrefix(concept, "topic:") {
 				concept = "lesson:" + q.LessonID
 			}
 			items = append(items, domain.CorrectionSource{EvidenceID: "course:" + q.ID, ID: domain.CorrectionID("classroom", row.ID, q.ID), Source: "classroom", Title: row.Title, ConceptID: concept, LessonID: q.LessonID, At: row.CreatedAt, Question: question, Answers: original, OriginHref: "/activities#quiz-" + row.ID})

@@ -12,6 +12,7 @@ type LearningPracticeProgress struct {
 }
 
 type LearningPracticeBankResponse struct {
+	Kind       string                     `json:"kind"`
 	ConceptID  string                     `json:"conceptId"`
 	Title      string                     `json:"title"`
 	Topic      string                     `json:"topic"`
@@ -46,7 +47,7 @@ func (m *Module) PracticeBank(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	view := LearningPracticeBankResponse{ConceptID: bank.Concept.ID, Title: bank.Concept.Title, Topic: bank.Concept.Topic, ReviewHref: bank.Concept.ReviewHref,
+	view := LearningPracticeBankResponse{Kind: bank.Concept.Kind, ConceptID: bank.Concept.ID, Title: bank.Concept.Title, Topic: bank.Concept.Topic, ReviewHref: bank.Concept.ReviewHref,
 		Questions: []LearningCourseQuestion{}, Progress: []LearningPracticeProgress{}}
 	for _, q := range bank.Questions {
 		fields := []LearningCourseField{}

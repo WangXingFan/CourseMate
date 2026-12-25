@@ -6139,6 +6139,10 @@ definitions:
         type: integer
       number:
         type: string
+      points:
+        items:
+          $ref: '#/definitions/LearningKnowledgePoint'
+        type: array
       title:
         type: string
     required:
@@ -6147,6 +6151,7 @@ definitions:
     - id
     - masteredStages
     - number
+    - points
     - title
     type: object
   LearningCourseQuestion:
@@ -6220,6 +6225,30 @@ definitions:
     required:
     - id
     - snippet
+    type: object
+  LearningKnowledgePoint:
+    properties:
+      canPractice:
+        type: boolean
+      id:
+        type: string
+      kind:
+        type: string
+      relatedIds:
+        items:
+          type: string
+        type: array
+      summary:
+        type: string
+      title:
+        type: string
+    required:
+    - canPractice
+    - id
+    - kind
+    - relatedIds
+    - summary
+    - title
     type: object
   LearningLessonAttemptRequest:
     properties:
@@ -6315,6 +6344,8 @@ definitions:
       lastAt:
         type: string
         x-nullable: true
+      lessonId:
+        type: string
       practiceHref:
         type: string
       questions:
@@ -6335,6 +6366,7 @@ definitions:
     - id
     - kind
     - lastAt
+    - lessonId
     - practiceHref
     - questions
     - reviewHref
@@ -6444,6 +6476,8 @@ definitions:
     properties:
       conceptId:
         type: string
+      kind:
+        type: string
       progress:
         items:
           $ref: '#/definitions/LearningPracticeProgress'
@@ -6460,6 +6494,7 @@ definitions:
         type: string
     required:
     - conceptId
+    - kind
     - progress
     - questions
     - reviewHref

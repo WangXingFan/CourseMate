@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MasteryConcept } from "@/shared/api/learning-mastery";
 import type { CourseGraph, GraphNode } from "@/shared/api/teaching";
-import { type Chapter, graphNeighbors, suggestedLesson } from "../model/course-map";
+import { type Chapter, graphNeighbors, lessonPoints, lessonStatus, suggestedLesson } from "../model/course-map";
 
 export type GraphView = {
   chapters: Chapter[];
@@ -56,7 +56,7 @@ export function CourseGraphList({ chapters, selected, onSelect, concepts, last }
           <span className="sr-only">{t(item.kind)}</span>
           <span className="min-w-0 flex-1 text-sm leading-6 wrap-anywhere">{item.title}</span>
           {last === item.id && <MapPin className="size-4 shrink-0 text-primary" strokeWidth={1.6} aria-label={t("graphLast")} />}
-          {item.kind === "knowledge" && <MasteryMark status={concepts.get(`lesson:${item.lessonId}`)?.status} />}
+          {item.kind === "knowledge" && <MasteryMark status={lessonStatus(concepts, item.lessonId)} />}
           <ArrowRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.6} aria-hidden />
         </button>;
       })}
@@ -74,42 +74,40 @@ type DetailsProps = Pick<GraphView, "concepts" | "onSelect"> & {
 export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, children }: DetailsProps) {
   const t = useTranslations("teaching");
   const m = useTranslations("learning.mastery");
-  const topics = useTranslations("learningLabs.progress.topics");
   const neighbors = graphNeighbors(graph, node.id);
-  const lesson = node.kind === "knowledge" ? concepts.get(`lesson:${node.lessonId}`) : undefined;
-  const suggested = lesson?.status === "secure" ? suggestedLesson(graph, neighbors.nextLesson, concepts) : undefined;
+  const points = node.kind === "knowledge" ? lessonPoints(concepts, node.lessonId) : [];
+  const status = node.kind === "knowledge" ? lessonStatus(concepts, node.lessonId) : undefined;
+  const suggested = status === "secure" ? suggestedLesson(graph, neighbors.nextLesson, concepts) : undefined;
   const Icon = nodeIcons[node.kind];
   const links = new Map(node.resources.map((item) => [item.url, item.title]));
-  if (lesson) {
-    if (lesson.reviewHref && !links.has(lesson.reviewHref)) links.set(lesson.reviewHref, m("review"));
-    for (const concept of concepts.values()) {
-      if (concept.reviewHref !== lesson.reviewHref || !concept.experimentHref || links.has(concept.experimentHref)) continue;
-      const topic = concept.topic && topics.has(concept.topic) ? topics(concept.topic) : "";
-      links.set(concept.experimentHref, topic ? `${m("experiment")} · ${topic}` : m("experiment"));
-    }
-    if (lesson.practiceHref && !links.has(lesson.practiceHref)) links.set(lesson.practiceHref, m("practice"));
-  }
+  const weak = points.find((point) => point.status === "weak");
+  if (weak) links.set(weak.practiceHref, m("practice"));
   return <div className="space-y-6 wrap-anywhere">
     <div className="space-y-3">
       <div className={cn("flex items-center gap-2 pr-9 text-sm", nodeColors[node.kind])}><Icon className="size-4" strokeWidth={1.6} aria-hidden />{t(node.kind)}</div>
       <h2 className="font-display text-2xl leading-snug font-normal">{node.title}</h2>
-      {lesson && <div className="flex flex-wrap items-center gap-3">
-        <MasteryMark status={lesson.status} label />
-        {!!lesson.questions && <span className="text-sm">{m("sample", { correct: lesson.correct, total: lesson.questions })}</span>}
-      </div>}
+      <MasteryMark status={status} label />
+      {!!points.length && <ul className="divide-y divide-border">
+        {points.map((point) => <li key={point.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+          <a href={point.reviewHref} className="w-full hover:text-primary">{point.title}</a>
+          <span className="text-xs text-muted-foreground">{m(`kind.${point.kind}`)}</span>
+          <MasteryMark status={point.status} label />
+          <a href={point.practiceHref} className="text-primary hover:underline">{m("practice")}</a>
+        </li>)}
+      </ul>}
       {node.description && <p className="text-base leading-8 whitespace-pre-wrap">{node.description}</p>}
       {onEdit && <Button variant="outline" size="sm" onClick={onEdit}><Pencil aria-hidden />{t("edit")}</Button>}
     </div>
     {!!links.size && <section className="border-t border-border pt-4">
       <h3 className="mb-2 font-display text-lg font-normal">{t("resources")}</h3>
       {Array.from(links, ([url, title]) => {
-        const priority = lesson?.status === "weak" && url === lesson.practiceHref;
+        const priority = url === weak?.practiceHref;
         return <a key={url} href={url} className={cn("flex min-h-10 items-center justify-between gap-3 py-2 text-sm text-primary hover:underline",
           priority && "rounded-md bg-accent px-3 font-medium")}>
           {priority ? t("graphPractice") : title}<ArrowUpRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
         </a>;
       })}
-      {lesson && <a className="flex min-h-10 items-center justify-between gap-3 text-sm text-primary hover:underline" href="/learn/mastery">
+      {status && <a className="flex min-h-10 items-center justify-between gap-3 text-sm text-primary hover:underline" href="/learn/mastery">
         {m("title")}<ArrowUpRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
       </a>}
     </section>}
@@ -124,7 +122,7 @@ export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, ch
         {neighbors[kind].map((other) => other !== suggested && <button type="button" key={other.id} onClick={() => onSelect(other.id)}
           className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm hover:text-primary">
           <span className="min-w-0 flex-1">{other.title}</span>
-          {other.kind === "knowledge" && <MasteryMark status={concepts.get(`lesson:${other.lessonId}`)?.status} />}
+          {other.kind === "knowledge" && <MasteryMark status={lessonStatus(concepts, other.lessonId)} />}
           <ArrowRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
         </button>)}
       </section>

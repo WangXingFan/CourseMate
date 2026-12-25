@@ -63,7 +63,12 @@ func LearningBankQuestions(locale string) []BankQuestion {
 					parts = append(parts, BankPart{Label: field.Label, Unit: field.Unit, Kind: "number", Expected: field.Expected, Answers: []string{value}})
 				}
 			}
-			result = append(result, BankQuestion{ID: q.ID, Category: category, Title: lesson.Number + " " + lesson.Title, Prompt: q.Prompt, Formula: q.Formula, Explanation: q.Explanation, Language: "zh-CN", LessonURL: "/learn/knowledge?lesson=" + lesson.ID, Parts: parts})
+			number, title := lesson.QuizLabel(q.ID)
+			href := "/learn/knowledge?lesson=" + lesson.ID
+			if point, ok := pointsByID[questionPoints[q.ID]]; ok {
+				href = pointConcept(*FindCourseLesson(point.lessonID), point.KnowledgePoint).ReviewHref
+			}
+			result = append(result, BankQuestion{ID: q.ID, Category: category, Title: number + " " + title, Prompt: q.Prompt, Formula: q.Formula, Explanation: q.Explanation, Language: "zh-CN", LessonURL: href, Parts: parts})
 		}
 		for _, q := range lesson.Questions {
 			appendQuestion(q, q.Stage)

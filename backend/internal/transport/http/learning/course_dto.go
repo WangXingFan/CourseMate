@@ -2,13 +2,23 @@ package learning
 
 import "time"
 
+type LearningKnowledgePoint struct {
+	RelatedIDs  []string `json:"relatedIds"`
+	ID          string   `json:"id"`
+	Kind        string   `json:"kind"`
+	Title       string   `json:"title"`
+	Summary     string   `json:"summary"`
+	CanPractice bool     `json:"canPractice"`
+}
+
 type LearningCourseLessonSummary struct {
-	ID              string `json:"id"`
-	Number          string `json:"number"`
-	Title           string `json:"title"`
-	Chapter         string `json:"chapter"`
-	CompletedStages int    `json:"completedStages"`
-	MasteredStages  int    `json:"masteredStages"`
+	Points          []LearningKnowledgePoint `json:"points"`
+	ID              string                   `json:"id"`
+	Number          string                   `json:"number"`
+	Title           string                   `json:"title"`
+	Chapter         string                   `json:"chapter"`
+	CompletedStages int                      `json:"completedStages"`
+	MasteredStages  int                      `json:"masteredStages"`
 }
 
 type LearningCourseResponse struct {

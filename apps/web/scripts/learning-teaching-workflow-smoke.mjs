@@ -64,8 +64,8 @@ func main(){
  withdrawn,err:=repository.CreateHomework(context.Background(),domain.Homework{PublicID:"withdrawn-homework",ClassroomID:1,TeacherID:1,BankID:paper.ID,Title:"已撤回作业",Questions:paper.Questions,StartsAt:now.Add(-time.Hour),Deadline:now.Add(time.Hour)});must(err)
  must(repository.ManageHomework(context.Background(),withdrawn.ID,1,"withdraw",time.Time{},"取消布置"))
  learn:=learningapp.NewService(learningrepo.NewRepo(db))
- q:=learning.FindPracticeBank("topic:time-constant","zh-CN").Questions[0]
- for _,id:=range []uint{2,3}{_,err=learn.SubmitPractice(context.Background(),id,uuid.NewString(),"topic:time-constant",q.ID,"zh-CN",map[string]string{"choice":strconv.Itoa((q.Answer+1)%4)});must(err)}
+ q:=learning.FindPracticeBank("point:2.4.5","zh-CN").Questions[0]
+ for _,id:=range []uint{2,3}{_,err=learn.SubmitPractice(context.Background(),id,uuid.NewString(),"point:2.4.5",q.ID,"zh-CN",map[string]string{"choice":strconv.Itoa((q.Answer+1)%4)});must(err)}
  service:=app.NewService(repository,readers{db});service.SetMasteryReader(learn)
  router:=gin.New()
  group:=router.Group("/api/v1",func(c *gin.Context){id,err:=strconv.Atoi(c.GetHeader("X-Test-User-ID"));must(err);c.Set(middleware.ContextKeyUserID,uint(id));role:="student";if id==1{role="teacher"};c.Set(middleware.ContextKeyUserRole,role);c.Next()})

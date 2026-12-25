@@ -28342,6 +28342,7 @@ const docTemplate = `{
                 "id",
                 "masteredStages",
                 "number",
+                "points",
                 "title"
             ],
             "properties": {
@@ -28359,6 +28360,12 @@ const docTemplate = `{
                 },
                 "number": {
                     "type": "string"
+                },
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/LearningKnowledgePoint"
+                    }
                 },
                 "title": {
                     "type": "string"
@@ -28465,6 +28472,40 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "snippet": {
+                    "type": "string"
+                }
+            }
+        },
+        "LearningKnowledgePoint": {
+            "type": "object",
+            "required": [
+                "canPractice",
+                "id",
+                "kind",
+                "relatedIds",
+                "summary",
+                "title"
+            ],
+            "properties": {
+                "canPractice": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "relatedIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }
@@ -28584,6 +28625,7 @@ const docTemplate = `{
                 "id",
                 "kind",
                 "lastAt",
+                "lessonId",
                 "practiceHref",
                 "questions",
                 "reviewHref",
@@ -28616,6 +28658,9 @@ const docTemplate = `{
                 "lastAt": {
                     "type": "string",
                     "x-nullable": true
+                },
+                "lessonId": {
+                    "type": "string"
                 },
                 "practiceHref": {
                     "type": "string"
@@ -28780,6 +28825,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "conceptId",
+                "kind",
                 "progress",
                 "questions",
                 "reviewHref",
@@ -28788,6 +28834,9 @@ const docTemplate = `{
             ],
             "properties": {
                 "conceptId": {
+                    "type": "string"
+                },
+                "kind": {
                     "type": "string"
                 },
                 "progress": {

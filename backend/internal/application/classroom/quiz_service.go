@@ -80,9 +80,10 @@ func (s *Service) QuizLessons(ctx context.Context, actor uint, classroomPublicID
 	for _, lesson := range practiceLessons {
 		if question := phaseQuestion(&lesson, phase); question != nil {
 			snapshot := pairedSnapshot(lesson.ID, question, edits)
+			number, title := lesson.QuizLabel(question.ID)
 			items = append(items, domain.QuizLesson{
 				Formula: snapshot.Formula, Fields: snapshot.Fields,
-				ID: lesson.ID, Number: lesson.Number, Title: lesson.Title, Chapter: lesson.Chapter,
+				ID: lesson.ID, Number: number, Title: title, Chapter: lesson.Chapter,
 				Prompt: snapshot.Prompt, Options: snapshot.Options,
 				Answer: snapshot.Answer, Explanation: snapshot.Explanation, Followup: snapshot.Followup,
 			})

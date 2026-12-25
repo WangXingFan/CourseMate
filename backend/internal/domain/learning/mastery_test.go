@@ -7,9 +7,9 @@ import (
 
 func TestMasteryUsesRecentDistinctEvidenceAndAllowsRecovery(t *testing.T) {
 	now := time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC)
-	concept := "topic:" + Questions()[0].Topic
+	concept := "point:1.1.3"
 	evidence := func(question string, correct bool, days int) MasteryEvidence {
-		return MasteryEvidence{ConceptID: concept, QuestionID: question, Correct: correct, At: now.AddDate(0, 0, -days)}
+		return MasteryEvidence{ConceptID: concept, QuestionID: map[string]string{"a": "practice:energy-signal", "b": "practice:rectangle-energy"}[question], Correct: correct, At: now.AddDate(0, 0, -days)}
 	}
 	for _, tc := range []struct {
 		name, status string

@@ -4,9 +4,21 @@ import type { MasteryConcept } from "@/shared/api/learning-mastery";
 export const graphKinds = ["knowledge", "problem", "ability", "ethics"] as const;
 export type Chapter = { title: string; nodes: GraphNode[] };
 
+export function lessonPoints(concepts: Map<string, MasteryConcept>, id: string) {
+  return Array.from(concepts.values()).filter((item) => item.lessonId === id);
+}
+
+export function lessonStatus(concepts: Map<string, MasteryConcept>, id: string) {
+  const points = lessonPoints(concepts, id);
+  if (!points.length) return undefined;
+  if (points.some((item) => item.status === "weak")) return "weak";
+  if (points.every((item) => item.status === "secure")) return "secure";
+  return points.some((item) => item.status !== "unassessed") ? "developing" : "unassessed";
+}
+
 export function chapterProgress(nodes: GraphNode[], concepts: Map<string, MasteryConcept>) {
   const ids = new Set(nodes.filter((node) => node.kind === "knowledge" && node.lessonId).map((node) => node.lessonId));
-  const statuses = Array.from(ids, (id) => concepts.get(`lesson:${id}`)?.status).filter(Boolean);
+  const statuses = Array.from(concepts.values()).filter((item) => ids.has(item.lessonId)).map((item) => item.status);
   const secure = statuses.filter((status) => status === "secure").length;
   const weak = statuses.filter((status) => status === "weak").length;
   return { statuses, total: statuses.length, secure, weak };
@@ -37,7 +49,7 @@ export function graphNeighbors(graph: CourseGraph, id: string) {
 }
 
 export function suggestedLesson(graph: CourseGraph, candidates: GraphNode[], concepts: Map<string, MasteryConcept>) {
-  const status = new Map(graph.nodes.filter((n) => n.kind === "knowledge").map((n) => [n.id, concepts.get(`lesson:${n.lessonId}`)?.status]));
+  const status = new Map(graph.nodes.filter((n) => n.kind === "knowledge").map((n) => [n.id, lessonStatus(concepts, n.lessonId)]));
   return candidates.find((candidate) => status.get(candidate.id) && status.get(candidate.id) !== "secure" &&
     graph.edges.every((edge) => edge.kind !== "prerequisite" || edge.to !== candidate.id || status.get(edge.from) === "secure"));
 }

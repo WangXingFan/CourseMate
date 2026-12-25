@@ -24,12 +24,13 @@ type Course struct {
 }
 
 type CourseLesson struct {
-	ID        string
-	Number    string
-	Title     string
-	Chapter   string
-	Markdown  string
-	Questions []CourseQuestion
+	SourceTitle string
+	ID          string
+	Number      string
+	Title       string
+	Chapter     string
+	Markdown    string
+	Questions   []CourseQuestion
 }
 
 // CourseQuestion contains private grading data. HTTP must project public fields.
@@ -55,6 +56,13 @@ var course = func() Course {
 	var value Course
 	if err := json.Unmarshal(courseJSON, &value); err != nil {
 		panic(err)
+	}
+	for i := range value.Lessons {
+		lesson := &value.Lessons[i]
+		lesson.SourceTitle = lesson.Title
+		if s, ok := curriculum[lesson.Number]; ok {
+			lesson.Title = s.Title
+		}
 	}
 	return value
 }()

@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-func TestEveryMasteryConceptHasAtLeastTenPracticeQuestions(t *testing.T) {
-	for _, concept := range masteryCatalog() {
+func TestEveryLegacyBankHasAtLeastTenPracticeQuestions(t *testing.T) {
+	for _, concept := range legacyPracticeCatalog() {
 		for _, locale := range []string{"zh-CN", "en-US"} {
 			bank := FindPracticeBank(concept.ID, locale)
 			if bank == nil || len(bank.Questions) < 10 {

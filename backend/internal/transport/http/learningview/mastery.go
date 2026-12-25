@@ -15,6 +15,7 @@ type LearningMasteryEvidenceResponse struct {
 	At         time.Time `json:"at"`
 }
 type LearningMasteryConceptResponse struct {
+	LessonID       string                            `json:"lessonId"`
 	ID             string                            `json:"id"`
 	Kind           string                            `json:"kind"`
 	Title          string                            `json:"title"`
@@ -52,7 +53,7 @@ func MasteryCountsResponse(value domain.MasteryCounts) LearningMasteryCountsResp
 	return LearningMasteryCountsResponse{Total: value.Total, Assessed: value.Assessed, Weak: value.Weak, Developing: value.Developing, Secure: value.Secure}
 }
 func MasteryConceptResponse(value domain.MasteryConcept) LearningMasteryConceptResponse {
-	item := LearningMasteryConceptResponse{ID: value.ID, Kind: value.Kind, Title: value.Title, Topic: value.Topic, Chapter: value.Chapter, ReviewHref: value.ReviewHref, PracticeHref: value.PracticeHref, ExperimentHref: value.ExperimentHref, Status: value.Status, Questions: value.Questions, Correct: value.Correct, LastAt: value.LastAt, Evidence: []LearningMasteryEvidenceResponse{}}
+	item := LearningMasteryConceptResponse{ID: value.ID, LessonID: value.LessonID, Kind: value.Kind, Title: value.Title, Topic: value.Topic, Chapter: value.Chapter, ReviewHref: value.ReviewHref, PracticeHref: value.PracticeHref, ExperimentHref: value.ExperimentHref, Status: value.Status, Questions: value.Questions, Correct: value.Correct, LastAt: value.LastAt, Evidence: []LearningMasteryEvidenceResponse{}}
 	for _, e := range value.Evidence {
 		item.Evidence = append(item.Evidence, LearningMasteryEvidenceResponse{QuestionID: e.QuestionID, Source: e.Source, Prompt: e.Prompt, Correct: e.Correct, At: e.At})
 	}

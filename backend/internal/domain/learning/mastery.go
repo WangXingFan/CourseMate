@@ -41,7 +41,8 @@ type MasteryProfile struct {
 	UpdatedAt *time.Time
 }
 
-func masteryCatalog() []MasteryConcept {
+// Keep existing practice links and past submissions readable.
+func legacyPracticeCatalog() []MasteryConcept {
 	items := []MasteryConcept{}
 	chapterTitles := map[string]string{}
 	for _, lesson := range PracticeCourseLessons() {
@@ -83,6 +84,21 @@ func BuildMastery(evidence []MasteryEvidence, now time.Time, period MasteryPerio
 		profile.Weeks = append(profile.Weeks, MasteryWeek{Start: weekStart.AddDate(0, 0, -7*i).Format("2006-01-02")})
 	}
 	for _, item := range evidence {
+		if id, legacy := strings.CutPrefix(item.ConceptID, "lesson:"); legacy {
+			if l := FindCourseLesson(id); l != nil && !l.HasAssessedPoints() {
+				continue
+			}
+		}
+		// Public practice can also appear in a classroom assignment. One
+		// canonical question must contribute at most once across both paths.
+		if strings.HasPrefix(item.QuestionID, "course:sp:") {
+			item.QuestionID = "practice:" + item.QuestionID[strings.LastIndex(item.QuestionID, ":")+1:]
+		}
+		_, key, _ := strings.Cut(item.QuestionID, ":")
+		item.ConceptID = questionPoints[key]
+		if point, ok := pointsByID[item.ConceptID]; !ok || point.Kind == "extension" {
+			continue
+		}
 		if item.At.After(now) || (!period.StartAt.IsZero() && item.At.Before(period.StartAt)) || (!period.EndAt.IsZero() && !item.At.Before(period.EndAt)) {
 			continue
 		}

@@ -124,7 +124,7 @@ func (r *Repo) MasteryEvidence(ctx context.Context, users []uint, classroomID ui
 				return nil, fmt.Errorf("mastery quiz submission %d question %s: invalid answer", row.ID, q.ID)
 			}
 			concept := "lesson:" + q.LessonID
-			if strings.HasPrefix(q.ConceptID, "topic:") || strings.HasPrefix(q.ConceptID, "lesson:") {
+			if strings.HasPrefix(q.ConceptID, "point:") || strings.HasPrefix(q.ConceptID, "topic:") || strings.HasPrefix(q.ConceptID, "lesson:") {
 				concept = q.ConceptID
 			}
 			result = append(result, domain.MasteryEvidence{UserID: row.StudentID, ConceptID: concept, QuestionID: "course:" + q.ID, Source: "classroom", Prompt: q.Prompt, Correct: score == total, At: row.CreatedAt})

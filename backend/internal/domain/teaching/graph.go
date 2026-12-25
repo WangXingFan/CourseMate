@@ -36,7 +36,7 @@ type CourseGraph struct {
 func DefaultGraph() CourseGraph {
 	graph := CourseGraph{Nodes: []GraphNode{}, Edges: []GraphEdge{}}
 	for _, lesson := range learning.CourseCatalog().Lessons {
-		graph.Nodes = append(graph.Nodes, GraphNode{ID: lesson.ID, Kind: "knowledge", Title: lesson.Number + " " + lesson.Title, Chapter: lesson.Chapter, LessonID: lesson.ID,
+		graph.Nodes = append(graph.Nodes, GraphNode{ID: lesson.ID, Kind: "knowledge", Title: lesson.DisplayNumber() + " " + lesson.Title, Chapter: lesson.Chapter, LessonID: lesson.ID,
 			Resources: []GraphResource{{Title: "课程讲义与阶段练习", URL: "/learn/knowledge?lesson=" + lesson.ID, Source: "CourseMate 课程内容包"}}})
 	}
 	for _, pair := range [][2]string{
@@ -83,6 +83,20 @@ func DefaultGraph() CourseGraph {
 	}
 	return graph
 }
+
+// Update packaged titles on older saved maps without replacing teacher edits.
+func (graph *CourseGraph) RefreshLessonTitles() {
+	for i := range graph.Nodes {
+		node := &graph.Nodes[i]
+		if node.Kind != "knowledge" || node.ID != node.LessonID {
+			continue
+		}
+		if lesson := learning.FindCourseLesson(node.LessonID); lesson != nil && node.Title == lesson.Number+" "+lesson.SourceTitle {
+			node.Title = lesson.DisplayNumber() + " " + lesson.Title
+		}
+	}
+}
+
 func ValidResourceURL(value string) bool {
 	parsed, err := url.Parse(value)
 	if err != nil || strings.ContainsAny(value, "\\\r\n\t") {

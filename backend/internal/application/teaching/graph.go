@@ -22,6 +22,7 @@ func (s *Service) Graph(ctx context.Context) (*domain.CourseGraph, error) {
 	if err := json.Unmarshal([]byte(row.Data), &graph); err != nil {
 		return nil, err
 	}
+	graph.RefreshLessonTitles()
 	graph.Version = row.Version
 	return &graph, nil
 }

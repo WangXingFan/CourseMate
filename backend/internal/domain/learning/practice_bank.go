@@ -72,17 +72,26 @@ var practiceSupplements = func() []struct {
 
 func FindPracticeBank(conceptID, locale string) *PracticeBank {
 	var bank *PracticeBank
-	for _, concept := range masteryCatalog() {
-		if concept.ID == conceptID {
-			bank = &PracticeBank{Concept: concept, Questions: []PracticeQuestion{}}
-			break
+	if strings.HasPrefix(conceptID, "point:") {
+		if concept, ok := pointsByID[conceptID]; ok {
+			bank = &PracticeBank{Concept: pointConcept(*FindCourseLesson(concept.lessonID), concept.KnowledgePoint)}
+		}
+	} else {
+		for _, concept := range legacyPracticeCatalog() {
+			if concept.ID == conceptID {
+				bank = &PracticeBank{Concept: concept, Questions: []PracticeQuestion{}}
+				break
+			}
 		}
 	}
 	if bank == nil {
 		return nil
 	}
 	lessons := append([]string{bank.Concept.LessonID}, practiceRelatedLessons[bank.Concept.LessonID]...)
-	matches := func(topic string, sources []string) bool {
+	matches := func(id, topic string, sources []string) bool {
+		if strings.HasPrefix(conceptID, "point:") {
+			return questionPoints[id] == conceptID
+		}
 		if bank.Concept.Kind == "practice" {
 			return topic == bank.Concept.Topic
 		}
@@ -98,7 +107,7 @@ func FindPracticeBank(conceptID, locale string) *PracticeBank {
 		}})
 	}
 	for _, q := range questionBank.Questions {
-		if !matches(q.Topic, q.Sources) {
+		if !matches(q.ID, q.Topic, q.Sources) {
 			continue
 		}
 		appendChoice(q.ID, q.Answer, q.ZH, q.EN)
@@ -107,7 +116,7 @@ func FindPracticeBank(conceptID, locale string) *PracticeBank {
 		}
 	}
 	for _, q := range practiceSupplements {
-		if !matches(q.Topic, q.Lessons) {
+		if !matches(q.ID, q.Topic, q.Lessons) {
 			continue
 		}
 		text, label := q.ZH, "答案"
@@ -118,6 +127,10 @@ func FindPracticeBank(conceptID, locale string) *PracticeBank {
 			ID: practiceQuestionID(conceptID, q.ID), Stage: "practice", Prompt: text.Prompt, Explanation: text.Explanation,
 			Fields: []CourseField{{ID: "value", Label: label, Unit: q.Unit, Expected: q.Expected}},
 		}})
+	}
+	appendPointExercises(bank, locale)
+	if len(bank.Questions) == 0 {
+		return nil
 	}
 	return bank
 }

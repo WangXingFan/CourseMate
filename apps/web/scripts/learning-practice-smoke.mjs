@@ -39,8 +39,8 @@ func main() {
  if err != nil { panic(err) }
  if err = db.AutoMigrate(&models.QuestionBankEdit{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil { panic(err) }
  service := app.NewService(repo.NewRepo(db))
- q := domain.FindPracticeBank("topic:time-constant", "zh-CN").Questions[0]
- if _, err = service.SubmitPractice(context.Background(), 1, uuid.NewString(), "topic:time-constant", q.ID, "zh-CN", map[string]string{"choice":strconv.Itoa((q.Answer+1)%4)}); err != nil { panic(err) }
+ q := domain.FindPracticeBank("point:2.4.5", "zh-CN").Questions[0]
+ if _, err = service.SubmitPractice(context.Background(), 1, uuid.NewString(), "point:2.4.5", q.ID, "zh-CN", map[string]string{"choice":strconv.Itoa((q.Answer+1)%4)}); err != nil { panic(err) }
  router := gin.New()
  group := router.Group("/api/v1", func(c *gin.Context) { c.Set(middleware.ContextKeyUserID, uint(1)); c.Set(middleware.ContextKeyUserRole, "student") })
  transport.NewModule(service).RegisterRoutes(group)
@@ -128,10 +128,10 @@ try {
   }
   if (!process.env.CONTINUITY_ONLY) {
   await page.goto(`${base}/learn/mastery`);
-  const concept = page.locator('[data-mastery-concept="topic:time-constant"]');
+  const concept = page.locator('[data-mastery-concept="point:2.4.5"]');
   await concept.getByText("需要巩固", { exact: true }).waitFor();
   await concept.getByRole("link", { name: "专题刷题" }).click();
-  await page.getByText("可练 10 题", { exact: true }).waitFor();
+  await page.getByText("可练 7 题", { exact: true }).waitFor();
   await screenshots("bank");
   await page.getByRole("button", { name: "开始刷题" }).click();
   await current().waitFor();
@@ -147,9 +147,9 @@ try {
   await current().getByText("回答有误", { exact: true }).waitFor();
   assert.deepEqual(submissions[0], submissions[1]);
   await page.getByRole("button", { name: "下一题", exact: true }).click();
-  for (let i=1; i<10; i++) {
+  for (let i=1; i<7; i++) {
     await answer();
-    await page.getByRole("button", { name: i === 9 ? "完成练习" : "下一题", exact: true }).click();
+    await page.getByRole("button", { name: i === 6 ? "完成练习" : "下一题", exact: true }).click();
   }
   await page.getByRole("heading", { name: "本轮练习完成" }).waitFor();
   await screenshots("result");
@@ -159,7 +159,7 @@ try {
   await page.getByRole("button", { name: "完成练习", exact: true }).click();
   await page.getByRole("button", { name: "继续刷题", exact: true }).click();
   await page.reload();
-  await page.getByText("可练 10 题", { exact: true }).waitFor();
+  await page.getByText("可练 7 题", { exact: true }).waitFor();
   await page.getByLabel("练习范围", { exact: true }).selectOption("unanswered");
   await page.getByText("当前范围没有可练题目。", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "开始刷题" }).isDisabled(), true);
@@ -169,9 +169,11 @@ try {
   await concept.getByText("初步掌握", { exact: true }).waitFor();
   await page.getByRole("link", { name: "专题题库", exact: true }).click();
   await page.getByLabel("筛选专题").selectOption("all");
-  await page.getByText("80 个专题", { exact: true }).waitFor();
+  await page.getByText("96 个专题", { exact: true }).waitFor();
   await screenshots("catalog");
-  await page.locator('[data-practice-concept="lesson:ss-2-8"]').click();
+  await page.goto(`${base}/learn/knowledge?lesson=ss-2-8&point=point:2.x.5`);
+  await page.getByText("拓展知识点不计入掌握度。", { exact: true }).waitFor();
+  await page.locator('a[href*="practice?concept="]').click();
   await page.getByRole("button", { name: "开始刷题" }).click();
   await current().getByRole("textbox").fill("not-a-number");
   await page.getByRole("button", { name: "提交答案", exact: true }).click();
@@ -209,7 +211,7 @@ try {
   await page.getByText("正在加载…", { exact: true }).waitFor({state:"hidden"});
   await page.getByRole("navigation", {name:"小节目录"}).getByRole("link").first().waitFor();
   await page.getByRole("button", { name:"仅看收藏", exact:true }).click();
-  assert.equal(await page.getByRole("navigation", {name:"小节目录"}).getByRole("link").count(),1);
+  assert.equal(await page.getByRole("navigation", {name:"小节目录"}).locator('a[aria-current="page"]').count(),1);
   await screenshots("reading");
   await page.evaluate(() => localStorage.setItem("deeix-chat:chat-composer:v2:practice-qa",JSON.stringify({__new__:{draft:"原有草稿",attachments:[],updatedAt:new Date().toISOString()}})));
   await page.getByRole("button", {name:"向 AI 提问",exact:true}).click();

@@ -33,11 +33,15 @@ func (m *Module) SearchCourse(c *gin.Context) {
 	}
 	items := []LearningCourseSearchResult{}
 	for _, lesson := range domain.CourseCatalog().Lessons {
-		if strings.Contains(strings.ToLower(lesson.Number+" "+lesson.Title+" "+lesson.Chapter+" "+lesson.Markdown), q) {
-			snippet := []rune(lesson.Markdown)
-			index := strings.Index(strings.ToLower(lesson.Markdown), q)
+		body := lesson.Markdown
+		for _, point := range lesson.KnowledgePoints() {
+			body += "\n" + point.Title + " " + point.Summary
+		}
+		if strings.Contains(strings.ToLower(lesson.Number+" "+lesson.Title+" "+lesson.Chapter+" "+body), q) {
+			snippet := []rune(body)
+			index := strings.Index(strings.ToLower(body), q)
 			if index >= 0 {
-				snippet = []rune(lesson.Markdown[index:])
+				snippet = []rune(body[index:])
 			}
 			if len(snippet) > 140 {
 				snippet = snippet[:140]

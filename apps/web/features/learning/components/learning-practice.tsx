@@ -35,15 +35,16 @@ function PracticeCatalog() {
   const m = useTranslations("learning.mastery");
   const topics = useTranslations("learningLabs.progress.topics");
   const model = useLearningMastery();
-  const [filter, setFilter] = useState("weak");
+  const params = useSearchParams();
+  const [filter, setFilter] = useState(params.get("filter") === "all" ? "all" : "weak");
   const [query, setQuery] = useState("");
-  const concepts = (model.data?.concepts ?? []).filter((item) => (filter === "all" || item.status === "weak" || item.status === "developing") && (item.title || topics(item.topic)).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const concepts = (model.data?.concepts ?? []).filter((item) => (filter === "all" || filter === item.kind || (filter === "weak" && (item.status === "weak" || item.status === "developing"))) && (item.title || topics(item.topic)).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
   const order: Record<string, number> = { weak: 0, developing: 1, unassessed: 2, secure: 3 };
-  concepts.sort((a, b) => order[a.status] - order[b.status]);
+  if (filter === "weak") concepts.sort((a, b) => order[a.status] - order[b.status]);
   return <LessonShell title={t("title")}>
     <div className="mb-6 flex flex-wrap items-center gap-3">
       <Button asChild variant="outline"><Link href="/learn/mastery">{m("title")}</Link></Button>
-      <select aria-label={t("filter")} value={filter} onChange={(event) => setFilter(event.target.value)} className={selectClass}><option value="weak">{t("weak")}</option><option value="all">{t("allTopics")}</option></select>
+      <select aria-label={t("filter")} value={filter} onChange={(event) => setFilter(event.target.value)} className={selectClass}><option value="weak">{t("weak")}</option><option value="all">{t("allTopics")}</option><option value="core">{m("kind.core")}</option><option value="basic">{m("kind.basic")}</option></select>
       <Input aria-label={t("search")} placeholder={t("search")} value={query} onChange={(event) => setQuery(event.target.value)} className="w-full sm:ml-auto sm:w-60" />
     </div>
     {model.error ? <ErrorNotice error={model.error} retry={model.refresh} /> : !model.data ? <Loading /> : <>
@@ -78,11 +79,12 @@ function PracticeBank({ concept }: { concept: string }) {
       {data && <Button asChild variant="ghost"><Link href={data.reviewHref}>{m("review")}</Link></Button>}
     </div>
     {model.loadError ? <ErrorNotice error={model.loadError} retry={model.reload} /> : model.loading ? <Loading /> : data && <>
+      {data.kind === "extension" && <p className="mb-5 text-sm text-muted-foreground">{m("extensionPractice")}</p>}
       {!model.round.length ? <section aria-label={t("settings")} className="space-y-8">
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-4"><Readout label={t("questions")} value={data.questions.length} /><Readout label={t("answered")} value={model.answered} /><Readout label={t("correct")} value={model.correct} /><Readout label={t("mistakes")} value={model.answered-model.correct} /></div>
         <div className="flex flex-wrap items-end gap-5 border-t border-border pt-6">
           <div className="grid gap-2 text-sm"><label htmlFor="practice-mode">{t("mode")}</label><select id="practice-mode" value={model.mode} onChange={(event) => { const value = event.target.value; if (value === "all" || value === "unanswered" || value === "mistakes") model.setMode(value); }} className={selectClass}>{["all", "unanswered", "mistakes"].map((mode) => <option key={mode} value={mode}>{t(mode)}</option>)}</select></div>
-          <div className="grid gap-2 text-sm"><label htmlFor="practice-round-size">{t("roundSize")}</label><select id="practice-round-size" value={model.size} onChange={(event) => model.setSize(event.target.value)} className={selectClass}><option value="10">{t("questionCount", { count: 10 })}</option>{data.questions.length >= 20 && <option value="20">{t("questionCount", { count: 20 })}</option>}<option value="all">{t("all")}</option></select></div>
+          <div className="grid gap-2 text-sm"><label htmlFor="practice-round-size">{t("roundSize")}</label><select id="practice-round-size" value={data.questions.length <= 10 ? "all" : model.size} onChange={(event) => model.setSize(event.target.value)} className={selectClass}>{data.questions.length > 10 && <option value="10">{t("questionCount", { count: 10 })}</option>}{data.questions.length >= 20 && <option value="20">{t("questionCount", { count: 20 })}</option>}<option value="all">{t("all")}</option></select></div>
           <Button disabled={!model.pool.length} onClick={() => model.start()}>{t("start")}<ArrowRight className="size-4" aria-hidden /></Button>
         </div>
         <p role="status" className="text-sm">{model.pool.length ? t("available", { count: model.pool.length }) : t("emptyMode")}</p>

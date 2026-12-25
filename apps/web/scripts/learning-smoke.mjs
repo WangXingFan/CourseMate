@@ -43,7 +43,10 @@ assert.ok(searchLesson, "search fixture lesson is missing from the course catalo
 const courseSearchRequests = [];
 const lessonRequests = [];
 function summary(lesson) {
-  return { id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, completedStages: 0, masteredStages: 0 };
+  return { id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, points: /^[AB]\./.test(lesson.number) || lesson.number === "2.9" ? [] : [{
+    id: `point:${lesson.number}.1`, title: lesson.title, summary: "", relatedIds: [], canPractice: true,
+    kind: ["2.7", "2.8", "3.10", "4.9", "4.10"].includes(lesson.number) ? "extension" : "core",
+  }], completedStages: 0, masteredStages: 0 };
 }
 const tutorRequests = [];
 const errors = [];
@@ -174,7 +177,7 @@ try {
   assert.equal(await catalogNavigation.getByRole("link").count(), 0);
   await page.locator("#knowledge-search").fill("");
   await catalogNavigation.getByRole("link").first().waitFor();
-  assert.equal(await catalogNavigation.getByRole("link").count(), course.lessons.length);
+  assert.equal(await catalogNavigation.getByRole("link").count(), 29);
   await screenshot("knowledge-search-mobile");
   assert.deepEqual(courseSearchRequests, [searchLesson.title, "不存在的小节-smoke"]);
   assert.deepEqual(lessonRequests, [], "knowledge reading must not submit course exercises");

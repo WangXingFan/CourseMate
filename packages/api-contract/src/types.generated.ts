@@ -2629,6 +2629,7 @@ export interface LearningCourseLessonSummary {
   id: string;
   masteredStages: number;
   number: string;
+  points: LearningKnowledgePoint[];
   title: string;
 }
 
@@ -2658,6 +2659,15 @@ export interface LearningCourseSearchResponse {
 export interface LearningCourseSearchResult {
   id: string;
   snippet: string;
+}
+
+export interface LearningKnowledgePoint {
+  canPractice: boolean;
+  id: string;
+  kind: string;
+  relatedIds: string[];
+  summary: string;
+  title: string;
 }
 
 export interface LearningLessonAttemptRequest {
@@ -2698,6 +2708,7 @@ export interface LearningMasteryConceptResponse {
   id: string;
   kind: string;
   lastAt?: string | null;
+  lessonId: string;
   practiceHref: string;
   questions: number;
   reviewHref: string;
@@ -2747,6 +2758,7 @@ export interface LearningPracticeAnswerRequest {
 
 export interface LearningPracticeBankResponse {
   conceptId: string;
+  kind: string;
   progress: LearningPracticeProgress[];
   questions: LearningCourseQuestion[];
   reviewHref: string;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { GraphEdge } from "@/shared/api/teaching";
-import { branchPath, chapterHeight, chapterProgress, chapterWidth, layoutCourseMap, nodeHeight, nodeWidth } from "../model/course-map";
+import { branchPath, chapterHeight, chapterProgress, chapterWidth, layoutCourseMap, lessonStatus, nodeHeight, nodeWidth } from "../model/course-map";
 import { type GraphView, MasteryMark, nodeColors, nodeIcons } from "./course-graph-nodes";
 import { CourseMinimap } from "./course-minimap";
 import { ChapterWave, mapGrid, MasteryLegend } from "./course-overview";
@@ -135,7 +135,7 @@ export function CourseMap({ chapters, edges, selected, onSelect, concepts, last,
               if (!point) return null;
               const current = node.id === selected;
               const knowledge = node.kind === "knowledge";
-              const status = knowledge ? concepts.get(`lesson:${node.lessonId}`)?.status : undefined;
+              const status = knowledge ? lessonStatus(concepts, node.lessonId) : undefined;
               const Icon = nodeIcons[node.kind];
               const number = knowledge && /^([\dA-Z]+\.\d+)\s+/.exec(node.title)?.[0];
               return <button key={node.id} type="button" title={node.title} aria-current={current ? "true" : undefined}

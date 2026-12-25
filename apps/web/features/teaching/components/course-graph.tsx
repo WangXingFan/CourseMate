@@ -17,7 +17,7 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useTeachingGraphFiles } from "../hooks/use-teaching-graph-files";
 import { useTeachingGraph, useTeachingMutations } from "../hooks/use-teaching-workflows";
-import { chapterProgress, graphKinds, groupChapters } from "../model/course-map";
+import { chapterProgress, graphKinds, groupChapters, lessonPoints, lessonStatus } from "../model/course-map";
 import { CourseGraphDetails, CourseGraphList, nodeIcons } from "./course-graph-nodes";
 import { CourseMap } from "./course-map";
 import { CourseOverview } from "./course-overview";
@@ -61,8 +61,9 @@ export function CourseGraphPage() {
       .map((group) => ({
         title: group.title,
         nodes: group.nodes.filter((item) => (!layers.length || layers.includes(item.kind)) &&
-          (!weakOnly || (item.kind === "knowledge" && concepts.get(`lesson:${item.lessonId}`)?.status === "weak")) &&
-          (item.title + item.description).toLocaleLowerCase().includes(query)),
+          (!weakOnly || (item.kind === "knowledge" && lessonStatus(concepts, item.lessonId) === "weak")) &&
+          ((item.title + item.description).toLocaleLowerCase().includes(query) ||
+            (item.kind === "knowledge" && lessonPoints(concepts, item.lessonId).some((point) => point.title.toLocaleLowerCase().includes(query))))),
       })).filter((group) => group.nodes.length);
   }, [chapters, chapter, layers, search, weakOnly, concepts, t]);
   const node = graph?.nodes.find((item) => item.id === selected);
