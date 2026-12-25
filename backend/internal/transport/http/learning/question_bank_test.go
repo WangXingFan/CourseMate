@@ -49,6 +49,39 @@ func TestQuestionBankRoleGateAndResponse(t *testing.T) {
 	}
 }
 
+func TestTeacherCanFindImpulseQuestionsByObjective(t *testing.T) {
+	router := testRouter(t)
+	response := request(t, router, 1, http.MethodGet, "/learning/question-bank?q=obj-1.3.2-", "", "teacher")
+	var result struct{ Data QuestionBankResponse }
+	if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &result) != nil {
+		t.Fatalf("question bank request failed: %d", response.Code)
+	}
+	want := map[string]string{
+		"obj-1.3.2-in_class-2":    "skill",
+		"obj-1.3.2-in_class-2-r":  "skill",
+		"obj-1.3.2-after_class-1": "quality",
+		"obj-1.3.2-after_class-2": "knowledge",
+	}
+	for _, q := range result.Data.Questions {
+		goal, ok := want[q.ID]
+		if !ok {
+			continue
+		}
+		if len(q.Parts) != 1 || len(q.Parts[0].Answers) != 1 || q.Explanation == "" {
+			t.Fatalf("missing teacher content for %s", q.ID)
+		}
+		part := q.Parts[0]
+		if part.Alignment.PointID != "point:1.3.2" || part.Alignment.Goal != goal {
+			t.Fatalf("unexpected alignment for %s: %+v", q.ID, part.Alignment)
+		}
+		t.Logf("%s %s %s %v", q.ID, goal, q.Prompt, part.Answers)
+		delete(want, q.ID)
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing questions: %v", want)
+	}
+}
+
 func TestAdminEditsAreSharedAndGraded(t *testing.T) {
 	router := testRouter(t)
 	const path = "/learning/question-bank"

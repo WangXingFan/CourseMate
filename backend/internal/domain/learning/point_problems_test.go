@@ -1,0 +1,91 @@
+package learning
+
+import (
+	"math"
+	"strings"
+	"testing"
+)
+
+func TestPointProblemSets(t *testing.T) {
+	for _, point := range pointsByID {
+		p := point.KnowledgePoint
+		set := p.problems()
+		if p.Kind == "extension" {
+			if len(set.problems) != 0 {
+				t.Fatalf("assessed extension %s", p.Number)
+			}
+			continue
+		}
+		want := 5
+		if p.Kind == "basic" {
+			want = 4
+		}
+		d := set.decision
+		if len(set.problems) != want || d.prompt == "" || d.prompt == p.Note().Scenario || d.right == d.wrong || d.reason == "" || set.concept.statement == "" || set.concept.reason == "" {
+			t.Fatalf("incomplete or repeated material for %s", p.Number)
+		}
+
+		methods := map[string]bool{}
+		for _, c := range set.problems {
+			if c.method == "" || methods[c.method] || !strings.Contains(c.condition+c.target, "@") {
+				t.Fatalf("missing parameter or distinct solution for %s: %s", p.Number, c.condition)
+			}
+			methods[c.method] = true
+			// Given an observation, exactly one of the admissible integers must fit.
+			seen := map[string]bool{}
+			for n := 2; n <= 12; n++ {
+				value := c.evaluate(float64(n))
+				displayed := problemNumber(value)
+				parsed, ok := ParseCourseNumber(displayed)
+				if !ok || math.Abs(value-parsed) > 1e-9 || seen[displayed] {
+					t.Fatalf("%s: %s gives ambiguous or inaccurate %q for N=%d", p.Number, c.condition, displayed, n)
+				}
+				seen[displayed] = true
+			}
+		}
+	}
+}
+
+func TestPointQuestionVariants(t *testing.T) {
+	for _, point := range pointsByID {
+		p := point.KnowledgePoint
+		seen := map[string]bool{}
+		check := func(q CourseQuestion) {
+			if seen[q.Prompt] || strings.Contains(q.Prompt+q.Explanation, "@") || q.Explanation == "" {
+				t.Fatalf("%s: duplicate or unrendered question %s", q.ID, q.Prompt)
+			}
+			seen[q.Prompt] = true
+		}
+		for _, item := range p.stageItems(point.lessonID) {
+			check(item.Question)
+			if item.Followup != nil {
+				check(*item.Followup)
+			}
+			if item.Question.Stage == "in_class" && (len(item.Followup.Fields) != 1 || item.Followup.Fields[0].Label != "N") {
+				t.Fatalf("%s: missing inverse retest", item.Question.ID)
+			}
+		}
+		for _, q := range pointDrills(p, 0) {
+			check(q)
+		}
+	}
+}
+
+func TestGradePointCalculations(t *testing.T) {
+	impulse := chapter1Problems["1.3.2"].problems[1]
+	for _, tt := range []struct {
+		q      CourseQuestion
+		answer string
+	}{
+		{impulse.forward(7), "6/7"},
+		{impulse.inverse(7), "7"},
+		{impulse.compare(2, 3), "-1"},
+		{chapter2Problems["2.5.2"].problems[1].forward(5), "30"},
+		{chapter3Problems["3.9.2"].problems[2].inverse(8), "8"},
+		{chapter4Problems["4.2.4"].problems[1].forward(3), "20"},
+	} {
+		if _, score, ok := GradeCourseQuestion(tt.q, map[string]string{"value": tt.answer}); !ok || score != 1 {
+			t.Errorf("%s: rejected %s", tt.q.Prompt, tt.answer)
+		}
+	}
+}

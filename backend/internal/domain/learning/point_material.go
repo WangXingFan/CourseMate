@@ -66,10 +66,10 @@ func (p KnowledgePoint) stageItems(lesson string) []StageItem {
 		return nil
 	}
 	n := p.Note()
-	pre, during, after := 3, 4, 5
-	if p.Kind == "basic" {
-		pre, during, after = 2, 3, 3
-	}
+	set := p.problems()
+	// Reserve the last case for applying the method after class.
+	during := len(set.problems) - 1
+	application := set.problems[during]
 	items := []StageItem{}
 	add := func(stage string, i int, goal, difficulty string, q, follow CourseQuestion) {
 		q.ID = fmt.Sprintf("obj-%s-%s-%d", p.Number, stage, i)
@@ -84,30 +84,37 @@ func (p KnowledgePoint) stageItems(lesson string) []StageItem {
 	}
 	choice := func(prompt, right, wrong, why string, i int) CourseQuestion {
 		options := []string{right, wrong}
-		a := (int(p.Number[0]) + int(p.Number[2]) + int(p.Number[4]) + i) % 2
+		a := p.parameter(i) % 2
 		if a == 1 {
 			options[0], options[1] = options[1], options[0]
 		}
 		return CourseQuestion{Prompt: prompt, Options: options, Answer: a, Explanation: why}
 	}
-	fact := func(i int) CourseQuestion {
-		if i%2 == 0 {
-			return choice("关于「"+p.Title+"」，下列说法哪项正确？", p.Summary, n.Mistake, p.Summary, i)
+	judge := func(i int) CourseQuestion {
+		if (p.parameter(0)+i)%2 == 0 {
+			return choice("判断说法是否成立。「"+p.Summary+"」", "成立", "不成立", n.Formula, i)
 		}
 		return choice("判断说法是否成立。「"+n.Mistake+"」", "不成立", "成立", p.Summary, i)
 	}
-	add("preview", 1, "knowledge", "easy", fact(0), fact(1))
-	add("preview", 2, "skill", "easy", n.calculate(2), n.calculate(3))
-	if pre == 3 {
-		add("preview", 3, "knowledge", "easy", choice("辨析下列说法。「"+p.Summary+"」", "成立", "不成立", n.Formula, 3), choice("理解「"+p.Title+"」时应当依据哪一项？", n.Formula, n.Mistake, p.Summary, 4))
+	add("preview", 1, Knowledge, "easy", choice("关于「"+p.Title+"」，下列说法哪项正确？", p.Summary, n.Mistake, n.Formula, 0), judge(1))
+	add("preview", 2, Skill, "easy", n.calculate(2), set.problems[0].forward(p.parameter(0)))
+	if p.Kind == "core" {
+		add("preview", 3, Knowledge, "easy", judge(2), choice("理解「"+p.Title+"」时应当依据哪一项？", n.Formula, n.Mistake, p.Summary, 4))
 	}
-	for i := 1; i <= during; i++ {
-		add("in_class", i, "skill", "medium", n.calculate(i+6), n.calculate(i+10))
+	for i, c := range set.problems[:during] {
+		add("in_class", i+1, Skill, "medium", c.forward(p.parameter(i+1)), c.inverse(p.parameter(i+5)))
 	}
-	add("after_class", 1, "quality", "applied", choice(n.Scenario, n.Decision, n.Trap, n.Decision+"。"+p.Summary, 5), CourseQuestion{})
-	add("after_class", 2, "knowledge", "medium", choice("同学对「"+p.Title+"」作了两条笔记。哪一条需要更正？", n.Mistake, n.Formula, p.Summary, 2), CourseQuestion{})
-	for i := 3; i <= after; i++ {
-		add("after_class", i, "skill", "applied", n.calculate(i+12), CourseQuestion{})
+	d := set.decision
+	add("after_class", 1, Quality, "applied", choice(d.prompt, d.right, d.wrong, d.reason, 5), CourseQuestion{})
+	right, wrong := "成立", "不成立"
+	if !set.concept.correct {
+		right, wrong = wrong, right
+	}
+	add("after_class", 2, Knowledge, "medium", choice("判断下列说法是否成立。"+set.concept.statement, right, wrong, set.concept.reason, 6), CourseQuestion{})
+	add("after_class", 3, Skill, "applied", application.forward(p.parameter(1)), CourseQuestion{})
+	if p.Kind == "core" {
+		add("after_class", 4, Skill, "applied", set.problems[2].compare(p.parameter(2), p.parameter(4)), CourseQuestion{})
+		add("after_class", 5, Skill, "applied", application.inverse(p.parameter(5)), CourseQuestion{})
 	}
 	return items
 }
@@ -138,8 +145,18 @@ func pointDrills(p KnowledgePoint, count int) []CourseQuestion {
 		target = 6
 	}
 	var out []CourseQuestion
+	cases := p.problems().problems
 	for i := 0; count+i < target; i++ {
-		q := p.Note().calculate(18 + i)
+		c := cases[i%len(cases)]
+		var q CourseQuestion
+		switch {
+		case i >= len(cases):
+			q = c.compare(p.parameter(0), p.parameter(i))
+		case i%2 == 1:
+			q = c.inverse(p.parameter(i + 7))
+		default:
+			q = c.forward(p.parameter(i + 6))
+		}
 		q.Stage = "practice"
 		q.ID = fmt.Sprintf("drill-%s-%d", p.Number, i+1)
 		out = append(out, q)
