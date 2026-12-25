@@ -129,6 +129,13 @@ func FindPracticeBank(conceptID, locale string) *PracticeBank {
 		}})
 	}
 	appendPointExercises(bank, locale)
+	if point, ok := pointsByID[conceptID]; ok {
+		for _, q := range pointDrills(point.KnowledgePoint, len(bank.Questions)) {
+			id := q.ID
+			q.ID = practiceQuestionID(conceptID, id)
+			bank.Questions = append(bank.Questions, PracticeQuestion{CourseQuestion: q, CanonicalID: id})
+		}
+	}
 	if len(bank.Questions) == 0 {
 		return nil
 	}

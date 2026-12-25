@@ -15,7 +15,7 @@ func TestActivityStagesNumericGradingAndFollowupRules(t *testing.T) {
 		var catalog struct {
 			Data QuizLessonListResponse `json:"data"`
 		}
-		if err := json.Unmarshal(result.Body.Bytes(), &catalog); err != nil || result.Code != 200 || len(catalog.Data.Lessons) != 52 {
+		if err := json.Unmarshal(result.Body.Bytes(), &catalog); err != nil || result.Code != 200 || len(catalog.Data.Lessons) != map[string]int{"pre_class": 298, "in_class": 394, "after_class": 448}[phase] {
 			t.Fatalf("catalog %s: %s %v", phase, result.Body, err)
 		}
 		for _, lesson := range catalog.Data.Lessons {
@@ -31,6 +31,14 @@ func TestActivityStagesNumericGradingAndFollowupRules(t *testing.T) {
 		t.Fatal("student read answer catalog")
 	}
 
+	pointQuiz := performClassroomRequest(router, http.MethodPost, "/api/v1/classrooms/class_one/quizzes", `{"title":"冲激","phase":"in_class","lessonIds":["obj-1.3.2-in_class-1","obj-1.3.2-in_class-2"]}`, 0)
+	if pointQuiz.Code != 200 || !strings.Contains(pointQuiz.Body.String(), "obj-1.3.2-in_class-2") {
+		t.Fatal(pointQuiz.Body)
+	}
+	wrongPhase := performClassroomRequest(router, http.MethodPost, "/api/v1/classrooms/class_one/quizzes", `{"title":"冲激","phase":"pre_class","lessonIds":["obj-1.3.2-in_class-1"]}`, 0)
+	if wrongPhase.Code != 400 {
+		t.Fatal("selected a question from a different stage")
+	}
 	created := performClassroomRequest(router, http.MethodPost, "/api/v1/classrooms/class_one/quizzes", `{"title":"课中计算","phase":"in_class","lessonIds":["ss-1-1","ss-1-4"]}`, 0)
 	var data struct {
 		Data QuizDataResponse `json:"data"`

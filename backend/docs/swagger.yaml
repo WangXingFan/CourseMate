@@ -515,6 +515,25 @@ definitions:
     required:
     - answers
     type: object
+  Attainment:
+    properties:
+      covered:
+        type: integer
+      overall:
+        type: number
+        x-nullable: true
+      scores:
+        items:
+          $ref: '#/definitions/GoalScore'
+        type: array
+      total:
+        type: integer
+    required:
+    - covered
+    - overall
+    - scores
+    - total
+    type: object
   AttendanceCheckInRequest:
     properties:
       code:
@@ -1437,6 +1456,10 @@ definitions:
     type: object
   ClassroomMasteryResponse:
     properties:
+      attainment:
+        $ref: '#/definitions/Attainment'
+      canEditWeights:
+        type: boolean
       classroomId:
         type: string
       concepts:
@@ -1447,19 +1470,34 @@ definitions:
         items:
           $ref: '#/definitions/ClassroomMasteryStudentResponse'
         type: array
+      weights:
+        $ref: '#/definitions/GoalWeights'
     required:
+    - attainment
+    - canEditWeights
     - classroomId
     - concepts
     - students
+    - weights
     type: object
   ClassroomMasteryStudentResponse:
     properties:
+      attainment:
+        $ref: '#/definitions/Attainment'
       counts:
         $ref: '#/definitions/LearningMasteryCountsResponse'
+      goalEvidence:
+        items:
+          $ref: '#/definitions/GoalEvidence'
+        type: array
       id:
         type: string
       name:
         type: string
+      statuses:
+        items:
+          type: string
+        type: array
       username:
         type: string
       weakConceptIds:
@@ -1467,9 +1505,12 @@ definitions:
           type: string
         type: array
     required:
+    - attainment
     - counts
+    - goalEvidence
     - id
     - name
+    - statuses
     - username
     - weakConceptIds
     type: object
@@ -3508,6 +3549,69 @@ definitions:
     required:
     - fileIDs
     type: object
+  GoalEvidence:
+    properties:
+      at:
+        type: string
+      earned:
+        type: number
+      goal:
+        type: string
+      label:
+        type: string
+      missing:
+        type: boolean
+      pointId:
+        type: string
+      possible:
+        type: number
+      questionId:
+        type: string
+      stage:
+        type: string
+    required:
+    - at
+    - earned
+    - goal
+    - label
+    - missing
+    - pointId
+    - possible
+    - questionId
+    - stage
+    type: object
+  GoalScore:
+    properties:
+      covered:
+        type: integer
+      earned:
+        type: number
+      goal:
+        type: string
+      possible:
+        type: number
+    required:
+    - covered
+    - earned
+    - goal
+    - possible
+    type: object
+  GoalWeights:
+    properties:
+      knowledge:
+        type: integer
+      quality:
+        type: integer
+      skill:
+        type: integer
+      version:
+        type: integer
+    required:
+    - knowledge
+    - quality
+    - skill
+    - version
+    type: object
   GradeAdjustment:
     properties:
       delta:
@@ -4245,6 +4349,8 @@ definitions:
             type: string
           type: array
         type: array
+      alignment:
+        $ref: '#/definitions/QuestionMapping'
       blankCount:
         type: integer
       explanation:
@@ -4262,6 +4368,7 @@ definitions:
       prompt:
         type: string
     required:
+    - alignment
     - blankCount
     - id
     - kind
@@ -5342,6 +5449,8 @@ definitions:
     type: object
   LabFieldResponse:
     properties:
+      alignment:
+        $ref: '#/definitions/QuestionMapping'
       id:
         type: string
       kind:
@@ -5357,6 +5466,7 @@ definitions:
       unit:
         type: string
     required:
+    - alignment
     - id
     - kind
     - label
@@ -6228,12 +6338,28 @@ definitions:
     type: object
   LearningKnowledgePoint:
     properties:
+      application:
+        type: string
       canPractice:
         type: boolean
+      example:
+        type: string
+      formula:
+        type: string
       id:
         type: string
       kind:
         type: string
+      labTasks:
+        items:
+          type: string
+        type: array
+      mistake:
+        type: string
+      objectives:
+        items:
+          type: string
+        type: array
       relatedIds:
         items:
           type: string
@@ -6243,9 +6369,15 @@ definitions:
       title:
         type: string
     required:
+    - application
     - canPractice
+    - example
+    - formula
     - id
     - kind
+    - labTasks
+    - mistake
+    - objectives
     - relatedIds
     - summary
     - title
@@ -6414,12 +6546,18 @@ definitions:
     type: object
   LearningMasteryResponse:
     properties:
+      attainment:
+        $ref: '#/definitions/Attainment'
       concepts:
         items:
           $ref: '#/definitions/LearningMasteryConceptResponse'
         type: array
       counts:
         $ref: '#/definitions/LearningMasteryCountsResponse'
+      goalEvidence:
+        items:
+          $ref: '#/definitions/GoalEvidence'
+        type: array
       updatedAt:
         type: string
         x-nullable: true
@@ -6427,11 +6565,16 @@ definitions:
         items:
           $ref: '#/definitions/LearningMasteryWeekResponse'
         type: array
+      weights:
+        $ref: '#/definitions/GoalWeights'
     required:
+    - attainment
     - concepts
     - counts
+    - goalEvidence
     - updatedAt
     - weeks
+    - weights
     type: object
   LearningMasteryWeekResponse:
     properties:
@@ -9279,6 +9422,8 @@ definitions:
     type: object
   QuestionBankPartResponse:
     properties:
+      alignment:
+        $ref: '#/definitions/QuestionMapping'
       answers:
         items:
           type: string
@@ -9296,6 +9441,7 @@ definitions:
       unit:
         type: string
     required:
+    - alignment
     - answers
     - calculated
     - explanation
@@ -9369,6 +9515,25 @@ definitions:
     - language
     - parts
     - prompt
+    type: object
+  QuestionMapping:
+    properties:
+      difficulty:
+        type: string
+      goal:
+        type: string
+      href:
+        type: string
+      pointId:
+        type: string
+      title:
+        type: string
+    required:
+    - difficulty
+    - goal
+    - href
+    - pointId
+    - title
     type: object
   QuickQuestionContent:
     properties:
@@ -9603,6 +9768,8 @@ definitions:
         type: integer
       chapter:
         type: string
+      difficulty:
+        type: string
       explanation:
         type: string
       fields:
@@ -9615,6 +9782,8 @@ definitions:
         x-nullable: true
       formula:
         type: string
+      goal:
+        type: string
       id:
         type: string
       number:
@@ -9623,6 +9792,8 @@ definitions:
         items:
           type: string
         type: array
+      pointId:
+        type: string
       prompt:
         type: string
       title:
@@ -9630,13 +9801,16 @@ definitions:
     required:
     - answer
     - chapter
+    - difficulty
     - explanation
     - fields
     - followup
     - formula
+    - goal
     - id
     - number
     - options
+    - pointId
     - prompt
     - title
     type: object
@@ -10536,6 +10710,8 @@ definitions:
     type: object
   StudentQuizQuestionResponse:
     properties:
+      alignment:
+        $ref: '#/definitions/QuestionMapping'
       fields:
         items:
           $ref: '#/definitions/StudentQuizFieldResponse'
@@ -10551,6 +10727,7 @@ definitions:
       prompt:
         type: string
     required:
+    - alignment
     - fields
     - formula
     - id
@@ -11140,8 +11317,14 @@ definitions:
       answer:
         maxLength: 200
         type: string
+      difficulty:
+        maxLength: 16
+        type: string
       explanation:
         maxLength: 6000
+        type: string
+      goal:
+        maxLength: 16
         type: string
       kind:
         enum:
@@ -11153,6 +11336,9 @@ definitions:
           type: string
         maxItems: 8
         type: array
+      pointId:
+        maxLength: 32
+        type: string
       prompt:
         maxLength: 6000
         type: string
@@ -18665,6 +18851,54 @@ paths:
       security:
       - BearerAuth: []
       summary: Read the classroom's knowledge gaps and student summaries
+      tags:
+      - classrooms
+  /classrooms/{id}/mastery/weights:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Whole percentages totaling 100 and current version
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/GoalWeights'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GoalWeights'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Set the three objective weights for an owned class
       tags:
       - classrooms
   /classrooms/{id}/performance/preview:

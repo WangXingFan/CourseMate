@@ -13,7 +13,7 @@ import type {
   CreateQuizRequest,
   QuizComparisonResponse,
   QuizFieldResponse,
-  StudentQuizFieldResponse,
+  StudentQuizQuestionResponse,
   QuizLessonListResponse,
   QuizLessonResponse,
   StudentListResponse,
@@ -118,13 +118,7 @@ export type ClassroomQuizReportDTO = {
   };
 };
 
-export type StudentClassroomQuizQuestionDTO = {
-  formula: string;
-  fields: StudentQuizFieldResponse[];
-  id: string;
-  prompt: string;
-  options: string[];
-};
+export type StudentClassroomQuizQuestionDTO = StudentQuizQuestionResponse;
 
 export type StudentClassroomQuizDTO = {
  startsAt: string | null;

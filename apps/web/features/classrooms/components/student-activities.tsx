@@ -165,6 +165,7 @@ function QuizCard({
   locale: string;
 }) {
   const t = useTranslations("classrooms.activities");
+  const g = useTranslations("learning.goals");
   const studentT = useTranslations("classrooms.activities.student");
   const continuityT = useTranslations("classrooms.continuity");
   const total = quiz.questions.length;
@@ -201,7 +202,7 @@ function QuizCard({
           <div key={question.id} className="space-y-2">
             <div className="flex items-start gap-3 text-base font-medium leading-7 text-foreground" lang="zh-CN">
               <span className="shrink-0">{questionIndex + 1}.</span>
-              <div className="min-w-0"><QuestionContent content={question.prompt} /></div>
+              <div className="min-w-0">{question.alignment?.pointId && <p className="mb-2 text-xs text-muted-foreground">{question.alignment.title} · {g(question.alignment.goal)}</p>}<QuestionContent content={question.prompt} /></div>
             </div>
             {question.formula && <div className="overflow-x-auto text-base"><QuestionContent content={`$$
 ${question.formula}

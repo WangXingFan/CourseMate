@@ -8,6 +8,7 @@ import (
 
 	appclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
 	domainclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
@@ -68,6 +69,7 @@ func (h *Handler) ListQuizLessons(c *gin.Context) {
 	views := make([]QuizLessonResponse, 0, len(items))
 	for _, item := range items {
 		views = append(views, QuizLessonResponse{
+			Goal: item.Goal, Difficulty: item.Difficulty, PointID: item.PointID,
 			Formula: item.Formula, Fields: quizFields(item.Fields),
 			ID: item.ID, Number: item.Number, Title: item.Title, Chapter: item.Chapter,
 			Prompt: item.Prompt, Options: item.Options, Answer: item.Answer, Explanation: item.Explanation, Followup: toOptionalQuizQuestion(item.Followup),
@@ -297,7 +299,8 @@ func toStudentQuizResponse(item domainclassroom.Quiz) StudentQuizResponse {
 			fields = append(fields, StudentQuizFieldResponse{ID: field.ID, Label: field.Label, Unit: field.Unit})
 		}
 		questions = append(questions, StudentQuizQuestionResponse{
-			Formula: question.Formula, Fields: fields,
+			Alignment: learning.QuestionAlignment(question.ID),
+			Formula:   question.Formula, Fields: fields,
 			ID:      question.ID,
 			Prompt:  question.Prompt,
 			Options: question.Options,

@@ -1,8 +1,14 @@
 package classroom
 
-import "time"
+import (
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"time"
+)
 
 type QuizLessonResponse struct {
+	Goal        string                `json:"goal"`
+	Difficulty  string                `json:"difficulty"`
+	PointID     string                `json:"pointId"`
 	Formula     string                `json:"formula"`
 	Fields      []QuizFieldResponse   `json:"fields"`
 	ID          string                `json:"id"`
@@ -127,11 +133,12 @@ type StudentQuizFieldResponse struct {
 
 // StudentQuizQuestionResponse never contains the correct option.
 type StudentQuizQuestionResponse struct {
-	Formula string                     `json:"formula"`
-	Fields  []StudentQuizFieldResponse `json:"fields"`
-	ID      string                     `json:"id"`
-	Prompt  string                     `json:"prompt"`
-	Options []string                   `json:"options"`
+	Alignment learning.QuestionMapping   `json:"alignment"`
+	Formula   string                     `json:"formula"`
+	Fields    []StudentQuizFieldResponse `json:"fields"`
+	ID        string                     `json:"id"`
+	Prompt    string                     `json:"prompt"`
+	Options   []string                   `json:"options"`
 }
 
 // StudentQuizResponse is the student-facing quiz view.

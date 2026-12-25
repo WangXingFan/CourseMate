@@ -17,7 +17,9 @@ function QuestionText({ text }: { text: string }) {
 export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy, onEdit }: { onEdit?: (item: QuestionBankItem) => void; question: QuestionBankItem; number: number; initiallyOpen: boolean; onCopy?: (item: QuestionBankItem) => void }) {
   const t = useTranslations("learningLabs.questionBank");
   const a = useTranslations("classrooms.authoring");
+  const g = useTranslations("learning.goals");
   const part = question.parts[0];
+  const links = new Map(question.parts.map(({ alignment }) => [`${alignment.pointId}-${alignment.goal}`, alignment]));
   const copyable = question.parts.length === 1 && part.answers.length === 1 && (part.options.length >= 2 && part.options.length <= 8 && /^[A-H]$/.test(part.answers[0]) || !part.options.length && /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+|\/\d+)?$/.test(part.answers[0].trim()));
   const [open, setOpen] = useState(initiallyOpen);
   const courseFormula = ["preview", "in_class", "after_class", "preview_retest", "in_class_retest"].includes(question.category);
@@ -27,6 +29,7 @@ export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy, 
       <span className="font-mono tabular-nums">{String(number).padStart(3, "0")}</span>
       <Badge variant="outline">{t(`categories.${question.category}`)}</Badge>
       <span>{question.title}</span>
+      {Array.from(links, ([key, item]) => <Link key={key} href={item.href} className="text-primary hover:underline">{item.title} · {g(item.goal)} · {g(item.difficulty)}</Link>)}
     </div>
     <div className="min-w-0 break-words font-display text-xl font-normal leading-8"><QuestionText text={question.prompt} /></div>
     {question.formula && <div className="min-w-0 overflow-x-auto border-l-2 border-seal pl-4 text-base leading-7"><QuestionText text={courseFormula ? `$$${question.formula}$$` : question.formula} /></div>}
@@ -38,6 +41,7 @@ export function QuestionBankQuestion({ question, number, initiallyOpen, onCopy, 
     </div>
     {open && <div id={detailID} className="space-y-6 rounded-lg border border-border bg-card p-4 md:p-5">
       {question.parts.map((part, index) => <section key={`${question.id}-${index}`} className="min-w-0 space-y-3">
+        {links.size > 1 && <p className="text-sm text-muted-foreground">{part.alignment.title} · {g(part.alignment.goal)}</p>}
         {part.label && <h3 className="font-display text-lg font-normal"><QuestionText text={part.label} /></h3>}
         {part.options.length > 0 && <ol className="grid gap-2 sm:grid-cols-2">
           {part.options.map((option, optionIndex) => {

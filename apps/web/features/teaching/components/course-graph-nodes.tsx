@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { MasteryConcept } from "@/shared/api/learning-mastery";
 import type { CourseGraph, GraphNode } from "@/shared/api/teaching";
-import { type Chapter, graphNeighbors, lessonPoints, lessonStatus, suggestedLesson } from "../model/course-map";
+import { type Chapter, graphNeighbors, nodeStatus, suggestedLesson } from "../model/course-map";
 
 export type GraphView = {
   chapters: Chapter[];
@@ -51,12 +51,12 @@ export function CourseGraphList({ chapters, selected, onSelect, concepts, last }
         const Icon = nodeIcons[item.kind];
         return <button type="button" key={item.id} ref={item.id === selected ? current : undefined}
           aria-current={item.id === selected ? "true" : undefined} onClick={() => onSelect(item.id)}
-          className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-4 text-left hover:bg-accent aria-current:bg-accent aria-current:shadow-[inset_2px_0_0_var(--primary)]">
+          className={cn("flex w-full cursor-pointer items-center gap-3 border-b border-border px-5 py-4 text-left hover:bg-accent aria-current:bg-accent aria-current:shadow-[inset_2px_0_0_var(--primary)]", item.id.startsWith("point:") && "bg-muted/30 py-2 pl-12")}>
           <Icon className={cn("size-4 shrink-0", nodeColors[item.kind])} strokeWidth={1.6} aria-hidden />
           <span className="sr-only">{t(item.kind)}</span>
           <span className="min-w-0 flex-1 text-sm leading-6 wrap-anywhere">{item.title}</span>
           {last === item.id && <MapPin className="size-4 shrink-0 text-primary" strokeWidth={1.6} aria-label={t("graphLast")} />}
-          {item.kind === "knowledge" && <MasteryMark status={lessonStatus(concepts, item.lessonId)} />}
+          {item.kind === "knowledge" && <MasteryMark status={nodeStatus(concepts, item)} />}
           <ArrowRight className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.6} aria-hidden />
         </button>;
       })}
@@ -75,12 +75,14 @@ export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, ch
   const t = useTranslations("teaching");
   const m = useTranslations("learning.mastery");
   const neighbors = graphNeighbors(graph, node.id);
-  const points = node.kind === "knowledge" ? lessonPoints(concepts, node.lessonId) : [];
-  const status = node.kind === "knowledge" ? lessonStatus(concepts, node.lessonId) : undefined;
+  const g = useTranslations("learning.goals");
+  const points = neighbors.nextLesson.filter((item) => item.id.startsWith("point:"));
+  neighbors.nextLesson = neighbors.nextLesson.filter((item) => !item.id.startsWith("point:"));
+  const status = node.kind === "knowledge" ? nodeStatus(concepts, node) : undefined;
   const suggested = status === "secure" ? suggestedLesson(graph, neighbors.nextLesson, concepts) : undefined;
   const Icon = nodeIcons[node.kind];
   const links = new Map(node.resources.map((item) => [item.url, item.title]));
-  const weak = points.find((point) => point.status === "weak");
+  const weak = concepts.get(node.id)?.status === "weak" ? concepts.get(node.id) : undefined;
   if (weak) links.set(weak.practiceHref, m("practice"));
   return <div className="space-y-6 wrap-anywhere">
     <div className="space-y-3">
@@ -89,10 +91,9 @@ export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, ch
       <MasteryMark status={status} label />
       {!!points.length && <ul className="divide-y divide-border">
         {points.map((point) => <li key={point.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-          <a href={point.reviewHref} className="w-full hover:text-primary">{point.title}</a>
-          <span className="text-xs text-muted-foreground">{m(`kind.${point.kind}`)}</span>
-          <MasteryMark status={point.status} label />
-          <a href={point.practiceHref} className="text-primary hover:underline">{m("practice")}</a>
+          <button type="button" className="w-full text-left hover:text-primary" onClick={() => onSelect(point.id)}>{point.title}</button>
+          <span className="text-xs text-muted-foreground">{m(`kind.${concepts.get(point.id)?.kind ?? (point.id.includes(".x.") ? "extension" : "core")}`)}</span>
+          <MasteryMark status={concepts.get(point.id)?.status} label />
         </li>)}
       </ul>}
       {node.description && <p className="text-base leading-8 whitespace-pre-wrap">{node.description}</p>}
@@ -118,11 +119,11 @@ export function CourseGraphDetails({ graph, node, onSelect, onEdit, concepts, ch
     </button>}
     {(["prerequisite", "nextLesson", "related"] as const).map((kind) => neighbors[kind].some((other) => other !== suggested) && (
       <section key={kind} className="border-t border-border pt-4">
-        <h3 className="mb-2 font-display text-lg font-normal">{t(kind)}</h3>
+        <h3 className="mb-2 font-display text-lg font-normal">{node.id.startsWith("point:") && kind === "prerequisite" ? g("parent") : t(kind)}</h3>
         {neighbors[kind].map((other) => other !== suggested && <button type="button" key={other.id} onClick={() => onSelect(other.id)}
           className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm hover:text-primary">
           <span className="min-w-0 flex-1">{other.title}</span>
-          {other.kind === "knowledge" && <MasteryMark status={lessonStatus(concepts, other.lessonId)} />}
+          {other.kind === "knowledge" && <MasteryMark status={nodeStatus(concepts, other)} />}
           <ArrowRight className="size-4 shrink-0" strokeWidth={1.6} aria-hidden />
         </button>)}
       </section>

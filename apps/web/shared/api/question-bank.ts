@@ -6,8 +6,8 @@ export type QuestionBankData = QuestionBankResponse;
 export type QuestionBankItem = QuestionBankItemResponse;
 export type QuestionBankPart = QuestionBankPartResponse;
 
-export function getQuestionBank(accessToken: string, filters: { category: string; query: string; page: number; locale: string }, signal?: AbortSignal): Promise<QuestionBankData> {
-  const query = new URLSearchParams({ category: filters.category, q: filters.query, page: String(filters.page), pageSize: "20", locale: filters.locale });
+export function getQuestionBank(accessToken: string, filters: { category: string; query: string; page: number; pageSize?: number; locale: string }, signal?: AbortSignal): Promise<QuestionBankData> {
+  const query = new URLSearchParams({ category: filters.category, q: filters.query, page: String(filters.page), pageSize: String(filters.pageSize ?? 20), locale: filters.locale });
   return authedRequest<QuestionBankData>(`/api/v1/learning/question-bank?${query}`, { accessToken, signal });
 }
 

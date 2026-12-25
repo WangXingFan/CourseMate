@@ -11,6 +11,8 @@ import (
 )
 
 type Service struct {
+	goalDocuments repository.TeachingRepository
+	goalScores    goalReader
 	bank          repository.QuestionBankRepository
 	repo          repository.LearningRepository
 	lessonRepo    repository.LearningLessonRepository

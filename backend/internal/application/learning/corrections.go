@@ -26,7 +26,7 @@ func (s *Service) Corrections(ctx context.Context, userID uint) ([]domain.Correc
 	if err != nil {
 		return nil, err
 	}
-	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "preview", "in_class", "after_class")
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "practice", "preview", "in_class", "after_class")
 	if err != nil {
 		return nil, err
 	}

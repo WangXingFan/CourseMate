@@ -18,12 +18,13 @@ type QuestionBankText struct {
 }
 
 type QuestionBankPartResponse struct {
-	Unit        string   `json:"unit"`
-	Calculated  bool     `json:"calculated"`
-	Label       string   `json:"label"`
-	Options     []string `json:"options"`
-	Answers     []string `json:"answers"`
-	Explanation string   `json:"explanation"`
+	Alignment   domain.QuestionMapping `json:"alignment"`
+	Unit        string                 `json:"unit"`
+	Calculated  bool                   `json:"calculated"`
+	Label       string                 `json:"label"`
+	Options     []string               `json:"options"`
+	Answers     []string               `json:"answers"`
+	Explanation string                 `json:"explanation"`
 }
 
 type QuestionBankItemResponse struct {
@@ -106,7 +107,7 @@ func bankItem(q domain.BankQuestion) QuestionBankItemResponse {
 		item.Translation = &QuestionBankText{Prompt: other.Prompt, Options: other.Options, Explanation: other.Explanation}
 	}
 	for _, part := range q.Parts {
-		item.Parts = append(item.Parts, QuestionBankPartResponse{Label: part.Label, Options: append([]string{}, part.Options...), Answers: part.Answers, Explanation: part.Explanation, Unit: part.Unit, Calculated: part.Kind == "alpha" || part.Kind == "ratio"})
+		item.Parts = append(item.Parts, QuestionBankPartResponse{Alignment: part.Alignment, Label: part.Label, Options: append([]string{}, part.Options...), Answers: part.Answers, Explanation: part.Explanation, Unit: part.Unit, Calculated: part.Kind == "alpha" || part.Kind == "ratio"})
 	}
 	return item
 }

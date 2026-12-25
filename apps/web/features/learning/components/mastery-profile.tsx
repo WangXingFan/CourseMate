@@ -1,12 +1,12 @@
 "use client";
 
+import { GoalAttainment } from "./goal-attainment";
 import { QuestionContent } from "@/shared/components/question-content";
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { courseExperimentHref } from "../model/course-experiments";
 import { cn } from "@/lib/utils";
 import type { LearningMasteryData, MasteryConcept } from "@/shared/api/learning-mastery";
 
@@ -25,6 +25,7 @@ export function MasteryProfile({ profile, readOnly = false }: { profile: Learnin
   concepts.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]);
   const counts = { ...profile.counts, unassessed: profile.counts.total - profile.counts.assessed };
   return <div className="space-y-8" data-mastery-profile>
+    <GoalAttainment {...profile} />
     <p className="text-sm leading-6 text-muted-foreground">{t("scope", {
       core: profile.concepts.filter((item) => item.kind === "core").length,
       basic: profile.concepts.filter((item) => item.kind === "basic").length,
@@ -66,7 +67,7 @@ function ConceptRow({ item, title, readOnly }: { item: MasteryConcept; title: st
       {!readOnly && <div className="flex flex-wrap gap-2">
         <Button asChild variant="ghost" size="sm"><Link href={item.reviewHref}>{t("review")}</Link></Button>
         <Button asChild variant="outline" size="sm"><Link href={item.practiceHref}>{t("practice")}</Link></Button>
-        {item.lessonId && <Button asChild variant="ghost" size="sm"><Link href={item.experimentHref || courseExperimentHref(item.lessonId)}>{t("experiment")}</Link></Button>}
+        {item.experimentHref && <Button asChild variant="ghost" size="sm"><Link href={item.experimentHref}>{t("experiment")}</Link></Button>}
       </div>}
     </div>
     {!!item.evidence.length && <details className="mt-4 text-sm leading-7"><summary className="w-fit cursor-pointer">{t("evidence")}</summary><ol className="mt-3 space-y-3 border-l border-border pl-4">{item.evidence.map((e) => {

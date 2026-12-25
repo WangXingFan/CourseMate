@@ -207,6 +207,13 @@ export interface AssignedPracticeSubmitRequest {
   answers: Record<string, Record<string, string>>;
 }
 
+export interface Attainment {
+  covered: number;
+  overall?: number | null;
+  scores: GoalScore[];
+  total: number;
+}
+
 export interface AttendanceCheckInRequest {
   code: string;
 }
@@ -604,15 +611,21 @@ export interface ClassroomMasteryConceptResponse {
 }
 
 export interface ClassroomMasteryResponse {
+  attainment: Attainment;
+  canEditWeights: boolean;
   classroomId: string;
   concepts: ClassroomMasteryConceptResponse[];
   students: ClassroomMasteryStudentResponse[];
+  weights: GoalWeights;
 }
 
 export interface ClassroomMasteryStudentResponse {
+  attainment: Attainment;
   counts: LearningMasteryCountsResponse;
+  goalEvidence: GoalEvidence[];
   id: string;
   name: string;
+  statuses: string[];
   username: string;
   weakConceptIds: string[];
 }
@@ -1556,6 +1569,32 @@ export interface GetKnowledgeBaseFileProcessingStatusesRequest {
   fileIDs: string[];
 }
 
+export interface GoalEvidence {
+  at: string;
+  earned: number;
+  goal: string;
+  label: string;
+  missing: boolean;
+  pointId: string;
+  possible: number;
+  questionId: string;
+  stage: string;
+}
+
+export interface GoalScore {
+  covered: number;
+  earned: number;
+  goal: string;
+  possible: number;
+}
+
+export interface GoalWeights {
+  knowledge: number;
+  quality: number;
+  skill: number;
+  version: number;
+}
+
 export interface GradeAdjustment {
   delta?: number;
   factor?: number;
@@ -1851,6 +1890,7 @@ export interface HomeworkPublishRequest {
 
 export interface HomeworkQuestionResponse {
   accepted?: string[][];
+  alignment: QuestionMapping;
   blankCount: number;
   explanation?: string;
   id: string;
@@ -2297,6 +2337,7 @@ export interface LabCorrectionResponse {
 }
 
 export interface LabFieldResponse {
+  alignment: QuestionMapping;
   id: string;
   kind: string;
   label: string;
@@ -2662,9 +2703,15 @@ export interface LearningCourseSearchResult {
 }
 
 export interface LearningKnowledgePoint {
+  application: string;
   canPractice: boolean;
+  example: string;
+  formula: string;
   id: string;
   kind: string;
+  labTasks: string[];
+  mistake: string;
+  objectives: string[];
   relatedIds: string[];
   summary: string;
   title: string;
@@ -2734,10 +2781,13 @@ export interface LearningMasteryEvidenceResponse {
 }
 
 export interface LearningMasteryResponse {
+  attainment: Attainment;
   concepts: LearningMasteryConceptResponse[];
   counts: LearningMasteryCountsResponse;
+  goalEvidence: GoalEvidence[];
   updatedAt?: string | null;
   weeks: LearningMasteryWeekResponse[];
+  weights: GoalWeights;
 }
 
 export interface LearningMasteryWeekResponse {
@@ -4000,6 +4050,7 @@ export interface QuestionBankItemResponse {
 }
 
 export interface QuestionBankPartResponse {
+  alignment: QuestionMapping;
   answers: string[];
   calculated: boolean;
   explanation: string;
@@ -4034,6 +4085,14 @@ export interface QuestionBankUpdateRequest {
   /** @maxLength 6000 */
   prompt: string;
   translation?: QuestionBankText;
+}
+
+export interface QuestionMapping {
+  difficulty: string;
+  goal: string;
+  href: string;
+  pointId: string;
+  title: string;
 }
 
 export interface QuickQuestionContent {
@@ -4138,13 +4197,16 @@ export interface QuizLessonListResponse {
 export interface QuizLessonResponse {
   answer: number;
   chapter: string;
+  difficulty: string;
   explanation: string;
   fields: QuizFieldResponse[];
   followup?: QuizQuestionResponse | null;
   formula: string;
+  goal: string;
   id: string;
   number: string;
   options: string[];
+  pointId: string;
   prompt: string;
   title: string;
 }
@@ -4547,6 +4609,7 @@ export interface StudentQuizListResponse {
 }
 
 export interface StudentQuizQuestionResponse {
+  alignment: QuestionMapping;
   fields: StudentQuizFieldResponse[];
   formula: string;
   id: string;
@@ -4783,11 +4846,17 @@ export interface TeacherPaperRequest {
 export interface TeacherQuestionRequest {
   /** @maxLength 200 */
   answer: string;
+  /** @maxLength 16 */
+  difficulty?: string;
   /** @maxLength 6000 */
   explanation: string;
+  /** @maxLength 16 */
+  goal?: string;
   kind: "single" | "blank";
   /** @maxItems 8 */
   options: string[];
+  /** @maxLength 32 */
+  pointId?: string;
   /** @maxLength 6000 */
   prompt: string;
 }
@@ -8986,6 +9055,25 @@ export namespace Classrooms {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = ClassroomMasteryResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name MasteryWeightsUpdate
+   * @summary Set the three objective weights for an owned class
+   * @request PUT:/classrooms/{id}/mastery/weights
+   * @secure
+   */
+  export namespace MasteryWeightsUpdate {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = GoalWeights;
+    export type RequestHeaders = {};
+    export type ResponseBody = GoalWeights;
   }
 
   /**

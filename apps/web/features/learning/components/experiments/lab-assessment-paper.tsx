@@ -62,11 +62,13 @@ export function LabAssessmentPaper({ paper, onObservationView }: { paper: LabPap
 }
 
 export function LabAssessmentResult({ paper, result, showScores = false, conditionsOnly = false, referenceOnly = false }: { paper: LabPaperResponse; result: LabResultResponse; showScores?: boolean; conditionsOnly?: boolean; referenceOnly?: boolean }) {
+  const g = useTranslations("learning.goals");
   const t = useTranslations("learning.assessment");
   return <div className="divide-y divide-border">
     {result.fields.map((item) => { const field = paper.fields.find((f) => f.id === item.id); const label = (value: string) => field?.options.find((o) => o.id === value)?.label ?? value;
       return <details key={item.id} open={!item.correct} className="py-3">
         <summary className="cursor-pointer text-sm leading-7">{field?.label} {showScores && !conditionsOnly && item.maximum != null && item.points != null && <span className="font-mono">{referenceOnly ? t("points", { value: Number(item.maximum.toFixed(2)) }) : `${Number(item.points.toFixed(2))}/${Number(item.maximum.toFixed(2))}`}</span>}{!referenceOnly && <> · {t(item.correct ? "correct" : "incorrect")}</>}</summary>
+        {field?.alignment?.pointId && <a className="text-sm text-primary hover:underline" href={field.alignment.href}>{field.alignment.title} · {g(field.alignment.goal)}</a>}
         {!referenceOnly && <QuestionContent className="mt-2 text-sm text-muted-foreground" content={`${t("yourAnswer")}${label(item.submitted) || t("blank")}`} />}
         {item.expected && <QuestionContent className="mt-2 text-sm" content={`${t("referenceAnswer")}${label(item.expected)} ${field?.unit ?? ""}`} />}
         {item.explanation && <QuestionContent className="mt-2 text-sm leading-7" content={item.explanation} />}
@@ -81,6 +83,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
   renderWorkbench?: (answers: Record<string, string>) => ReactNode;
 }) {
   const t = useTranslations("learning.assessment");
+  const g = useTranslations("learning.goals");
   const d = useTranslations("learning.virtualLab.responseDiagnosis");
   const e = useTranslations("learning.virtualLab.ecg");
   const b = useTranslations("learning.virtualLab.blackBox");
@@ -129,6 +132,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
       {!firstOrderReading(paper) && !pulseReading(paper) && fields.some((field) => field.kind !== "choice") && <p className={laplace ? "text-sm leading-6" : "text-sm text-muted-foreground"}>{t(numberHint)}</p>}
       <div className={laplace && checkpoint ? "grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-5"}>
         {fields.map((f) => <div key={f.id} className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
+          {f.alignment?.pointId && <span className="mb-1 block text-xs text-muted-foreground">{f.alignment.title} · {g(f.alignment.goal)}</span>}
           <span className="mb-2 block">{f.label}{f.unit ? ` (${f.unit})` : ""}{showScores && !checkpoint && f.points != null && <span className="ml-2 font-mono text-muted-foreground">{t("points", { value: f.points })}</span>}</span>
           {f.kind === "choice" ? <select id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady || ecgMode !== null && !ecgReady || operation && f.id === "observation" && !hasRun} className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
             <option value="">{t("choose")}</option>{f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}

@@ -205,9 +205,13 @@ function QuizRow({
 function QuizEditorDialog({ model }: { model: ClassroomActivitiesModel }) {
   const t = useTranslations("classrooms.activities");
   const {
-    draft, saving, close, change, save, maxQuestions, lessons, lessonsLoading,
+    draft, saving, close, change, save, maxQuestions, lessons: available, lessonsLoading,
     lessonsError, lessonSearch, searchLessons, reloadLessons, toggleLesson,
   } = model.createDialog;
+  const g = useTranslations("learning.goals");
+  const [goal, setGoal] = useState("");
+  const [level, setLevel] = useState("");
+  const lessons = available.filter((item) => (!goal || item.goal === goal) && (!level || item.difficulty === level));
   const selectedCount = draft?.lessonIds.length ?? 0;
 
   return (
@@ -223,13 +227,23 @@ function QuizEditorDialog({ model }: { model: ClassroomActivitiesModel }) {
                 <label className="text-sm text-muted-foreground" htmlFor="quiz-title">{t("createDialog.quizTitle")}</label>
                 <Input id="quiz-title" maxLength={120} value={draft?.title ?? ""} placeholder={t("createDialog.quizTitlePlaceholder")} disabled={saving} onChange={(event) => draft && change({ ...draft, title: event.target.value })} />
               </div>
-              <fieldset disabled={saving} className="space-y-2"><legend className="mb-2 text-sm">{t("createDialog.phase")}</legend><div className="flex flex-wrap gap-2">{(["pre_class", "in_class", "after_class"] as const).map((phase) => <label key={phase} className="flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"><input type="radio" name="quiz-phase" checked={draft?.phase === phase} onChange={() => draft && change({ ...draft, phase })} className="accent-primary" />{t(`phase.${phase}`)}</label>)}</div></fieldset>
+              <fieldset disabled={saving} className="space-y-2"><legend className="mb-2 text-sm">{t("createDialog.phase")}</legend><div className="flex flex-wrap gap-2">{(["pre_class", "in_class", "after_class"] as const).map((phase) => <label key={phase} className="flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"><input type="radio" name="quiz-phase" checked={draft?.phase === phase} onChange={() => { setGoal(""); setLevel(""); if (draft) change({ ...draft, phase, lessonIds: [] }); }} className="accent-primary" />{t(`phase.${phase}`)}</label>)}</div></fieldset>
               <fieldset className="space-y-3" disabled={saving}>
                 <legend className="text-xs font-medium">{t("createDialog.lessons")}</legend>
                 <div className="flex items-center justify-between gap-3">
-                  <label className="sr-only" htmlFor="quiz-lesson-search">{t("createDialog.search")}</label>
-                  <Input id="quiz-lesson-search" value={lessonSearch} placeholder={t("createDialog.search")} onChange={(event) => searchLessons(event.target.value)} />
+                  <label className="sr-only" htmlFor="quiz-lesson-search">{g("search")}</label>
+                  <Input id="quiz-lesson-search" value={lessonSearch} placeholder={g("search")} onChange={(event) => searchLessons(event.target.value)} />
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground" role="status">{t("createDialog.selected", { count: selectedCount, max: maxQuestions })}</span>
+                </div>
+                <div className="flex gap-2">
+                  <select className="h-9 flex-1 rounded-md border border-input bg-background px-2 text-sm" aria-label={g("allGoals")} value={goal} onChange={(event) => setGoal(event.target.value)}>
+                    <option value="">{g("allGoals")}</option>
+                    {["knowledge", "skill", "quality"].map((key) => <option key={key} value={key}>{g(key)}</option>)}
+                  </select>
+                  <select className="h-9 flex-1 rounded-md border border-input bg-background px-2 text-sm" aria-label={g("allLevels")} value={level} onChange={(event) => setLevel(event.target.value)}>
+                    <option value="">{g("allLevels")}</option>
+                    {["easy", "medium", "applied"].map((key) => <option key={key} value={key}>{g(key)}</option>)}
+                  </select>
                 </div>
                 {lessonsLoading ? <div role="status" className="py-8 text-center text-xs text-muted-foreground"><SpinnerLabel>{t("createDialog.loading")}</SpinnerLabel></div> : lessonsError ? (
                   <div role="alert" className="rounded-lg border border-destructive/25 p-3 text-xs">
@@ -245,7 +259,7 @@ function QuizEditorDialog({ model }: { model: ClassroomActivitiesModel }) {
                         <div key={lesson.id} className={cn("rounded-lg border p-3 transition-colors", selected ? "border-primary/45 bg-primary/5" : "border-border/60")}>
                           <label htmlFor={inputID} className="flex cursor-pointer items-start gap-2.5 text-sm">
                             <input id={inputID} type="checkbox" checked={selected} disabled={saving || (!selected && selectedCount >= maxQuestions)} onChange={() => toggleLesson(lesson.id)} className="mt-0.5 accent-primary" />
-                            <span className="min-w-0"><span className="block font-medium">{lesson.number} {lesson.title}</span><span className="mt-1 block text-xs text-muted-foreground">{lesson.chapter}</span></span>
+                            <span className="min-w-0"><span className="block font-medium">{lesson.number} {lesson.title}</span><span className="mt-1 block text-xs text-muted-foreground">{lesson.chapter} · {g(lesson.goal)} · {g(lesson.difficulty)}</span><span className="mt-2 block text-sm leading-6">{lesson.prompt}</span></span>
                           </label>
                           {selected && <div className="mt-3 space-y-3 border-t border-border pt-3" lang="zh-CN"><QuizQuestionPreview question={lesson} />{lesson.followup && <details className="rounded-md bg-muted/50 p-3"><summary className="cursor-pointer text-sm font-medium">{t("pairedPreview")}</summary><div className="mt-3"><QuizQuestionPreview question={lesson.followup} /></div></details>}</div>}
                         </div>

@@ -9,6 +9,9 @@ import (
 )
 
 type TeacherQuestionRequest struct {
+	PointID     string   `json:"pointId,omitempty" binding:"max=32"`
+	Goal        string   `json:"goal,omitempty" binding:"max=16"`
+	Difficulty  string   `json:"difficulty,omitempty" binding:"max=16"`
 	Kind        string   `json:"kind" binding:"required,oneof=single blank"`
 	Prompt      string   `json:"prompt" binding:"required,max=6000"`
 	Options     []string `json:"options" binding:"max=8,dive,max=2000"`
@@ -70,7 +73,7 @@ func (h *Handler) SaveTeacherQuestion(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	q, err := h.service.SaveTeacherQuestion(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), domain.HomeworkQuestion{Kind: req.Kind, Prompt: req.Prompt, Options: req.Options, Accepted: [][]string{{req.Answer}}, Explanation: req.Explanation})
+	q, err := h.service.SaveTeacherQuestion(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), domain.HomeworkQuestion{PointID: req.PointID, Goal: req.Goal, Difficulty: req.Difficulty, Kind: req.Kind, Prompt: req.Prompt, Options: req.Options, Accepted: [][]string{{req.Answer}}, Explanation: req.Explanation})
 	if err != nil {
 		h.writeError(c, err)
 		return

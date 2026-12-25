@@ -14,7 +14,7 @@ import (
 )
 
 func (s *Service) practiceBank(ctx context.Context, conceptID, locale string) (*learning.PracticeBank, error) {
-	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review")
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "practice")
 	if err != nil {
 		return nil, err
 	}

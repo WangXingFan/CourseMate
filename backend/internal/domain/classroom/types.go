@@ -62,17 +62,18 @@ type QuizField struct {
 }
 
 type QuizLesson struct {
-	Formula     string
-	Fields      []QuizField
-	ID          string
-	Number      string
-	Title       string
-	Chapter     string
-	Prompt      string
-	Options     []string
-	Answer      int
-	Explanation string
-	Followup    *QuizQuestion
+	Goal, Difficulty, PointID string
+	Formula                   string
+	Fields                    []QuizField
+	ID                        string
+	Number                    string
+	Title                     string
+	Chapter                   string
+	Prompt                    string
+	Options                   []string
+	Answer                    int
+	Explanation               string
+	Followup                  *QuizQuestion
 }
 
 type Quiz struct {

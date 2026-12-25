@@ -8,20 +8,29 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"golang.org/x/text/unicode/norm"
 )
 
 //go:embed content/homework-bank.json
 var homeworkBankJSON []byte
 
+func (q HomeworkQuestion) Mapping() learning.QuestionMapping {
+	if q.PointID == "" {
+		return learning.QuestionAlignment(q.ID)
+	}
+	return learning.Align(strings.TrimPrefix(q.PointID, "point:"), q.Goal, q.Difficulty)
+}
+
 type HomeworkQuestion struct {
-	ID          string
-	Kind        string
-	Prompt      string
-	Options     []string
-	Points      int
-	Accepted    [][]string
-	Explanation string
+	PointID, Goal, Difficulty string
+	ID                        string
+	Kind                      string
+	Prompt                    string
+	Options                   []string
+	Points                    int
+	Accepted                  [][]string
+	Explanation               string
 }
 
 type HomeworkPaper struct {

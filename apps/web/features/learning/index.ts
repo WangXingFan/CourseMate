@@ -11,9 +11,12 @@ export { ExperimentHub } from "@/features/learning/components/experiments/experi
 export { LearningQuiz } from "@/features/learning/components/quiz/learning-quiz";
 export { LearningProgress } from "@/features/learning/components/learning-progress";
 export { LearningMastery } from "@/features/learning/components/learning-mastery";
+export { useLearningCourse } from "./hooks/use-learning-course";
 export { useLearningMastery } from "./hooks/use-learning-mastery";
 export { useLearningReading } from "./hooks/use-learning-reading";
 export { LearningPractice } from "@/features/learning/components/learning-practice";
+export { GoalAttainment } from "./components/goal-attainment";
+export { goals, grade, groupGoals, percent, percentage, type GoalWeights } from "./model/goal-scores";
 export { MasteryProfile } from "@/features/learning/components/mastery-profile";
 export { MasteryPeriodFilter } from "@/features/learning/components/shared/mastery-period-filter";
 export { SignalWorkbench } from "@/features/learning/components/workbench/signal-workbench";

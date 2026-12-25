@@ -18,7 +18,7 @@ func TestCurriculumAndPointPractice(t *testing.T) {
 	}
 	core := [4]int{}
 	seen := map[string]bool{}
-	for _, c := range masteryCatalog() {
+	for _, c := range MasteryCatalog() {
 		if c.Kind == "core" {
 			core[c.ID[6]-'1']++
 		} else if c.Kind != "basic" {

@@ -26,7 +26,7 @@ type QuestionBankPage struct {
 	Total, Page, PageSize int
 }
 
-var bankCategoryIDs = []string{"quick", "review", "preview", "in_class", "after_class", "preview_retest", "in_class_retest", "homework", "lab_concept", "lab_calculation", "lab_checkpoint"}
+var bankCategoryIDs = []string{"quick", "review", "preview", "in_class", "after_class", "preview_retest", "in_class_retest", "practice", "homework", "lab_concept", "lab_calculation", "lab_checkpoint"}
 
 // Static authored content is assembled once. The existing graders remain the
 // authority for answers, including all 64 parameter versions of each lab task.
@@ -92,12 +92,17 @@ func (s *Service) QuestionBank(ctx context.Context, role, locale, category, quer
 			continue
 		}
 		if edit, ok := edits.Localized(q.ID, locale); ok {
-			edit.Title = q.Title
+			edit.Title, edit.LessonURL = q.Title, q.LessonURL
+			for i := range edit.Parts {
+				edit.Parts[i].Alignment = q.Parts[i].Alignment
+			}
 			q = edit
 		}
 		if len(terms) > 0 {
 			text := q.ID + " " + q.Title + " " + q.Prompt + " " + q.Formula + " " + q.Explanation
 			for _, part := range q.Parts {
+				a := part.Alignment
+				text += " " + a.PointID + " " + a.Title + " " + a.Goal + " " + a.Difficulty + " " + map[string]string{"knowledge": "知识目标", "skill": "技能目标", "quality": "素质目标"}[a.Goal]
 				text += " " + part.Label + " " + strings.Join(part.Options, " ") + " " + strings.Join(part.Answers, " ") + " " + part.Explanation
 			}
 			text = strings.ToLower(text)
@@ -142,12 +147,24 @@ func buildStaffQuestionBank(locale string) []domain.BankQuestion {
 			result = append(result, domain.BankQuestion{ID: q.ID, Category: "homework", Title: paper.Title, Prompt: q.Prompt, Explanation: q.Explanation, Language: "zh-CN", Parts: parts})
 		}
 	}
+	for i := range result {
+		q := &result[i]
+		a := domain.QuestionAlignment(q.ID)
+		if a.Href != "" {
+			q.LessonURL = a.Href
+		}
+		for j := range q.Parts {
+			q.Parts[j].Alignment = a
+		}
+	}
 	for _, course := range []string{"L1", "L2", "L3"} {
 		for _, task := range labassessment.TaskIDs(course) {
 			for i, pair := range labassessment.Concepts[task] {
 				for j, concept := range pair {
 					options := append([]string{concept.Correct}, concept.Others...)
-					result = append(result, domain.BankQuestion{ID: fmt.Sprintf("%s-concept-%d-%d", task, i+1, j+1), Category: "lab_concept", Title: task + " " + labassessment.Titles[task], Prompt: concept.Prompt, Explanation: concept.Explanation, Language: "zh-CN", Parts: []domain.BankPart{domain.ChoiceBankPart(options, 0)}})
+					part := domain.ChoiceBankPart(options, 0)
+					part.Alignment = domain.LabAlignment(task, fmt.Sprintf("C%d", i+1))
+					result = append(result, domain.BankQuestion{ID: fmt.Sprintf("%s-concept-%d-%d", task, i+1, j+1), Category: "lab_concept", Title: task + " " + labassessment.Titles[task], Prompt: concept.Prompt, Explanation: concept.Explanation, Language: "zh-CN", Parts: []domain.BankPart{part}})
 				}
 			}
 			for variant := 0; variant < 64; variant++ {
@@ -201,7 +218,7 @@ func labBankQuestion(paper labassessment.Paper, category, id string) domain.Bank
 		if field.ID == "C1" || field.ID == "C2" {
 			continue
 		}
-		part := domain.BankPart{Kind: field.Kind, Unit: field.Unit, Expected: field.Expected, Label: field.Label, Explanation: field.Explanation, Answers: []string{}}
+		part := domain.BankPart{Alignment: domain.LabAlignment(paper.TaskID, field.ID), Kind: field.Kind, Unit: field.Unit, Expected: field.Expected, Label: field.Label, Explanation: field.Explanation, Answers: []string{}}
 		if paper.Explanation != "" {
 			part.Explanation = ""
 		}

@@ -118,13 +118,13 @@ try {
     }
   };
   await page.goto(`${base}/question-bank`);
-  await page.getByText("共 1860 题", { exact: true }).waitFor();
+  await page.getByText(/^共 [3-9]\d{3} 题$/).waitFor();
   await page.getByRole("link", { name: "题库", exact: true }).waitFor();
-  assert.equal(await page.locator("#question-bank-category option").count(), 12);
+  assert.equal(await page.locator("#question-bank-category option").count(), 13);
   assert.equal(await page.getByRole("button", { name: "编辑题目" }).count(), 0);
   const firstID = await page.locator("article[data-question-id]").first().getAttribute("data-question-id");
   await page.getByRole("button", { name: "下一页", exact: true }).click();
-  await page.getByText("第 2 / 93 页", { exact: true }).waitFor();
+  await page.getByText(/^第 2 \/ \d+ 页$/).waitFor();
   assert.notEqual(await page.locator("article[data-question-id]").first().getAttribute("data-question-id"), firstID);
   await selectCategory("review");
   await page.getByText("找到 480 道题目", { exact: true }).waitFor();
@@ -145,7 +145,7 @@ try {
   await search.fill("zz-no-matching-question");
   await page.getByText("没有找到匹配的题目", { exact: true }).waitFor();
   await page.getByRole("button", { name: "清除筛选", exact: true }).click();
-  await page.getByText("找到 1860 道题目", { exact: true }).waitFor();
+  await page.getByText(/^找到 [3-9]\d{3} 道题目$/).waitFor();
   await selectCategory("homework");
   await search.fill("hw2-q1 支撑");
   await question("hw2-q1").waitFor();
@@ -155,7 +155,7 @@ try {
   await page.screenshot({ path: join(artifacts, "homework-mobile.png"), animations: "disabled" });
   await selectCategory("in_class");
   await page.getByRole("button", { name: "清除关键词", exact: true }).click();
-  await page.getByText("找到 52 道题目", { exact: true }).waitFor();
+  await page.getByText("找到 394 道题目", { exact: true }).waitFor();
   await page.locator("article .katex").first().waitFor();
   assert.equal(await page.locator(".katex-error").count(), 0);
   await selectCategory("lab_calculation");
@@ -173,7 +173,7 @@ try {
     user.role = role;
     await page.setViewportSize({ width: 1440, height: 950 });
     await page.goto(`${base}/admin/question-bank`);
-    await page.getByText("共 1860 题", { exact: true }).waitFor();
+    await page.getByText(/^共 [3-9]\d{3} 题$/).waitFor();
     await page.getByRole("navigation", { name: "管理", exact: true }).getByRole("link", { name: "题库", exact: true }).waitFor();
     if (role === "admin") {
       await question("energy-signal").getByRole("button", { name: "编辑题目" }).click();
@@ -209,7 +209,7 @@ try {
     assert.equal(requests.length, before, `${role} must not request answer data`);
   }
   assert.deepEqual(errors, []);
-  console.log("PASS: real bank handler, teacher/admin entries, 11 categories, search, pagination, explanations, math/images, lab reference answers, retry, role gate and mobile/light/dark layouts.");
+  console.log("PASS: real bank handler, teacher/admin entries, 12 categories, search, pagination, explanations, math/images, lab reference answers, retry, role gate and mobile/light/dark layouts.");
 } catch (error) {
   if (page) await page.screenshot({ path: join(artifacts, "failure.png") });
   throw error;

@@ -2,19 +2,41 @@ package classroom
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 )
 
 type masteryReader interface {
+	GoalWeights(context.Context, uint) (domain.GoalWeights, error)
 	MasteryProfiles(context.Context, []uint, uint, domain.MasteryPeriod) (map[uint]domain.MasteryProfile, error)
 }
 
 func (s *Service) SetMasteryReader(reader masteryReader) { s.mastery = reader }
 
+func (s *Service) SetGoalDocuments(repo repository.TeachingRepository) { s.goalDocuments = repo }
+func (s *Service) SetGoalWeights(ctx context.Context, actor uint, id string, w domain.GoalWeights) error {
+	class, err := s.owned(ctx, actor, id)
+	if err != nil {
+		return err
+	}
+	if !w.Valid() || s.goalDocuments == nil {
+		return ErrInvalid
+	}
+	data, err := json.Marshal(w)
+	if err != nil {
+		return err
+	}
+	return s.goalDocuments.SaveDocument(ctx, repository.TeachingDocument{ID: domain.WeightKey(class.ID), TeacherID: actor, ClassroomID: class.ID, Kind: "goal-weights", Version: w.Version, Data: string(data)})
+}
+
 type MasteryStudent struct {
+	Attainment         domain.Attainment
+	GoalEvidence       []domain.GoalEvidence
 	ID, Name, Username string
 	Counts             domain.MasteryCounts
+	Statuses           []string
 	WeakConceptIDs     []string
 }
 type MasteryConceptSummary struct {
@@ -22,9 +44,12 @@ type MasteryConceptSummary struct {
 	Assessed, Weak, Developing, Secure int
 }
 type MasteryReport struct {
-	ClassroomID string
-	Students    []MasteryStudent
-	Concepts    []MasteryConceptSummary
+	Weights        domain.GoalWeights
+	CanEditWeights bool
+	Attainment     domain.Attainment
+	ClassroomID    string
+	Students       []MasteryStudent
+	Concepts       []MasteryConceptSummary
 }
 
 func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, period domain.MasteryPeriod) (*MasteryReport, error) {
@@ -48,8 +73,22 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 		return nil, err
 	}
 	report := &MasteryReport{ClassroomID: id, Students: []MasteryStudent{}, Concepts: []MasteryConceptSummary{}}
+	report.CanEditWeights = classroom.TeacherID == actor
+	if len(students) > 0 {
+		report.Weights = profiles[students[0].ID].Weights
+	} else {
+		for _, concept := range domain.MasteryCatalog() {
+			report.Concepts = append(report.Concepts, MasteryConceptSummary{Concept: concept})
+		}
+		report.Weights, err = s.mastery.GoalWeights(ctx, classroom.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
+	var rows []domain.GoalEvidence
 	for _, student := range students {
 		profile := profiles[student.ID]
+		rows = append(rows, profile.GoalEvidence...)
 		if len(report.Concepts) == 0 {
 			for _, concept := range profile.Concepts {
 				concept.Evidence = nil
@@ -61,8 +100,9 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 				report.Concepts = append(report.Concepts, MasteryConceptSummary{Concept: concept})
 			}
 		}
-		row := MasteryStudent{ID: student.PublicID, Name: student.DisplayName, Username: student.Username, Counts: profile.Counts, WeakConceptIDs: []string{}}
+		row := MasteryStudent{Attainment: profile.Attainment, GoalEvidence: profile.GoalEvidence, ID: student.PublicID, Name: student.DisplayName, Username: student.Username, Counts: profile.Counts, WeakConceptIDs: []string{}}
 		for i, concept := range profile.Concepts {
+			row.Statuses = append(row.Statuses, concept.Status)
 			item := &report.Concepts[i]
 			if concept.Status != "unassessed" {
 				item.Assessed++
@@ -79,6 +119,7 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 		}
 		report.Students = append(report.Students, row)
 	}
+	report.Attainment = domain.SummarizeGoals(rows, report.Weights, len(report.Concepts))
 	return report, nil
 }
 

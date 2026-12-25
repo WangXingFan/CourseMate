@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chapterProgress, chapterWidth, lessonStatus, graphNeighbors, groupChapters, layoutCourseMap, nodeHeight, nodeWidth, suggestedLesson } from "../features/teaching/model/course-map.ts";
+import { chapterProgress, chapterWidth, lessonStatus, pointGraph, nodeStatus, graphNeighbors, groupChapters, layoutCourseMap, nodeHeight, nodeWidth, suggestedLesson } from "../features/teaching/model/course-map.ts";
 
 const nodes = [
   { id: "a", kind: "knowledge", chapter: "1", lessonId: "a" },
@@ -15,6 +15,19 @@ const edges = [
   { from: "b", to: "p", kind: "related" },
   { from: "p", to: "a", kind: "related" },
 ];
+
+test("sections expand into independent points without modifying the teacher graph", () => {
+  const base = { nodes, edges };
+  const points = ["point:1.3.1", "point:1.3.2"].map((id, i, ids) => ({ id, title: id, canPractice: true, relatedIds: [ids[1-i]] }));
+  const copy = pointGraph(base, [{ id: "a", points }], "review", "practice");
+  assert.equal(base.nodes.length, 5);
+  assert.equal(copy.edges.length, edges.length + 3);
+  const mastery = new Map(points.map(({ id }, i) => [id, { lessonId: "a", status: i ? "weak" : "secure" }]));
+  assert.equal(nodeStatus(mastery, copy.nodes[1]), "secure");
+  assert.equal(nodeStatus(mastery, copy.nodes[0]), "weak");
+  assert.match(copy.nodes[2].resources[0].url, /point=point%3A1.3.2/);
+  assert.equal(layoutCourseMap(groupChapters(copy.nodes), copy.edges).items.size, 7);
+});
 
 test("chapter layout keeps related cycles, cross-chapter links and isolated nodes without collisions", () => {
   const chapters = groupChapters(nodes);

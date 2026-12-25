@@ -1,8 +1,39 @@
+import type { LearningCourseData } from "@/shared/api/learning-types";
 import type { CourseGraph, GraphEdge, GraphNode } from "@/shared/api/teaching";
 import type { MasteryConcept } from "@/shared/api/learning-mastery";
 
 export const graphKinds = ["knowledge", "problem", "ability", "ethics"] as const;
 export type Chapter = { title: string; nodes: GraphNode[] };
+
+// Point nodes are derived from the curriculum. Only the source graph is editable.
+export function pointGraph(graph: CourseGraph, lessons: LearningCourseData["lessons"], review: string, practice: string) {
+  const catalog = new Map(lessons.map((item) => [item.id, item]));
+  const nodes: GraphNode[] = [];
+  const edges = [...graph.edges];
+  const seen = new Set(graph.nodes.map((item) => item.id));
+  for (const section of graph.nodes) {
+    nodes.push(section);
+    if (section.kind !== "knowledge" || section.id !== section.lessonId) continue;
+    for (const point of catalog.get(section.lessonId)?.points ?? []) {
+      if (seen.has(point.id)) continue;
+      seen.add(point.id);
+      const id = encodeURIComponent(point.id);
+      const resources = [{ title: review, url: `/learn/knowledge?lesson=${section.lessonId}&point=${id}`, source: section.title }];
+      if (point.canPractice) resources.push({ title: practice, url: `/learn/practice?concept=${id}`, source: section.title });
+      const title = point.kind === "extension" ? point.title : `${point.id.slice(6)} ${point.title}`;
+      nodes.push({ ...section, id: point.id, title, description: point.summary, resources });
+      edges.push({ from: section.id, to: point.id, kind: "contains" });
+      for (const other of point.relatedIds) {
+        if (other !== point.id && seen.has(other)) edges.push({ from: other, to: point.id, kind: "related" });
+      }
+    }
+  }
+  return { ...graph, nodes, edges };
+}
+
+export function nodeStatus(concepts: Map<string, MasteryConcept>, node: GraphNode) {
+  return node.id.startsWith("point:") ? concepts.get(node.id)?.status : lessonStatus(concepts, node.lessonId);
+}
 
 export function lessonPoints(concepts: Map<string, MasteryConcept>, id: string) {
   return Array.from(concepts.values()).filter((item) => item.lessonId === id);
@@ -49,7 +80,7 @@ export function graphNeighbors(graph: CourseGraph, id: string) {
 }
 
 export function suggestedLesson(graph: CourseGraph, candidates: GraphNode[], concepts: Map<string, MasteryConcept>) {
-  const status = new Map(graph.nodes.filter((n) => n.kind === "knowledge").map((n) => [n.id, lessonStatus(concepts, n.lessonId)]));
+  const status = new Map(graph.nodes.filter((n) => n.kind === "knowledge").map((n) => [n.id, nodeStatus(concepts, n)]));
   return candidates.find((candidate) => status.get(candidate.id) && status.get(candidate.id) !== "secure" &&
     graph.edges.every((edge) => edge.kind !== "prerequisite" || edge.to !== candidate.id || status.get(edge.from) === "secure"));
 }
@@ -71,7 +102,7 @@ export function layoutCourseMap(chapters: Chapter[], edges: GraphEdge[]) {
   const parents = new Map<string, string>();
   const visible = edges.filter((edge) => membership.has(edge.from) && membership.has(edge.to));
   for (const edge of visible) {
-    if (edge.kind === "prerequisite" && membership.get(edge.from) === membership.get(edge.to)) parents.set(edge.to, edge.from);
+    if ((edge.kind === "prerequisite" || edge.kind === "contains") && membership.get(edge.from) === membership.get(edge.to)) parents.set(edge.to, edge.from);
   }
   for (const edge of visible) {
     if (edge.kind !== "related" || parents.has(edge.to) || membership.get(edge.from) !== membership.get(edge.to)) continue;

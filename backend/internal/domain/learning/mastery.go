@@ -35,10 +35,13 @@ type MasteryWeek struct {
 	Answers, Correct int
 }
 type MasteryProfile struct {
-	Concepts  []MasteryConcept
-	Counts    MasteryCounts
-	Weeks     []MasteryWeek
-	UpdatedAt *time.Time
+	Weights      GoalWeights
+	Attainment   Attainment
+	GoalEvidence []GoalEvidence
+	Concepts     []MasteryConcept
+	Counts       MasteryCounts
+	Weeks        []MasteryWeek
+	UpdatedAt    *time.Time
 }
 
 // Keep existing practice links and past submissions readable.
@@ -72,7 +75,7 @@ func legacyPracticeCatalog() []MasteryConcept {
 // Per-question latest answers avoid inflating mastery by repeating one item.
 // Two most recent distinct items must both be correct to count as secure.
 func BuildMastery(evidence []MasteryEvidence, now time.Time, period MasteryPeriod) MasteryProfile {
-	profile := MasteryProfile{Concepts: masteryCatalog(), Weeks: []MasteryWeek{}}
+	profile := MasteryProfile{Concepts: MasteryCatalog(), Weeks: []MasteryWeek{}}
 	byConcept := map[string]map[string]MasteryEvidence{}
 	chartEnd := now
 	if !period.EndAt.IsZero() && period.EndAt.Before(now) {
@@ -96,7 +99,7 @@ func BuildMastery(evidence []MasteryEvidence, now time.Time, period MasteryPerio
 		}
 		_, key, _ := strings.Cut(item.QuestionID, ":")
 		item.ConceptID = questionPoints[key]
-		if point, ok := pointsByID[item.ConceptID]; !ok || point.Kind == "extension" {
+		if point, ok := pointsByID[item.ConceptID]; !ok || point.Kind == "extension" || !FindScoredStage(key) {
 			continue
 		}
 		if item.At.After(now) || (!period.StartAt.IsZero() && item.At.Before(period.StartAt)) || (!period.EndAt.IsZero() && !item.At.Before(period.EndAt)) {

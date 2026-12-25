@@ -3,6 +3,12 @@ package learning
 import "time"
 
 type LearningKnowledgePoint struct {
+	Objectives  []string `json:"objectives"`
+	Formula     string   `json:"formula"`
+	Example     string   `json:"example"`
+	Mistake     string   `json:"mistake"`
+	Application string   `json:"application"`
+	LabTasks    []string `json:"labTasks"`
 	RelatedIDs  []string `json:"relatedIds"`
 	ID          string   `json:"id"`
 	Kind        string   `json:"kind"`

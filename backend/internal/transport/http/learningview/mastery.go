@@ -43,10 +43,13 @@ type LearningMasteryWeekResponse struct {
 	Correct int    `json:"correct"`
 }
 type LearningMasteryResponse struct {
-	Concepts  []LearningMasteryConceptResponse `json:"concepts"`
-	Counts    LearningMasteryCountsResponse    `json:"counts"`
-	Weeks     []LearningMasteryWeekResponse    `json:"weeks"`
-	UpdatedAt *time.Time                       `json:"updatedAt" extensions:"x-nullable"`
+	Weights      domain.GoalWeights               `json:"weights"`
+	Attainment   domain.Attainment                `json:"attainment"`
+	GoalEvidence []domain.GoalEvidence            `json:"goalEvidence"`
+	Concepts     []LearningMasteryConceptResponse `json:"concepts"`
+	Counts       LearningMasteryCountsResponse    `json:"counts"`
+	Weeks        []LearningMasteryWeekResponse    `json:"weeks"`
+	UpdatedAt    *time.Time                       `json:"updatedAt" extensions:"x-nullable"`
 }
 
 func MasteryCountsResponse(value domain.MasteryCounts) LearningMasteryCountsResponse {
@@ -60,7 +63,7 @@ func MasteryConceptResponse(value domain.MasteryConcept) LearningMasteryConceptR
 	return item
 }
 func MasteryResponse(value domain.MasteryProfile) LearningMasteryResponse {
-	result := LearningMasteryResponse{Counts: MasteryCountsResponse(value.Counts), Concepts: []LearningMasteryConceptResponse{}, Weeks: []LearningMasteryWeekResponse{}, UpdatedAt: value.UpdatedAt}
+	result := LearningMasteryResponse{Weights: value.Weights, Attainment: value.Attainment, GoalEvidence: value.GoalEvidence, Counts: MasteryCountsResponse(value.Counts), Concepts: []LearningMasteryConceptResponse{}, Weeks: []LearningMasteryWeekResponse{}, UpdatedAt: value.UpdatedAt}
 	for _, item := range value.Concepts {
 		result.Concepts = append(result.Concepts, MasteryConceptResponse(item))
 	}

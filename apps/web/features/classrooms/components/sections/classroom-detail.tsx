@@ -66,7 +66,7 @@ export function ClassroomDetail({
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const next = params.get("tab");
-    if (params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "attendance" || next === "practice")) {
+    if (params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "attendance" || next === "practice" || next === "mastery")) {
       setTab(next); setTaskID(params.get("task") ?? "");
     }
   }, [selected?.id]);

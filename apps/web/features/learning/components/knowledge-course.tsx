@@ -15,7 +15,7 @@ import { LessonVideos } from "./shared/lesson-videos";
 import { LearningHelp } from "./shared/learning-help";
 import { useLearningReading, useLearningCourseSearch } from "@/features/learning/hooks/use-learning-reading";
 import { courseDirectory } from "@/features/learning/model/course-directory";
-import { courseExperimentHref } from "@/features/learning/model/course-experiments";
+
 
 export function KnowledgeCourse({ preview = false }: { preview?: boolean }) {
   const t = useTranslations("learning.knowledge");
@@ -77,7 +77,7 @@ export function KnowledgeCourse({ preview = false }: { preview?: boolean }) {
         <span>{entry.title}</span>
       </Link>
       {(open || !!search.trim()) && entry.points.length > 1 && <div className="my-1 ml-3 border-l border-border">
-        {entry.points.filter((point) => open || (point.title + point.summary).toLowerCase().includes(search.trim().toLowerCase())).map((point) => <Link key={point.id} href={lessonHref(entry.id, point.id)} prefetch={false}
+        {entry.points.filter((point) => open || [point.id, point.title, point.summary, point.formula, point.example, point.mistake, point.application, ...point.objectives].join(" ").toLowerCase().includes(search.trim().toLowerCase())).map((point) => <Link key={point.id} href={lessonHref(entry.id, point.id)} prefetch={false}
           aria-current={point.id === active?.id ? "location" : undefined}
           className="flex items-start justify-between gap-2 px-3 py-1.5 text-sm leading-5 text-muted-foreground hover:text-foreground aria-[current=location]:font-medium aria-[current=location]:text-primary aria-[current=location]:shadow-[inset_2px_0_0_var(--primary)]">
           <span>{point.title}</span>
@@ -156,9 +156,9 @@ export function KnowledgeCourse({ preview = false }: { preview?: boolean }) {
 
           <main className="min-w-0">
             {reading.failed && <p role="alert" className="mb-4 text-sm text-destructive">{c("storageFailed")}</p>}
-            {detail.data && <div className="mb-5 flex flex-wrap gap-3"><Button variant="outline" aria-pressed={reading.data.bookmarks.includes(readingKey)} onClick={() => reading.toggleBookmark(readingKey)}>{c(reading.data.bookmarks.includes(readingKey) ? "unbookmark" : "bookmark")}</Button>{active?.canPractice && <Button asChild variant="outline"><Link href={`/learn/practice?concept=${encodeURIComponent(active.id)}`}>{c("practice")}</Link></Button>}<Button asChild variant="ghost"><Link href={courseExperimentHref(selected)}>{c("experiments")}</Link></Button><LearningHelp title={active?.title ?? detail.data.lesson.title} context={detail.data.markdown} returnHref={lessonHref(selected, active?.id)} /></div>}
+            {detail.data && <div className="mb-5 flex flex-wrap gap-3"><Button variant="outline" aria-pressed={reading.data.bookmarks.includes(readingKey)} onClick={() => reading.toggleBookmark(readingKey)}>{c(reading.data.bookmarks.includes(readingKey) ? "unbookmark" : "bookmark")}</Button>{active?.canPractice && <Button asChild variant="outline"><Link href={`/learn/practice?concept=${encodeURIComponent(active.id)}`}>{c("practice")}</Link></Button>}{active?.labTasks.map((task) => <Button key={task} asChild variant="ghost"><Link href={`/learn/experiments/workspace#task/${task}`}>{c("experiments")} · {task}</Link></Button>)}<LearningHelp title={active?.title ?? detail.data.lesson.title} context={active ? [active.summary, active.formula, active.example, active.application].join("\n") : detail.data.markdown} returnHref={lessonHref(selected, active?.id)} /></div>}
             {/* With an empty catalog there is no lesson to load; the sidebar already shows the empty state. */}
-            {catalog.data && !selected ? null : detail.error ? <ErrorNotice error={detail.error} reload={detail.reload} /> : !detail.data ? <p role="status" className="py-12 text-sm text-muted-foreground">{t("loading")}</p> : <LessonContent key={`${detail.ownerKey}|${detail.data.version}`} data={detail.data} preview={preview} point={active} />}
+            {catalog.data && !selected ? null : detail.error ? <ErrorNotice error={detail.error} reload={detail.reload} /> : !detail.data ? <p role="status" className="py-12 text-sm text-muted-foreground">{t("loading")}</p> : <LessonContent key={`${detail.ownerKey}|${detail.data.version}|${active?.id}`} data={detail.data} preview={preview} point={active} />}
             {detail.data && related.length > 0 && <nav aria-label={t("related")} className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
               <span className="text-muted-foreground">{t("related")}</span>
               {related.map((point) => <Link key={point.id} prefetch={false} className="text-primary hover:underline" href={lessonHref(point.lessonId, point.id)}>{point.number} · {point.title}</Link>)}
@@ -177,20 +177,36 @@ export function KnowledgeCourse({ preview = false }: { preview?: boolean }) {
 function LessonContent({ data, preview, point }: { data: LearningCourseLessonData; preview: boolean; point?: LearningCourseLessonData["lesson"]["points"][number] }) {
   const m = useTranslations("learning.mastery");
   const t = useTranslations("learning.knowledge");
-  const [reading, setReading] = React.useState(true);
+  const g = useTranslations("learning.goals");
+  const [reading, setReading] = React.useState(!point);
   return <>
-    <p className="text-xs text-muted-foreground">{data.lesson.chapter} · {point ? m(`kind.${point.kind}`) : t("resources")}</p>
+    <p className="text-xs text-muted-foreground">{data.lesson.chapter} · {point && point.kind !== "extension" && `${data.lesson.number} ${data.lesson.title} · `}{point ? m(`kind.${point.kind}`) : t("resources")}</p>
     <h2 className="mt-2 mb-4 font-display text-2xl font-normal text-foreground">
-      {point && point.kind !== "extension" ? <><span className="mr-3 font-mono text-lg text-muted-foreground">{data.lesson.number}</span>{" "}{data.lesson.title}</> : point?.title ?? data.lesson.title}
+      {point && point.kind !== "extension" ? <><span className="mr-3 font-mono text-lg text-muted-foreground">{point.id.slice(6)}</span>{" "}{point.title}</> : point?.title ?? data.lesson.title}
     </h2>
-    {point && <section className="mb-6 border-l-2 border-primary pl-4">
-      {point.kind !== "extension" && <h3 className="mb-1 font-medium">{point.title}</h3>}
-      <p className="text-sm leading-7">{point.summary}</p>
+    {point && <section className="mb-7 space-y-5 text-sm leading-7" lang="zh-CN">
+      <p className="text-base leading-8">{point.summary}</p>
+      {!!point.objectives.length && <dl className="space-y-2 border-l-2 border-primary pl-4">
+        {point.objectives.map((value, i) => {
+          const goal = ["knowledge", "skill", "quality"][i];
+          return <div key={goal} className="grid items-baseline gap-x-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
+            <dt className="font-medium text-primary">{g(goal)}</dt><dd>{value}</dd>
+          </div>;
+        })}
+      </dl>}
+      <div className="rounded-lg bg-muted/60 px-4 py-3">
+        <h3 className="text-xs font-medium text-muted-foreground">{g("formula")}</h3>
+        <p className="mt-1 font-mono text-base wrap-anywhere">{point.formula}</p>
+      </div>
+      {(["example", "mistake", "application"] as const).map((field) => point[field] && <div key={field}>
+        <h3 className="mb-1 font-medium">{g(field)}</h3>
+        <p className="whitespace-pre-line wrap-anywhere">{field === "mistake" && point.kind !== "extension" ? `“${point[field]}”` : point[field]}</p>
+      </div>)}
       {point.kind === "extension" && <p className="mt-2 text-xs text-muted-foreground">{t("unscored")}</p>}
     </section>}
     {preview ? <LessonVideos lessonId={data.lesson.id} /> :
       <section className="min-w-0 rounded-lg border border-border bg-card p-5 md:p-6">
-        <button type="button" aria-expanded={reading} aria-controls="lesson-reading" onClick={() => setReading((value) => !value)} className="flex w-full items-center justify-between gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35"><span className="flex items-center gap-2 font-display text-xl text-foreground"><BookOpen className="size-4 text-primary" strokeWidth={1.6} aria-hidden />{t("notes")}</span><span className="text-sm text-muted-foreground">{reading ? t("collapse") : t("expand")}</span></button>
+        <button type="button" aria-expanded={reading} aria-controls="lesson-reading" onClick={() => setReading((value) => !value)} className="flex w-full items-center justify-between gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35"><span className="flex items-center gap-2 font-display text-xl text-foreground"><BookOpen className="size-4 text-primary" strokeWidth={1.6} aria-hidden />{point ? g("reference") : t("notes")}</span><span className="text-sm text-muted-foreground">{reading ? t("collapse") : t("expand")}</span></button>
         {reading && <div id="lesson-reading" lang="zh-CN" className="mt-5 min-w-0 overflow-x-auto text-sm leading-7"><StreamdownRender content={data.markdown} /></div>}
       </section>}
   </>;

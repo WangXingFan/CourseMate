@@ -13,6 +13,13 @@ func ValidAuthoredQuestion(q HomeworkQuestion) bool {
 	if strings.TrimSpace(q.Prompt) == "" || utf8.RuneCountInString(q.Prompt) > 6000 || utf8.RuneCountInString(q.Explanation) > 6000 || len(q.Accepted) != 1 || len(q.Accepted[0]) != 1 {
 		return false
 	}
+	if q.PointID != "" || q.Goal != "" || q.Difficulty != "" {
+		if q.PointID == "" || q.Mapping().PointID != q.PointID ||
+			(q.Goal != "knowledge" && q.Goal != "skill" && q.Goal != "quality") ||
+			(q.Difficulty != "easy" && q.Difficulty != "medium" && q.Difficulty != "applied") {
+			return false
+		}
+	}
 	answer := q.Accepted[0][0]
 	if len(answer) > 200 {
 		return false

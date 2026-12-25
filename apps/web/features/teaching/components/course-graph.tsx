@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { useLearningMastery, useLearningReading } from "@/features/learning";
+import { useLearningCourse, useLearningMastery, useLearningReading } from "@/features/learning";
 import { cn } from "@/lib/utils";
 import type { CourseGraph, GraphNode } from "@/shared/api/teaching";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -17,7 +17,7 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useTeachingGraphFiles } from "../hooks/use-teaching-graph-files";
 import { useTeachingGraph, useTeachingMutations } from "../hooks/use-teaching-workflows";
-import { chapterProgress, graphKinds, groupChapters, lessonPoints, lessonStatus } from "../model/course-map";
+import { chapterProgress, graphKinds, groupChapters, nodeStatus, pointGraph } from "../model/course-map";
 import { CourseGraphDetails, CourseGraphList, nodeIcons } from "./course-graph-nodes";
 import { CourseMap } from "./course-map";
 import { CourseOverview } from "./course-overview";
@@ -29,6 +29,8 @@ export function CourseGraphPage() {
   const m = useTranslations("learning.mastery");
   const model = useTeachingGraph(accessToken);
   const mastery = useLearningMastery();
+  const catalog = useLearningCourse();
+  const g = useTranslations("learning.goals");
   const reading = useLearningReading();
   const action = useTeachingMutations(accessToken);
   const files = useTeachingGraphFiles();
@@ -48,12 +50,16 @@ export function CourseGraphPage() {
   const [target, setTarget] = useState("");
   const [managing, setManaging] = useState(false);
 
-  const chapters = useMemo(() => groupChapters(graph?.nodes ?? []), [graph]);
+  const [openSections, setOpenSections] = useState<string[]>([]);
+  const course = useMemo(() => graph && pointGraph(graph, catalog.data?.lessons ?? [], m("review"), m("practice")), [graph, catalog.data, m]);
+  const chapters = useMemo(() => groupChapters(course?.nodes ?? []), [course]);
+  const sections = catalog.data?.lessons.filter((item) => item.points.length).map((item) => item.id) ?? [];
+  const allOpen = !!sections.length && sections.every((id) => openSections.includes(id));
   const concepts = useMemo(() => new Map(mastery.data?.concepts.map((item) => [item.id, item])), [mastery.data]);
   const last = reading.data.last && graph?.nodes.find((n) => n.kind === "knowledge" && n.lessonId === reading.data.last);
   // Locate the last lesson without opening a details sheet over the map on arrival.
   const focused = selected ?? (last ? last.id : "");
-  const overview = !expanded && !focused && !chapter && !search.trim() && !weakOnly && !layers.length;
+  const overview = !expanded && !openSections.length && !focused && !chapter && !search.trim() && !weakOnly && !layers.length;
   const { weak } = chapterProgress(graph?.nodes ?? [], concepts);
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -61,12 +67,13 @@ export function CourseGraphPage() {
       .map((group) => ({
         title: group.title,
         nodes: group.nodes.filter((item) => (!layers.length || layers.includes(item.kind)) &&
-          (!weakOnly || (item.kind === "knowledge" && lessonStatus(concepts, item.lessonId) === "weak")) &&
-          ((item.title + item.description).toLocaleLowerCase().includes(query) ||
-            (item.kind === "knowledge" && lessonPoints(concepts, item.lessonId).some((point) => point.title.toLocaleLowerCase().includes(query))))),
+          (!item.id.startsWith("point:") || openSections.includes(item.lessonId) || !!query || weakOnly) &&
+          (!weakOnly || (item.kind === "knowledge" && nodeStatus(concepts, item) === "weak")) &&
+          (item.title + item.description).toLocaleLowerCase().includes(query)),
       })).filter((group) => group.nodes.length);
-  }, [chapters, chapter, layers, search, weakOnly, concepts, t]);
-  const node = graph?.nodes.find((item) => item.id === selected);
+  }, [chapters, chapter, layers, search, weakOnly, concepts, t, openSections]);
+  const node = course?.nodes.find((item) => item.id === selected);
+  const editable = teacher && node && !node.id.startsWith("point:");
   const linked = graph?.edges.filter((edge) => edge.from === node?.id || edge.to === node?.id) ?? [];
 
   function resetFilters() {
@@ -82,12 +89,19 @@ export function CourseGraphPage() {
   }
   function showOverview() {
     resetFilters();
+    setOpenSections([]);
     setExpanded(false);
     selectNode("");
   }
   function selectNode(id: string) {
     if (id && !visible.some((group) => group.nodes.some((item) => item.id === id))) resetFilters();
-    if (id) setExpanded(true);
+    if (id) {
+      setExpanded(true);
+      const item = course?.nodes.find((entry) => entry.id === id);
+      if (item?.kind === "knowledge" && sections.includes(item.lessonId) && !openSections.includes(item.lessonId)) {
+        setOpenSections([...openSections, item.lessonId]);
+      }
+    }
     setSelected(id);
     setTarget("");
   }
@@ -117,10 +131,14 @@ export function CourseGraphPage() {
   }
 
   const view = { chapters: visible, selected: focused, onSelect: selectNode, concepts, last: last ? last.id : "" };
-  const details = node && graph && (
-    <CourseGraphDetails key={node.id} graph={graph} node={node} concepts={concepts}
-      onSelect={selectNode} onEdit={teacher ? () => setEditing(structuredClone(node)) : undefined}>
-      {teacher && <details className="border-t border-border">
+  const details = node && graph && course && (
+    <CourseGraphDetails key={node.id} graph={course} node={node} concepts={concepts}
+      onSelect={selectNode} onEdit={editable ? () => setEditing(structuredClone(node)) : undefined}>
+      {sections.includes(node.id) && !search.trim() && !weakOnly && <Button variant="outline" size="sm" aria-expanded={openSections.includes(node.id)}
+        onClick={() => setOpenSections(openSections.includes(node.id) ? openSections.filter((id) => id !== node.id) : [...openSections, node.id])}>
+        {g(openSections.includes(node.id) ? "collapse" : "expand")}
+      </Button>}
+      {editable && <details className="border-t border-border">
         <summary className="cursor-pointer py-3 text-sm">{t("relation")}</summary>
         <div className="grid gap-3">
           <select aria-label={t("relation")} className="h-9 min-w-0 rounded-md border border-input bg-background px-3" value={relation} onChange={(e) => setRelation(e.target.value)}>
@@ -166,7 +184,7 @@ export function CourseGraphPage() {
           </div>
         </div>
       </header>
-      <TeachingStatus loading={model.loading} error={model.error || action.error || files.error} />
+      <TeachingStatus loading={model.loading} error={model.error || catalog.error || action.error || files.error} />
       {graph && <>
         {teacher && managing && <div className="flex flex-wrap items-end gap-4 border-b border-border py-4"><Button variant="outline" onClick={() => files.download(graph)}>{t("graphExport")}</Button><label className="grid min-w-0 gap-2 text-sm">{t("graphImport")}<Input type="file" accept=".json,application/json" disabled={files.busy || action.busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void files.preview(file); e.target.value = ""; }} /></label></div>}
         {teacher && files.pending && <section className="space-y-4 border-y border-border py-5"><p className="text-sm">{t("graphReplaceNote")}</p><TeachingReadouts values={graphKinds.map((value) => ({ label: t(value), value: files.pending?.nodes.filter((n) => n.kind === value).length ?? 0 }))} /><div className="flex gap-3"><Button disabled={action.busy} onClick={() => { if (files.pending) void action.saveGraph({ ...files.pending, version: graph.version }, () => { files.clear(); resetFilters(); selectNode(""); model.refresh(); }); }}>{t("graphReplace")}</Button><Button variant="outline" onClick={() => files.clear()}>{t("cancel")}</Button></div></section>}
@@ -183,6 +201,10 @@ export function CourseGraphPage() {
               </Button>;
             })}
           </div>
+          {!!sections.length && !search.trim() && !weakOnly && <Button size="sm" variant="outline" aria-pressed={allOpen}
+            onClick={() => { setOpenSections(allOpen ? [] : sections); setExpanded(true); setLayers([]); selectNode(""); }}>
+            {g(allOpen ? "collapse" : "expand")} · {course?.nodes.filter((item) => item.id.startsWith("point:")).length}
+          </Button>}
           <div className="flex w-full min-w-0 flex-1 basis-72 gap-3 md:max-w-md">
             <select className="h-9 min-w-0 flex-1 truncate rounded-md border border-input/70 bg-card px-2 text-sm" aria-label={m("filterChapter")} value={chapter}
               onChange={(e) => { setChapter(e.target.value); setExpanded(false); selectNode(""); }}>
@@ -204,7 +226,7 @@ export function CourseGraphPage() {
             <Button variant="outline" onClick={resetFilters}>{t("graphReset")}</Button>
           </div> : !showMap ? <CourseGraphList {...view} />
             : overview && visible.length > 1 ? <CourseOverview {...view} onOpen={openChapter} />
-            : <CourseMap {...view} edges={graph.edges} onOverview={showOverview} filtered={!!(weakOnly || layers.length || search.trim())} />}
+            : <CourseMap {...view} edges={course?.edges ?? graph.edges} onOverview={showOverview} filtered={!!(weakOnly || layers.length || search.trim())} />}
           {mobile ? <Sheet open={!!node} onOpenChange={(open) => { if (!open) selectNode(""); }}>
             <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto p-5" aria-describedby={undefined}>
               <SheetTitle className="sr-only">{node?.title}</SheetTitle>

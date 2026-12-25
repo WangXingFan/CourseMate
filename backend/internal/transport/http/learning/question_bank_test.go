@@ -33,7 +33,7 @@ func TestQuestionBankRoleGateAndResponse(t *testing.T) {
 			t.Fatal(err)
 		}
 		data := envelope.Data
-		if data.Total != 1 || len(data.Questions) != 1 || len(data.Categories) != 11 || data.Page != 1 || data.PageSize != 20 {
+		if data.Total != 1 || len(data.Questions) != 1 || len(data.Categories) != 12 || data.Page != 1 || data.PageSize != 20 {
 			t.Fatalf("unexpected response: %+v", data)
 		}
 		q := data.Questions[0]

@@ -11,7 +11,7 @@ import (
 )
 
 func (s *Service) PracticeBank(ctx context.Context, userID uint, conceptID, locale string) (*domain.PracticeBank, []domain.LessonAttempt, error) {
-	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review")
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "practice")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -46,7 +46,7 @@ func (s *Service) PracticeBank(ctx context.Context, userID uint, conceptID, loca
 
 func (s *Service) SubmitPractice(ctx context.Context, userID uint, id, conceptID, questionID, locale string, answers map[string]string) (*domain.LessonAttempt, error) {
 	parsed, err := uuid.Parse(id)
-	edits, loadErr := repository.QuestionEdits(ctx, s.bank, "quick", "review")
+	edits, loadErr := repository.QuestionEdits(ctx, s.bank, "quick", "review", "practice")
 	if loadErr != nil {
 		return nil, loadErr
 	}

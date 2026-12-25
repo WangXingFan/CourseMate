@@ -20,6 +20,9 @@ export function getLearningMastery(accessToken: string, period: MasteryPeriod, s
 export function getClassroomMastery(accessToken: string, classroomID: string, period: MasteryPeriod, signal?: AbortSignal): Promise<ClassroomMasteryData> {
   return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/mastery${periodQuery(period)}`, { accessToken, signal }, true);
 }
+export function saveGoalWeights(accessToken: string, classroomID: string, body: ClassroomMasteryData["weights"]): Promise<ClassroomMasteryData["weights"]> {
+  return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/mastery/weights`, { method: "PUT", accessToken, body });
+}
 export function getStudentMastery(accessToken: string, classroomID: string, studentID: string, period: MasteryPeriod, signal?: AbortSignal): Promise<LearningMasteryData> {
   return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/students/${pathParam(studentID)}/mastery${periodQuery(period)}`, { accessToken, signal }, true);
 }

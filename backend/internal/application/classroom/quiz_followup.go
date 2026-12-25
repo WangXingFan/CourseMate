@@ -23,6 +23,15 @@ func pairedSnapshot(lessonID string, original *domainlearning.CourseQuestion, ed
 		q.ConceptTitle = lesson.Title
 	}
 	q.ConceptID = lessonID + "-" + question.Stage + "-concept"
+	if item := domainlearning.FindStageItem(question.ID); item != nil {
+		q.ConceptID, q.ConceptTitle = question.ID, item.Point.Title
+		if item.Followup != nil {
+			next := pairedSnapshot(lessonID, item.Followup, edits)
+			next.ConceptID, next.ConceptTitle = q.ConceptID, q.ConceptTitle
+			q.Followup = &next
+		}
+		return q
+	}
 	if question.Stage == "in_class" {
 		if followup := domainlearning.FindInClassFollowup(lessonID); followup != nil {
 			next := pairedSnapshot(lessonID, followup, edits)

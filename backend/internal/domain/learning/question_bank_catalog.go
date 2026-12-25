@@ -3,6 +3,7 @@ package learning
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // BankQuestion is the staff-only reading model, including grading information.
@@ -13,6 +14,7 @@ type BankQuestion struct {
 }
 
 type BankPart struct {
+	Alignment          QuestionMapping `json:"-"`
 	Label, Explanation string
 	Options, Answers   []string
 	Unit, Kind         string
@@ -69,6 +71,29 @@ func LearningBankQuestions(locale string) []BankQuestion {
 				href = pointConcept(*FindCourseLesson(point.lessonID), point.KnowledgePoint).ReviewHref
 			}
 			result = append(result, BankQuestion{ID: q.ID, Category: category, Title: number + " " + title, Prompt: q.Prompt, Formula: q.Formula, Explanation: q.Explanation, Language: "zh-CN", LessonURL: href, Parts: parts})
+		}
+		for _, item := range StageItems {
+			if item.LessonID != lesson.ID {
+				continue
+			}
+			appendQuestion(item.Question, item.Question.Stage)
+			if item.Followup != nil {
+				appendQuestion(*item.Followup, item.Followup.Stage)
+			}
+		}
+		for _, p := range lesson.KnowledgePoints() {
+			bank := FindPracticeBank(p.ID(), "zh-CN")
+			if bank == nil {
+				continue
+			}
+			for _, item := range bank.Questions {
+				id := item.CanonicalID
+				if strings.HasPrefix(id, "kp-") || strings.HasPrefix(id, "drill-") || strings.HasPrefix(id, "supp-") {
+					q := item.CourseQuestion
+					q.ID = id
+					appendQuestion(q, "practice")
+				}
+			}
 		}
 		for _, q := range lesson.Questions {
 			appendQuestion(q, q.Stage)

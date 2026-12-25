@@ -17,6 +17,7 @@ export function HomeworkQuestions({ questions, answers, showScores = false, disa
   onAnswer?: (question: number, blank: number, value: string) => void;
 }) {
   const t = useTranslations("classrooms.homework");
+  const g = useTranslations("learning.goals");
   return <div className="divide-y divide-border [&_[data-streamdown=image-wrapper]>span]:static [&_[data-streamdown=image-wrapper]>span]:mt-2 [&_img]:rounded-lg" lang="zh-CN">
     {questions.map((question, index) => {
       const result = submission?.results.find((item) => item.questionId === question.id);
@@ -25,6 +26,7 @@ export function HomeworkQuestions({ questions, answers, showScores = false, disa
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="font-mono tabular-nums">{String(index + 1).padStart(2, "0")}</span>
           <Badge variant="outline">{t(`kind.${question.kind}`)}</Badge>
+          {question.alignment?.pointId && <span className="text-muted-foreground">{question.alignment.title} · {g(question.alignment.goal)}</span>}
           {showScores && question.points != null && <span className="ml-auto font-mono">{result?.score != null && result.total != null ? t("graded", { score: result.score, total: result.total }) : t("points", { points: question.points })}</span>}
           {result && <Badge variant="outline" className={cn(!showScores && "ml-auto", !result.correct.every(Boolean) && "text-destructive")}>{t(result.correct.every(Boolean) ? "correct" : "incorrect")}</Badge>}
         </div>

@@ -21,9 +21,12 @@ func decodeHomeworkPayload[T any](t *testing.T, r *httptest.ResponseRecorder) T 
 
 func TestAuthoredHomeworkSnapshotsAndDraftRevisions(t *testing.T) {
 	db, request := homeworkHTTPFixture(t)
-	question := TeacherQuestionRequest{Kind: "blank", Prompt: "Compute 1/2", Answer: "1/2", Explanation: "Divide one by two."}
+	question := TeacherQuestionRequest{PointID: "point:1.3.2", Goal: "skill", Difficulty: "medium", Kind: "blank", Prompt: "Compute 1/2", Answer: "1/2", Explanation: "Divide one by two."}
 	request(4, "POST", "/teacher/homework-questions", question, 403)
 	invalid := question
+	invalid.PointID = "point:9.9.9"
+	request(1, "POST", "/teacher/homework-questions", invalid, 400)
+	invalid = question
 	invalid.Answer = "not numeric"
 	request(1, "POST", "/teacher/homework-questions", invalid, 400)
 	q := decodeHomeworkPayload[HomeworkQuestionResponse](t, request(1, "POST", "/teacher/homework-questions", question, 200))
@@ -44,6 +47,7 @@ func TestAuthoredHomeworkSnapshotsAndDraftRevisions(t *testing.T) {
 	publish := HomeworkPublishRequest{BankID: paper.ID, StartsAt: now.Add(-time.Minute), Deadline: now.Add(time.Hour)}
 	request(2, "POST", "/classrooms/otherclass/homeworks", publish, 400)
 	hw := decodeHomeworkPayload[HomeworkResponse](t, request(1, "POST", "/classrooms/class/homeworks", publish, 200))
+	question.PointID = "point:1.3.1"
 	question.Answer = "9"
 	question.Prompt = "Changed"
 	request(1, "PUT", "/teacher/homework-questions/"+q.ID, question, 200)
@@ -62,7 +66,7 @@ func TestAuthoredHomeworkSnapshotsAndDraftRevisions(t *testing.T) {
 	if len(list.Items) != 1 || list.Items[0].Draft == nil || list.Items[0].Submission != nil || list.Items[0].Draft.Answers[0][0] != "0.5" {
 		t.Fatal("draft not restored independently of submission", list.Items)
 	}
-	if list.Items[0].Questions[0].Prompt != "Compute 1/2" || len(list.Items[0].Questions[0].Accepted) != 0 {
+	if list.Items[0].Questions[0].Alignment.PointID != "point:1.3.2" || list.Items[0].Questions[0].Prompt != "Compute 1/2" || len(list.Items[0].Questions[0].Accepted) != 0 {
 		t.Fatal("snapshot changed or answer leaked")
 	}
 	draft.Revision = 1

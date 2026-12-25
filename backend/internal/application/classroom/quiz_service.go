@@ -47,10 +47,7 @@ type QuizReport struct {
 }
 
 func phaseQuestion(lesson *domainlearning.CourseLesson, phase string) *domainlearning.CourseQuestion {
-	stage := phase
-	if phase == domain.QuizPhasePreClass {
-		stage = "preview"
-	}
+	stage := quizStage(phase)
 	if lesson != nil {
 		for index := range lesson.Questions {
 			question := &lesson.Questions[index]
@@ -60,6 +57,13 @@ func phaseQuestion(lesson *domainlearning.CourseLesson, phase string) *domainlea
 		}
 	}
 	return nil
+}
+
+func quizStage(phase string) string {
+	if phase == domain.QuizPhasePreClass {
+		return "preview"
+	}
+	return phase
 }
 
 // QuizLessons lists the selected course stage questions for a teacher's classroom.
@@ -81,13 +85,26 @@ func (s *Service) QuizLessons(ctx context.Context, actor uint, classroomPublicID
 		if question := phaseQuestion(&lesson, phase); question != nil {
 			snapshot := pairedSnapshot(lesson.ID, question, edits)
 			number, title := lesson.QuizLabel(question.ID)
+			alignment := domainlearning.QuestionAlignment(question.ID)
 			items = append(items, domain.QuizLesson{
-				Formula: snapshot.Formula, Fields: snapshot.Fields,
+				Goal: alignment.Goal, Difficulty: alignment.Difficulty, PointID: alignment.PointID, Formula: snapshot.Formula, Fields: snapshot.Fields,
 				ID: lesson.ID, Number: number, Title: title, Chapter: lesson.Chapter,
 				Prompt: snapshot.Prompt, Options: snapshot.Options,
 				Answer: snapshot.Answer, Explanation: snapshot.Explanation, Followup: snapshot.Followup,
 			})
 		}
+	}
+	for _, item := range domainlearning.StageItems {
+		if item.Question.Stage != quizStage(phase) {
+			continue
+		}
+		snapshot := pairedSnapshot(item.LessonID, &item.Question, edits)
+		items = append(items, domain.QuizLesson{
+			ID: snapshot.ID, PointID: item.Point.ID(), Number: item.Point.Number, Title: item.Point.Title,
+			Chapter: domainlearning.FindCourseLesson(item.LessonID).Chapter, Goal: item.Goal, Difficulty: item.Difficulty,
+			Formula: snapshot.Formula, Fields: snapshot.Fields, Prompt: snapshot.Prompt, Options: snapshot.Options,
+			Answer: snapshot.Answer, Explanation: snapshot.Explanation, Followup: snapshot.Followup,
+		})
 	}
 	return items, nil
 }
@@ -130,10 +147,13 @@ func (s *Service) CreateQuiz(
 	for _, rawID := range lessonIDs {
 		lessonID := strings.TrimSpace(rawID)
 		question := phaseQuestion(domainlearning.FindPracticeCourseLesson(lessonID), phase)
-		if seen[lessonID] || question == nil {
+		if selected := domainlearning.FindStageItem(lessonID); selected != nil && selected.Question.Stage == quizStage(phase) {
+			lessonID, question = selected.LessonID, &selected.Question
+		}
+		if question == nil || seen[question.ID] {
 			return nil, ErrQuizInvalid
 		}
-		seen[lessonID] = true
+		seen[question.ID] = true
 		questions = append(questions, pairedSnapshot(lessonID, question, edits))
 	}
 	return s.repo.CreateQuiz(ctx, domain.Quiz{

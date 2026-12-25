@@ -18,11 +18,12 @@ type userReader interface {
 }
 
 type Service struct {
-	bank    repository.QuestionBankRepository
-	repo    repository.ClassroomRepository
-	users   userReader
-	mastery masteryReader
-	videos  videoReader
+	bank          repository.QuestionBankRepository
+	repo          repository.ClassroomRepository
+	users         userReader
+	mastery       masteryReader
+	goalDocuments repository.TeachingRepository
+	videos        videoReader
 }
 
 func (s *Service) SetQuestionBank(bank repository.QuestionBankRepository) { s.bank = bank }

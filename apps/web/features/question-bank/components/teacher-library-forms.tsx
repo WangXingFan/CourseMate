@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { goals, useLearningCourse } from "@/features/learning";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { TeacherQuestionRequest, TeacherPaperRequest } from "@/shared/api/homework-authoring";
@@ -11,8 +12,36 @@ import type { HomeworkPaperResponse, HomeworkQuestionResponse } from "@/shared/a
 export function TeacherQuestionForm({ initial, pending, onSave }: { initial: TeacherQuestionRequest; pending: boolean; onSave: (value: TeacherQuestionRequest) => void }) {
   const t = useTranslations("classrooms.authoring");
   const [value, setValue] = useState(initial);
+  const { data, error } = useLearningCourse();
+  const g = useTranslations("learning.goals");
+  const a = useTranslations("learning.attainment");
   return <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave(value); }}>
     <label className="block space-y-2"><span>{t("kind")}</span><select aria-label={t("kind")} className="h-10 w-full rounded-md border border-input bg-background px-3" value={value.kind} onChange={(e) => setValue({ ...value, kind: e.target.value === "blank" ? "blank" : "single", options: e.target.value === "single" ? ["", "", "", ""] : [], answer: "" })}><option value="single">{t("single")}</option><option value="blank">{t("numeric")}</option></select></label>
+    <label className="grid gap-2">{a("point")}
+      <select className="h-10 w-full min-w-0 rounded-md border border-input bg-background px-3" value={value.pointId ?? ""}
+        onChange={(event) => {
+          const pointId = event.target.value;
+          setValue({ ...value, pointId, goal: pointId ? value.goal || "knowledge" : "", difficulty: pointId ? value.difficulty || "medium" : "" });
+        }}>
+        <option value="">{g("unlinked")}</option>
+        {data?.lessons.filter((lesson) => lesson.points.length).map((lesson) => <optgroup key={lesson.id} label={lesson.title}>
+          {lesson.points.map((point) => <option key={point.id} value={point.id}>{point.kind === "extension" ? g("extension") : point.id.slice(6)} · {point.title}</option>)}
+        </optgroup>)}
+      </select>
+    </label>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {value.pointId && <div className="grid grid-cols-2 gap-3">
+      <label className="grid gap-2">{a("objective")}
+        <select className="h-10 rounded-md border border-input bg-background px-3" value={value.goal} onChange={(e) => setValue({ ...value, goal: e.target.value })}>
+          {goals.map((key) => <option key={key} value={key}>{g(key)}</option>)}
+        </select>
+      </label>
+      <label className="grid gap-2">{a("level")}
+        <select className="h-10 rounded-md border border-input bg-background px-3" value={value.difficulty} onChange={(e) => setValue({ ...value, difficulty: e.target.value })}>
+          {["easy", "medium", "applied"].map((key) => <option key={key} value={key}>{g(key)}</option>)}
+        </select>
+      </label>
+    </div>}
     <label htmlFor="authored-prompt" className="block space-y-2"><span>{t("prompt")}</span><Textarea aria-label={t("prompt")} id="authored-prompt" required maxLength={6000} rows={4} value={value.prompt} onChange={(e) => setValue({ ...value, prompt: e.target.value })} /></label>
     {value.kind === "single" && <fieldset className="space-y-3"><legend className="mb-2">{t("options")}</legend>{value.options.map((option, index) => <label key={index} className="flex items-center gap-3"><span className="font-mono">{String.fromCharCode(65 + index)}</span><Input required maxLength={2000} value={option} onChange={(e) => setValue({ ...value, options: value.options.map((v, i) => i === index ? e.target.value : v) })} /></label>)}<div className="flex gap-3"><Button type="button" variant="outline" disabled={value.options.length >= 8} onClick={() => setValue({ ...value, options: [...value.options, ""] })}>{t("addOption")}</Button><Button type="button" variant="ghost" disabled={value.options.length <= 2} onClick={() => setValue({ ...value, options: value.options.slice(0, -1), answer: "" })}>{t("removeOption")}</Button></div></fieldset>}
     <label htmlFor="authored-answer" className="block space-y-2"><span>{t("answer")}</span>{value.kind === "single" ? <select aria-label={t("answer")} id="authored-answer" required className="h-10 w-full rounded-md border border-input bg-background px-3" value={value.answer} onChange={(e) => setValue({ ...value, answer: e.target.value })}><option value="">{t("selectAnswer")}</option>{value.options.map((_, index) => <option key={index} value={String(index)}>{String.fromCharCode(65 + index)}</option>)}</select> : <Input id="authored-answer" required maxLength={200} placeholder={t("numericHint")} value={value.answer} onChange={(e) => setValue({ ...value, answer: e.target.value })} />}</label>

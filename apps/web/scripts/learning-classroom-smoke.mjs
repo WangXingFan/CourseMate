@@ -32,7 +32,7 @@ const now = new Date().toISOString();
 const classroom = { experiments: { L1: false, L2: false, L3: false }, id: "class_one", name: "预习测验证班", description: "", teacherId: "teacher_one", teacherName: "任课老师", studentCount: 1, createdAt: now };
 const lessons = course.lessons.map((lesson) => {
   const preview = lesson.questions.find((question) => question.stage === "preview");
-  return { id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, formula: preview.formula, fields: [], prompt: preview.prompt, options: preview.options, answer: preview.answer, explanation: preview.explanation, followup: pairs.find((p) => p.lessonID === lesson.id).followup };
+  return { goal: "knowledge", difficulty: "easy", id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, formula: preview.formula, fields: [], prompt: preview.prompt, options: preview.options, answer: preview.answer, explanation: preview.explanation, followup: pairs.find((p) => p.lessonID === lesson.id).followup };
 });
 assert.equal(lessons.length, 52);
 assert.deepEqual(new Set(lessons.map((lesson) => lesson.chapter)), new Set([
@@ -44,7 +44,7 @@ assert.deepEqual(new Set(lessons.map((lesson) => lesson.chapter)), new Set([
   "附录B 解题方法与易错点",
 ]));
 const summary = (lesson) => ({ id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, points: /^[AB]\./.test(lesson.number) || lesson.number === "2.9" ? [] : [{
-    id: `point:${lesson.number}.1`, title: lesson.title, summary: "", relatedIds: [], canPractice: true,
+    id: `point:${lesson.number}.1`, title: lesson.title, summary: "", relatedIds: [], labTasks: [], objectives: ["定义", "技能", "应用"], formula: "f(t)", example: "例题", mistake: "", application: "", canPractice: true,
     kind: ["2.7", "2.8", "3.10", "4.9", "4.10"].includes(lesson.number) ? "extension" : "core",
   }], completedStages: 0, masteredStages: 0 });
 let quiz;
@@ -251,11 +251,11 @@ try {
   for (const checkbox of (await dialog.getByRole("checkbox").all()).slice(0, 10)) await checkbox.check();
   assert.equal(await dialog.getByRole("checkbox").nth(10).isDisabled(), true);
   for (const checkbox of (await dialog.getByRole("checkbox").all()).slice(0, 10)) await checkbox.uncheck();
-  await dialog.getByRole("textbox", { name: "搜索小节编号、标题或章节", exact: true }).fill("4.1 拉普拉斯变换的定义与收敛域");
+  await dialog.getByRole("textbox", { name: "搜索知识点编号、名称或题干", exact: true }).fill("4.1 拉普拉斯变换的定义与收敛域");
   assert.equal(await dialog.getByRole("checkbox").count(), 1);
   await dialog.getByRole("checkbox").check();
   await dialog.getByRole("checkbox").uncheck();
-  await dialog.getByRole("textbox", { name: "搜索小节编号、标题或章节", exact: true }).fill("2.5 卷积积分");
+  await dialog.getByRole("textbox", { name: "搜索知识点编号、名称或题干", exact: true }).fill("2.5 卷积积分");
   await dialog.getByRole("checkbox").check();
   await teacher.waitForFunction(() => {
     const dialog = document.querySelector('[role="dialog"]');
@@ -271,7 +271,7 @@ try {
   await dialog.waitFor({ state: "hidden" });
   assert.deepEqual(createBody, { title: "卷积课前预习", lessonIds: ["ss-2-5"], phase: "pre_class" });
   await student.goto(`${base}/learn/knowledge?lesson=ss-2-5`);
-  await student.getByText("本节知识讲义", { exact: true }).waitFor();
+  await student.getByText("整节参考讲义", { exact: true }).waitFor();
   assert.deepEqual(await student.locator("#knowledge-chapter option").allTextContents(), [
     "选择章节",
     "第1章 信号与系统基本概念",
@@ -281,12 +281,12 @@ try {
   ]);
   assert.equal(await student.getByRole("radio").count(), 0);
   assert.equal(await student.getByRole("button", { name: "提交答案", exact: true }).count(), 0);
-  assert.ok(await student.getByText("本节知识讲义", { exact: true }).isVisible());
+  assert.ok(await student.getByText("整节参考讲义", { exact: true }).isVisible());
   await student.screenshot({ path: join(artifacts, "student-notes-mobile.png") });
   await student.locator("#knowledge-chapter").selectOption("第4章 连续系统s域分析");
   assert.equal(await student.locator("aside nav").getByRole("link").count(), 8);
   await student.locator("aside nav").getByRole("link", { name: "4.1 拉普拉斯变换的定义与收敛域", exact: true }).click();
-  await student.getByRole("heading", { name: "4.1 拉普拉斯变换的定义与收敛域", exact: true }).waitFor();
+  await student.getByRole("heading", { name: "4.1.1 拉普拉斯变换的定义与收敛域", exact: true }).waitFor();
   assert.equal(new URL(student.url()).searchParams.get("lesson"), "ss-5-1");
   await student.screenshot({ path: join(artifacts, "student-renumbered-s-domain-mobile.png") });
   await student.goto(`${base}/activities`);

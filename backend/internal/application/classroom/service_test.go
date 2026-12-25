@@ -485,7 +485,7 @@ func TestQuizLessonsRequiresClassroomOwnership(t *testing.T) {
 	service, _ := newClassroomTestService()
 	ctx := context.Background()
 	items, err := service.QuizLessons(ctx, 1, "class_one", "")
-	if err != nil || len(items) != len(domainlearning.PracticeCourseLessons()) {
+	if err != nil || len(items) != len(domainlearning.PracticeCourseLessons())+246 {
 		t.Fatalf("QuizLessons() count = %d, error = %v", len(items), err)
 	}
 	if _, err := service.QuizLessons(ctx, 4, "class_one", ""); !errors.Is(err, ErrForbidden) {

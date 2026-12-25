@@ -11,6 +11,7 @@ import { Undo2 } from "lucide-react";
 import { GradeAdjustmentDialog } from "@/shared/components/grade-adjustment-dialog";
 import { GradeRecords } from "./sections/grade-records";
 import { ExportProfile } from "./sections/export-profile";
+import { GoalReports } from "./sections/goal-reports";
 import { LabAnalysis } from "./sections/lab-analysis";
 import { ReportExportProgress } from "./sections/report-export-progress";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -41,6 +42,7 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
       {m.error && <p role="alert" className="text-sm text-destructive">{m.error}</p>}
       {m.done && <p role="status" className="text-sm">{m.done}</p>}
       {m.classroom && <ExportProfile model={m.profile} disabled={disabled} />}
+      {m.classroom && <GoalReports key={`goals-${m.classroom.id}`} accessToken={accessToken} classroom={m.classroom} disabled={disabled} />}
       {m.classroom && <LabAnalysis key={m.classroom.id} accessToken={accessToken} classroom={m.classroom} disabled={disabled || m.profile.dirty} />}
       <label className="grid gap-2 text-sm"><span>{t("performanceSource")}</span><select className="h-9 w-full rounded-md border border-input bg-background px-3" value={m.performanceRecordID} disabled={disabled || m.recordsLoading} onChange={(event) => m.setPerformanceRecordID(event.target.value)}><option value="">{t("performanceLive")}</option>{m.records.map((record) => <option key={record.id} value={record.id}>{record.title}</option>)}</select></label>
       {m.recordsError && <p role="alert" className="text-sm text-destructive">{m.recordsError}</p>}

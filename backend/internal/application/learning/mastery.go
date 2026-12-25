@@ -2,11 +2,40 @@ package learning
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"strings"
+	"time"
 )
 
+type goalReader interface {
+	GoalEvidence(context.Context, []uint, uint, time.Time) ([]domain.GoalEvidence, error)
+}
+
+func (s *Service) SetGoals(docs repository.TeachingRepository, scores goalReader) {
+	s.goalDocuments = docs
+	s.goalScores = scores
+}
+func (s *Service) GoalWeights(ctx context.Context, classID uint) (domain.GoalWeights, error) {
+	w := domain.DefaultWeights()
+	if s.goalDocuments == nil || classID == 0 {
+		return w, nil
+	}
+	doc, err := s.goalDocuments.Document(ctx, domain.WeightKey(classID))
+	if errors.Is(err, repository.ErrNotFound) {
+		return w, nil
+	}
+	if err != nil {
+		return w, err
+	}
+	if err = json.Unmarshal([]byte(doc.Data), &w); err != nil {
+		return w, err
+	}
+	w.Version = doc.Version
+	return w, nil
+}
 func (s *Service) Mastery(ctx context.Context, userID uint, period domain.MasteryPeriod) (domain.MasteryProfile, error) {
 	if userID == 0 {
 		return domain.MasteryProfile{}, ErrInvalid
@@ -27,7 +56,7 @@ func (s *Service) MasteryProfiles(ctx context.Context, users []uint, classroomID
 	if err != nil {
 		return nil, err
 	}
-	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "preview", "in_class", "after_class")
+	edits, err := repository.QuestionEdits(ctx, s.bank, "quick", "review", "practice", "preview", "in_class", "after_class")
 	if err != nil {
 		return nil, err
 	}
@@ -41,9 +70,32 @@ func (s *Service) MasteryProfiles(ctx context.Context, users []uint, classroomID
 		}
 		byUser[item.UserID] = append(byUser[item.UserID], item)
 	}
+	scope := classroomID
+	if scope == 0 && s.goalDocuments != nil && len(users) == 1 {
+		scope, err = s.goalDocuments.StudentClassroom(ctx, users[0])
+		if err != nil && !errors.Is(err, repository.ErrNotFound) {
+			return nil, err
+		}
+	}
+	weights, err := s.GoalWeights(ctx, scope)
+	if err != nil {
+		return nil, err
+	}
+	formal := map[uint][]domain.GoalEvidence{}
+	if scope != 0 && s.goalScores != nil {
+		rows, err := s.goalScores.GoalEvidence(ctx, users, scope, now)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			formal[row.UserID] = append(formal[row.UserID], row)
+		}
+	}
 	profiles := map[uint]domain.MasteryProfile{}
 	for _, user := range users {
-		profiles[user] = domain.BuildMastery(byUser[user], now, period)
+		profile := domain.BuildMastery(byUser[user], now, period)
+		profile.ApplyGoals(formal[user], weights, now, period)
+		profiles[user] = profile
 	}
 	return profiles, nil
 }

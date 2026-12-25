@@ -269,7 +269,11 @@ func pointConcept(lesson CourseLesson, p KnowledgePoint) MasteryConcept {
 	if p.Kind != "extension" {
 		title = p.Number + " · " + title
 	}
-	return MasteryConcept{ID: p.ID(), Kind: p.Kind, Title: title, Chapter: lesson.Chapter, LessonID: lesson.ID,
+	href := ""
+	if labs := p.LabTasks(); len(labs) > 0 {
+		href = "/learn/experiments/workspace#task/" + labs[0]
+	}
+	return MasteryConcept{ID: p.ID(), Kind: p.Kind, Title: title, ExperimentHref: href, Chapter: lesson.Chapter, LessonID: lesson.ID,
 		ReviewHref:   "/learn/knowledge?lesson=" + lesson.ID + "&point=" + url.QueryEscape(p.ID()),
 		PracticeHref: "/learn/practice?concept=" + url.QueryEscape(p.ID())}
 }
@@ -289,7 +293,7 @@ var pointsByID = func() map[string]coursePoint {
 	return items
 }()
 
-func masteryCatalog() []MasteryConcept {
+func MasteryCatalog() []MasteryConcept {
 	var items []MasteryConcept
 	for _, lesson := range course.Lessons {
 		for _, p := range lesson.KnowledgePoints() {
@@ -333,6 +337,10 @@ var stagePoints = map[string][3]string{
 	"4.6": {"4.6.1", "4.6.1", "4.6.1"},
 	"4.7": {"4.7.1", "4.7.1", "4.7.1"},
 	"4.8": {"4.x.2", "4.x.2", "4.x.2"},
+	"2.7": {"2.x.4", "2.x.4", "2.x.4"}, "2.8": {"2.x.5", "2.x.5", "2.x.5"}, "2.9": {"2.3.2", "2.3.3", "2.x.2"},
+	"3.10": {"3.x.4", "3.x.4", "3.x.4"}, "4.9": {"4.x.3", "4.x.3", "4.x.3"}, "4.10": {"4.x.4", "4.x.4", "4.x.4"},
+	"A.1": {"3.4.2", "3.4.2", "3.6.1"}, "A.2": {"4.1.4", "4.x.1", "4.1.4"}, "A.3": {"4.2.4", "4.2.4", "4.2.1"}, "A.4": {"2.6.3", "2.6.1", "2.6.2"}, "A.5": {"4.6.1", "1.4.5", "4.6.1"}, "A.6": {"3.9.1", "3.x.3", "3.9.1"}, "A.7": {"4.1.5", "2.6.5", "1.4.1"},
+	"B.1": {"1.1.3", "1.1.2", "1.1.2"}, "B.2": {"1.2.3", "1.2.3", "1.2.3"}, "B.3": {"1.4.1", "2.3.1", "2.2.2"}, "B.4": {"2.5.2", "2.5.2", "2.x.2"}, "B.5": {"3.5.4", "1.1.3", "3.4.1"}, "B.6": {"4.3.1", "4.3.1", "4.1.4"}, "B.7": {"4.6.1", "4.6.1", "4.6.1"}, "B.8": {"3.9.1", "3.x.3", "3.x.3"}, "B.9": {"4.x.3", "4.x.3", "4.x.3"}, "B.10": {"1.1.3", "1.1.2", "1.x.5"},
 }
 
 var questionPoints = func() map[string]string {
@@ -366,5 +374,6 @@ var questionPoints = func() map[string]string {
 			points[exerciseKey(number, i)] = "point:" + number
 		}
 	}
+	indexAssignments(points)
 	return points
 }()

@@ -9326,6 +9326,81 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/mastery/weights": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Set the three objective weights for an owned class",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Whole percentages totaling 100 and current version",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/GoalWeights"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/GoalWeights"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/performance/preview": {
             "post": {
                 "security": [
@@ -20330,6 +20405,33 @@ const docTemplate = `{
                 }
             }
         },
+        "Attainment": {
+            "type": "object",
+            "required": [
+                "covered",
+                "overall",
+                "scores",
+                "total"
+            ],
+            "properties": {
+                "covered": {
+                    "type": "integer"
+                },
+                "overall": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "scores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GoalScore"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
         "AttendanceCheckInRequest": {
             "type": "object",
             "required": [
@@ -21619,11 +21721,20 @@ const docTemplate = `{
         "ClassroomMasteryResponse": {
             "type": "object",
             "required": [
+                "attainment",
+                "canEditWeights",
                 "classroomId",
                 "concepts",
-                "students"
+                "students",
+                "weights"
             ],
             "properties": {
+                "attainment": {
+                    "$ref": "#/definitions/Attainment"
+                },
+                "canEditWeights": {
+                    "type": "boolean"
+                },
                 "classroomId": {
                     "type": "string"
                 },
@@ -21638,27 +21749,48 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/ClassroomMasteryStudentResponse"
                     }
+                },
+                "weights": {
+                    "$ref": "#/definitions/GoalWeights"
                 }
             }
         },
         "ClassroomMasteryStudentResponse": {
             "type": "object",
             "required": [
+                "attainment",
                 "counts",
+                "goalEvidence",
                 "id",
                 "name",
+                "statuses",
                 "username",
                 "weakConceptIds"
             ],
             "properties": {
+                "attainment": {
+                    "$ref": "#/definitions/Attainment"
+                },
                 "counts": {
                     "$ref": "#/definitions/LearningMasteryCountsResponse"
+                },
+                "goalEvidence": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GoalEvidence"
+                    }
                 },
                 "id": {
                     "type": "string"
                 },
                 "name": {
                     "type": "string"
+                },
+                "statuses": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "username": {
                     "type": "string"
@@ -24576,6 +24708,95 @@ const docTemplate = `{
                 }
             }
         },
+        "GoalEvidence": {
+            "type": "object",
+            "required": [
+                "at",
+                "earned",
+                "goal",
+                "label",
+                "missing",
+                "pointId",
+                "possible",
+                "questionId",
+                "stage"
+            ],
+            "properties": {
+                "at": {
+                    "type": "string"
+                },
+                "earned": {
+                    "type": "number"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "missing": {
+                    "type": "boolean"
+                },
+                "pointId": {
+                    "type": "string"
+                },
+                "possible": {
+                    "type": "number"
+                },
+                "questionId": {
+                    "type": "string"
+                },
+                "stage": {
+                    "type": "string"
+                }
+            }
+        },
+        "GoalScore": {
+            "type": "object",
+            "required": [
+                "covered",
+                "earned",
+                "goal",
+                "possible"
+            ],
+            "properties": {
+                "covered": {
+                    "type": "integer"
+                },
+                "earned": {
+                    "type": "number"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "possible": {
+                    "type": "number"
+                }
+            }
+        },
+        "GoalWeights": {
+            "type": "object",
+            "required": [
+                "knowledge",
+                "quality",
+                "skill",
+                "version"
+            ],
+            "properties": {
+                "knowledge": {
+                    "type": "integer"
+                },
+                "quality": {
+                    "type": "integer"
+                },
+                "skill": {
+                    "type": "integer"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
         "GradeAdjustment": {
             "type": "object",
             "required": [
@@ -25621,6 +25842,7 @@ const docTemplate = `{
         "HomeworkQuestionResponse": {
             "type": "object",
             "required": [
+                "alignment",
                 "blankCount",
                 "id",
                 "kind",
@@ -25636,6 +25858,9 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
+                },
+                "alignment": {
+                    "$ref": "#/definitions/QuestionMapping"
                 },
                 "blankCount": {
                     "type": "integer"
@@ -27212,6 +27437,7 @@ const docTemplate = `{
         "LabFieldResponse": {
             "type": "object",
             "required": [
+                "alignment",
                 "id",
                 "kind",
                 "label",
@@ -27219,6 +27445,9 @@ const docTemplate = `{
                 "unit"
             ],
             "properties": {
+                "alignment": {
+                    "$ref": "#/definitions/QuestionMapping"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -28479,22 +28708,52 @@ const docTemplate = `{
         "LearningKnowledgePoint": {
             "type": "object",
             "required": [
+                "application",
                 "canPractice",
+                "example",
+                "formula",
                 "id",
                 "kind",
+                "labTasks",
+                "mistake",
+                "objectives",
                 "relatedIds",
                 "summary",
                 "title"
             ],
             "properties": {
+                "application": {
+                    "type": "string"
+                },
                 "canPractice": {
                     "type": "boolean"
+                },
+                "example": {
+                    "type": "string"
+                },
+                "formula": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "string"
                 },
                 "kind": {
                     "type": "string"
+                },
+                "labTasks": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "mistake": {
+                    "type": "string"
+                },
+                "objectives": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "relatedIds": {
                     "type": "array",
@@ -28739,12 +28998,18 @@ const docTemplate = `{
         "LearningMasteryResponse": {
             "type": "object",
             "required": [
+                "attainment",
                 "concepts",
                 "counts",
+                "goalEvidence",
                 "updatedAt",
-                "weeks"
+                "weeks",
+                "weights"
             ],
             "properties": {
+                "attainment": {
+                    "$ref": "#/definitions/Attainment"
+                },
                 "concepts": {
                     "type": "array",
                     "items": {
@@ -28753,6 +29018,12 @@ const docTemplate = `{
                 },
                 "counts": {
                     "$ref": "#/definitions/LearningMasteryCountsResponse"
+                },
+                "goalEvidence": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GoalEvidence"
+                    }
                 },
                 "updatedAt": {
                     "type": "string",
@@ -28763,6 +29034,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/LearningMasteryWeekResponse"
                     }
+                },
+                "weights": {
+                    "$ref": "#/definitions/GoalWeights"
                 }
             }
         },
@@ -32832,6 +33106,7 @@ const docTemplate = `{
         "QuestionBankPartResponse": {
             "type": "object",
             "required": [
+                "alignment",
                 "answers",
                 "calculated",
                 "explanation",
@@ -32840,6 +33115,9 @@ const docTemplate = `{
                 "unit"
             ],
             "properties": {
+                "alignment": {
+                    "$ref": "#/definitions/QuestionMapping"
+                },
                 "answers": {
                     "type": "array",
                     "items": {
@@ -32958,6 +33236,33 @@ const docTemplate = `{
                 },
                 "translation": {
                     "$ref": "#/definitions/QuestionBankText"
+                }
+            }
+        },
+        "QuestionMapping": {
+            "type": "object",
+            "required": [
+                "difficulty",
+                "goal",
+                "href",
+                "pointId",
+                "title"
+            ],
+            "properties": {
+                "difficulty": {
+                    "type": "string"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "href": {
+                    "type": "string"
+                },
+                "pointId": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },
@@ -33291,13 +33596,16 @@ const docTemplate = `{
             "required": [
                 "answer",
                 "chapter",
+                "difficulty",
                 "explanation",
                 "fields",
                 "followup",
                 "formula",
+                "goal",
                 "id",
                 "number",
                 "options",
+                "pointId",
                 "prompt",
                 "title"
             ],
@@ -33306,6 +33614,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "chapter": {
+                    "type": "string"
+                },
+                "difficulty": {
                     "type": "string"
                 },
                 "explanation": {
@@ -33328,6 +33639,9 @@ const docTemplate = `{
                 "formula": {
                     "type": "string"
                 },
+                "goal": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -33339,6 +33653,9 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "pointId": {
+                    "type": "string"
                 },
                 "prompt": {
                     "type": "string"
@@ -34632,6 +34949,7 @@ const docTemplate = `{
         "StudentQuizQuestionResponse": {
             "type": "object",
             "required": [
+                "alignment",
                 "fields",
                 "formula",
                 "id",
@@ -34639,6 +34957,9 @@ const docTemplate = `{
                 "prompt"
             ],
             "properties": {
+                "alignment": {
+                    "$ref": "#/definitions/QuestionMapping"
+                },
                 "fields": {
                     "type": "array",
                     "items": {
@@ -35491,9 +35812,17 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 200
                 },
+                "difficulty": {
+                    "type": "string",
+                    "maxLength": 16
+                },
                 "explanation": {
                     "type": "string",
                     "maxLength": 6000
+                },
+                "goal": {
+                    "type": "string",
+                    "maxLength": 16
                 },
                 "kind": {
                     "type": "string",
@@ -35508,6 +35837,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "pointId": {
+                    "type": "string",
+                    "maxLength": 32
                 },
                 "prompt": {
                     "type": "string",

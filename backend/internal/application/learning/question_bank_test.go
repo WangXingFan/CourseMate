@@ -10,7 +10,7 @@ import (
 )
 
 func TestQuestionBankCoverageAndAnswers(t *testing.T) {
-	wantCounts := map[string]int{"quick": 240, "review": 480, "preview": 52, "in_class": 52, "after_class": 52, "preview_retest": 52, "in_class_retest": 52, "homework": 40, "lab_concept": 48, "lab_calculation": 768, "lab_checkpoint": 24}
+	wantCounts := map[string]int{"quick": 240, "review": 480, "preview": 298, "in_class": 394, "after_class": 448, "preview_retest": 298, "in_class_retest": 394, "homework": 40, "lab_concept": 48, "lab_calculation": 768, "lab_checkpoint": 24}
 	for _, locale := range []string{"zh-CN", "en-US"} {
 		counts, ids := map[string]int{}, map[string]bool{}
 		for _, q := range staffQuestionBanks[locale] {
@@ -20,6 +20,9 @@ func TestQuestionBankCoverageAndAnswers(t *testing.T) {
 			ids[q.ID] = true
 			counts[q.Category]++
 			for _, part := range q.Parts {
+				if part.Alignment.PointID == "" || part.Alignment.Goal == "" {
+					t.Errorf("unmapped %s / %s", q.ID, part.Label)
+				}
 				if len(part.Answers) == 0 || strings.TrimSpace(strings.Join(part.Answers, "")) == "" || (part.Explanation == "" && q.Explanation == "") {
 					t.Fatalf("missing answer/explanation: %s / %s", locale, q.ID)
 				}
@@ -88,15 +91,15 @@ func TestQuestionBankLabAnswersPassExistingGrader(t *testing.T) {
 func TestQuestionBankSearchAndPagination(t *testing.T) {
 	service := &Service{}
 	first, err := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 1, 20)
-	if err != nil || first.Total != 1860 || len(first.Questions) != 20 || len(first.Categories) != 11 {
+	if err != nil || first.Total != len(staffQuestionBanks["zh-CN"]) || len(first.Questions) != 20 || len(first.Categories) != 12 {
 		t.Fatalf("first page: %+v, %v", first, err)
 	}
 	second, _ := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 2, 20)
 	if second.Questions[0].ID == first.Questions[0].ID {
 		t.Fatal("pagination repeated first page")
 	}
-	empty, _ := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 94, 20)
-	if len(empty.Questions) != 0 || empty.Total != 1860 {
+	empty, _ := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 999, 20)
+	if len(empty.Questions) != 0 || empty.Total != len(staffQuestionBanks["zh-CN"]) {
 		t.Fatalf("page past end: %+v", empty)
 	}
 	for _, tc := range []struct {

@@ -44,7 +44,7 @@ const courseSearchRequests = [];
 const lessonRequests = [];
 function summary(lesson) {
   return { id: lesson.id, number: lesson.number, title: lesson.title, chapter: lesson.chapter, points: /^[AB]\./.test(lesson.number) || lesson.number === "2.9" ? [] : [{
-    id: `point:${lesson.number}.1`, title: lesson.title, summary: "", relatedIds: [], canPractice: true,
+    id: `point:${lesson.number}.1`, title: lesson.title, summary: "", relatedIds: [], labTasks: [], objectives: ["定义", "技能", "应用"], formula: "f(t)", example: "例题", mistake: "", application: "", canPractice: true,
     kind: ["2.7", "2.8", "3.10", "4.9", "4.10"].includes(lesson.number) ? "extension" : "core",
   }], completedStages: 0, masteredStages: 0 };
 }
@@ -152,21 +152,22 @@ try {
   ]);
 
   await page.goto(`${base}/learn/knowledge?lesson=ss-1-1`);
-  await page.getByRole("heading", { name: "1.1 信号的分类与基本量", exact: true }).waitFor();
-  await page.getByText("本节知识讲义", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "1.1.1 信号的分类与基本量", exact: true }).waitFor();
+  await page.getByText("整节参考讲义", { exact: true }).waitFor();
   // Lesson exercises are published and submitted from classroom activities;
   // the knowledge page keeps the reading view and no longer renders answer forms.
   assert.equal(await page.getByRole("button", { name: "提交答案", exact: true }).count(), 0);
   await page.reload();
-  await page.getByText("本节知识讲义", { exact: true }).waitFor();
+  await page.getByText("整节参考讲义", { exact: true }).waitFor();
   await screenshot("knowledge-desktop");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/learn/knowledge?lesson=ss-2-5`);
-  await page.getByRole("heading", { name: "2.5 卷积积分", exact: true }).waitFor();
-  await page.getByText("本节知识讲义", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "2.5.1 卷积积分", exact: true }).waitFor();
+  await page.getByText("整节参考讲义", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "提交答案", exact: true }).count(), 0);
   await noOverflow();
+  await page.getByText("整节参考讲义", { exact: true }).click();
   await page.locator("#lesson-reading").scrollIntoViewIfNeeded(); await screenshot("knowledge-reading-mobile");
   const catalogNavigation = page.getByRole("navigation", { name: "小节目录", exact: true });
   await page.locator("#knowledge-search").fill(searchLesson.title);

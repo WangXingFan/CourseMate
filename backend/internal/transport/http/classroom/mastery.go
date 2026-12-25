@@ -1,7 +1,10 @@
 package classroom
 
 import (
+	"errors"
 	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
+	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
@@ -9,6 +12,9 @@ import (
 )
 
 type ClassroomMasteryStudentResponse struct {
+	Statuses       []string                                   `json:"statuses"`
+	Attainment     domain.Attainment                          `json:"attainment"`
+	GoalEvidence   []domain.GoalEvidence                      `json:"goalEvidence"`
 	ID             string                                     `json:"id"`
 	Name           string                                     `json:"name"`
 	Username       string                                     `json:"username"`
@@ -23,9 +29,42 @@ type ClassroomMasteryConceptResponse struct {
 	Secure     int                                         `json:"secure"`
 }
 type ClassroomMasteryResponse struct {
-	ClassroomID string                            `json:"classroomId"`
-	Students    []ClassroomMasteryStudentResponse `json:"students"`
-	Concepts    []ClassroomMasteryConceptResponse `json:"concepts"`
+	Weights        domain.GoalWeights                `json:"weights"`
+	CanEditWeights bool                              `json:"canEditWeights"`
+	Attainment     domain.Attainment                 `json:"attainment"`
+	ClassroomID    string                            `json:"classroomId"`
+	Students       []ClassroomMasteryStudentResponse `json:"students"`
+	Concepts       []ClassroomMasteryConceptResponse `json:"concepts"`
+}
+
+// UpdateGoalWeights godoc
+// @Summary Set the three objective weights for an owned class
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Classroom ID"
+// @Param body body domain.GoalWeights true "Whole percentages totaling 100 and current version"
+// @Success 200 {object} domain.GoalWeights
+// @Failure 400,403,404,409,500 {object} response.Envelope
+// @Router /classrooms/{id}/mastery/weights [put]
+func (h *Handler) UpdateGoalWeights(c *gin.Context) {
+	var w domain.GoalWeights
+	if err := c.ShouldBindJSON(&w); err != nil {
+		response.InvalidRequestBody(c, err)
+		return
+	}
+	err := h.service.SetGoalWeights(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), w)
+	if errors.Is(err, repository.ErrConflict) {
+		response.ErrorFrom(c, 409, app.ErrInvalid)
+		return
+	}
+	if err != nil {
+		h.writeError(c, err)
+		return
+	}
+	w.Version++
+	response.Success(c, w)
 }
 
 // MasteryReport godoc
@@ -86,9 +125,9 @@ func (h *Handler) StudentMastery(c *gin.Context) {
 }
 
 func masteryReportResponse(item *app.MasteryReport) ClassroomMasteryResponse {
-	result := ClassroomMasteryResponse{ClassroomID: item.ClassroomID, Students: []ClassroomMasteryStudentResponse{}, Concepts: []ClassroomMasteryConceptResponse{}}
+	result := ClassroomMasteryResponse{Weights: item.Weights, CanEditWeights: item.CanEditWeights, Attainment: item.Attainment, ClassroomID: item.ClassroomID, Students: []ClassroomMasteryStudentResponse{}, Concepts: []ClassroomMasteryConceptResponse{}}
 	for _, s := range item.Students {
-		result.Students = append(result.Students, ClassroomMasteryStudentResponse{ID: s.ID, Name: s.Name, Username: s.Username, Counts: learningview.MasteryCountsResponse(s.Counts), WeakConceptIDs: s.WeakConceptIDs})
+		result.Students = append(result.Students, ClassroomMasteryStudentResponse{Statuses: s.Statuses, Attainment: s.Attainment, GoalEvidence: s.GoalEvidence, ID: s.ID, Name: s.Name, Username: s.Username, Counts: learningview.MasteryCountsResponse(s.Counts), WeakConceptIDs: s.WeakConceptIDs})
 	}
 	for _, q := range item.Concepts {
 		result.Concepts = append(result.Concepts, ClassroomMasteryConceptResponse{Concept: learningview.MasteryConceptResponse(q.Concept), Assessed: q.Assessed, Weak: q.Weak, Developing: q.Developing, Secure: q.Secure})
