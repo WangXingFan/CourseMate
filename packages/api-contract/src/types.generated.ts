@@ -587,6 +587,7 @@ export interface ClassroomExportRequest {
     | "reports"
     | "homework_reports";
   performanceRecordId: string;
+  progressId?: string;
   weights: Record<string, number>;
 }
 
@@ -4283,6 +4284,11 @@ export interface ReorderIdentityProvidersRequest {
 export interface ReorderModelsRequest {
   /** @minItems 1 */
   modelIDs: number[];
+}
+
+export interface ReportExportProgress {
+  completed: number;
+  total: number;
 }
 
 export interface ResetClassroomStudentPasswordRequest {
@@ -8596,6 +8602,29 @@ export namespace Classrooms {
     export type RequestBody = ClassroomExportRequest;
     export type RequestHeaders = {};
     export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags exports
+   * @name ExportsProgressList
+   * @summary Count finished PDFs for the caller's active lab report export
+   * @request GET:/classrooms/{id}/exports/{progress_id}/progress
+   * @secure
+   */
+  export namespace ExportsProgressList {
+    export type RequestParams = {
+      /** Owned classroom ID */
+      id: string;
+      /** UUID supplied as progressId in the export request */
+      progressId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Envelope & {
+      data?: ReportExportProgress;
+    };
   }
 
   /**

@@ -1392,6 +1392,8 @@ definitions:
         type: string
       performanceRecordId:
         type: string
+      progressId:
+        type: string
       weights:
         additionalProperties:
           format: float64
@@ -9987,6 +9989,16 @@ definitions:
     required:
     - modelIDs
     type: object
+  ReportExportProgress:
+    properties:
+      completed:
+        type: integer
+      total:
+        type: integer
+    required:
+    - completed
+    - total
+    type: object
   ResetClassroomStudentPasswordRequest:
     properties:
       newPassword:
@@ -17990,6 +18002,36 @@ paths:
       security:
       - BearerAuth: []
       summary: Export classroom scores as XLSX or individual PDF reports in a ZIP
+      tags:
+      - exports
+  /classrooms/{id}/exports/{progress_id}/progress:
+    get:
+      parameters:
+      - description: Owned classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: UUID supplied as progressId in the export request
+        in: path
+        name: progress_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Both counts are zero when no matching export is active
+          schema:
+            allOf:
+            - $ref: '#/definitions/Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/ReportExportProgress'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Count finished PDFs for the caller's active lab report export
       tags:
       - exports
   /classrooms/{id}/grade-preview:

@@ -1,4 +1,4 @@
-import type { ClassroomExportProfile, ClassroomExportRequest } from "@deeix/api-contract";
+import type { ClassroomExportProfile, ClassroomExportRequest, ReportExportProgress } from "@deeix/api-contract";
 import { authedFetch } from "@/shared/api/authed-client";
 import { authedRequest } from "@/shared/api/authed-client";
 import type { GradePreviewResponse, GradeRecordResponse, GradeRecordListResponse, LabAnalysisPreview } from "@deeix/api-contract";
@@ -14,7 +14,7 @@ export async function downloadLabAnalysis(accessToken: string, classroom: string
   return response.blob();
 }
 
-export type { ClassroomExportProfile, ClassroomExportRequest };
+export type { ClassroomExportProfile, ClassroomExportRequest, ReportExportProgress };
 export type { GradePreviewResponse, GradeRecordResponse, GradeRecordInfoResponse } from "@deeix/api-contract";
 
 export function getExportProfile(accessToken: string, id: string, signal?: AbortSignal) {
@@ -41,9 +41,14 @@ export async function downloadGradeRecord(accessToken: string, id: string, recor
   return response.blob();
 }
 
-export async function exportClassroom(accessToken: string, id: string, options: ClassroomExportRequest, signal?: AbortSignal): Promise<Blob> {
+export function getReportExportProgress(accessToken: string, id: string, progressID: string, signal: AbortSignal) {
+  return authedRequest<ReportExportProgress>(`/api/v1/classrooms/${pathParam(id)}/exports/${pathParam(progressID)}/progress`, { accessToken, signal });
+}
+
+export async function exportClassroom(accessToken: string, id: string, options: ClassroomExportRequest, signal?: AbortSignal, onDownload?: () => void): Promise<Blob> {
   const response = await authedFetch(`/api/v1/classrooms/${pathParam(id)}/exports`, {
     accessToken, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(options), signal,
   });
+  onDownload?.();
   return response.blob();
 }

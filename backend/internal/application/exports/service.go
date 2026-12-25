@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"sync"
 	"time"
 
 	classroomapp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
@@ -23,15 +24,16 @@ type reportReviewer interface {
 	CreateExport(context.Context, uint, string, uint, string, string, string) (labreport.Report, error)
 }
 type Service struct {
-	classes    repository.ClassroomRepository
-	labs       repository.LabAssessmentRepository
-	attendance repository.AttendanceRepository
-	learning   repository.LearningVirtualLabRepository
-	users      userReader
-	now        func() time.Time
-	reviewer   reportReviewer
-	history    analysisHistory
-	reviews    repository.LabReportRepository
+	classes       repository.ClassroomRepository
+	labs          repository.LabAssessmentRepository
+	attendance    repository.AttendanceRepository
+	learning      repository.LearningVirtualLabRepository
+	users         userReader
+	now           func() time.Time
+	reviewer      reportReviewer
+	reportExports sync.Map // reportExportKey -> *reportExportProgress, only while generating a ZIP
+	history       analysisHistory
+	reviews       repository.LabReportRepository
 }
 
 func NewService(c repository.ClassroomRepository, l repository.LabAssessmentRepository, a repository.AttendanceRepository, v repository.LearningVirtualLabRepository, u userReader) *Service {
@@ -41,6 +43,7 @@ func NewService(c repository.ClassroomRepository, l repository.LabAssessmentRepo
 func (s *Service) SetReportReviewer(reviewer reportReviewer) { s.reviewer = reviewer }
 
 type Options struct {
+	ProgressID          string `json:"-"`
 	Adjustments         []class.GradeAdjustment
 	AIActivity          class.AIActivityOptions
 	PerformanceRecordID string

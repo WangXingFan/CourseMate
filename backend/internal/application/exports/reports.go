@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"unicode"
 
 	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
@@ -63,10 +64,37 @@ func pdfReportName(template string, d dataset, st class.Student, field, label st
 	return safeName(strings.TrimSuffix(name, ".pdf")), nil
 }
 
+type reportExportKey struct {
+	teacherID               uint
+	classroomID, progressID string
+}
+
+type reportExportProgress struct {
+	completed atomic.Int64
+	total     int
+}
+
+func (s *Service) ReportProgress(actor uint, classroomID, progressID string) (completed, total int) {
+	value, ok := s.reportExports.Load(reportExportKey{actor, classroomID, progressID})
+	if !ok {
+		return 0, 0
+	}
+	progress := value.(*reportExportProgress)
+	return int(progress.completed.Load()), progress.total
+}
+
 func (s *Service) reports(ctx context.Context, d dataset, o Options) (*File, error) {
 	// Validate the template even for an empty roster.
 	if _, err := reportName(o.FilenameTemplate, d, class.Student{}, o.CourseID); err != nil {
 		return nil, err
+	}
+	progress := &reportExportProgress{total: len(d.students)}
+	if o.ProgressID != "" {
+		key := reportExportKey{d.class.TeacherID, d.class.PublicID, o.ProgressID}
+		if _, loaded := s.reportExports.LoadOrStore(key, progress); loaded {
+			return nil, ErrInvalid
+		}
+		defer s.reportExports.Delete(key)
 	}
 	// Keep model calls bounded while retaining roster order in the archive.
 	pdfs := make([][]byte, len(d.students))
@@ -102,6 +130,7 @@ func (s *Service) reports(ctx context.Context, d dataset, o Options) (*File, err
 				return fmt.Errorf("student %d PDF: %w", st.ID, err)
 			}
 			pdfs[index] = output.Bytes()
+			progress.completed.Add(1)
 			return nil
 		})
 	}

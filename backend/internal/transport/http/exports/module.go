@@ -20,6 +20,7 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.GET("/classrooms/:id/export-profile", m.ExportProfile)
 	g.PUT("/classrooms/:id/export-profile", m.SaveExportProfile)
 	g.POST("/classrooms/:id/exports", m.Export)
+	g.GET("/classrooms/:id/exports/:progress_id/progress", m.ReportProgress)
 	g.POST("/classrooms/:id/lab-analysis/preview", m.LabAnalysisPreview)
 	g.POST("/classrooms/:id/lab-analysis/export", m.LabAnalysisExport)
 	g.POST("/classrooms/:id/grade-preview", m.GradePreview)
@@ -35,6 +36,7 @@ type GradeAdjustment struct {
 	Reason string  `json:"reason" binding:"required,max=500"`
 }
 type ClassroomExportRequest struct {
+	ProgressID          string             `json:"progressId,omitempty" binding:"omitempty,uuid"`
 	Adjustments         []GradeAdjustment  `json:"adjustments,omitempty" binding:"max=12,dive"`
 	Kind                string             `json:"kind" binding:"required" enums:"homeworks,labs,attendance,performance,ai_activity,summary,reports,homework_reports"`
 	AIActivityStartDate string             `json:"aiActivityStartDate,omitempty"`
@@ -52,7 +54,27 @@ func (in ClassroomExportRequest) options() app.Options {
 	for _, change := range in.Adjustments {
 		changes = append(changes, domain.GradeAdjustment(change))
 	}
-	return app.Options{Adjustments: changes, Kind: in.Kind, IncludeOngoing: in.IncludeOngoing, Weights: in.Weights, FilenameTemplate: in.FilenameTemplate, CourseID: in.CourseID, HomeworkID: in.HomeworkID, PerformanceRecordID: in.PerformanceRecordID, AIActivity: domain.AIActivityOptions{StartDate: in.AIActivityStartDate, EndDate: in.AIActivityEndDate}}
+	return app.Options{ProgressID: in.ProgressID, Adjustments: changes, Kind: in.Kind, IncludeOngoing: in.IncludeOngoing, Weights: in.Weights, FilenameTemplate: in.FilenameTemplate, CourseID: in.CourseID, HomeworkID: in.HomeworkID, PerformanceRecordID: in.PerformanceRecordID, AIActivity: domain.AIActivityOptions{StartDate: in.AIActivityStartDate, EndDate: in.AIActivityEndDate}}
+}
+
+type ReportExportProgress struct {
+	Completed int `json:"completed"`
+	Total     int `json:"total"`
+}
+
+// ReportProgress godoc
+// @Summary Count finished PDFs for the caller's active lab report export
+// @Tags exports
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Owned classroom ID"
+// @Param progress_id path string true "UUID supplied as progressId in the export request"
+// @Success 200 {object} response.Envelope{data=ReportExportProgress} "Both counts are zero when no matching export is active"
+// @Router /classrooms/{id}/exports/{progress_id}/progress [get]
+func (m *Module) ReportProgress(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	completed, total := m.service.ReportProgress(middleware.MustUserID(c), c.Param("id"), c.Param("progress_id"))
+	response.Success(c, ReportExportProgress{Completed: completed, Total: total})
 }
 
 // Export godoc

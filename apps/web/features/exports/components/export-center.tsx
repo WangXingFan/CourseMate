@@ -12,6 +12,7 @@ import { GradeAdjustmentDialog } from "@/shared/components/grade-adjustment-dial
 import { GradeRecords } from "./sections/grade-records";
 import { ExportProfile } from "./sections/export-profile";
 import { LabAnalysis } from "./sections/lab-analysis";
+import { ReportExportProgress } from "./sections/report-export-progress";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 export function ExportCenter() {
@@ -81,7 +82,6 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
         {!m.validHomeworkTemplate && <p role="status" className="text-sm text-destructive">{t("invalidHomeworkTemplate")}</p>}
       </section>
       <section aria-labelledby="export-reports" className="space-y-5 border-t border-border py-7"><div className="flex flex-wrap items-center justify-between gap-4"><h2 id="export-reports" className="font-display text-2xl font-normal">{t("items.reports")}</h2>{downloadButton("reports", !m.validTemplate)}</div>
-        {m.pending === "reports" && <p role="status" className="text-sm">{t("reportsPreparing")}</p>}
         <label className="grid gap-2 text-sm"><span>{t("course")}</span><select className="h-9 w-full rounded-md border border-input bg-background px-3" value={m.courseID} disabled={!!m.pending} onChange={(event) => m.setCourseID(event.target.value)}>{REPORT_COURSES.map((item) => <option key={item.id} value={item.id}>{t(`courses.${item.id}`)}</option>)}</select></label>
         <label className="grid gap-2 text-sm"><span>{t("filename")}</span><Input value={m.template} maxLength={120} disabled={!!m.pending} onChange={(event) => m.setTemplate(event.target.value)} /></label>
         <div role="group" className="flex flex-wrap gap-2" aria-label={t("tokens")}>{["班级", "学号", "姓名", "实验", "日期"].map((token) => <Button key={token} variant="ghost" size="sm" disabled={!!m.pending} onClick={() => m.setTemplate((value) => `${value}{${token}}`)}>{`{${token}}`}</Button>)}</div>
@@ -89,5 +89,6 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
         {!m.validTemplate && <p role="status" className="text-sm text-destructive">{t("invalidTemplate")}</p>}
       </section>
     </div></div>
+    {m.pending === "reports" && <ReportExportProgress accessToken={accessToken} classroomID={m.classroomID} progressID={m.reportProgressID} />}
   </main>;
 }

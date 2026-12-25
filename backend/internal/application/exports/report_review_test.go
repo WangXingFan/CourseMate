@@ -40,6 +40,7 @@ type exportReviewFake struct {
 	mu       sync.Mutex
 	contents []string
 	result   review.Report
+	onReview func()
 }
 
 func (f *exportReviewFake) CreateExport(_ context.Context, teacher uint, classroom string, student uint, course, project, content string) (review.Report, error) {
@@ -48,6 +49,9 @@ func (f *exportReviewFake) CreateExport(_ context.Context, teacher uint, classro
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.onReview != nil {
+		f.onReview()
+	}
 	f.contents = append(f.contents, content)
 	return f.result, nil
 }
@@ -106,6 +110,35 @@ func reportPDF(t *testing.T, file *File) []byte {
 		t.Fatal(err)
 	}
 	return pdf
+}
+
+func TestReportProgressCountsCompletedPDFsForActiveOwner(t *testing.T) {
+	d := finalReportFixture(t, "L1")
+	// The fourth student cannot enter review until at least one worker has finished a PDF.
+	d.students = append([]class.Student{{ID: 2}, {ID: 3}, {ID: 4}}, d.students...)
+	s := &Service{}
+	fake := &exportReviewFake{onReview: func() {
+		completed, total := s.ReportProgress(7, "class-a", "export-a")
+		if total != 4 || completed < 1 || completed >= total {
+			t.Errorf("progress during review: %d/%d", completed, total)
+		}
+		if _, total := s.ReportProgress(8, "class-a", "export-a"); total != 0 {
+			t.Error("another teacher could see export progress")
+		}
+		if _, total := s.ReportProgress(7, "class-a", "export-b"); total != 0 {
+			t.Error("progress leaked to another export")
+		}
+	}}
+	s.SetReportReviewer(fake)
+	if _, err := s.reports(t.Context(), d, Options{CourseID: "L1", ProgressID: "export-a"}); err != nil {
+		t.Fatal(err)
+	}
+	if len(fake.contents) != 1 {
+		t.Fatal("expected one review")
+	}
+	if _, total := s.ReportProgress(7, "class-a", "export-a"); total != 0 {
+		t.Error("progress retained after export")
+	}
 }
 
 func TestBatchReportSelectedAnswersAndReview(t *testing.T) {

@@ -8316,6 +8316,58 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/exports/{progress_id}/progress": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "exports"
+                ],
+                "summary": "Count finished PDFs for the caller's active lab report export",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "UUID supplied as progressId in the export request",
+                        "name": "progress_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Both counts are zero when no matching export is active",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/ReportExportProgress"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/grade-preview": {
             "post": {
                 "security": [
@@ -21511,6 +21563,9 @@ const docTemplate = `{
                 "performanceRecordId": {
                     "type": "string"
                 },
+                "progressId": {
+                    "type": "string"
+                },
                 "weights": {
                     "type": "object",
                     "additionalProperties": {
@@ -33788,6 +33843,21 @@ const docTemplate = `{
                     "items": {
                         "type": "integer"
                     }
+                }
+            }
+        },
+        "ReportExportProgress": {
+            "type": "object",
+            "required": [
+                "completed",
+                "total"
+            ],
+            "properties": {
+                "completed": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
                 }
             }
         },

@@ -24,7 +24,7 @@ const base = `http://127.0.0.1:${server.address().port}`, now = new Date().toISO
 let role = "student", setting = "", fail = false, calls = 0, joined = true;
 const reports = [], errors = [], engine = createVirtualLabEngine();
 const exportZip = Buffer.from("PK-report-browser-fixture");
-let finishExport;
+let finishExport, progressID, completedPDFs = 2;
 const exportReady = new Promise((done) => { finishExport = done; });
 const identity = (snapshot) => {
   const document = JSON.parse(snapshot.document);
@@ -61,10 +61,18 @@ try {
     else if (path.endsWith("/classrooms/class-a/exports")) {
       assert.equal(req.postDataJSON().kind, "reports");
       assert.equal(req.postDataJSON().courseID, "L1");
+      if (progressID) {
+        assert.notEqual(req.postDataJSON().progressId, progressID);
+        await route.fulfill({ status: 400, json: { errorCode: "exports.invalid", errorMsg: "invalid settings", data: null } });
+        return;
+      }
+      progressID = req.postDataJSON().progressId;
+      assert.ok(progressID);
       await exportReady;
       await route.fulfill({ contentType: "application/zip", body: exportZip });
       return;
     }
+    else if (path.endsWith(`/classrooms/class-a/exports/${progressID}/progress`)) data = { completed: completedPDFs, total: 5 };
     else if (path.endsWith("/student/quizzes")) {
       if (!joined) { await route.fulfill({ status: 403, json: { errorCode: "classroom.not_joined", errorMsg: "not joined", data: null } }); return; }
       data = { classroom, quizzes: [] };
@@ -207,9 +215,15 @@ try {
   await page.goto(`${base}/exports`);
   const exportSection = page.locator('section[aria-labelledby="export-reports"]');
   const downloading = page.waitForEvent("download");
-  await exportSection.getByRole("button", { name: "打包下载 PDF", exact: true }).click();
-  await exportSection.getByRole("status").waitFor();
-  assert.match(await exportSection.getByRole("status").textContent(), /封面.*评语/);
+  const exportButton = exportSection.getByRole("button", { name: "打包下载 PDF", exact: true });
+  await exportButton.click();
+  await page.getByText(/首次生成评语.*保持页面打开/).waitFor();
+  assert.ok(await exportSection.getByRole("button", { name: "正在生成" }).isDisabled());
+  const bar = page.getByRole("progressbar", { name: "正在生成学生实验报告" });
+  await page.getByRole("status").filter({ hasText: "已生成 2 / 5 份" }).waitFor();
+  assert.equal(await bar.getAttribute("aria-valuenow"), "2");
+  assert.equal(await bar.getAttribute("aria-valuemax"), "5");
+  await page.getByText(/已用时 00:0[1-9]/).waitFor();
   for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
@@ -217,10 +231,17 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await page.screenshot({ path: join(artifacts, `export-pending-${width}-${theme}.png`), animations: "disabled" });
   }
+  completedPDFs = 5;
+  await page.getByRole("progressbar", { name: "正在打包实验报告 PDF" }).waitFor();
   finishExport();
   const download = await downloading;
   assert.ok(download.suggestedFilename().endsWith(".zip"));
   assert.deepEqual(await readFile(await download.path()), exportZip);
+  await page.getByText("学生实验报告已打包，已开始下载。").waitFor();
+  await exportButton.click();
+  await page.getByText("学生实验报告导出失败").waitFor();
+  assert.ok(await exportButton.isEnabled());
+  assert.equal(await page.getByRole("progressbar").count(), 0);
   reports.push({ ...reports[0], id: "export-report", project: "导出中心实验报告", teacherEdited: false, revision: 1, snapshot: { source: "export", courseId: "L1", locale: "zh-CN", document: "", content: "广东东软学院\n学生实验报告\n实验课程名称：信号与系统\n导出中心冻结的实验记录与正式验收结果", charts: "[]", images: [], options: { project: "导出中心实验报告", classroom: classroom.name } } });
   await page.goto(`${base}/learn/experiments`);
   await page.getByRole("button", { name: "查看与评阅", exact: true }).last().click();
