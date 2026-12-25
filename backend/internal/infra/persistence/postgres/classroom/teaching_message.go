@@ -11,8 +11,14 @@ import (
 	"gorm.io/gorm"
 )
 
+func (r *Repo) studentMessages(ctx context.Context, student uint) *gorm.DB {
+	// Older versions sent lab grade changes to the student inbox.
+	return r.db.WithContext(ctx).Model(&models.TeachingMessage{}).Where("student_id = ?", student).
+		Where("NOT (target_kind = ? AND kind = ?)", "lab_assessment", "score_changed")
+}
+
 func (r *Repo) ListTeachingMessages(ctx context.Context, student uint, unread bool, offset int) ([]domain.TeachingMessage, int64, error) {
-	query := r.db.WithContext(ctx).Model(&models.TeachingMessage{}).Where("student_id = ?", student)
+	query := r.studentMessages(ctx, student)
 	var count int64
 	if err := query.Session(&gorm.Session{}).Where("read_at IS NULL").Count(&count).Error; err != nil {
 		return nil, 0, err
@@ -33,7 +39,7 @@ func (r *Repo) ListTeachingMessages(ctx context.Context, student uint, unread bo
 
 func (r *Repo) ReadTeachingMessage(ctx context.Context, student uint, id string) error {
 	var row models.TeachingMessage
-	if err := r.db.WithContext(ctx).Where("id = ? AND student_id = ?", id, student).First(&row).Error; err != nil {
+	if err := r.studentMessages(ctx, student).Where("id = ?", id).First(&row).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return repository.ErrNotFound
 		}

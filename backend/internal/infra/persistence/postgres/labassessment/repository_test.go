@@ -45,7 +45,7 @@ func TestMutateManyCommitsTheClassAdjustmentTogether(t *testing.T) {
 		}
 	}
 	var messages int64
-	if err := db.Model(&models.TeachingMessage{}).Count(&messages).Error; err != nil || messages != 2 {
+	if err := db.Model(&models.TeachingMessage{}).Count(&messages).Error; err != nil || messages != 0 {
 		t.Fatalf("score notifications: count=%d err=%v", messages, err)
 	}
 	rollbackErr := errors.New("stop before second student")
@@ -63,9 +63,6 @@ func TestMutateManyCommitsTheClassAdjustmentTogether(t *testing.T) {
 		if err != nil || len(state.TotalAdjustments) != 1 {
 			t.Fatalf("user %d partially received a rolled back adjustment: %+v %v", user, state.TotalAdjustments, err)
 		}
-	}
-	if err := db.Model(&models.TeachingMessage{}).Count(&messages).Error; err != nil || messages != 2 {
-		t.Fatalf("rollback left duplicate notifications: count=%d err=%v", messages, err)
 	}
 }
 
@@ -101,16 +98,13 @@ func TestClosureCutoffSurvivesStateWritesAndResetsOnReopen(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	// Later ordinary state writes do not repeat the correction notification.
-	if _, err := r.Mutate(ctx, "lab", 1, func(_ domain.Assignment, state *domain.State) error { state.Task("L1-1").Explained = true; return nil }); err != nil {
-		t.Fatal(err)
+	state, err := r.ReadState(ctx, "lab", 1)
+	if err != nil || len(state.Task("L1-1").Corrections) != 1 || state.Task("L1-1").Corrections[0].Score != 23 {
+		t.Fatalf("lab correction history: %+v %v", state.Tasks, err)
 	}
-	var messages []models.TeachingMessage
-	if err := db.Find(&messages).Error; err != nil {
-		t.Fatal(err)
-	}
-	if len(messages) != 1 || messages[0].StudentID != 1 || messages[0].Kind != "score_changed" || messages[0].TargetKind != "lab_assessment" || messages[0].TargetID != "L1-1" {
-		t.Fatalf("lab correction message: %+v", messages)
+	var messages int64
+	if err := db.Model(&models.TeachingMessage{}).Count(&messages).Error; err != nil || messages != 0 {
+		t.Fatalf("score notifications: count=%d err=%v", messages, err)
 	}
 	if err := r.SetOpen(ctx, "lab", false); err != nil {
 		t.Fatal(err)

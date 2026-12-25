@@ -8,23 +8,23 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 )
 
-func TestLabGradeMessageTargets(t *testing.T) {
+func TestStudentInboxHidesLegacyLabGradeChanges(t *testing.T) {
 	db, request := homeworkHTTPFixture(t)
-	targets := map[string]string{"L2": "L2-1", "L2-4": "L2-4"}
-	for id := range targets {
-		if err := db.Create(&models.TeachingMessage{ID: id, StudentID: 4, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: id, Title: id}).Error; err != nil {
-			t.Fatal(err)
+	messages := []models.TeachingMessage{
+		{ID: "batch", StudentID: 4, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: "L2"},
+		{ID: "task", StudentID: 4, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: "L2-4"},
+		{ID: "comment", StudentID: 4, Kind: "lab_comment_updated", TargetKind: "lab_report", TargetID: "report"},
+	}
+	if err := db.Create(&messages).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, query := range []string{"", "?unread=true"} {
+		inbox := decodeHomeworkPayload[TeachingMessagesResponse](t, request(4, "GET", "/student/teaching-messages"+query, nil, 200))
+		if inbox.UnreadCount != 1 || len(inbox.Items) != 1 || inbox.Items[0].ID != "comment" {
+			t.Fatalf("unexpected student inbox: %+v", inbox)
 		}
 	}
-	inbox := decodeHomeworkPayload[TeachingMessagesResponse](t, request(4, "GET", "/student/teaching-messages", nil, 200))
-	if len(inbox.Items) != 2 {
-		t.Fatal(inbox)
-	}
-	for _, message := range inbox.Items {
-		if message.TargetID != targets[message.ID] {
-			t.Fatal(message)
-		}
-	}
+	request(4, "POST", "/student/teaching-messages/task/read", nil, 404)
 }
 
 func TestTeachingMessagesFollowHomeworkChangesAndOwnership(t *testing.T) {
