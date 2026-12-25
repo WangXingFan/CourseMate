@@ -8,23 +8,27 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 )
 
-func TestStudentInboxHidesLegacyLabGradeChanges(t *testing.T) {
+func TestStudentInboxHidesLegacyGradeChangesAndLabComments(t *testing.T) {
 	db, request := homeworkHTTPFixture(t)
 	messages := []models.TeachingMessage{
 		{ID: "batch", StudentID: 4, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: "L2"},
 		{ID: "task", StudentID: 4, Kind: "score_changed", TargetKind: "lab_assessment", TargetID: "L2-4"},
+		{ID: "homework", StudentID: 4, Kind: "score_changed", TargetKind: "homework", TargetID: "assignment"},
 		{ID: "comment", StudentID: 4, Kind: "lab_comment_updated", TargetKind: "lab_report", TargetID: "report"},
+		{ID: "release", StudentID: 4, Kind: "feedback_released", TargetKind: "homework", TargetID: "assignment"},
 	}
 	if err := db.Create(&messages).Error; err != nil {
 		t.Fatal(err)
 	}
 	for _, query := range []string{"", "?unread=true"} {
 		inbox := decodeHomeworkPayload[TeachingMessagesResponse](t, request(4, "GET", "/student/teaching-messages"+query, nil, 200))
-		if inbox.UnreadCount != 1 || len(inbox.Items) != 1 || inbox.Items[0].ID != "comment" {
+		if inbox.UnreadCount != 1 || len(inbox.Items) != 1 || inbox.Items[0].ID != "release" {
 			t.Fatalf("unexpected student inbox: %+v", inbox)
 		}
 	}
 	request(4, "POST", "/student/teaching-messages/task/read", nil, 404)
+	request(4, "POST", "/student/teaching-messages/homework/read", nil, 404)
+	request(4, "POST", "/student/teaching-messages/comment/read", nil, 404)
 }
 
 func TestTeachingMessagesFollowHomeworkChangesAndOwnership(t *testing.T) {
@@ -89,23 +93,23 @@ func TestTeachingMessagesFollowHomeworkChangesAndOwnership(t *testing.T) {
 		t.Fatal("submitted student received deadline notification")
 	}
 	request(1, "POST", path+"/students/student/corrections", HomeworkCorrectRequest{Score: 42, Reason: "manual correction"}, 200)
-	request(1, "POST", path+"/students/student/corrections", HomeworkCorrectRequest{Score: 42, Reason: "same score"}, 200)
-	if inbox = list(4, "?unread=true"); inbox.UnreadCount != 1 || inbox.Items[0].Kind != "score_changed" {
-		t.Fatalf("correction inbox: %+v", inbox)
+	request(1, "POST", path+"/grades/adjust", HomeworkAdjustmentRequest{Delta: 5, Reason: "class adjustment"}, 200)
+	if inbox = list(4, "?unread=true"); inbox.UnreadCount != 0 || len(inbox.Items) != 0 {
+		t.Fatalf("grade changes appeared in inbox: %+v", inbox)
 	}
 	if err := db.Model(&models.ClassroomHomework{}).Where("public_id = ?", id).Updates(map[string]any{"deadline": now.Add(-time.Minute), "deadline_changes": "[]"}).Error; err != nil {
 		t.Fatal(err)
 	}
 	request(1, "POST", path+"/manage", HomeworkManageRequest{Action: "release", Reason: "publish feedback"}, 200)
 	request(1, "POST", path+"/manage", HomeworkManageRequest{Action: "release", Reason: "retry"}, 200)
-	if inbox = list(4, "?unread=true"); inbox.UnreadCount != 2 || inbox.Items[0].Kind != "feedback_released" {
+	if inbox = list(4, "?unread=true"); inbox.UnreadCount != 1 || len(inbox.Items) != 1 || inbox.Items[0].Kind != "feedback_released" {
 		t.Fatalf("release inbox: %+v", inbox)
 	}
 	if len(list(3, "").Items) != 0 {
 		t.Fatal("grade or answer notification leaked")
 	}
 	var rows int64
-	if err := db.Model(&models.TeachingMessage{}).Count(&rows).Error; err != nil || rows != 3 {
+	if err := db.Model(&models.TeachingMessage{}).Count(&rows).Error; err != nil || rows != 2 {
 		t.Fatalf("unexpected message count %d: %v", rows, err)
 	}
 }

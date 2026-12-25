@@ -12,7 +12,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func TestTeacherFeedbackMessageIsAtomicAndRevisionScoped(t *testing.T) {
+func TestTeacherCommentChecksRevisionWithoutNotifyingStudent(t *testing.T) {
 	db, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "feedback.db")), &gorm.Config{})
 	if err != nil {
 		t.Fatal(err)
@@ -43,27 +43,12 @@ func TestTeacherFeedbackMessageIsAtomicAndRevisionScoped(t *testing.T) {
 	if err := repo.Comment(ctx, "report", 3, 10, "revised feedback", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	var messages []models.TeachingMessage
-	if err := db.Find(&messages).Error; err != nil {
-		t.Fatal(err)
-	}
-	if len(messages) != 2 {
-		t.Fatalf("expected two actual changes: %+v", messages)
-	}
-	for _, message := range messages {
-		if message.StudentID != 7 || message.TargetID != "report" || message.Kind != "lab_comment_updated" {
-			t.Fatalf("wrong recipient or target: %+v", message)
-		}
-	}
-	// A failed inbox write also rolls back the comment revision.
-	if err := db.Migrator().DropTable(&models.TeachingMessage{}); err != nil {
-		t.Fatal(err)
-	}
-	if err := repo.Comment(ctx, "report", 4, 10, "must roll back", time.Now()); err == nil {
-		t.Fatal("missing inbox did not fail transaction")
+	var messages int64
+	if err := db.Model(&models.TeachingMessage{}).Count(&messages).Error; err != nil || messages != 0 {
+		t.Fatalf("comment notifications: count=%d err=%v", messages, err)
 	}
 	row, err := repo.Get(ctx, "report")
-	if err != nil || row.Revision != 4 || *row.TeacherComment != "revised feedback" || row.Snapshot != "snapshot" {
+	if err != nil || row.Revision != 4 || row.TeacherComment == nil || *row.TeacherComment != "revised feedback" || row.Snapshot != "snapshot" {
 		t.Fatalf("partial feedback update: %+v %v", row, err)
 	}
 }

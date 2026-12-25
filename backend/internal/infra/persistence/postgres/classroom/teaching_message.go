@@ -12,9 +12,9 @@ import (
 )
 
 func (r *Repo) studentMessages(ctx context.Context, student uint) *gorm.DB {
-	// Older versions sent lab grade changes to the student inbox.
+	// Exclude old grade and lab comment notifications before counting and paging.
 	return r.db.WithContext(ctx).Model(&models.TeachingMessage{}).Where("student_id = ?", student).
-		Where("NOT (target_kind = ? AND kind = ?)", "lab_assessment", "score_changed")
+		Where("kind NOT IN (?, ?)", "score_changed", "lab_comment_updated")
 }
 
 func (r *Repo) ListTeachingMessages(ctx context.Context, student uint, unread bool, offset int) ([]domain.TeachingMessage, int64, error) {

@@ -238,11 +238,7 @@ func (r *Repo) CorrectHomework(ctx context.Context, id, actor uint, studentID st
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("homework_id = ? AND student_id IN (?)", id, user).First(&row).Error; err != nil {
 			return err
 		}
-		item, err := homeworkFromRow(homework)
-		if err != nil {
-			return err
-		}
-		return saveHomeworkCorrection(tx, item, row, actor, score, reason)
+		return saveHomeworkCorrection(tx, row, actor, score, reason)
 	}))
 }
 
@@ -264,7 +260,7 @@ func (r *Repo) AdjustHomeworkGrades(ctx context.Context, id, actor uint, change 
 		for _, row := range rows {
 			score := int(math.Round(change.Apply(float64(row.Score), float64(item.Total()))))
 			if score != row.Score {
-				if err := saveHomeworkCorrection(tx, item, row, actor, score, reason); err != nil {
+				if err := saveHomeworkCorrection(tx, row, actor, score, reason); err != nil {
 					return err
 				}
 			}
@@ -273,23 +269,15 @@ func (r *Repo) AdjustHomeworkGrades(ctx context.Context, id, actor uint, change 
 	}))
 }
 
-func saveHomeworkCorrection(tx *gorm.DB, item domain.Homework, row models.ClassroomHomeworkSubmission, actor uint, score int, reason string) error {
+func saveHomeworkCorrection(tx *gorm.DB, row models.ClassroomHomeworkSubmission, actor uint, score int, reason string) error {
 	var corrections []domain.HomeworkCorrection
 	if err := json.Unmarshal([]byte(row.Corrections), &corrections); err != nil {
 		return err
 	}
-	now := time.Now().UTC()
-	corrections = append(corrections, domain.HomeworkCorrection{Before: row.Score, Score: score, Reason: reason, Actor: actor, At: now})
+	corrections = append(corrections, domain.HomeworkCorrection{Before: row.Score, Score: score, Reason: reason, Actor: actor, At: time.Now().UTC()})
 	encoded, err := json.Marshal(corrections)
 	if err != nil {
 		return err
 	}
-	previous := row.Score
-	if err := tx.Model(&row).Updates(map[string]any{"score": score, "corrections": string(encoded)}).Error; err != nil {
-		return err
-	}
-	if previous == score {
-		return nil
-	}
-	return notifyHomework(tx, item, "score_changed", row.StudentID, time.Time{}, now)
+	return tx.Model(&row).Updates(map[string]any{"score": score, "corrections": string(encoded)}).Error
 }

@@ -269,6 +269,7 @@ try {
   const overview = teacher.locator("[data-classroom-overview]");
   const taskRow = overview.getByText(published.title, { exact: true }).locator("../..");
   await taskRow.getByText("已交 1 / 应交 2 人", { exact: true }).waitFor();
+  await overview.getByText("正在汇总课堂任务", { exact: true }).waitFor({ state: "hidden" });
   await taskRow.scrollIntoViewIfNeeded();
   const scrollBefore = await overview.evaluate((node) => node.scrollTop);
   await taskRow.getByRole("button", { name: "查看", exact: true }).click();
@@ -286,6 +287,7 @@ try {
   await action.waitFor({ state: "hidden" });
   await teacher.keyboard.press("Escape");
   await teacher.getByRole("button", { name: "返回今日课堂", exact: true }).click();
+  await overview.getByText("正在汇总课堂任务", { exact: true }).waitFor({ state: "hidden" });
   assert.ok(Math.abs(await overview.evaluate((node) => node.scrollTop) - scrollBefore) < 2, "overview scroll was lost");
   assert.ok((await fetch(`${apiBase}/test/end-homework/${published.id}`, { method: "POST" })).ok);
   await teacher.getByRole("button", { name: "发布作业", exact: true }).click();
@@ -306,8 +308,9 @@ try {
   const secondDevice = await session(2);
   await secondDevice.setViewportSize({ width: 390, height: 950 });
   await secondDevice.goto(`${base}/dashboard`);
-  await secondDevice.locator("[data-student-feedback]").getByText("老师更正了成绩 · 未读", { exact: true }).waitFor();
-  assert.equal(await secondDevice.locator("[data-student-feedback] article").filter({ hasText: "答案与解析已发布" }).count(), 0);
+  const secondInbox = secondDevice.locator("[data-student-feedback]");
+  await secondInbox.getByText("截止时间已调整 · 未读", { exact: true }).waitFor();
+  assert.equal(await secondInbox.locator("article").filter({ hasText: /老师更正了成绩|答案与解析已发布/ }).count(), 0);
   await student.getByRole("link", { name: "前往订正与复习", exact: true }).click();
   await student.getByRole("button", { name: "开始订正", exact: true }).first().click();
   const correction = student.getByRole("dialog");
@@ -318,9 +321,8 @@ try {
   const feedback = await fetch(`${apiBase}/api/v1/classrooms/class/lab-reports/feedback-report/comment`, { method: "PATCH", headers: { "X-Test-User-ID": "1", "Content-Type": "application/json" }, body: JSON.stringify({ revision: 1, comment: "请补充误差分析，并比较两组观测结果。" }) });
   assert.equal(feedback.status, 200);
   await secondDevice.reload();
-  await secondDevice.locator("[data-student-feedback] article").filter({ hasText: "老师更新了评语" }).getByRole("button", { name: "查看反馈", exact: true }).click();
-  await secondDevice.getByRole("dialog").getByText("请补充误差分析，并比较两组观测结果。", { exact: true }).waitFor();
-  await screenshots(secondDevice, "report-feedback");
+  await secondInbox.getByText("截止时间已调整 · 未读", { exact: true }).waitFor();
+  assert.equal(await secondInbox.locator("article").filter({ hasText: "老师更新了评语" }).count(), 0);
   const english = await session(1, "en-US");
   await english.goto(`${base}/classrooms`);
   await english.getByRole("heading", { name: "Today's classroom", exact: true }).waitFor();
