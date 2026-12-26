@@ -97,7 +97,11 @@ func (p KnowledgePoint) stageItems(lesson string) []StageItem {
 		return choice("判断说法是否成立。「"+n.Mistake+"」", "不成立", "成立", p.Summary, i)
 	}
 	add("preview", 1, Knowledge, "easy", choice("关于「"+p.Title+"」，下列说法哪项正确？", p.Summary, n.Mistake, n.Formula, 0), judge(1))
-	add("preview", 2, Skill, "easy", n.calculate(2), set.problems[0].forward(p.parameter(0)))
+	// Keep the preview calculation tied to the point's stable parameter. Reusing
+	// the literal 2 for every point made the pre-class bank repeat one worked
+	// example across the whole course.
+	previewValue := p.parameter(0)
+	add("preview", 2, Skill, "easy", n.calculate(previewValue), set.problems[0].forward(previewValue))
 	if p.Kind == "core" {
 		add("preview", 3, Knowledge, "easy", judge(2), choice("理解「"+p.Title+"」时应当依据哪一项？", n.Formula, n.Mistake, p.Summary, 4))
 	}

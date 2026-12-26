@@ -7,6 +7,10 @@ import (
 )
 
 func TestPointProblemSets(t *testing.T) {
+	references := map[int]map[string][]float64{}
+	for n := 2; n <= 12; n++ {
+		references[n] = referenceResults(float64(n))
+	}
 	for _, point := range pointsByID {
 		p := point.KnowledgePoint
 		set := p.problems()
@@ -26,7 +30,7 @@ func TestPointProblemSets(t *testing.T) {
 		}
 
 		methods := map[string]bool{}
-		for _, c := range set.problems {
+		for i, c := range set.problems {
 			if c.method == "" || methods[c.method] || !strings.Contains(c.condition+c.target, "@") {
 				t.Fatalf("missing parameter or distinct solution for %s: %s", p.Number, c.condition)
 			}
@@ -35,6 +39,10 @@ func TestPointProblemSets(t *testing.T) {
 			seen := map[string]bool{}
 			for n := 2; n <= 12; n++ {
 				value := c.evaluate(float64(n))
+				want := references[n][p.Number][i]
+				if math.Abs(value-want) > 1e-9 {
+					t.Errorf("%s #%d N=%d: got %g, want %g", p.Number, i+1, n, value, want)
+				}
 				displayed := problemNumber(value)
 				parsed, ok := ParseCourseNumber(displayed)
 				if !ok || math.Abs(value-parsed) > 1e-9 || seen[displayed] {
@@ -47,6 +55,7 @@ func TestPointProblemSets(t *testing.T) {
 }
 
 func TestPointQuestionVariants(t *testing.T) {
+	previewPrompts := map[string]string{}
 	for _, point := range pointsByID {
 		p := point.KnowledgePoint
 		seen := map[string]bool{}
@@ -57,6 +66,9 @@ func TestPointQuestionVariants(t *testing.T) {
 			seen[q.Prompt] = true
 		}
 		for _, item := range p.stageItems(point.lessonID) {
+			if item.Question.Stage == "preview" && item.Question.ID == "obj-"+p.Number+"-preview-2" {
+				previewPrompts[p.Number] = item.Question.Prompt
+			}
 			check(item.Question)
 			if item.Followup != nil {
 				check(*item.Followup)
@@ -68,6 +80,13 @@ func TestPointQuestionVariants(t *testing.T) {
 		for _, q := range pointDrills(p, 0) {
 			check(q)
 		}
+	}
+	seen := map[string]string{}
+	for point, prompt := range previewPrompts {
+		if previous, ok := seen[prompt]; ok {
+			t.Fatalf("preview calculation is reused for %s and %s: %q", previous, point, prompt)
+		}
+		seen[prompt] = point
 	}
 }
 
