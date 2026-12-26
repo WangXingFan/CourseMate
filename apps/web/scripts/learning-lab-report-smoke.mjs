@@ -55,6 +55,7 @@ try {
     else if (path.endsWith("/capabilities")) data = { features: { classrooms: true, knowledgeBases: true } };
     else if (path.endsWith("/branding")) data = { title: "CourseMate", shortName: "CourseMate" };
     else if (path.endsWith("/classrooms")) data = { classrooms: [classroom] };
+    else if (path.endsWith("/classrooms/class-a/students")) data = { students: [{ id: "student", username: "2026001", displayName: "报告测试学生", joinedAt: now }] };
     else if (path.endsWith("/export-profile")) data = { academicTerm: "", courseCode: "", courseName: "信号与系统", teacherName: "测试教师", college: "", teachingLocation: "A301" };
     else if (path.endsWith("/homeworks")) data = { items: [], serverTime: now };
     else if (path.endsWith("/performance/records") || path.endsWith("/grade-records")) data = { records: [] };
@@ -214,7 +215,6 @@ try {
   role = "teacher";
   await page.goto(`${base}/exports`);
   const exportSection = page.locator('section[aria-labelledby="export-reports"]');
-  const downloading = page.waitForEvent("download");
   const exportButton = exportSection.getByRole("button", { name: "打包下载 PDF", exact: true });
   await exportButton.click();
   await page.getByText(/首次生成评语.*保持页面打开/).waitFor();
@@ -233,6 +233,7 @@ try {
   }
   completedPDFs = 5;
   await page.getByRole("progressbar", { name: "正在打包实验报告 PDF" }).waitFor();
+  const downloading = page.waitForEvent("download");
   finishExport();
   const download = await downloading;
   assert.ok(download.suggestedFilename().endsWith(".zip"));

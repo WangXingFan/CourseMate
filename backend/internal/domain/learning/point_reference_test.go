@@ -70,7 +70,7 @@ func referenceResults(n float64) map[string][]float64 {
 		"3.5.6": {n / 2, n + 2, n * n * math.Exp(-n) * math.Exp(n), 2 * math.Min(n, 15), 50 + n},
 		"3.5.7": {n * 3, real(2i * complex(1, n)), -n * n * 2, 6 / n, n * n},
 		"3.5.8": {real(1i * complex(0, -n)), 1 / (n * n), -(-3 * n), n / 2, 5 + 3*n},
-		"3.5.9": {3*n - (-2), math.Hypot(2-2, n+3), 4*n - 4, n / 2},
+		"3.5.9": {3*n - (-2), math.Abs(n + 3), 4*n - 4, n / 2},
 		"3.6.1": {4 * n, -2 * n, 2 * (n / 2), 1000 / n},
 		"3.7.1": {math.Hypot(3, 4) * n, real(2i * complex(1, n)), (16 + n*n) / 2, 10 / n},
 		"3.7.2": {n*n + 3*3, n, (n * n / 2) / n, n - 1},
