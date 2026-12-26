@@ -3921,6 +3921,7 @@ L1-4-version-64,lab_calculation,point:2.5.1,skill,applied,440,结构与评分键
 L1-4-checkpoint-1,lab_checkpoint,point:3.8.2,quality,applied,0,结构与评分键已核验,待教师复核,
 L1-4-checkpoint-2,lab_checkpoint,point:2.5.4,skill,applied,0,结构与评分键已核验,待教师复核,
 L1-4-checkpoint-2,lab_checkpoint,point:2.5.4,skill,applied,0,结构与评分键已核验,待教师复核,
+L1-4-checkpoint-2,lab_checkpoint,point:2.5.2,skill,applied,30,结构与评分键已核验,待教师复核,新版实验试点 plateauMs。矩形卷积平台宽度 30 ms，容差 0.1 ms
 L2-1-concept-1-1,lab_concept,point:3.2.1,knowledge,applied,choice,结构与评分键已核验,待教师复核,
 L2-1-concept-1-2,lab_concept,point:3.2.1,knowledge,applied,choice,结构与评分键已核验,待教师复核,
 L2-1-concept-2-1,lab_concept,point:3.x.1,knowledge,applied,choice,结构与评分键已核验,待教师复核,
@@ -4183,6 +4184,7 @@ L2-1-version-64,lab_calculation,point:3.3.1,skill,applied,0.4244131815783876,结
 L2-1-version-64,lab_calculation,point:1.1.2,skill,applied,0.2,结构与评分键已核验,待教师复核,
 L2-1-checkpoint-1,lab_checkpoint,point:3.2.3,skill,applied,2,结构与评分键已核验,待教师复核,
 L2-1-checkpoint-1,lab_checkpoint,point:3.2.3,skill,applied,30,结构与评分键已核验,待教师复核,
+L2-1-checkpoint-1,lab_checkpoint,point:3.3.2,skill,applied,0.2122065907891938,结构与评分键已核验,待教师复核,新版实验试点 negativeThird。负三次谐波系数模 2/(3π)，容差 0.001
 L2-1-checkpoint-2,lab_checkpoint,point:3.x.1,skill,applied,1.1842251333780487,结构与评分键已核验,待教师复核,
 L2-1-checkpoint-2,lab_checkpoint,point:3.x.1,skill,applied,1.1802841289227062,结构与评分键已核验,待教师复核,
 L2-1-checkpoint-2,lab_checkpoint,point:3.x.1,knowledge,applied,0,结构与评分键已核验,待教师复核,
@@ -5709,6 +5711,7 @@ L3-2-checkpoint-1,lab_checkpoint,point:4.2.4,skill,applied,0,结构与评分键�
 L3-2-checkpoint-1,lab_checkpoint,point:4.3.1,skill,applied,1,结构与评分键已核验,待教师复核,
 L3-2-checkpoint-1,lab_checkpoint,point:4.3.1,skill,applied,-1,结构与评分键已核验,待教师复核,
 L3-2-checkpoint-1,lab_checkpoint,point:2.4.5,skill,applied,2.302585092994046,结构与评分键已核验,待教师复核,
+L3-2-checkpoint-1,lab_checkpoint,point:2.4.3,skill,applied,0.2678794411714423,结构与评分键已核验,待教师复核,新版实验试点 impulseArea。冲激响应积分等于阶跃响应之差，容差 0.01
 L3-2-checkpoint-2,lab_checkpoint,point:4.2.4,skill,applied,0.5,结构与评分键已核验,待教师复核,
 L3-2-checkpoint-2,lab_checkpoint,point:4.3.1,skill,applied,-0.5,结构与评分键已核验,待教师复核,
 L3-2-checkpoint-2,lab_checkpoint,point:4.4.1,skill,applied,0.8160602794142788,结构与评分键已核验,待教师复核,

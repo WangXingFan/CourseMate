@@ -20,6 +20,53 @@ func answerKey(p Paper) map[string]string {
 	return out
 }
 
+func TestCheckpointSkillFields(t *testing.T) {
+	for _, tc := range []struct {
+		task, id, point, correct, wrong string
+		index, originalCount            int
+		maximum                         float64
+	}{
+		{"L1-4", "plateauMs", "point:2.5.2", "0.03 s", "130", 1, 2, 3},
+		{"L2-1", "negativeThird", "point:3.3.2", "0.212", "0.424", 0, 2, 2},
+		{"L3-2", "impulseArea", "point:2.4.3", "0.268", "0.9", 0, 4, 2},
+	} {
+		t.Run(tc.task, func(t *testing.T) {
+			for _, version := range []string{"", "lab-grade-2026-11-v1", Version} {
+				cp := CheckpointsFor(tc.task, version)[tc.index]
+				want := tc.originalCount
+				if version == Version {
+					want++
+				}
+				if cp.Maximum != tc.maximum || len(cp.Paper.Fields) != want {
+					t.Fatalf("version %q: unexpected checkpoint %+v", version, cp)
+				}
+				for _, f := range cp.Paper.Fields {
+					if f.Points != tc.maximum/float64(want) || (version != Version && f.ID == tc.id) {
+						t.Fatalf("version %q: unexpected field %+v", version, f)
+					}
+				}
+			}
+			cp := Checkpoints(tc.task)[tc.index]
+			field := cp.Paper.Fields[tc.originalCount]
+			a := learning.LabAlignment(tc.task, field.ID)
+			if field.ID != tc.id || a.PointID != tc.point || a.Goal != learning.Skill {
+				t.Fatalf("wrong primary objective: %s %+v", field.ID, a)
+			}
+			answers := answerKey(cp.Paper)
+			answers[field.ID] = tc.correct
+			result, err := Grade(cp.Paper, answers)
+			if err != nil || result.Score != tc.maximum {
+				t.Fatalf("correct reading rejected: %+v %v", result, err)
+			}
+			answers[field.ID] = tc.wrong
+			result, err = Grade(cp.Paper, answers)
+			if err != nil || result.Fields[tc.originalCount].Correct {
+				t.Fatalf("wrong reading accepted: %+v %v", result, err)
+			}
+		})
+	}
+}
+
 func TestNotchFrequencyAnswersUseHz(t *testing.T) {
 	for variant := range 3 {
 		p, _ := PaperFor("L3-3", variant)

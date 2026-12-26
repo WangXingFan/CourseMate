@@ -93,6 +93,9 @@ func (s *Service) QuestionBank(ctx context.Context, role, locale, category, quer
 		}
 		if edit, ok := edits.Localized(q.ID, locale); ok {
 			edit.Title, edit.LessonURL = q.Title, q.LessonURL
+			if q.Category == "lab_checkpoint" && len(edit.Parts) < len(q.Parts) {
+				edit.Parts = slices.Concat(edit.Parts, q.Parts[len(edit.Parts):])
+			}
 			for i := range edit.Parts {
 				edit.Parts[i].Alignment = q.Parts[i].Alignment
 			}
@@ -219,7 +222,8 @@ func labBankQuestion(paper labassessment.Paper, category, id string) domain.Bank
 			continue
 		}
 		part := domain.BankPart{Alignment: domain.LabAlignment(paper.TaskID, field.ID), Kind: field.Kind, Unit: field.Unit, Expected: field.Expected, Label: field.Label, Explanation: field.Explanation, Answers: []string{}}
-		if paper.Explanation != "" {
+		// Keep the added fields' solutions separate from the shared v1 explanation.
+		if paper.Explanation != "" && field.ID != "negativeThird" && field.ID != "impulseArea" {
 			part.Explanation = ""
 		}
 		if field.Kind == "choice" {

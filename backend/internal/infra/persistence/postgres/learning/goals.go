@@ -165,7 +165,7 @@ func (r *Repo) GoalEvidence(ctx context.Context, users []uint, classID uint, now
 			if err != nil {
 				return nil, err
 			}
-			checkpoints := lab.Checkpoints(task)
+			checkpoints := lab.CheckpointsFor(task, assignment.Version)
 			for _, m := range members {
 				state := byUser[m.StudentID]
 				if !a.AppliesTo(m.CreatedAt) || state.FocusExceeded() {

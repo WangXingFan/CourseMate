@@ -30,14 +30,14 @@ type Service struct {
 
 func (s *Service) SetQuestionBank(bank repository.QuestionBankRepository) { s.bank = bank }
 
-func (s *Service) Checkpoints(ctx context.Context, course string) (map[string][]domain.Checkpoint, error) {
+func (s *Service) Checkpoints(ctx context.Context, assignment domain.Assignment) (map[string][]domain.Checkpoint, error) {
 	edits, err := repository.QuestionEdits(ctx, s.bank, "lab_checkpoint")
 	if err != nil {
 		return nil, err
 	}
 	points := map[string][]domain.Checkpoint{}
-	for _, id := range domain.TaskIDs(course) {
-		points[id] = domain.EditedCheckpoints(id, edits)
+	for _, id := range domain.TaskIDs(assignment.CourseID) {
+		points[id] = domain.EditedCheckpoints(id, assignment.Version, edits)
 	}
 	return points, nil
 }
@@ -205,7 +205,7 @@ func (s *Service) Read(ctx context.Context, actor uint, id string) (domain.Assig
 	state, err := s.repo.ReadState(ctx, id, actor)
 	return a, state, err
 }
-func (s *Service) mutate(ctx context.Context, actor uint, id, task string, fn func(*domain.TaskState) error) (domain.State, error) {
+func (s *Service) mutate(ctx context.Context, actor uint, id, task string, fn func(*domain.TaskState, string) error) (domain.State, error) {
 	a, c, err := s.student(ctx, actor, id)
 	if err != nil {
 		return domain.State{}, err
@@ -223,7 +223,7 @@ func (s *Service) mutate(ctx context.Context, actor uint, id, task string, fn fu
 		if state.FocusExceeded() {
 			return domain.ErrLimit
 		}
-		return fn(state.Task(task))
+		return fn(state.Task(task), current.Version)
 	})
 }
 func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domain.State, error) {
@@ -231,7 +231,7 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 	if err != nil {
 		return domain.State{}, err
 	}
-	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
+	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState, _ string) error {
 		if t.Explained {
 			return domain.ErrLimit
 		}
@@ -273,7 +273,7 @@ func (s *Service) Start(ctx context.Context, actor uint, id, task string) (domai
 }
 
 func (s *Service) AnswerQuestion(ctx context.Context, actor uint, id, task, attemptID string, index int, answer string, interaction *domain.QuestionInteraction) (domain.State, error) {
-	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
+	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState, _ string) error {
 		attempt := findAttempt(t, attemptID)
 		if attempt == nil {
 			return domain.ErrNotFound
@@ -496,12 +496,12 @@ func (s *Service) Checkpoint(ctx context.Context, actor uint, id, task, key stri
 	if err != nil {
 		return domain.State{}, err
 	}
-	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState) error {
+	return s.mutate(ctx, actor, id, task, func(t *domain.TaskState, version string) error {
 		index := 0
 		if key == "O2" {
 			index = 1
 		}
-		point := domain.EditedCheckpoints(task, edits)[index]
+		point := domain.EditedCheckpoints(task, version, edits)[index]
 		result, err := domain.Grade(point.Paper, answers)
 		if err != nil {
 			return err

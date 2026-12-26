@@ -7,8 +7,41 @@ import (
 	"strings"
 	"testing"
 
+	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/learning"
+	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
+	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	repo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
+	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
+
+func TestCheckpointWithEarlierBankEdit(t *testing.T) {
+	db, _ := masteryTestDB(t)
+	bank := repo.NewRepo(db)
+	edit := domain.BankQuestion{ID: "L2-1-checkpoint-1", Category: "lab_checkpoint", Language: "zh-CN", Prompt: "方波基频 10 Hz，K=3。", Explanation: "计入基波和第三次谐波。",
+		Parts: []domain.BankPart{{Label: "计入的项数", Expected: 2, Answers: []string{"2"}}, {Label: "最高频率", Expected: 30, Answers: []string{"30 Hz"}}}}
+	if err := bank.SaveQuestionEdit(t.Context(), 5, edit); err != nil {
+		t.Fatal(err)
+	}
+	router := gin.New()
+	NewModule(app.NewService(bank)).RegisterRoutes(router.Group("/api/v1", middleware.AuthMiddleware("learning-test", nil)))
+	got := request(t, router, 1, "GET", "/learning/question-bank?category=lab_checkpoint&q=point:3.3.2", "", "teacher")
+	var result struct{ Data QuestionBankResponse }
+	if got.Code != 200 || json.Unmarshal(got.Body.Bytes(), &result) != nil || len(result.Data.Questions) != 1 {
+		t.Fatalf("checkpoint search: %s", got.Body)
+	}
+	q := result.Data.Questions[0]
+	if q.ID != edit.ID || q.Prompt != edit.Prompt || len(q.Parts) != 3 || q.Parts[0].Label != edit.Parts[0].Label || q.Parts[2].Explanation == "" {
+		t.Fatalf("missing edit or solution: %+v", q)
+	}
+	edits := domain.BankEdits{edit.ID: edit}
+	paper := lab.EditedCheckpoints("L2-1", lab.Version, edits)[0].Paper
+	grade, err := lab.Grade(paper, map[string]string{"count": "2", "highest": "30 Hz", "negativeThird": q.Parts[2].Answers[0]})
+	if err != nil || grade.Score != 2 || paper.Fields[0].Label != edit.Parts[0].Label {
+		t.Fatalf("edited checkpoint: %+v %v", grade, err)
+	}
+}
 
 func TestQuestionBankRoleGateAndResponse(t *testing.T) {
 	router := testRouter(t)

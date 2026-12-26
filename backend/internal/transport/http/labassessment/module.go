@@ -163,7 +163,7 @@ func (m *Module) Read(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	points, err := m.service.Checkpoints(c.Request.Context(), a.CourseID)
+	points, err := m.service.Checkpoints(c.Request.Context(), a)
 	if err != nil {
 		fail(c, err)
 		return
@@ -338,7 +338,7 @@ func (m *Module) Report(c *gin.Context) {
 		fail(c, err)
 		return
 	}
-	points, err := m.service.Checkpoints(c.Request.Context(), r.Assignment.CourseID)
+	points, err := m.service.Checkpoints(c.Request.Context(), r.Assignment)
 	if err != nil {
 		fail(c, err)
 		return

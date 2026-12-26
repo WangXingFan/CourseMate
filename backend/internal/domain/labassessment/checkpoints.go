@@ -6,6 +6,44 @@ import "math"
 // measured values on the server. No client score, passed flag or imported
 // completion marker is accepted as credit.
 func Checkpoints(task string) []Checkpoint {
+	return CheckpointsFor(task, Version)
+}
+
+// Published v1 assignments (including records without a version) retain the
+// original fields and denominators, even when no checkpoint was submitted.
+func CheckpointsFor(task, version string) []Checkpoint {
+	points := originalCheckpoints(task)
+	if version != Version {
+		return points
+	}
+	var field Field
+	index := 0
+	switch task {
+	case "L1-4":
+		index = 1
+		field = number("plateauMs", "观察 80 ms 因果平均窗。若将心电输入换成宽 50 ms 的单位高度矩形脉冲，输出峰值平台持续多久？", "ms", 0, 30,
+			"滑动窗口完全覆盖脉冲时重叠长度最大。若脉冲从 0 开始，平台从 50 ms 持续至 80 ms，宽度为 30 ms。")
+		field.Tolerance = .1
+	case "L2-1":
+		field = number("negativeThird", "实方波第三次谐波的单边峰值为 4/(3π)。换成双边谱后，该谐波在负频率处的复系数模是多少？保留三位小数。", "", 0, 2/(3*math.Pi),
+			"实方波的第三次谐波分到 ±30 Hz 两条共轭谱线，两侧系数模均为单边峰值的一半，即 2/(3π)≈0.212。")
+		field.Tolerance = .001
+	case "L3-2":
+		field = number("impulseArea", "从零初值阶跃曲线读出 y(1 s) 和 y(t90)。求同一系统的单位冲激响应 h(t) 从 1 s 到 t90 的积分。", "", 0, 1/math.E-.1,
+			"由 h(t)=y′(t)，积分等于两端阶跃响应之差，0.9−(1−e⁻¹)≈0.268。")
+		field.Tolerance = .01
+	default:
+		return points
+	}
+	cp := &points[index]
+	cp.Paper.Fields = append(cp.Paper.Fields, field)
+	for i := range cp.Paper.Fields {
+		cp.Paper.Fields[i].Points = cp.Maximum / float64(len(cp.Paper.Fields))
+	}
+	return points
+}
+
+func originalCheckpoints(task string) []Checkpoint {
 	result := []Checkpoint{}
 	point := func(prompt, explanation string, fields ...Field) {
 		maximum := 2.

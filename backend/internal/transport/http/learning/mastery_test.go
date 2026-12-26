@@ -12,6 +12,7 @@ import (
 	classapp "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
 	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/learning"
 	classdomain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
+	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 	classrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/classroom"
@@ -204,10 +205,20 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 		}
 	}
 	save(&models.LabAssessment{ID: "lab1", ClassroomID: "one", CourseID: "L1", Deadline: &deadline, Open: true})
+	save(&models.LabAssessment{ID: "lab3", ClassroomID: "one", CourseID: "L3", Version: lab.Version, Deadline: &deadline, Open: true})
 	after := profile(3, "/learning/mastery")
 	var work int
-	var impulseCheckpointPoints float64
+	var impulseCheckpointPoints, areaPoints float64
 	for _, row := range after.GoalEvidence {
+		if row.QuestionID == "L1-4-O2-plateauMs" {
+			t.Fatal("unversioned lab gained a new denominator")
+		}
+		if row.QuestionID == "L3-2-O1-impulseArea" {
+			if row.PointID != "point:2.4.3" || row.Goal != domain.Skill || !row.Missing || row.Earned != 0 {
+				t.Fatalf("new checkpoint evidence: %+v", row)
+			}
+			areaPoints += row.Possible
+		}
 		if row.Stage == "homework" {
 			work++
 			if row.PointID != "point:1.3.2" || row.Missing != (row.QuestionID == "hw1-q7") || row.Possible != 5 || !row.Missing && row.Earned != 4 {
@@ -223,6 +234,9 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 				t.Fatalf("checkpoint label %q", row.Label)
 			}
 		}
+	}
+	if areaPoints != 0.4 {
+		t.Fatalf("expected a single new field worth 0.4, got %g", areaPoints)
 	}
 	if work != 2 || impulseCheckpointPoints != 3 || after.Weights.Version != 2 || after.Attainment.Overall == nil {
 		t.Fatalf("homework %d, checkpoint points %g, weights %+v", work, impulseCheckpointPoints, after.Weights)

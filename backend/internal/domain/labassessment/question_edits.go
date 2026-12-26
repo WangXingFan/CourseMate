@@ -36,7 +36,8 @@ func (p *Paper) ApplyEdits(edits learning.BankEdits, checkpoint int) {
 			f.Explanation = concept.Explanation
 			continue
 		}
-		if !edited {
+		// Earlier checkpoint edits cover only the original fields.
+		if !edited || (checkpoint > 0 && i >= len(q.Parts)) {
 			continue
 		}
 		part := q.Parts[i]
@@ -60,8 +61,8 @@ func (p *Paper) ApplyEdits(edits learning.BankEdits, checkpoint int) {
 	}
 }
 
-func EditedCheckpoints(task string, edits learning.BankEdits) []Checkpoint {
-	points := Checkpoints(task)
+func EditedCheckpoints(task, version string, edits learning.BankEdits) []Checkpoint {
+	points := CheckpointsFor(task, version)
 	for i := range points {
 		points[i].Paper.ApplyEdits(edits, i+1)
 	}
