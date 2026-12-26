@@ -126,7 +126,7 @@ var chapter1Problems = map[string]problemSet{
 			{"x(t)=(t²+1)δ(t−@)", "全轴积分", func(n float64) float64 { return n*n + 1 }, "冲激在 t=@ 取样，代入 t²+1"},
 			{"x(t)=6δ(@t−2)", "全轴积分", func(n float64) float64 { return 6 / n }, "把自变量写成 @×(t−2/@)，冲激面积需除以尺度绝对值 @"},
 			{"x(t)=@δ(t−1)−3δ(t+2)+7δ(t−6)", "从 −3 到 3 的积分", func(n float64) float64 { return n - 3 }, "只计入区间内 t=1 和 −2 的权重"},
-			{"x(t)=t²δ(4−2t)+@δ(t+1)", "全轴一阶矩 ∫t x(t) dt", func(n float64) float64 { return 2 - n }, "第一项在 t=2 贡献 2²/2，第二项在 −1 贡献 −@"},
+			{"x(t)=tδ(4−2t)+@δ(t+1)", "全轴一阶矩 ∫t x(t) dt", func(n float64) float64 { return 2 - n }, "一阶矩要再乘 t。第一项变为 t²δ(4−2t)，在 t=2 贡献 2²/2，第二项在 t=−1 贡献 −@"},
 			{"传感器以宽 0.5 ms 的矩形力脉冲近似冲量为 @ 牛秒的冲击", "所需力幅值（牛顿）", func(n float64) float64 { return 2000 * n }, "冲量等于力乘持续时间，宽度换算为 0.0005 s"},
 		},
 		decision: decisionCase{"锤击试验要求冲量 0.6 N·s，峰值不超过 500 N。哪种矩形力脉冲可用？", "300 N 持续 2 ms", "600 N 持续 1 ms", "两者面积相同，后者超过峰值限制。用窄脉冲近似冲激还要核对系统时间尺度。"},

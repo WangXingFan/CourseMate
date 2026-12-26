@@ -90,6 +90,27 @@ func TestPointQuestionVariants(t *testing.T) {
 	}
 }
 
+func TestImpulseFirstMoment(t *testing.T) {
+	item := FindStageItem("obj-1.3.2-in_class-4")
+	// The moment supplies the second factor of t, so the first impulse
+	// contributes 2²/2, not 2³/2.
+	for _, tt := range []struct {
+		q      CourseQuestion
+		given  string
+		answer string
+	}{
+		{item.Question, "x(t)=tδ(4−2t)+3δ(t+1)。求全轴一阶矩 ∫t x(t) dt", "-1"},
+		{*item.Followup, "x(t)=tδ(4−2t)+Nδ(t+1)。已知全轴一阶矩 ∫t x(t) dt为 -2", "4"},
+	} {
+		if !strings.HasPrefix(tt.q.Prompt, tt.given) {
+			t.Errorf("%s: unexpected first moment prompt %q", tt.q.ID, tt.q.Prompt)
+		}
+		if _, score, ok := GradeCourseQuestion(tt.q, map[string]string{"value": tt.answer}); !ok || score != 1 {
+			t.Errorf("%s: rejected %s", tt.q.ID, tt.answer)
+		}
+	}
+}
+
 func TestGradePointCalculations(t *testing.T) {
 	impulse := chapter1Problems["1.3.2"].problems[1]
 	for _, tt := range []struct {
@@ -99,7 +120,6 @@ func TestGradePointCalculations(t *testing.T) {
 		{impulse.forward(7), "6/7"},
 		{impulse.inverse(7), "7"},
 		{impulse.compare(2, 3), "-1"},
-		{chapter1Problems["1.3.2"].problems[3].forward(7), "-5"},
 		{chapter2Problems["2.5.2"].problems[1].forward(5), "30"},
 		{chapter3Problems["3.9.2"].problems[2].inverse(8), "8"},
 		{chapter4Problems["4.2.4"].problems[1].forward(3), "20"},
