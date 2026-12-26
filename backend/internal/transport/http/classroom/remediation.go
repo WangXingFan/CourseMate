@@ -5,6 +5,7 @@ import (
 
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -50,7 +51,7 @@ func (h *Handler) RemediationBank(c *gin.Context) {
 			fields = append(fields, QuizFieldResponse{ID: f.ID, Label: f.Label, Unit: f.Unit, Expected: f.Expected})
 		}
 		questions = append(questions, QuizQuestionResponse{
-			ID: q.ID, Alignment: learning.QuestionAlignment(q.ID), Prompt: q.Prompt, Options: append([]string{}, q.Options...),
+			ID: q.ID, Alignment: learningview.QuestionMapping(learning.QuestionAlignment(q.ID)), Prompt: q.Prompt, Options: append([]string{}, q.Options...),
 			Answer: q.Answer, Formula: q.Formula, Fields: fields, Explanation: q.Explanation,
 			ConceptID: bank.Concept.ID, ConceptTitle: bank.Concept.Title, LessonID: bank.Concept.LessonID,
 		})

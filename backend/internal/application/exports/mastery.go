@@ -51,24 +51,24 @@ func goalRates(rows []learning.GoalEvidence, weights learning.GoalWeights) [4]*f
 }
 
 type PointScoreReport struct {
-	Points   []PointComparison   `json:"points"`
-	Students []PointScoreStudent `json:"students"`
+	Points   []PointComparison
+	Students []PointScoreStudent
 	scope    string
 	dates    []time.Time
 }
 
 type PointComparison struct {
-	Number    string             `json:"number"`
-	Title     string             `json:"title"`
-	Average   *float64           `json:"average" extensions:"x-nullable"`
-	Aggregate *float64           `json:"aggregate" extensions:"x-nullable"`
-	Knowledge *float64           `json:"knowledge" extensions:"x-nullable"`
-	Skill     *float64           `json:"skill" extensions:"x-nullable"`
-	Quality   *float64           `json:"quality" extensions:"x-nullable"`
-	Graded    int                `json:"graded"`
-	Lost      int                `json:"lost"`
-	Bands     [5]int             `json:"bands"`  // Descending from 90+ to below 60, before rounding.
-	Weekly    map[string]float64 `json:"weekly"` // Beijing Monday (YYYY-MM-DD), absent when ungraded.
+	Number    string
+	Title     string
+	Average   *float64
+	Aggregate *float64
+	Knowledge *float64
+	Skill     *float64
+	Quality   *float64
+	Graded    int
+	Lost      int
+	Bands     [5]int             // Descending from 90+ to below 60, before rounding.
+	Weekly    map[string]float64 // Beijing Monday (YYYY-MM-DD), absent when ungraded.
 
 	total                  pointScore
 	rows                   []learning.GoalEvidence
@@ -78,14 +78,14 @@ type PointComparison struct {
 }
 
 type PointScoreStudent struct {
-	Name     string                        `json:"name"`
-	Username string                        `json:"username"`
-	Scores   map[string]StudentPointResult `json:"scores"` // Keyed by point number.
+	Name     string
+	Username string
+	Scores   map[string]StudentPointResult // Keyed by point number.
 }
 
 type StudentPointResult struct {
-	Rate      float64 `json:"rate"`
-	Submitted int     `json:"submitted"`
+	Rate      float64
+	Submitted int
 	score     pointScore
 	rows      []learning.GoalEvidence
 }

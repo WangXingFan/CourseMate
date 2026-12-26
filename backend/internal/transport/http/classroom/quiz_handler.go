@@ -10,6 +10,7 @@ import (
 	domainclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -267,7 +268,7 @@ func toQuizResponse(item domainclassroom.Quiz) QuizResponse {
 	questions := make([]QuizQuestionResponse, 0, len(item.Questions))
 	for _, question := range item.Questions {
 		questions = append(questions, QuizQuestionResponse{
-			Alignment: learning.QuestionAlignment(question.ID),
+			Alignment: learningview.QuestionMapping(learning.QuestionAlignment(question.ID)),
 			Formula:   question.Formula, Fields: quizFields(question.Fields),
 			ID:       question.ID,
 			LessonID: question.LessonID, ConceptID: question.ConceptID, ConceptTitle: question.ConceptTitle, Explanation: question.Explanation,
@@ -301,7 +302,7 @@ func toStudentQuizResponse(item domainclassroom.Quiz) StudentQuizResponse {
 			fields = append(fields, StudentQuizFieldResponse{ID: field.ID, Label: field.Label, Unit: field.Unit})
 		}
 		questions = append(questions, StudentQuizQuestionResponse{
-			Alignment: learning.QuestionAlignment(question.ID),
+			Alignment: learningview.QuestionMapping(learning.QuestionAlignment(question.ID)),
 			Formula:   question.Formula, Fields: fields,
 			ID:      question.ID,
 			Prompt:  question.Prompt,
@@ -358,7 +359,7 @@ func toQuizReportResponse(report appclassroom.QuizReport) QuizReportResponse {
 		})
 	}
 	return QuizReportResponse{
-		GoalComparison: report.Quiz.CompareGoal(report.Submissions),
+		GoalComparison: (*GoalComparison)(report.Quiz.CompareGoal(report.Submissions)),
 		Comparison:     toComparisonResponse(report.Comparison),
 		Quiz:           toQuizResponse(report.Quiz),
 		Students:       students,
@@ -401,7 +402,7 @@ func toOptionalQuizQuestion(q *domainclassroom.QuizQuestion) *QuizQuestionRespon
 	if q == nil {
 		return nil
 	}
-	return &QuizQuestionResponse{Alignment: learning.QuestionAlignment(q.ID), Formula: q.Formula, Fields: quizFields(q.Fields), ID: q.ID, Prompt: q.Prompt, Options: append([]string{}, q.Options...), Answer: q.Answer, LessonID: q.LessonID, ConceptID: q.ConceptID, ConceptTitle: q.ConceptTitle, Explanation: q.Explanation}
+	return &QuizQuestionResponse{Alignment: learningview.QuestionMapping(learning.QuestionAlignment(q.ID)), Formula: q.Formula, Fields: quizFields(q.Fields), ID: q.ID, Prompt: q.Prompt, Options: append([]string{}, q.Options...), Answer: q.Answer, LessonID: q.LessonID, ConceptID: q.ConceptID, ConceptTitle: q.ConceptTitle, Explanation: q.Explanation}
 }
 
 func quizFields(fields []domainclassroom.QuizField) []QuizFieldResponse {

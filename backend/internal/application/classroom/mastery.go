@@ -8,6 +8,8 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 )
 
+var ErrGoalWeightsConflict = errors.New("classroom goal weights changed")
+
 type masteryReader interface {
 	GoalWeights(context.Context, uint) (domain.GoalWeights, error)
 	MasteryProfiles(context.Context, []uint, uint, domain.MasteryPeriod) (map[uint]domain.MasteryProfile, error)
@@ -24,11 +26,17 @@ func (s *Service) SetGoalWeights(ctx context.Context, actor uint, id string, w d
 	if !w.Valid() || s.goalDocuments == nil {
 		return ErrInvalid
 	}
-	data, err := json.Marshal(w)
+	data, err := json.Marshal(map[string]int{
+		"knowledge": w.Knowledge, "skill": w.Skill, "quality": w.Quality, "version": w.Version,
+	})
 	if err != nil {
 		return err
 	}
-	return s.goalDocuments.SaveDocument(ctx, repository.TeachingDocument{ID: domain.WeightKey(class.ID), TeacherID: actor, ClassroomID: class.ID, Kind: "goal-weights", Version: w.Version, Data: string(data)})
+	err = s.goalDocuments.SaveDocument(ctx, repository.TeachingDocument{ID: domain.WeightKey(class.ID), TeacherID: actor, ClassroomID: class.ID, Kind: "goal-weights", Version: w.Version, Data: string(data)})
+	if errors.Is(err, repository.ErrConflict) {
+		return ErrGoalWeightsConflict
+	}
+	return err
 }
 
 type MasteryStudent struct {

@@ -54,7 +54,7 @@ func (in ClassroomExportRequest) options() app.Options {
 	for _, change := range in.Adjustments {
 		changes = append(changes, domain.GradeAdjustment(change))
 	}
-	return app.Options{ProgressID: in.ProgressID, Adjustments: changes, Kind: in.Kind, IncludeOngoing: in.IncludeOngoing, Weights: in.Weights, FilenameTemplate: in.FilenameTemplate, CourseID: in.CourseID, HomeworkID: in.HomeworkID, PerformanceRecordID: in.PerformanceRecordID, AIActivity: domain.AIActivityOptions{StartDate: in.AIActivityStartDate, EndDate: in.AIActivityEndDate}}
+	return app.Options{Adjustments: changes, Kind: in.Kind, IncludeOngoing: in.IncludeOngoing, Weights: in.Weights, FilenameTemplate: in.FilenameTemplate, CourseID: in.CourseID, HomeworkID: in.HomeworkID, PerformanceRecordID: in.PerformanceRecordID, AIActivity: domain.AIActivityOptions{StartDate: in.AIActivityStartDate, EndDate: in.AIActivityEndDate}}
 }
 
 type ReportExportProgress struct {
@@ -98,7 +98,7 @@ func (m *Module) Export(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	f, err := m.service.Export(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), in.options())
+	f, err := m.service.Export(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), in.options().WithProgressID(in.ProgressID))
 	if err != nil {
 		switch {
 		case errors.Is(err, app.ErrInvalid), errors.Is(err, app.ErrProfileRequired):

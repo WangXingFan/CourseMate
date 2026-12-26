@@ -130,7 +130,7 @@ func TestReportProgressCountsCompletedPDFsForActiveOwner(t *testing.T) {
 		}
 	}}
 	s.SetReportReviewer(fake)
-	if _, err := s.reports(t.Context(), d, Options{CourseID: "L1", ProgressID: "export-a"}); err != nil {
+	if _, err := s.reports(t.Context(), d, Options{CourseID: "L1"}.WithProgressID("export-a")); err != nil {
 		t.Fatal(err)
 	}
 	if len(fake.contents) != 1 {

@@ -10,10 +10,10 @@ import (
 )
 
 type TeachingPractice struct {
-	QuizID     string                `json:"quizId"`
-	Title      string                `json:"title"`
-	ClosedAt   time.Time             `json:"closedAt"`
-	Comparison domain.GoalComparison `json:"comparison"`
+	QuizID     string
+	Title      string
+	ClosedAt   time.Time
+	Comparison domain.GoalComparison
 }
 
 // TeachingReport scopes both evidence and practice comparisons to the current roster.

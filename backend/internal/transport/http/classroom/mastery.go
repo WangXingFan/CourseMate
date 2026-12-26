@@ -7,7 +7,6 @@ import (
 	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/exports"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
@@ -16,8 +15,8 @@ import (
 
 type ClassroomMasteryStudentResponse struct {
 	Statuses       []string                                   `json:"statuses"`
-	Attainment     domain.Attainment                          `json:"attainment"`
-	GoalEvidence   []domain.GoalEvidence                      `json:"goalEvidence"`
+	Attainment     learningview.Attainment                    `json:"attainment"`
+	GoalEvidence   []learningview.GoalEvidence                `json:"goalEvidence"`
 	ID             string                                     `json:"id"`
 	Name           string                                     `json:"name"`
 	Username       string                                     `json:"username"`
@@ -32,9 +31,9 @@ type ClassroomMasteryConceptResponse struct {
 	Secure     int                                         `json:"secure"`
 }
 type ClassroomMasteryResponse struct {
-	Weights        domain.GoalWeights                `json:"weights"`
+	Weights        learningview.GoalWeights          `json:"weights"`
 	CanEditWeights bool                              `json:"canEditWeights"`
-	Attainment     domain.Attainment                 `json:"attainment"`
+	Attainment     learningview.Attainment           `json:"attainment"`
 	ClassroomID    string                            `json:"classroomId"`
 	Students       []ClassroomMasteryStudentResponse `json:"students"`
 	Concepts       []ClassroomMasteryConceptResponse `json:"concepts"`
@@ -47,18 +46,18 @@ type ClassroomMasteryResponse struct {
 // @Produce json
 // @Security BearerAuth
 // @Param id path string true "Classroom ID"
-// @Param body body domain.GoalWeights true "Whole percentages totaling 100 and current version"
-// @Success 200 {object} domain.GoalWeights
+// @Param body body learningview.GoalWeights true "Whole percentages totaling 100 and current version"
+// @Success 200 {object} learningview.GoalWeights
 // @Failure 400,403,404,409,500 {object} response.Envelope
 // @Router /classrooms/{id}/mastery/weights [put]
 func (h *Handler) UpdateGoalWeights(c *gin.Context) {
-	var w domain.GoalWeights
+	var w learningview.GoalWeights
 	if err := c.ShouldBindJSON(&w); err != nil {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	err := h.service.SetGoalWeights(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), w)
-	if errors.Is(err, repository.ErrConflict) {
+	err := h.service.SetGoalWeights(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), domain.GoalWeights(w))
+	if errors.Is(err, app.ErrGoalWeightsConflict) {
 		response.ErrorFrom(c, 409, app.ErrInvalid)
 		return
 	}
@@ -107,7 +106,7 @@ func (h *Handler) MasteryReport(c *gin.Context) {
 // @Param studentId query string false "Current student public ID. Omit to include the full class"
 // @Param startAt query string false "Inclusive start time (RFC3339)"
 // @Param endAt query string false "Exclusive end time (RFC3339)"
-// @Success 200 {object} exports.PointScoreReport
+// @Success 200 {object} PointScoreReport
 // @Failure 400,401,403,404,500 {object} response.Envelope
 // @Router /classrooms/{id}/mastery/point-scores [get]
 func (h *Handler) PointScores(c *gin.Context) {
@@ -126,7 +125,7 @@ func (h *Handler) PointScores(c *gin.Context) {
 		return
 	}
 	c.Header("Cache-Control", "no-store")
-	response.Success(c, scores)
+	response.Success(c, pointScoreResponse(scores))
 }
 
 // ExportMastery godoc
@@ -191,9 +190,9 @@ func (h *Handler) StudentMastery(c *gin.Context) {
 }
 
 func masteryReportResponse(item *app.MasteryReport) ClassroomMasteryResponse {
-	result := ClassroomMasteryResponse{Weights: item.Weights, CanEditWeights: item.CanEditWeights, Attainment: item.Attainment, ClassroomID: item.ClassroomID, Students: []ClassroomMasteryStudentResponse{}, Concepts: []ClassroomMasteryConceptResponse{}}
+	result := ClassroomMasteryResponse{Weights: learningview.GoalWeights(item.Weights), CanEditWeights: item.CanEditWeights, Attainment: learningview.AttainmentResponse(item.Attainment), ClassroomID: item.ClassroomID, Students: []ClassroomMasteryStudentResponse{}, Concepts: []ClassroomMasteryConceptResponse{}}
 	for _, s := range item.Students {
-		result.Students = append(result.Students, ClassroomMasteryStudentResponse{Statuses: s.Statuses, Attainment: s.Attainment, GoalEvidence: s.GoalEvidence, ID: s.ID, Name: s.Name, Username: s.Username, Counts: learningview.MasteryCountsResponse(s.Counts), WeakConceptIDs: s.WeakConceptIDs})
+		result.Students = append(result.Students, ClassroomMasteryStudentResponse{Statuses: s.Statuses, Attainment: learningview.AttainmentResponse(s.Attainment), GoalEvidence: learningview.GoalEvidenceResponse(s.GoalEvidence), ID: s.ID, Name: s.Name, Username: s.Username, Counts: learningview.MasteryCountsResponse(s.Counts), WeakConceptIDs: s.WeakConceptIDs})
 	}
 	for _, q := range item.Concepts {
 		result.Concepts = append(result.Concepts, ClassroomMasteryConceptResponse{Concept: learningview.MasteryConceptResponse(q.Concept), Assessed: q.Assessed, Weak: q.Weak, Developing: q.Developing, Secure: q.Secure})

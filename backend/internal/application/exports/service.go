@@ -43,7 +43,7 @@ func NewService(c repository.ClassroomRepository, l repository.LabAssessmentRepo
 func (s *Service) SetReportReviewer(reviewer reportReviewer) { s.reviewer = reviewer }
 
 type Options struct {
-	ProgressID          string `json:"-"`
+	progressID          string
 	Adjustments         []class.GradeAdjustment
 	AIActivity          class.AIActivityOptions
 	PerformanceRecordID string
@@ -54,6 +54,13 @@ type Options struct {
 	CourseID            string
 	HomeworkID          string
 }
+
+// WithProgressID tracks a ZIP export without changing the grade preview fingerprint.
+func (o Options) WithProgressID(id string) Options {
+	o.progressID = id
+	return o
+}
+
 type File struct {
 	Name, ContentType string
 	Data              []byte

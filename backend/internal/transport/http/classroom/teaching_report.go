@@ -1,28 +1,35 @@
 package classroom
 
 import (
-	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
+	"time"
+
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/exports"
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 )
 
+type TeachingPractice struct {
+	QuizID     string         `json:"quizId"`
+	Title      string         `json:"title"`
+	ClosedAt   time.Time      `json:"closedAt"`
+	Comparison GoalComparison `json:"comparison"`
+}
+
 type TeachingReportStudent struct {
-	Name     string                  `json:"name"`
-	Username string                  `json:"username"`
-	Evidence []learning.GoalEvidence `json:"evidence"`
+	Name     string                      `json:"name"`
+	Username string                      `json:"username"`
+	Evidence []learningview.GoalEvidence `json:"evidence"`
 }
 
 type TeachingReportResponse struct {
-	ClassroomName string                    `json:"classroomName"`
-	Weights       learning.GoalWeights      `json:"weights"`
-	Attainment    learning.Attainment       `json:"attainment"`
-	Points        []exports.PointComparison `json:"points"`
-	Students      []TeachingReportStudent   `json:"students"`
-	Practices     []app.TeachingPractice    `json:"practices"`
+	ClassroomName string                   `json:"classroomName"`
+	Weights       learningview.GoalWeights `json:"weights"`
+	Attainment    learningview.Attainment  `json:"attainment"`
+	Points        []PointComparison        `json:"points"`
+	Students      []TeachingReportStudent  `json:"students"`
+	Practices     []TeachingPractice       `json:"practices"`
 }
 
 // TeachingReport godoc
@@ -54,9 +61,14 @@ func (h *Handler) TeachingReport(c *gin.Context) {
 	}
 	students := make([]TeachingReportStudent, 0, len(report.Students))
 	for _, st := range report.Students {
-		students = append(students, TeachingReportStudent{Name: st.Name, Username: st.Username, Evidence: st.GoalEvidence})
+		students = append(students, TeachingReportStudent{Name: st.Name, Username: st.Username, Evidence: learningview.GoalEvidenceResponse(st.GoalEvidence)})
+	}
+	comparisons := make([]TeachingPractice, len(practices))
+	for i, p := range practices {
+		comparisons[i] = TeachingPractice{QuizID: p.QuizID, Title: p.Title, ClosedAt: p.ClosedAt, Comparison: GoalComparison(p.Comparison)}
 	}
 	c.Header("Cache-Control", "no-store")
-	response.Success(c, TeachingReportResponse{ClassroomName: report.ClassroomName, Weights: report.Weights,
-		Attainment: report.Attainment, Points: scores.Points, Students: students, Practices: practices})
+	response.Success(c, TeachingReportResponse{ClassroomName: report.ClassroomName, Weights: learningview.GoalWeights(report.Weights),
+		Attainment: learningview.AttainmentResponse(report.Attainment), Points: pointComparisons(scores.Points),
+		Students: students, Practices: comparisons})
 }

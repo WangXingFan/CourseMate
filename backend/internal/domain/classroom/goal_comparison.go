@@ -11,17 +11,17 @@ type GoalBaseline struct {
 }
 
 type GoalComparison struct {
-	PointID    string     `json:"pointId"`
-	Title      string     `json:"title"`
-	Goal       string     `json:"goal"`
-	StartAt    *time.Time `json:"startAt,omitempty"`
-	EndAt      time.Time  `json:"endAt"`
-	BeforeOnly int        `json:"beforeOnly"`
-	AfterOnly  int        `json:"afterOnly"`
-	Neither    int        `json:"neither"`
-	Paired     int        `json:"paired"`
-	BeforeRate float64    `json:"beforeRate"`
-	AfterRate  float64    `json:"afterRate"`
+	PointID    string
+	Title      string
+	Goal       string
+	StartAt    *time.Time
+	EndAt      time.Time
+	BeforeOnly int
+	AfterOnly  int
+	Neither    int
+	Paired     int
+	BeforeRate float64
+	AfterRate  float64
 }
 
 func (q Quiz) CompareGoal(submissions []QuizSubmission) *GoalComparison {
