@@ -81,7 +81,7 @@ export function useExportGoalReports(accessToken: string, classroom: ClassroomDT
           rows.push([...who, ...goals.flatMap((key) => [t("weight"), t("score"), t("possible"), t("rate"), t("count")].map((label) => `${g(key)} · ${label}`)), t("overall"), t("grade"), t("count")]);
           for (const { username, name, attainment } of people) {
             const { scores, overall, covered, total } = attainment;
-            rows.push([username, name, ...goals.flatMap((key, i) => [`${weights[key]}%`, scores[i].earned, scores[i].possible, percent(percentage(scores[i])), scores[i].covered]), percent(overall), overall == null ? t("pending") : t(grade(overall)), `${covered} / ${total}`]);
+            rows.push([username, name, ...goals.flatMap((key, i) => [`${weights[key]}%`, scores[i].earned, scores[i].possible, percent(percentage(scores[i])), scores[i].covered]), percent(overall, t("pending")), overall == null ? t("pending") : t(grade(overall)), `${covered} / ${total}`]);
           }
         } else if (kind === "objectiveReport") {
           const course = await getLearningCourse(accessToken, signal);
@@ -95,7 +95,7 @@ export function useExportGoalReports(accessToken: string, classroom: ClassroomDT
               point.scores.forEach((item, j) => {
                 rows.push([person.username, person.name, concept.chapter, point.key.slice(6).split(".").slice(0, 2).join("."), point.name,
                   status ? m(`status.${status}`) : "", g(item.goal), points.get(point.key)?.objectives[j] ?? "", `${weights[item.goal]}%`,
-                  item.earned, item.possible, percent(percentage(item)), percent(point.overall), concept.reviewHref]);
+                  item.earned, item.possible, percent(percentage(item)), percent(point.overall, t("pending")), concept.reviewHref]);
               });
             });
           }

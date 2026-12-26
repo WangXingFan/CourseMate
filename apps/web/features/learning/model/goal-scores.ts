@@ -8,8 +8,8 @@ export function percentage(score: { earned: number; possible: number }) {
   return score.possible > 0 ? score.earned * 100 / score.possible : null;
 }
 
-export function percent(value?: number | null) {
-  return value == null ? "—" : `${Number(value.toFixed(1))}%`;
+export function percent(value?: number | null, missing = "—") {
+  return value == null ? missing : `${Number(value.toFixed(1))}%`;
 }
 
 export function grade(value: number) {

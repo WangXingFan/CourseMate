@@ -27,7 +27,7 @@ export function GoalAttainment({ attainment, weights, goalEvidence, concepts, cl
     <dl className="grid grid-cols-2 gap-5 text-sm lg:grid-cols-4">
       <div className="border-l-2 border-primary pl-3">
         <dt>{t("overall")}</dt>
-        <dd className="mt-2 font-display text-2xl text-primary tabular-nums">{overall == null ? t("pending") : percent(overall)}</dd>
+        <dd className="mt-2 font-display text-2xl text-primary tabular-nums">{percent(overall, t("pending"))}</dd>
         {overall != null && <dd className="mt-1 text-muted-foreground">{t(grade(overall))}</dd>}
       </div>
       {goals.map((goal, i) => {
@@ -64,7 +64,7 @@ export function GoalAttainment({ attainment, weights, goalEvidence, concepts, cl
           return <tr key={row.key} className="border-b border-border">
             <th scope="row" className="p-2 text-left font-normal">{href ? <Link className="text-primary hover:underline" href={href}>{row.name}</Link> : group === "stage" ? t(row.name) : row.name}</th>
             {row.scores.map((item) => <td key={item.goal} className="p-2" title={`${Number(item.earned.toFixed(2))} / ${Number(item.possible.toFixed(2))}`}>{percent(percentage(item))}</td>)}
-            <td className="p-2 font-medium">{percent(row.overall)}</td>
+            <td className="p-2 font-medium">{percent(row.overall, t("pending"))}</td>
           </tr>;
         })}</tbody>
       </table>

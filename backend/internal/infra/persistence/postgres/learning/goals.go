@@ -204,7 +204,10 @@ func (r *Repo) GoalEvidence(ctx context.Context, users []uint, classID uint, now
 							}
 						}
 						label := f.Label
-						if result == nil {
+						if prefix != "exam" {
+							label = prefix + " · " + label
+						} else if result == nil {
+							// The sample exam is only a denominator, not the student's variant.
 							label = f.ID
 						}
 						rows = append(rows, domain.GoalEvidence{UserID: m.StudentID, PointID: align.PointID, QuestionID: task + "-" + prefix + "-" + f.ID, Goal: align.Goal, Stage: "lab", Label: task + " " + lab.Titles[task] + " · " + label, Earned: earned, Possible: f.Points, Missing: result == nil, At: *at})

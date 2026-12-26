@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -26,7 +27,8 @@ import (
 	"gorm.io/gorm"
 )
 
-func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
+func masteryTestDB(t *testing.T) (*gorm.DB, func(any)) {
+	t.Helper()
 	db, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "mastery.db")), &gorm.Config{})
 	if err != nil {
 		t.Fatal(err)
@@ -50,6 +52,11 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	save(&models.Classroom{ControlPlaneModel: models.ControlPlaneModel{ID: 2}, PublicID: "two", TeacherID: 2, Name: "Two"})
 	save(&models.ClassroomStudent{StudentID: 3, ClassroomID: 1, CreatedAt: time.Now().AddDate(-1, 0, 0)})
 	save(&models.ClassroomStudent{StudentID: 4, ClassroomID: 2})
+	return db, save
+}
+
+func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
+	db, save := masteryTestDB(t)
 	// All sources must remain available beyond the former 90-day window.
 	now := time.Now().UTC().AddDate(0, 0, -180).Truncate(time.Second)
 	question := domain.Questions()[0]
@@ -198,7 +205,8 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	}
 	save(&models.LabAssessment{ID: "lab1", ClassroomID: "one", CourseID: "L1", Deadline: &deadline, Open: true})
 	after := profile(3, "/learning/mastery")
-	var work, labs int
+	var work int
+	var impulseCheckpointPoints float64
 	for _, row := range after.GoalEvidence {
 		if row.Stage == "homework" {
 			work++
@@ -206,12 +214,18 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 				t.Fatalf("homework %+v", row)
 			}
 		}
-		if row.Stage == "lab" && row.Missing && row.Earned == 0 {
-			labs++
+		if strings.HasPrefix(row.QuestionID, "L1-1-O2-") {
+			if row.PointID != "point:1.3.2" || row.Goal != domain.Skill || !row.Missing || row.Earned != 0 || row.Possible != 0.75 {
+				t.Fatalf("missing checkpoint %+v", row)
+			}
+			impulseCheckpointPoints += row.Possible
+			if row.QuestionID == "L1-1-O2-height1" && row.Label != "L1-1 信号变换与窄脉冲 · O2 · 第一组高度" {
+				t.Fatalf("checkpoint label %q", row.Label)
+			}
 		}
 	}
-	if work != 2 || labs == 0 || after.Weights.Version != 2 || after.Attainment.Overall == nil {
-		t.Fatalf("homework %d, lab %d, weights %+v", work, labs, after.Weights)
+	if work != 2 || impulseCheckpointPoints != 3 || after.Weights.Version != 2 || after.Attainment.Overall == nil {
+		t.Fatalf("homework %d, checkpoint points %g, weights %+v", work, impulseCheckpointPoints, after.Weights)
 	}
 	if err := json.Unmarshal(call(1, "/classrooms/one/mastery", 200), &report); err != nil || !report.Data.CanEditWeights || report.Data.Weights != after.Weights || *report.Data.Attainment.Overall != *after.Attainment.Overall {
 		t.Fatal("class and student weights or scores differ")
@@ -220,4 +234,106 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	call(1, "/classrooms/one/students/c/mastery", 404)
+}
+
+func TestImpulseQuizAttainment(t *testing.T) {
+	db, save := masteryTestDB(t)
+	ctx := context.Background()
+	save(&models.User{BaseModel: models.BaseModel{ID: 6}, PublicID: "f", Username: "f", Role: "student"})
+	save(&models.ClassroomStudent{StudentID: 6, ClassroomID: 1, CreatedAt: time.Now().Add(-time.Hour)})
+	repo := labrepo.NewRepo(db)
+	docs := teachingrepo.NewRepo(db)
+	learning := app.NewService(repo)
+	learning.SetGoals(docs, repo)
+	class := classapp.NewService(classrepo.NewRepo(db), userrepo.NewRepo(db))
+	class.SetQuestionBank(repo)
+	class.SetMasteryReader(learning)
+	class.SetGoalDocuments(docs)
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	create := func(phase string, ids ...string) *classdomain.Quiz {
+		t.Helper()
+		q, err := class.CreateQuiz(ctx, 1, "one", "冲激函数", ids, phase)
+		check(err)
+		return q
+	}
+	submit := func(q *classdomain.Quiz, answers []int, fields map[string]map[string]string) {
+		t.Helper()
+		check(class.OpenQuiz(ctx, 1, q.PublicID))
+		_, err := class.SubmitQuiz(ctx, 3, q.PublicID, answers, fields)
+		check(err)
+	}
+	profile := func(id uint) domain.MasteryProfile {
+		t.Helper()
+		p, err := learning.Mastery(ctx, id, domain.MasteryPeriod{})
+		check(err)
+		return p
+	}
+
+	pre := create("pre_class", "obj-1.3.2-preview-1")
+	submit(pre, []int{1}, nil)
+	if len(profile(3).GoalEvidence) != 0 {
+		t.Fatal("open quiz contributed before release")
+	}
+	check(class.CloseQuiz(ctx, 1, pre.PublicID))
+	const id = "obj-1.3.2-in_class-2"
+	during := create("in_class", id)
+	submit(during, []int{-1}, map[string]map[string]string{id: {"value": "3/4"}})
+	check(class.CloseQuiz(ctx, 1, during.PublicID))
+
+	// A later bank edit must neither regrade the published paper nor disappear from new drafts.
+	edit := domain.BankQuestion{ID: id, Language: "zh-CN", Prompt: "求 6δ(3t−2) 的全轴积分。",
+		Parts: []domain.BankPart{{Label: "结果", Answers: []string{"2"}}}}
+	_, err := learning.UpdateQuestion(ctx, 5, "admin", edit)
+	check(err)
+	if q := create("in_class", id).Questions[0]; q.Prompt != edit.Prompt || q.Fields[0].Expected != 2 {
+		t.Fatal("new draft lost bank edit")
+	}
+	retest, err := class.CreateQuizFollowup(ctx, 1, during.PublicID)
+	check(err)
+	submit(retest, []int{-1}, map[string]map[string]string{id + "-r": {"value": "9"}})
+	check(class.CloseQuiz(ctx, 1, retest.PublicID))
+	after := create("after_class", "obj-1.3.2-after_class-1", "obj-1.3.2-after_class-2")
+	submit(after, []int{0, 1}, nil)
+	check(class.CloseQuiz(ctx, 1, after.PublicID))
+
+	// Only the targeted student owes this additional question.
+	end := time.Now().Add(-time.Minute)
+	save(&models.ClassroomQuiz{PublicID: "targeted", ClassroomID: 1, TeacherID: 1, Purpose: "remediation",
+		TargetStudentIDs: "[6]", Status: "closed", ClosedAt: &end, Phase: "in_class", Questions: `[{"ID":"obj-1.3.2-in_class-1"}]`})
+	p := profile(3)
+	// Knowledge 1/2, skill 2/2 (direct and inverse), quality 1/1.
+	if len(p.GoalEvidence) != 5 || p.Attainment.Overall == nil || *p.Attainment.Overall != 85 {
+		t.Fatalf("unexpected scores %+v, evidence %+v", p.Attainment, p.GoalEvidence)
+	}
+	for _, row := range p.GoalEvidence {
+		if row.PointID != "point:1.3.2" || row.Missing || row.Possible != 1 || (row.Earned == 0) != (row.QuestionID == pre.Questions[0].ID) {
+			t.Fatalf("unexpected evidence %+v", row)
+		}
+	}
+	absent := profile(6)
+	if len(absent.GoalEvidence) != 6 || absent.Attainment.Overall == nil || *absent.Attainment.Overall != 0 || absent.Counts.Assessed != 0 {
+		t.Fatalf("missing work and mastery: %+v %+v", absent.Attainment, absent.Counts)
+	}
+	for _, row := range absent.GoalEvidence {
+		if !row.Missing || row.Earned != 0 || row.Possible != 1 {
+			t.Fatalf("missing evidence %+v", row)
+		}
+	}
+	check(class.SetGoalWeights(ctx, 1, "one", domain.GoalWeights{Knowledge: 40, Skill: 40, Quality: 20}))
+	teacher, err := class.StudentMastery(ctx, 1, "one", "c", domain.MasteryPeriod{})
+	check(err)
+	if *teacher.Attainment.Overall != 80 || *profile(3).Attainment.Overall != 80 || profile(4).Weights != domain.DefaultWeights() {
+		t.Fatal("custom weights should agree across views and stay within one class")
+	}
+	report, err := class.MasteryReport(ctx, 1, "one", domain.MasteryPeriod{})
+	check(err)
+	// Pool earned and possible points (1/4, 2/5, 1/2), including the targeted missing item.
+	if *report.Attainment.Overall != 36 {
+		t.Fatalf("class scores %+v", report.Attainment)
+	}
 }
