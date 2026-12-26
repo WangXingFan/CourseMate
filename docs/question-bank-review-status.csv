@@ -38,42 +38,42 @@ imaginary-axis-v2,review,point:4.6.1,knowledge,medium,[B],自动核验通过,待
 finite-energy-power,quick,point:1.1.3,knowledge,medium,[B],自动核验通过,待教师复核,
 finite-energy-power-v1,review,point:1.1.3,knowledge,medium,[C],自动核验通过,待教师复核,改写中英文复习变式：有限脉冲与观察窗
 finite-energy-power-v2,review,point:1.1.3,knowledge,medium,[D],自动核验通过,待教师复核,改写中英文复习变式：分离脉冲的总能量
-cosine-average-power,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 cosine-average-power（原快答与复习），暂保留变式
-cosine-average-power-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 cosine-average-power（原快答与复习），暂保留变式
-cosine-average-power-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 cosine-average-power（原快答与复习），暂保留变式
-rectangle-energy,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 rectangle-energy（原快答与复习），暂保留变式
-rectangle-energy-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 rectangle-energy（原快答与复习），暂保留变式
-rectangle-energy-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 rectangle-energy（原快答与复习），暂保留变式
-exponential-energy,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 exponential-energy（原快答与复习），暂保留变式
-exponential-energy-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 exponential-energy（原快答与复习），暂保留变式
-exponential-energy-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 exponential-energy（原快答与复习），暂保留变式
-angular-to-hertz,quick,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 angular-to-hertz（原快答与复习），暂保留变式
-angular-to-hertz-v1,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 angular-to-hertz（原快答与复习），暂保留变式
-angular-to-hertz-v2,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 angular-to-hertz（原快答与复习），暂保留变式
-harmonic-period,quick,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 harmonic-period（原快答与复习），暂保留变式
-harmonic-period-v1,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 harmonic-period（原快答与复习），暂保留变式
-harmonic-period-v2,review,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 harmonic-period（原快答与复习），暂保留变式
-time-width-scale,quick,point:1.2.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 time-width-scale（原快答与复习），暂保留变式
-time-width-scale-v1,review,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 time-width-scale（原快答与复习），暂保留变式
-time-width-scale-v2,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 time-width-scale（原快答与复习），暂保留变式
-support-delay-scale,quick,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 support-delay-scale（原快答与复习），暂保留变式
-support-delay-scale-v1,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 support-delay-scale（原快答与复习），暂保留变式
-support-delay-scale-v2,review,point:1.2.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 support-delay-scale（原快答与复习），暂保留变式
-energy-time-scale,quick,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 energy-time-scale（原快答与复习），暂保留变式
-energy-time-scale-v1,review,point:1.2.3,skill,medium,[C],自动核验通过,待教师复核,
-energy-time-scale-v2,review,point:1.2.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 energy-time-scale（原快答与复习），暂保留变式
-impulse-scale-weight,quick,point:1.3.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 impulse-scale-weight（原快答与复习），暂保留变式
-impulse-scale-weight-v1,review,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 impulse-scale-weight（原快答与复习），暂保留变式
-impulse-scale-weight-v2,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 impulse-scale-weight（原快答与复习），暂保留变式
-impulse-sifting,quick,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 impulse-sifting（原快答与复习），暂保留变式
-impulse-sifting-v1,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 impulse-sifting（原快答与复习），暂保留变式
-impulse-sifting-v2,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 impulse-sifting（原快答与复习），暂保留变式
-linear-superposition,quick,point:1.4.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 linear-superposition（原快答与复习），暂保留变式
-linear-superposition-v1,review,point:1.4.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 linear-superposition（原快答与复习），暂保留变式
-linear-superposition-v2,review,point:1.4.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 linear-superposition（原快答与复习），暂保留变式
-square-homogeneity,quick,point:1.4.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 square-homogeneity（原快答与复习），暂保留变式
-square-homogeneity-v1,review,point:1.4.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 square-homogeneity（原快答与复习），暂保留变式
-square-homogeneity-v2,review,point:1.4.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 square-homogeneity（原快答与复习），暂保留变式
+cosine-average-power,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 cosine-average-power（原快答与复习），保留母题，复习题改用不同情境和干扰项
+cosine-average-power-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 cosine-average-power（原快答与复习），已改写复习题，余弦峰值与平均功率
+cosine-average-power-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 cosine-average-power（原快答与复习），已改写复习题，峰峰值换算
+rectangle-energy,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 rectangle-energy（原快答与复习），保留母题，复习题改用不同情境和干扰项
+rectangle-energy-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 rectangle-energy（原快答与复习），已改写复习题，负脉冲能量
+rectangle-energy-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 rectangle-energy（原快答与复习），已改写复习题，多脉冲能量
+exponential-energy,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 exponential-energy（原快答与复习），保留母题，复习题改用不同情境和干扰项
+exponential-energy-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 exponential-energy（原快答与复习），已改写复习题，延迟指数能量
+exponential-energy-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 exponential-energy（原快答与复习），已改写复习题，左边指数能量
+angular-to-hertz,quick,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 angular-to-hertz（原快答与复习），保留母题，复习题改用不同情境和干扰项
+angular-to-hertz-v1,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 angular-to-hertz（原快答与复习），已改写复习题，从相位读频率
+angular-to-hertz-v2,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 angular-to-hertz（原快答与复习），已改写复习题，倍频后单位换算
+harmonic-period,quick,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 harmonic-period（原快答与复习），保留母题，复习题改用不同情境和干扰项
+harmonic-period-v1,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 harmonic-period（原快答与复习），已改写复习题，含初相的组合周期
+harmonic-period-v2,review,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 harmonic-period（原快答与复习），已改写复习题，直流叠加与周期
+time-width-scale,quick,point:1.2.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 time-width-scale（原快答与复习），保留母题，复习题改用不同情境和干扰项
+time-width-scale-v1,review,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 time-width-scale（原快答与复习），已改写复习题，倒放与时间压缩
+time-width-scale-v2,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 time-width-scale（原快答与复习），已改写复习题，平移不改变脉宽
+support-delay-scale,quick,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 support-delay-scale（原快答与复习），保留母题，复习题改用不同情境和干扰项
+support-delay-scale-v1,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 support-delay-scale（原快答与复习），已改写复习题，从非零起点反求左端
+support-delay-scale-v2,review,point:1.2.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 support-delay-scale（原快答与复习），已改写复习题，分步移位与压缩
+energy-time-scale,quick,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 energy-time-scale（原快答与复习），保留母题，复习题改用不同情境和干扰项
+energy-time-scale-v1,review,point:1.2.3,skill,medium,[C],自动核验通过,待教师复核,已改写复习题，平移后的能量
+energy-time-scale-v2,review,point:1.2.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 energy-time-scale（原快答与复习），已改写复习题，幅度反号与时间反转
+impulse-scale-weight,quick,point:1.3.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 impulse-scale-weight（原快答与复习），保留母题，复习题改用不同情境和干扰项
+impulse-scale-weight-v1,review,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 impulse-scale-weight（原快答与复习），已改写复习题，负尺度的绝对值
+impulse-scale-weight-v2,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 impulse-scale-weight（原快答与复习），已改写复习题，移位与冲激权重
+impulse-sifting,quick,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 impulse-sifting（原快答与复习），保留母题，复习题改用不同情境和干扰项
+impulse-sifting-v1,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 impulse-sifting（原快答与复习），已改写复习题，负时刻取样
+impulse-sifting-v2,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 impulse-sifting（原快答与复习），已改写复习题，有限窗口取样
+linear-superposition,quick,point:1.4.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 linear-superposition（原快答与复习），保留母题，复习题改用不同情境和干扰项
+linear-superposition-v1,review,point:1.4.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 linear-superposition（原快答与复习），已改写复习题，先放大再叠加
+linear-superposition-v2,review,point:1.4.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 linear-superposition（原快答与复习），已改写复习题，反向支路与符号
+square-homogeneity,quick,point:1.4.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 square-homogeneity（原快答与复习），保留母题，复习题改用不同情境和干扰项
+square-homogeneity-v1,review,point:1.4.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 square-homogeneity（原快答与复习），已改写复习题，负增益后的平方
+square-homogeneity-v2,review,point:1.4.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 square-homogeneity（原快答与复习），已改写复习题，由输出反推缩放效应
 delay-causality,quick,point:1.4.4,knowledge,medium,[A],自动核验通过,待教师复核,
 delay-causality-v1,review,point:1.4.4,knowledge,medium,[A],自动核验通过,待教师复核,改写中英文复习变式：回声与历史样本
 delay-causality-v2,review,point:1.4.4,knowledge,medium,[A],自动核验通过,待教师复核,改写中英文复习变式：用反例判断记忆性
@@ -83,12 +83,12 @@ advance-causality-v2,review,point:1.4.4,knowledge,medium,[B],自动核验通过,
 time-varying-multiplier,quick,point:1.4.3,knowledge,medium,[C],自动核验通过,待教师复核,
 time-varying-multiplier-v1,review,point:1.4.3,knowledge,medium,[C],自动核验通过,待教师复核,改写中英文复习变式：时移检验的两条路径
 time-varying-multiplier-v2,review,point:1.4.3,knowledge,medium,[C],自动核验通过,待教师复核,改写中英文复习变式：常值输入检验时变增益
-bounded-gain,quick,point:1.4.5,skill,medium,[B],自动核验通过,待教师复核,同组首题 bounded-gain（原快答与复习），暂保留变式
-bounded-gain-v1,review,point:1.4.5,skill,medium,[C],自动核验通过,待教师复核,同组首题 bounded-gain（原快答与复习），暂保留变式
-bounded-gain-v2,review,point:1.4.5,skill,medium,[D],自动核验通过,待教师复核,同组首题 bounded-gain（原快答与复习），暂保留变式
-rc-time-units,quick,point:1.5.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 rc-time-units（原快答与复习），暂保留变式
-rc-time-units-v1,review,point:1.5.1,skill,medium,[D],自动核验通过,待教师复核,同组首题 rc-time-units（原快答与复习），暂保留变式
-rc-time-units-v2,review,point:1.5.1,skill,medium,[A],自动核验通过,待教师复核,同组首题 rc-time-units（原快答与复习），暂保留变式
+bounded-gain,quick,point:1.4.5,skill,medium,[B],自动核验通过,待教师复核,同组首题 bounded-gain（原快答与复习），保留母题，复习题改用不同情境和干扰项
+bounded-gain-v1,review,point:1.4.5,skill,medium,[C],自动核验通过,待教师复核,同组首题 bounded-gain（原快答与复习），已改写复习题，负增益下的幅值界
+bounded-gain-v2,review,point:1.4.5,skill,medium,[D],自动核验通过,待教师复核,同组首题 bounded-gain（原快答与复习），已改写复习题，非对称输入区间
+rc-time-units,quick,point:1.5.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 rc-time-units（原快答与复习），保留母题，复习题改用不同情境和干扰项
+rc-time-units-v1,review,point:1.5.1,skill,medium,[D],自动核验通过,待教师复核,同组首题 rc-time-units（原快答与复习），已改写复习题，串联电阻与时间常数
+rc-time-units-v2,review,point:1.5.1,skill,medium,[A],自动核验通过,待教师复核,同组首题 rc-time-units（原快答与复习），已改写复习题，并联电阻与时间常数
 total-response,quick,point:2.3.3,skill,medium,[D],自动核验通过,待教师复核,
 total-response-v1,review,point:2.3.3,skill,medium,[A],自动核验通过,待教师复核,
 total-response-v2,review,point:2.3.3,skill,medium,[B],自动核验通过,待教师复核,
@@ -239,126 +239,126 @@ rc-pole-location-v2,review,point:4.5.2,skill,medium,[B],自动核验通过,待�
 hidden-unstable-mode,quick,point:4.x.3,knowledge,medium,[B],自动核验通过,待教师复核,
 hidden-unstable-mode-v1,review,point:4.x.3,knowledge,medium,[B],自动核验通过,待教师复核,改写中英文复习变式：不可见状态的零输入演化
 hidden-unstable-mode-v2,review,point:4.x.3,knowledge,medium,[B],自动核验通过,待教师复核,改写中英文复习变式：约分后的输入输出稳定性
-ext-dc-sine-power-1,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），暂保留变式
-ext-dc-sine-power-1-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），暂保留变式
-ext-dc-sine-power-1-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），暂保留变式
-ext-dc-sine-power-2,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），暂保留变式
-ext-dc-sine-power-2-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），暂保留变式
-ext-dc-sine-power-2-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），暂保留变式
-ext-two-tone-power-1,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），暂保留变式
-ext-two-tone-power-1-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），暂保留变式
-ext-two-tone-power-1-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），暂保留变式
-ext-two-tone-power-2,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），暂保留变式
-ext-two-tone-power-2-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），暂保留变式
-ext-two-tone-power-2-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），暂保留变式
-ext-duty-power-1,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-duty-power-1（扩充快答与复习），暂保留变式
-ext-duty-power-1-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-duty-power-1-v1（扩充快答与复习），暂保留变式
-ext-duty-power-1-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-duty-power-1（扩充快答与复习），暂保留变式
-ext-duty-power-2,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-duty-power-1-v1（扩充快答与复习），暂保留变式
-ext-duty-power-2-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-duty-power-1（扩充快答与复习），暂保留变式
-ext-duty-power-2-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-duty-power-1-v1（扩充快答与复习），暂保留变式
-ext-pulse-amplitude-1,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），暂保留变式
-ext-pulse-amplitude-1-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），暂保留变式
-ext-pulse-amplitude-1-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），暂保留变式
-ext-pulse-amplitude-2,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），暂保留变式
-ext-pulse-amplitude-2-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），暂保留变式
-ext-pulse-amplitude-2-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），暂保留变式
-ext-triangle-energy-1,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），暂保留变式
-ext-triangle-energy-1-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），暂保留变式
-ext-triangle-energy-1-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1-v2（扩充快答与复习），暂保留变式
-ext-triangle-energy-2,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），暂保留变式
-ext-triangle-energy-2-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），暂保留变式
-ext-triangle-energy-2-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1-v2（扩充快答与复习），暂保留变式
-ext-ramp-energy-1,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），暂保留变式
-ext-ramp-energy-1-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），暂保留变式
-ext-ramp-energy-1-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1-v2（扩充快答与复习），暂保留变式
-ext-ramp-energy-2,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），暂保留变式
-ext-ramp-energy-2-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），暂保留变式
-ext-ramp-energy-2-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1-v2（扩充快答与复习），暂保留变式
-ext-bilateral-exp-energy-1,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1（扩充快答与复习），暂保留变式
-ext-bilateral-exp-energy-1-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1-v1（扩充快答与复习），暂保留变式
-ext-bilateral-exp-energy-1-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1-v1（扩充快答与复习），暂保留变式
-ext-bilateral-exp-energy-2,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1（扩充快答与复习），暂保留变式
-ext-bilateral-exp-energy-2-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1（扩充快答与复习），暂保留变式
-ext-bilateral-exp-energy-2-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1-v1（扩充快答与复习），暂保留变式
-ext-geometric-energy-1,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1（扩充快答与复习），暂保留变式
-ext-geometric-energy-1-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1-v1（扩充快答与复习），暂保留变式
-ext-geometric-energy-1-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1（扩充快答与复习），暂保留变式
-ext-geometric-energy-2,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1（扩充快答与复习），暂保留变式
-ext-geometric-energy-2-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1-v1（扩充快答与复习），暂保留变式
-ext-geometric-energy-2-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1-v1（扩充快答与复习），暂保留变式
-ext-finite-sequence-energy-1,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），暂保留变式
-ext-finite-sequence-energy-1-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），暂保留变式
-ext-finite-sequence-energy-1-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），暂保留变式
-ext-finite-sequence-energy-2,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），暂保留变式
-ext-finite-sequence-energy-2-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），暂保留变式
-ext-finite-sequence-energy-2-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），暂保留变式
-ext-even-component-1,quick,point:1.2.6,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），暂保留变式
-ext-even-component-1-v1,review,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），暂保留变式
-ext-even-component-1-v2,review,point:1.2.6,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），暂保留变式
-ext-even-component-2,quick,point:1.2.6,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），暂保留变式
-ext-even-component-2-v1,review,point:1.2.6,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），暂保留变式
-ext-even-component-2-v2,review,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），暂保留变式
+ext-dc-sine-power-1,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），保留变式，直流平方与交流均方相加
+ext-dc-sine-power-1-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），保留变式，直流平方与交流均方相加
+ext-dc-sine-power-1-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），保留变式，直流平方与交流均方相加
+ext-dc-sine-power-2,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），保留变式，直流平方与交流均方相加
+ext-dc-sine-power-2-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），保留变式，直流平方与交流均方相加
+ext-dc-sine-power-2-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-dc-sine-power-1（扩充快答与复习），保留变式，直流平方与交流均方相加
+ext-two-tone-power-1,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），保留变式，分别累加正交分量功率
+ext-two-tone-power-1-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），保留变式，分别累加正交分量功率
+ext-two-tone-power-1-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），保留变式，分别累加正交分量功率
+ext-two-tone-power-2,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），保留变式，分别累加正交分量功率
+ext-two-tone-power-2-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），保留变式，分别累加正交分量功率
+ext-two-tone-power-2-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-two-tone-power-1（扩充快答与复习），保留变式，分别累加正交分量功率
+ext-duty-power-1,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-duty-power-1（扩充快答与复习），保留变式，幅值平方乘占空比
+ext-duty-power-1-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-duty-power-1-v1（扩充快答与复习），保留变式，幅值平方乘占空比
+ext-duty-power-1-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-duty-power-1（扩充快答与复习），保留变式，幅值平方乘占空比
+ext-duty-power-2,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-duty-power-1-v1（扩充快答与复习），保留变式，幅值平方乘占空比
+ext-duty-power-2-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-duty-power-1（扩充快答与复习），保留变式，幅值平方乘占空比
+ext-duty-power-2-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-duty-power-1-v1（扩充快答与复习），保留变式，幅值平方乘占空比
+ext-pulse-amplitude-1,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），保留变式，由能量和宽度反求正幅度
+ext-pulse-amplitude-1-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），保留变式，由能量和宽度反求正幅度
+ext-pulse-amplitude-1-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），保留变式，由能量和宽度反求正幅度
+ext-pulse-amplitude-2,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），保留变式，由能量和宽度反求正幅度
+ext-pulse-amplitude-2-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），保留变式，由能量和宽度反求正幅度
+ext-pulse-amplitude-2-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-pulse-amplitude-1（扩充快答与复习），保留变式，由能量和宽度反求正幅度
+ext-triangle-energy-1,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），保留变式，利用对称性积分三角波平方
+ext-triangle-energy-1-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），保留变式，利用对称性积分三角波平方
+ext-triangle-energy-1-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1-v2（扩充快答与复习），保留变式，利用对称性积分三角波平方
+ext-triangle-energy-2,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），保留变式，利用对称性积分三角波平方
+ext-triangle-energy-2-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1（扩充快答与复习），保留变式，利用对称性积分三角波平方
+ext-triangle-energy-2-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-triangle-energy-1-v2（扩充快答与复习），保留变式，利用对称性积分三角波平方
+ext-ramp-energy-1,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），保留变式，积分斜坡信号平方
+ext-ramp-energy-1-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），保留变式，积分斜坡信号平方
+ext-ramp-energy-1-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1-v2（扩充快答与复习），保留变式，积分斜坡信号平方
+ext-ramp-energy-2,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），保留变式，积分斜坡信号平方
+ext-ramp-energy-2-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1（扩充快答与复习），保留变式，积分斜坡信号平方
+ext-ramp-energy-2-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-ramp-energy-1-v2（扩充快答与复习），保留变式，积分斜坡信号平方
+ext-bilateral-exp-energy-1,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1（扩充快答与复习），保留变式，两侧指数衰减的模平方积分
+ext-bilateral-exp-energy-1-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1-v1（扩充快答与复习），保留变式，两侧指数衰减的模平方积分
+ext-bilateral-exp-energy-1-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1-v1（扩充快答与复习），保留变式，两侧指数衰减的模平方积分
+ext-bilateral-exp-energy-2,quick,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1（扩充快答与复习），保留变式，两侧指数衰减的模平方积分
+ext-bilateral-exp-energy-2-v1,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1（扩充快答与复习），保留变式，两侧指数衰减的模平方积分
+ext-bilateral-exp-energy-2-v2,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-bilateral-exp-energy-1-v1（扩充快答与复习），保留变式，两侧指数衰减的模平方积分
+ext-geometric-energy-1,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1（扩充快答与复习），保留变式，按模平方后的公比求和
+ext-geometric-energy-1-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1-v1（扩充快答与复习），保留变式，按模平方后的公比求和
+ext-geometric-energy-1-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1（扩充快答与复习），保留变式，按模平方后的公比求和
+ext-geometric-energy-2,quick,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1（扩充快答与复习），保留变式，按模平方后的公比求和
+ext-geometric-energy-2-v1,review,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1-v1（扩充快答与复习），保留变式，按模平方后的公比求和
+ext-geometric-energy-2-v2,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-geometric-energy-1-v1（扩充快答与复习），保留变式，按模平方后的公比求和
+ext-finite-sequence-energy-1,quick,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），保留变式，逐样本平方求和
+ext-finite-sequence-energy-1-v1,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），保留变式，逐样本平方求和
+ext-finite-sequence-energy-1-v2,review,point:1.1.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），保留变式，逐样本平方求和
+ext-finite-sequence-energy-2,quick,point:1.1.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），保留变式，逐样本平方求和
+ext-finite-sequence-energy-2-v1,review,point:1.1.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），保留变式，逐样本平方求和
+ext-finite-sequence-energy-2-v2,review,point:1.1.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-finite-sequence-energy-1（扩充快答与复习），保留变式，逐样本平方求和
+ext-even-component-1,quick,point:1.2.6,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），保留变式，对称读数取半和
+ext-even-component-1-v1,review,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），保留变式，对称读数取半和
+ext-even-component-1-v2,review,point:1.2.6,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），保留变式，对称读数取半和
+ext-even-component-2,quick,point:1.2.6,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），保留变式，对称读数取半和
+ext-even-component-2-v1,review,point:1.2.6,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），保留变式，对称读数取半和
+ext-even-component-2-v2,review,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-even-component-1（扩充快答与复习），保留变式，对称读数取半和
 ext-odd-component-1,quick,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,
-ext-odd-component-1-v1,review,point:1.2.6,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），暂保留变式
-ext-odd-component-1-v2,review,point:1.2.6,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），暂保留变式
-ext-odd-component-2,quick,point:1.2.6,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），暂保留变式
-ext-odd-component-2-v1,review,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），暂保留变式
-ext-odd-component-2-v2,review,point:1.2.6,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），暂保留变式
-ext-reversed-support-1,quick,point:1.2.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-reversed-support-1（扩充快答与复习），暂保留变式
-ext-reversed-support-1-v1,review,point:1.2.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-reversed-support-1-v1（扩充快答与复习），暂保留变式
-ext-reversed-support-1-v2,review,point:1.2.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-reversed-support-1（扩充快答与复习），暂保留变式
-ext-reversed-support-2,quick,point:1.2.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-reversed-support-1（扩充快答与复习），暂保留变式
-ext-reversed-support-2-v1,review,point:1.2.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-reversed-support-1-v1（扩充快答与复习），暂保留变式
-ext-reversed-support-2-v2,review,point:1.2.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-reversed-support-1-v1（扩充快答与复习），暂保留变式
-ext-scaled-signal-energy-1,quick,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1（扩充快答与复习），暂保留变式
-ext-scaled-signal-energy-1-v1,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1（扩充快答与复习），暂保留变式
-ext-scaled-signal-energy-1-v2,review,point:1.2.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1-v2（扩充快答与复习），暂保留变式
-ext-scaled-signal-energy-2,quick,point:1.2.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1-v2（扩充快答与复习），暂保留变式
-ext-scaled-signal-energy-2-v1,review,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1（扩充快答与复习），暂保留变式
-ext-scaled-signal-energy-2-v2,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1-v2（扩充快答与复习），暂保留变式
-ext-commensurate-period-1,quick,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），暂保留变式
-ext-commensurate-period-1-v1,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），暂保留变式
-ext-commensurate-period-1-v2,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1-v2（扩充快答与复习），暂保留变式
-ext-commensurate-period-2,quick,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），暂保留变式
-ext-commensurate-period-2-v1,review,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），暂保留变式
-ext-commensurate-period-2-v2,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1-v2（扩充快答与复习），暂保留变式
-ext-discrete-period-1,quick,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），暂保留变式
-ext-discrete-period-1-v1,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），暂保留变式
-ext-discrete-period-1-v2,review,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），暂保留变式
-ext-discrete-period-2,quick,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），暂保留变式
-ext-discrete-period-2-v1,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），暂保留变式
-ext-discrete-period-2-v2,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-area-1,quick,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-area-1-v1,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1-v1（扩充快答与复习），暂保留变式
-ext-affine-impulse-area-1-v2,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-area-2,quick,point:1.3.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-area-2-v1,review,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1-v1（扩充快答与复习），暂保留变式
-ext-affine-impulse-area-2-v2,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1-v1（扩充快答与复习），暂保留变式
-ext-affine-impulse-sift-1,quick,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-sift-1-v1,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1-v1（扩充快答与复习），暂保留变式
-ext-affine-impulse-sift-1-v2,review,point:1.3.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-sift-2,quick,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1（扩充快答与复习），暂保留变式
-ext-affine-impulse-sift-2-v1,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1-v1（扩充快答与复习），暂保留变式
-ext-affine-impulse-sift-2-v2,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1-v1（扩充快答与复习），暂保留变式
-ext-step-window-area-1,quick,point:1.3.1,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），暂保留变式
-ext-step-window-area-1-v1,review,point:1.3.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），暂保留变式
-ext-step-window-area-1-v2,review,point:1.3.1,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），暂保留变式
-ext-step-window-area-2,quick,point:1.3.1,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），暂保留变式
-ext-step-window-area-2-v1,review,point:1.3.1,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），暂保留变式
-ext-step-window-area-2-v2,review,point:1.3.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），暂保留变式
-ext-differentiator-amplitude-1,quick,point:1.2.4,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），暂保留变式
-ext-differentiator-amplitude-1-v1,review,point:1.2.4,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），暂保留变式
-ext-differentiator-amplitude-1-v2,review,point:1.2.4,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），暂保留变式
-ext-differentiator-amplitude-2,quick,point:1.2.4,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），暂保留变式
-ext-differentiator-amplitude-2-v1,review,point:1.2.4,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），暂保留变式
-ext-differentiator-amplitude-2-v2,review,point:1.2.4,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），暂保留变式
-ext-difference-equation-order-1,quick,point:1.x.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），暂保留变式
-ext-difference-equation-order-1-v1,review,point:1.x.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），暂保留变式
-ext-difference-equation-order-1-v2,review,point:1.x.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），暂保留变式
-ext-difference-equation-order-2,quick,point:1.x.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），暂保留变式
-ext-difference-equation-order-2-v1,review,point:1.x.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），暂保留变式
-ext-difference-equation-order-2-v2,review,point:1.x.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），暂保留变式
+ext-odd-component-1-v1,review,point:1.2.6,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），保留变式，对称读数取半差
+ext-odd-component-1-v2,review,point:1.2.6,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），保留变式，对称读数取半差
+ext-odd-component-2,quick,point:1.2.6,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），保留变式，对称读数取半差
+ext-odd-component-2-v1,review,point:1.2.6,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），保留变式，对称读数取半差
+ext-odd-component-2-v2,review,point:1.2.6,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-odd-component-1-v1（扩充快答与复习），保留变式，对称读数取半差
+ext-reversed-support-1,quick,point:1.2.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-reversed-support-1（扩充快答与复习），保留变式，负尺度变换交换端点
+ext-reversed-support-1-v1,review,point:1.2.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-reversed-support-1-v1（扩充快答与复习），保留变式，负尺度变换交换端点
+ext-reversed-support-1-v2,review,point:1.2.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-reversed-support-1（扩充快答与复习），保留变式，负尺度变换交换端点
+ext-reversed-support-2,quick,point:1.2.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-reversed-support-1（扩充快答与复习），保留变式，负尺度变换交换端点
+ext-reversed-support-2-v1,review,point:1.2.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-reversed-support-1-v1（扩充快答与复习），保留变式，负尺度变换交换端点
+ext-reversed-support-2-v2,review,point:1.2.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-reversed-support-1-v1（扩充快答与复习），保留变式，负尺度变换交换端点
+ext-scaled-signal-energy-1,quick,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1（扩充快答与复习），保留变式，幅值平方和时间尺度共同影响能量
+ext-scaled-signal-energy-1-v1,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1（扩充快答与复习），保留变式，幅值平方和时间尺度共同影响能量
+ext-scaled-signal-energy-1-v2,review,point:1.2.3,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1-v2（扩充快答与复习），保留变式，幅值平方和时间尺度共同影响能量
+ext-scaled-signal-energy-2,quick,point:1.2.3,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1-v2（扩充快答与复习），保留变式，幅值平方和时间尺度共同影响能量
+ext-scaled-signal-energy-2-v1,review,point:1.2.3,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1（扩充快答与复习），保留变式，幅值平方和时间尺度共同影响能量
+ext-scaled-signal-energy-2-v2,review,point:1.2.3,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-scaled-signal-energy-1-v2（扩充快答与复习），保留变式，幅值平方和时间尺度共同影响能量
+ext-commensurate-period-1,quick,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），保留变式，取公约基频的倒数
+ext-commensurate-period-1-v1,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），保留变式，取公约基频的倒数
+ext-commensurate-period-1-v2,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1-v2（扩充快答与复习），保留变式，取公约基频的倒数
+ext-commensurate-period-2,quick,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），保留变式，取公约基频的倒数
+ext-commensurate-period-2-v1,review,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1（扩充快答与复习），保留变式，取公约基频的倒数
+ext-commensurate-period-2-v2,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-commensurate-period-1-v2（扩充快答与复习），保留变式，取公约基频的倒数
+ext-discrete-period-1,quick,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），保留变式，约分后确定最小整数周期
+ext-discrete-period-1-v1,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），保留变式，约分后确定最小整数周期
+ext-discrete-period-1-v2,review,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），保留变式，约分后确定最小整数周期
+ext-discrete-period-2,quick,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），保留变式，约分后确定最小整数周期
+ext-discrete-period-2-v1,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），保留变式，约分后确定最小整数周期
+ext-discrete-period-2-v2,review,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-discrete-period-1（扩充快答与复习），保留变式，约分后确定最小整数周期
+ext-affine-impulse-area-1,quick,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1（扩充快答与复习），保留变式，负尺度冲激使用绝对值
+ext-affine-impulse-area-1-v1,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1-v1（扩充快答与复习），保留变式，负尺度冲激使用绝对值
+ext-affine-impulse-area-1-v2,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1（扩充快答与复习），保留变式，负尺度冲激使用绝对值
+ext-affine-impulse-area-2,quick,point:1.3.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1（扩充快答与复习），保留变式，负尺度冲激使用绝对值
+ext-affine-impulse-area-2-v1,review,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1-v1（扩充快答与复习），保留变式，负尺度冲激使用绝对值
+ext-affine-impulse-area-2-v2,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-area-1-v1（扩充快答与复习），保留变式，负尺度冲激使用绝对值
+ext-affine-impulse-sift-1,quick,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1（扩充快答与复习），保留变式，同时处理取样点与尺度
+ext-affine-impulse-sift-1-v1,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1-v1（扩充快答与复习），保留变式，同时处理取样点与尺度
+ext-affine-impulse-sift-1-v2,review,point:1.3.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1（扩充快答与复习），保留变式，同时处理取样点与尺度
+ext-affine-impulse-sift-2,quick,point:1.3.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1（扩充快答与复习），保留变式，同时处理取样点与尺度
+ext-affine-impulse-sift-2-v1,review,point:1.3.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1-v1（扩充快答与复习），保留变式，同时处理取样点与尺度
+ext-affine-impulse-sift-2-v2,review,point:1.3.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-affine-impulse-sift-1-v1（扩充快答与复习），保留变式，同时处理取样点与尺度
+ext-step-window-area-1,quick,point:1.3.1,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），保留变式，阶跃差对应窗宽乘高度
+ext-step-window-area-1-v1,review,point:1.3.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），保留变式，阶跃差对应窗宽乘高度
+ext-step-window-area-1-v2,review,point:1.3.1,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），保留变式，阶跃差对应窗宽乘高度
+ext-step-window-area-2,quick,point:1.3.1,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），保留变式，阶跃差对应窗宽乘高度
+ext-step-window-area-2-v1,review,point:1.3.1,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），保留变式，阶跃差对应窗宽乘高度
+ext-step-window-area-2-v2,review,point:1.3.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-step-window-area-1（扩充快答与复习），保留变式，阶跃差对应窗宽乘高度
+ext-differentiator-amplitude-1,quick,point:1.2.4,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），保留变式，微分将振幅乘角频率
+ext-differentiator-amplitude-1-v1,review,point:1.2.4,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），保留变式，微分将振幅乘角频率
+ext-differentiator-amplitude-1-v2,review,point:1.2.4,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），保留变式，微分将振幅乘角频率
+ext-differentiator-amplitude-2,quick,point:1.2.4,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），保留变式，微分将振幅乘角频率
+ext-differentiator-amplitude-2-v1,review,point:1.2.4,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），保留变式，微分将振幅乘角频率
+ext-differentiator-amplitude-2-v2,review,point:1.2.4,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-differentiator-amplitude-1（扩充快答与复习），保留变式，微分将振幅乘角频率
+ext-difference-equation-order-1,quick,point:1.x.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），保留变式，最高与最低输出序号之差
+ext-difference-equation-order-1-v1,review,point:1.x.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），保留变式，最高与最低输出序号之差
+ext-difference-equation-order-1-v2,review,point:1.x.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），保留变式，最高与最低输出序号之差
+ext-difference-equation-order-2,quick,point:1.x.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），保留变式，最高与最低输出序号之差
+ext-difference-equation-order-2-v1,review,point:1.x.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），保留变式，最高与最低输出序号之差
+ext-difference-equation-order-2-v2,review,point:1.x.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-difference-equation-order-1（扩充快答与复习），保留变式，最高与最低输出序号之差
 ext-unequal-exponential-convolution-1,quick,point:2.5.4,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-unequal-exponential-convolution-1（扩充快答与复习），暂保留变式
 ext-unequal-exponential-convolution-1-v1,review,point:2.5.4,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-unequal-exponential-convolution-1（扩充快答与复习），暂保留变式
 ext-unequal-exponential-convolution-1-v2,review,point:2.5.4,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-unequal-exponential-convolution-1（扩充快答与复习），暂保留变式
@@ -479,12 +479,12 @@ ext-crosscorrelation-peak-1-v2,review,point:2.x.4,skill,medium,[B],自动核验�
 ext-crosscorrelation-peak-2,quick,point:2.x.4,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-crosscorrelation-peak-1（扩充快答与复习），暂保留变式
 ext-crosscorrelation-peak-2-v1,review,point:2.x.4,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-crosscorrelation-peak-1（扩充快答与复习），暂保留变式
 ext-crosscorrelation-peak-2-v2,review,point:2.x.4,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-crosscorrelation-peak-1（扩充快答与复习），暂保留变式
-ext-period-ms-frequency-1,quick,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），暂保留变式
+ext-period-ms-frequency-1,quick,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），保留变式，毫秒换秒再取倒数
 ext-period-ms-frequency-1-v1,review,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,
-ext-period-ms-frequency-1-v2,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），暂保留变式
-ext-period-ms-frequency-2,quick,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），暂保留变式
-ext-period-ms-frequency-2-v1,review,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），暂保留变式
-ext-period-ms-frequency-2-v2,review,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），暂保留变式
+ext-period-ms-frequency-1-v2,review,point:1.1.2,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），保留变式，毫秒换秒再取倒数
+ext-period-ms-frequency-2,quick,point:1.1.2,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），保留变式，毫秒换秒再取倒数
+ext-period-ms-frequency-2-v1,review,point:1.1.2,skill,medium,[A],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），保留变式，毫秒换秒再取倒数
+ext-period-ms-frequency-2-v2,review,point:1.1.2,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-period-ms-frequency-1（扩充快答与复习），保留变式，毫秒换秒再取倒数
 ext-sine-series-imaginary-1,quick,point:3.2.1,skill,medium,[B],自动核验通过,待教师复核,同组首题 ext-sine-series-imaginary-1（扩充快答与复习），暂保留变式
 ext-sine-series-imaginary-1-v1,review,point:3.2.1,skill,medium,[C],自动核验通过,待教师复核,同组首题 ext-sine-series-imaginary-1（扩充快答与复习），暂保留变式
 ext-sine-series-imaginary-1-v2,review,point:3.2.1,skill,medium,[D],自动核验通过,待教师复核,同组首题 ext-sine-series-imaginary-1（扩充快答与复习），暂保留变式
@@ -722,29 +722,29 @@ ext-scalar-state-dc-gain-2-v2,review,point:4.x.3,skill,medium,[A],自动核验�
 obj-1.1.1-preview-1,preview,point:1.1.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：时间取值与幅度取值
 obj-1.1.1-preview-1-r,preview_retest,point:1.1.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：时间取值与幅度取值
 obj-1.1.1-preview-2,preview,point:1.1.1,skill,easy,[6],自动核验通过,待教师复核,
-obj-1.1.1-preview-2-r,preview_retest,point:1.1.1,skill,easy,[10],自动核验通过,待教师复核,同组首题 obj-1.1.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.1-preview-2-r,preview_retest,point:1.1.1,skill,easy,[10],自动核验通过,待教师复核,同组首题 obj-1.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.1-preview-3,preview,point:1.1.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：取样时刻与下标
 obj-1.1.1-preview-3-r,preview_retest,point:1.1.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：取样时刻与下标
-obj-1.1.1-in_class-1,in_class,point:1.1.1,skill,medium,[19],自动核验通过,待教师复核,同组首题 obj-1.1.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.1-in_class-1,in_class,point:1.1.1,skill,medium,[19],自动核验通过,待教师复核,同组首题 obj-1.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.1-in_class-1-r,in_class_retest,point:1.1.1,skill,medium,[7],自动核验通过,待教师复核,
 obj-1.1.1-in_class-2,in_class,point:1.1.1,skill,medium,[27],自动核验通过,待教师复核,
-obj-1.1.1-in_class-2-r,in_class_retest,point:1.1.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.1.1-in_class-3,in_class,point:1.1.1,skill,medium,[576],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-3（阶段与专项练习），暂保留变式
+obj-1.1.1-in_class-2-r,in_class_retest,point:1.1.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.1.1-in_class-3,in_class,point:1.1.1,skill,medium,[576],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.1.1-in_class-3-r,in_class_retest,point:1.1.1,skill,medium,[2],自动核验通过,待教师复核,
 obj-1.1.1-in_class-4,in_class,point:1.1.1,skill,medium,[250],自动核验通过,待教师复核,
 obj-1.1.1-in_class-4-r,in_class_retest,point:1.1.1,skill,medium,[5],自动核验通过,待教师复核,
-obj-1.1.1-after_class-1,after_class,point:1.1.1,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.1.1-after_class-2,after_class,point:1.1.1,knowledge,medium,[A],自动核验通过,待教师复核,
-obj-1.1.1-after_class-3,after_class,point:1.1.1,skill,applied,[17],自动核验通过,待教师复核,同组首题 obj-1.1.1-after_class-3（阶段与专项练习），暂保留变式
+obj-1.1.1-after_class-1,after_class,point:1.1.1,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：1 ms 间隔可留下约 20 个采样间隔，秒平均值插值不能还原短峰
+obj-1.1.1-after_class-2,after_class,point:1.1.1,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：按固定间隔取样已离散时间，幅值是否量化是另一条件
+obj-1.1.1-after_class-3,after_class,point:1.1.1,skill,applied,[17],自动核验通过,待教师复核,同组首题 obj-1.1.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.1.1-after_class-4,after_class,point:1.1.1,skill,applied,[-260],自动核验通过,待教师复核,
 obj-1.1.1-after_class-5,after_class,point:1.1.1,skill,applied,[7],自动核验通过,待教师复核,
 obj-1.1.2-preview-1,preview,point:1.1.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：最小正周期
 obj-1.1.2-preview-1-r,preview_retest,point:1.1.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：最小正周期
 obj-1.1.2-preview-2,preview,point:1.1.2,skill,easy,[4],自动核验通过,待教师复核,
-obj-1.1.2-preview-2-r,preview_retest,point:1.1.2,skill,easy,[0.25],自动核验通过,待教师复核,同组首题 obj-1.1.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.2-preview-2-r,preview_retest,point:1.1.2,skill,easy,[0.25],自动核验通过,待教师复核,同组首题 obj-1.1.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.2-preview-3,preview,point:1.1.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：周期叠加
 obj-1.1.2-preview-3-r,preview_retest,point:1.1.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：周期叠加
-obj-1.1.2-in_class-1,in_class,point:1.1.2,skill,medium,[0.14285714285714285],自动核验通过,待教师复核,同组首题 obj-1.1.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.2-in_class-1,in_class,point:1.1.2,skill,medium,[0.14285714285714285],自动核验通过,待教师复核,同组首题 obj-1.1.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.2-in_class-1-r,in_class_retest,point:1.1.2,skill,medium,[8],自动核验通过,待教师复核,
 obj-1.1.2-in_class-2,in_class,point:1.1.2,skill,medium,[12],自动核验通过,待教师复核,
 obj-1.1.2-in_class-2-r,in_class_retest,point:1.1.2,skill,medium,[11],自动核验通过,待教师复核,
@@ -752,18 +752,18 @@ obj-1.1.2-in_class-3,in_class,point:1.1.2,skill,medium,[6],自动核验通过,�
 obj-1.1.2-in_class-3-r,in_class_retest,point:1.1.2,skill,medium,[3],自动核验通过,待教师复核,
 obj-1.1.2-in_class-4,in_class,point:1.1.2,skill,medium,[2.5],自动核验通过,待教师复核,
 obj-1.1.2-in_class-4-r,in_class_retest,point:1.1.2,skill,medium,[6],自动核验通过,待教师复核,
-obj-1.1.2-after_class-1,after_class,point:1.1.2,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.1.2-after_class-2,after_class,point:1.1.2,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-1.1.2-after_class-1,after_class,point:1.1.2,quality,applied,[A],自动核验通过,待教师复核,技术初审并修订：75.2 Hz 持续 40 ms 会多转 0.008 圈，应按相位容差验收
+obj-1.1.2-after_class-2,after_class,point:1.1.2,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：两周期之比为无理数，不存在同时重复的正周期
 obj-1.1.2-after_class-3,after_class,point:1.1.2,skill,applied,[714.2857142857143],自动核验通过,待教师复核,
 obj-1.1.2-after_class-4,after_class,point:1.1.2,skill,applied,[-15],自动核验通过,待教师复核,
 obj-1.1.2-after_class-5,after_class,point:1.1.2,skill,applied,[8],自动核验通过,待教师复核,
 obj-1.1.3-preview-1,preview,point:1.1.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：有限能量与平均功率
 obj-1.1.3-preview-1-r,preview_retest,point:1.1.3,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：有限能量与平均功率
 obj-1.1.3-preview-2,preview,point:1.1.3,skill,easy,[20],自动核验通过,待教师复核,
-obj-1.1.3-preview-2-r,preview_retest,point:1.1.3,skill,easy,[6.25],自动核验通过,待教师复核,同组首题 obj-1.1.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.3-preview-2-r,preview_retest,point:1.1.3,skill,easy,[6.25],自动核验通过,待教师复核,同组首题 obj-1.1.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.3-preview-3,preview,point:1.1.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：能量与幅度平方
 obj-1.1.3-preview-3-r,preview_retest,point:1.1.3,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：能量与幅度平方
-obj-1.1.3-in_class-1,in_class,point:1.1.3,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.1.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.3-in_class-1,in_class,point:1.1.3,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.1.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.3-in_class-1-r,in_class_retest,point:1.1.3,skill,medium,[9],自动核验通过,待教师复核,
 obj-1.1.3-in_class-2,in_class,point:1.1.3,skill,medium,[20.166666666666668],自动核验通过,待教师复核,
 obj-1.1.3-in_class-2-r,in_class_retest,point:1.1.3,skill,medium,[12],自动核验通过,待教师复核,
@@ -771,48 +771,48 @@ obj-1.1.3-in_class-3,in_class,point:1.1.3,skill,medium,[22],自动核验通过,�
 obj-1.1.3-in_class-3-r,in_class_retest,point:1.1.3,skill,medium,[4],自动核验通过,待教师复核,
 obj-1.1.3-in_class-4,in_class,point:1.1.3,skill,medium,[27],自动核验通过,待教师复核,
 obj-1.1.3-in_class-4-r,in_class_retest,point:1.1.3,skill,medium,[7],自动核验通过,待教师复核,
-obj-1.1.3-after_class-1,after_class,point:1.1.3,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.1.3-after_class-2,after_class,point:1.1.3,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.1.3-after_class-1,after_class,point:1.1.3,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：补明矩形电压，两个脉冲各 0.1 J，第一只的 100 W 超过 20 W
+obj-1.1.3-after_class-2,after_class,point:1.1.3,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：有限脉冲总能量有界，全时间平均功率趋零
 obj-1.1.3-after_class-3,after_class,point:1.1.3,skill,applied,[640],自动核验通过,待教师复核,
 obj-1.1.3-after_class-4,after_class,point:1.1.3,skill,applied,[-85],自动核验通过,待教师复核,
 obj-1.1.3-after_class-5,after_class,point:1.1.3,skill,applied,[9],自动核验通过,待教师复核,
 obj-1.1.4-preview-1,preview,point:1.1.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：因果信号的时间支撑
 obj-1.1.4-preview-1-r,preview_retest,point:1.1.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：因果信号的时间支撑
 obj-1.1.4-preview-2,preview,point:1.1.4,skill,easy,[6],自动核验通过,待教师复核,
-obj-1.1.4-preview-2-r,preview_retest,point:1.1.4,skill,easy,[6],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.4-preview-2-r,preview_retest,point:1.1.4,skill,easy,[6],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.4-preview-3,preview,point:1.1.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：截取与平移
 obj-1.1.4-preview-3-r,preview_retest,point:1.1.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：截取与平移
-obj-1.1.4-in_class-1,in_class,point:1.1.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.1.4-in_class-1,in_class,point:1.1.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.1.4-in_class-1-r,in_class_retest,point:1.1.4,skill,medium,[10],自动核验通过,待教师复核,
 obj-1.1.4-in_class-2,in_class,point:1.1.4,skill,medium,[14],自动核验通过,待教师复核,
-obj-1.1.4-in_class-2-r,in_class_retest,point:1.1.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.1.4-in_class-3,in_class,point:1.1.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-3（阶段与专项练习），暂保留变式
+obj-1.1.4-in_class-2-r,in_class_retest,point:1.1.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.1.4-in_class-3,in_class,point:1.1.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.1.4-in_class-3-r,in_class_retest,point:1.1.4,skill,medium,[5],自动核验通过,待教师复核,
 obj-1.1.4-in_class-4,in_class,point:1.1.4,skill,medium,[6],自动核验通过,待教师复核,
-obj-1.1.4-in_class-4-r,in_class_retest,point:1.1.4,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.1.4-after_class-1,after_class,point:1.1.4,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.1.4-after_class-2,after_class,point:1.1.4,knowledge,medium,[A],自动核验通过,待教师复核,
-obj-1.1.4-after_class-3,after_class,point:1.1.4,skill,applied,[-9],自动核验通过,待教师复核,同组首题 obj-1.1.4-after_class-3（阶段与专项练习），暂保留变式
+obj-1.1.4-in_class-4-r,in_class_retest,point:1.1.4,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.1.4-after_class-1,after_class,point:1.1.4,quality,applied,[A],自动核验通过,待教师复核,技术初审并修订：以触发为零，脉冲两侧都有非零值，不能归为反因果
+obj-1.1.4-after_class-2,after_class,point:1.1.4,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：按正、负时间分别为零的定义，原点冲激同时满足两者
+obj-1.1.4-after_class-3,after_class,point:1.1.4,skill,applied,[-9],自动核验通过,待教师复核,同组首题 obj-1.1.4-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.1.4-after_class-4,after_class,point:1.1.4,skill,applied,[-15],自动核验通过,待教师复核,
 obj-1.1.4-after_class-5,after_class,point:1.1.4,skill,applied,[10],自动核验通过,待教师复核,
-kp-1.1.1-1,practice,point:1.1.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.1.1-1（专项参数练习），暂保留变式
-kp-1.1.1-2,practice,point:1.1.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 kp-1.1.1-1（专项参数练习），暂保留变式
-kp-1.1.1-3,practice,point:1.1.1,skill,medium,[16],自动核验通过,待教师复核,同组首题 kp-1.1.1-1（专项参数练习），暂保留变式
-drill-1.1.1-1,practice,point:1.1.1,skill,medium,[31],自动核验通过,待教师复核,同组首题 obj-1.1.1-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.1.1-2,practice,point:1.1.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.1.1-3,practice,point:1.1.1,skill,medium,[100],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-3（阶段与专项练习），暂保留变式
+kp-1.1.1-1,practice,point:1.1.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.1.1-1（专项参数练习），保留专项练习，半开窗样本数
+kp-1.1.1-2,practice,point:1.1.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 kp-1.1.1-1（专项参数练习），保留专项练习，半开窗样本数
+kp-1.1.1-3,practice,point:1.1.1,skill,medium,[16],自动核验通过,待教师复核,同组首题 kp-1.1.1-1（专项参数练习），保留专项练习，半开窗样本数
+drill-1.1.1-1,practice,point:1.1.1,skill,medium,[31],自动核验通过,待教师复核,同组首题 obj-1.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.1.1-2,practice,point:1.1.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.1.1-3,practice,point:1.1.1,skill,medium,[100],自动核验通过,待教师复核,同组首题 obj-1.1.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.1.1-4,practice,point:1.1.1,skill,medium,[11],自动核验通过,待教师复核,
-drill-1.1.1-5,practice,point:1.1.1,skill,medium,[32],自动核验通过,待教师复核,同组首题 obj-1.1.1-after_class-3（阶段与专项练习），暂保留变式
+drill-1.1.1-5,practice,point:1.1.1,skill,medium,[32],自动核验通过,待教师复核,同组首题 obj-1.1.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.1.1-6,practice,point:1.1.1,skill,medium,[12],自动核验通过,待教师复核,
 drill-1.1.1-7,practice,point:1.1.1,skill,medium,[21],自动核验通过,待教师复核,
-kp-1.1.4-1,practice,point:1.1.4,skill,medium,[-2],自动核验通过,待教师复核,同组首题 kp-1.1.4-1（专项参数练习），暂保留变式
-kp-1.1.4-2,practice,point:1.1.4,skill,medium,[0],自动核验通过,待教师复核,
-kp-1.1.4-3,practice,point:1.1.4,skill,medium,[-7],自动核验通过,待教师复核,同组首题 kp-1.1.4-1（专项参数练习），暂保留变式
-drill-1.1.4-1,practice,point:1.1.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.1.4-2,practice,point:1.1.4,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.1.4-3,practice,point:1.1.4,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-3（阶段与专项练习），暂保留变式
-drill-1.1.4-4,practice,point:1.1.4,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.1.4-5,practice,point:1.1.4,skill,medium,[-3],自动核验通过,待教师复核,同组首题 obj-1.1.4-after_class-3（阶段与专项练习），暂保留变式
+kp-1.1.4-1,practice,point:1.1.4,skill,medium,[-2],自动核验通过,待教师复核,同组首题 kp-1.1.4-1（专项参数练习），保留专项练习，已改写，先判断门限再加偏置
+kp-1.1.4-2,practice,point:1.1.4,skill,medium,[0],自动核验通过,待教师复核,已改写专项练习，正时间反因果信号取零
+kp-1.1.4-3,practice,point:1.1.4,skill,medium,[-7],自动核验通过,待教师复核,同组首题 kp-1.1.4-1（专项参数练习），保留专项练习，已改写，先判断门限再加偏置
+drill-1.1.4-1,practice,point:1.1.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.1.4-2,practice,point:1.1.4,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.1.4-3,practice,point:1.1.4,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.1.4-4,practice,point:1.1.4,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.1.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.1.4-5,practice,point:1.1.4,skill,medium,[-3],自动核验通过,待教师复核,同组首题 obj-1.1.4-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.1.4-6,practice,point:1.1.4,skill,medium,[4],自动核验通过,待教师复核,
 drill-1.1.4-7,practice,point:1.1.4,skill,medium,[-4],自动核验通过,待教师复核,
 ss-1-1-preview-v1,preview,point:1.1.3,knowledge,easy,[A],自动核验通过,待教师复核,
@@ -823,48 +823,48 @@ ss-1-1-in-class-followup-v1,in_class_retest,point:1.1.3,skill,medium,[4],自动�
 obj-1.2.1-preview-1,preview,point:1.2.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：时移方向
 obj-1.2.1-preview-1-r,preview_retest,point:1.2.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：时移方向
 obj-1.2.1-preview-2,preview,point:1.2.1,skill,easy,[5],自动核验通过,待教师复核,
-obj-1.2.1-preview-2-r,preview_retest,point:1.2.1,skill,easy,[-4],自动核验通过,待教师复核,同组首题 obj-1.2.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.1-preview-2-r,preview_retest,point:1.2.1,skill,easy,[-4],自动核验通过,待教师复核,同组首题 obj-1.2.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.1-preview-3,preview,point:1.2.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：时移与持续时间
 obj-1.2.1-preview-3-r,preview_retest,point:1.2.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：时移与持续时间
-obj-1.2.1-in_class-1,in_class,point:1.2.1,skill,medium,[-7],自动核验通过,待教师复核,同组首题 obj-1.2.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.1-in_class-1,in_class,point:1.2.1,skill,medium,[-7],自动核验通过,待教师复核,同组首题 obj-1.2.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.1-in_class-1-r,in_class_retest,point:1.2.1,skill,medium,[6],自动核验通过,待教师复核,
 obj-1.2.1-in_class-2,in_class,point:1.2.1,skill,medium,[9],自动核验通过,待教师复核,
-obj-1.2.1-in_class-2-r,in_class_retest,point:1.2.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.2.1-in_class-3,in_class,point:1.2.1,skill,medium,[144],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-3（阶段与专项练习），暂保留变式
+obj-1.2.1-in_class-2-r,in_class_retest,point:1.2.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.1-in_class-3,in_class,point:1.2.1,skill,medium,[144],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.2.1-in_class-3-r,in_class_retest,point:1.2.1,skill,medium,[12],自动核验通过,待教师复核,
 obj-1.2.1-in_class-4,in_class,point:1.2.1,skill,medium,[0],自动核验通过,待教师复核,
-obj-1.2.1-in_class-4-r,in_class_retest,point:1.2.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.2.1-after_class-1,after_class,point:1.2.1,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.2.1-after_class-2,after_class,point:1.2.1,knowledge,medium,[B],自动核验通过,待教师复核,
-obj-1.2.1-after_class-3,after_class,point:1.2.1,skill,applied,[7],自动核验通过,待教师复核,同组首题 obj-1.2.1-after_class-3（阶段与专项练习），暂保留变式
+obj-1.2.1-in_class-4-r,in_class_retest,point:1.2.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.1-after_class-1,after_class,point:1.2.1,quality,applied,[A],自动核验通过,待教师复核,技术初审：乙路晚到 3 ms，须左移同样时长
+obj-1.2.1-after_class-2,after_class,point:1.2.1,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：峰位 −3 s 加 2 s 后为 −1 s，延迟不保证跨过原点
+obj-1.2.1-after_class-3,after_class,point:1.2.1,skill,applied,[7],自动核验通过,待教师复核,同组首题 obj-1.2.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.2.1-after_class-4,after_class,point:1.2.1,skill,applied,[-65],自动核验通过,待教师复核,
 obj-1.2.1-after_class-5,after_class,point:1.2.1,skill,applied,[6],自动核验通过,待教师复核,
 obj-1.2.2-preview-1,preview,point:1.2.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：时间反转映射
 obj-1.2.2-preview-1-r,preview_retest,point:1.2.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：时间反转映射
 obj-1.2.2-preview-2,preview,point:1.2.2,skill,easy,[-3],自动核验通过,待教师复核,
-obj-1.2.2-preview-2-r,preview_retest,point:1.2.2,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.2.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.2-preview-2-r,preview_retest,point:1.2.2,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.2-preview-3,preview,point:1.2.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：反转对称轴
 obj-1.2.2-preview-3-r,preview_retest,point:1.2.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：反转对称轴
-obj-1.2.2-in_class-1,in_class,point:1.2.2,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.2.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.2-in_class-1,in_class,point:1.2.2,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.2-in_class-1-r,in_class_retest,point:1.2.2,skill,medium,[7],自动核验通过,待教师复核,
 obj-1.2.2-in_class-2,in_class,point:1.2.2,skill,medium,[-26],自动核验通过,待教师复核,
-obj-1.2.2-in_class-2-r,in_class_retest,point:1.2.2,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.2.2-in_class-3,in_class,point:1.2.2,skill,medium,[-8],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-3（阶段与专项练习），暂保留变式
+obj-1.2.2-in_class-2-r,in_class_retest,point:1.2.2,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.2-in_class-3,in_class,point:1.2.2,skill,medium,[-8],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.2.2-in_class-3-r,in_class_retest,point:1.2.2,skill,medium,[2],自动核验通过,待教师复核,
 obj-1.2.2-in_class-4,in_class,point:1.2.2,skill,medium,[6],自动核验通过,待教师复核,
-obj-1.2.2-in_class-4-r,in_class_retest,point:1.2.2,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.2.2-after_class-1,after_class,point:1.2.2,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.2.2-after_class-2,after_class,point:1.2.2,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.2.2-in_class-4-r,in_class_retest,point:1.2.2,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.2-after_class-1,after_class,point:1.2.2,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：倒放映射为 4−t，同一峰仍为正，干扰项仅改变极性
+obj-1.2.2-after_class-2,after_class,point:1.2.2,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：时间反转改变峰的位置，保留幅值符号
 obj-1.2.2-after_class-3,after_class,point:1.2.2,skill,applied,[-3],自动核验通过,待教师复核,
 obj-1.2.2-after_class-4,after_class,point:1.2.2,skill,applied,[5],自动核验通过,待教师复核,
 obj-1.2.2-after_class-5,after_class,point:1.2.2,skill,applied,[7],自动核验通过,待教师复核,
 obj-1.2.3-preview-1,preview,point:1.2.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：尺度与宽度
 obj-1.2.3-preview-1-r,preview_retest,point:1.2.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：尺度与宽度
 obj-1.2.3-preview-2,preview,point:1.2.3,skill,easy,[2],自动核验通过,待教师复核,
-obj-1.2.3-preview-2-r,preview_retest,point:1.2.3,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.3-preview-2-r,preview_retest,point:1.2.3,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.3-preview-3,preview,point:1.2.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：复合变换定位
 obj-1.2.3-preview-3-r,preview_retest,point:1.2.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：复合变换定位
-obj-1.2.3-in_class-1,in_class,point:1.2.3,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.3-in_class-1,in_class,point:1.2.3,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.3-in_class-1-r,in_class_retest,point:1.2.3,skill,medium,[8],自动核验通过,待教师复核,
 obj-1.2.3-in_class-2,in_class,point:1.2.3,skill,medium,[-3],自动核验通过,待教师复核,
 obj-1.2.3-in_class-2-r,in_class_retest,point:1.2.3,skill,medium,[11],自动核验通过,待教师复核,
@@ -872,80 +872,80 @@ obj-1.2.3-in_class-3,in_class,point:1.2.3,skill,medium,[2.6666666666666665],自�
 obj-1.2.3-in_class-3-r,in_class_retest,point:1.2.3,skill,medium,[3],自动核验通过,待教师复核,
 obj-1.2.3-in_class-4,in_class,point:1.2.3,skill,medium,[1.25],自动核验通过,待教师复核,
 obj-1.2.3-in_class-4-r,in_class_retest,point:1.2.3,skill,medium,[6],自动核验通过,待教师复核,
-obj-1.2.3-after_class-1,after_class,point:1.2.3,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.2.3-after_class-2,after_class,point:1.2.3,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-1.2.3-after_class-1,after_class,point:1.2.3,quality,applied,[A],自动核验通过,待教师复核,技术初审：解 12−2t=10 得 1 s，时长减半与播放方向应分别核对
+obj-1.2.3-after_class-2,after_class,point:1.2.3,knowledge,medium,[B],自动核验通过,待教师复核,技术初审并修订：限定原点居中的矩形，压缩后右移 2 才与 x(2t−4) 一致
 obj-1.2.3-after_class-3,after_class,point:1.2.3,skill,applied,[11.5],自动核验通过,待教师复核,
 obj-1.2.3-after_class-4,after_class,point:1.2.3,skill,applied,[-6.666666666666667],自动核验通过,待教师复核,
 obj-1.2.3-after_class-5,after_class,point:1.2.3,skill,applied,[8],自动核验通过,待教师复核,
 obj-1.2.4-preview-1,preview,point:1.2.4,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：跳变产生的冲激
 obj-1.2.4-preview-1-r,preview_retest,point:1.2.4,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：跳变产生的冲激
 obj-1.2.4-preview-2,preview,point:1.2.4,skill,easy,[7],自动核验通过,待教师复核,
-obj-1.2.4-preview-2-r,preview_retest,point:1.2.4,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.2.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.4-preview-2-r,preview_retest,point:1.2.4,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.2.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.4-preview-3,preview,point:1.2.4,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：分段波形求导
 obj-1.2.4-preview-3-r,preview_retest,point:1.2.4,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：分段波形求导
-obj-1.2.4-in_class-1,in_class,point:1.2.4,skill,medium,[4.5],自动核验通过,待教师复核,同组首题 obj-1.2.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.4-in_class-1,in_class,point:1.2.4,skill,medium,[4.5],自动核验通过,待教师复核,同组首题 obj-1.2.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.4-in_class-1-r,in_class_retest,point:1.2.4,skill,medium,[9],自动核验通过,待教师复核,
 obj-1.2.4-in_class-2,in_class,point:1.2.4,skill,medium,[-11],自动核验通过,待教师复核,
-obj-1.2.4-in_class-2-r,in_class_retest,point:1.2.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.2.4-in_class-3,in_class,point:1.2.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-3（阶段与专项练习），暂保留变式
+obj-1.2.4-in_class-2-r,in_class_retest,point:1.2.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.4-in_class-3,in_class,point:1.2.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.2.4-in_class-3-r,in_class_retest,point:1.2.4,skill,medium,[4],自动核验通过,待教师复核,
 obj-1.2.4-in_class-4,in_class,point:1.2.4,skill,medium,[18],自动核验通过,待教师复核,
-obj-1.2.4-in_class-4-r,in_class_retest,point:1.2.4,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.2.4-after_class-1,after_class,point:1.2.4,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.2.4-after_class-2,after_class,point:1.2.4,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.2.4-in_class-4-r,in_class_retest,point:1.2.4,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.4-after_class-1,after_class,point:1.2.4,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：2 mV 除以两种差分间隔分别为 2 和 20 V/s，不能只凭尖峰判突变
+obj-1.2.4-after_class-2,after_class,point:1.2.4,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：连续折线的跳变量为零，斜率改变不在一阶导数中产生冲激
 obj-1.2.4-after_class-3,after_class,point:1.2.4,skill,applied,[16],自动核验通过,待教师复核,
 obj-1.2.4-after_class-4,after_class,point:1.2.4,skill,applied,[-85],自动核验通过,待教师复核,
 obj-1.2.4-after_class-5,after_class,point:1.2.4,skill,applied,[9],自动核验通过,待教师复核,
 obj-1.2.5-preview-1,preview,point:1.2.5,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：逐点运算与窗口
 obj-1.2.5-preview-1-r,preview_retest,point:1.2.5,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：逐点运算与窗口
 obj-1.2.5-preview-2,preview,point:1.2.5,skill,easy,[15],自动核验通过,待教师复核,
-obj-1.2.5-preview-2-r,preview_retest,point:1.2.5,skill,easy,[7],自动核验通过,待教师复核,同组首题 obj-1.2.5-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.2.5-in_class-1,in_class,point:1.2.5,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.5-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.5-preview-2-r,preview_retest,point:1.2.5,skill,easy,[7],自动核验通过,待教师复核,同组首题 obj-1.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.2.5-in_class-1,in_class,point:1.2.5,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.5-in_class-1-r,in_class_retest,point:1.2.5,skill,medium,[10],自动核验通过,待教师复核,
 obj-1.2.5-in_class-2,in_class,point:1.2.5,skill,medium,[11],自动核验通过,待教师复核,
-obj-1.2.5-in_class-2-r,in_class_retest,point:1.2.5,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.2.5-in_class-3,in_class,point:1.2.5,skill,medium,[48],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-3（阶段与专项练习），暂保留变式
+obj-1.2.5-in_class-2-r,in_class_retest,point:1.2.5,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.2.5-in_class-3,in_class,point:1.2.5,skill,medium,[48],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.2.5-in_class-3-r,in_class_retest,point:1.2.5,skill,medium,[5],自动核验通过,待教师复核,
-obj-1.2.5-after_class-1,after_class,point:1.2.5,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.2.5-after_class-2,after_class,point:1.2.5,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.2.5-after_class-1,after_class,point:1.2.5,quality,applied,[A],自动核验通过,待教师复核,技术初审：按时间戳对齐后再相减，消除错时比较
+obj-1.2.5-after_class-2,after_class,point:1.2.5,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：任一时刻至少一个门为零，逐点乘积恒为零
 obj-1.2.5-after_class-3,after_class,point:1.2.5,skill,applied,[18],自动核验通过,待教师复核,
 obj-1.2.6-preview-1,preview,point:1.2.6,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：奇偶分量
 obj-1.2.6-preview-1-r,preview_retest,point:1.2.6,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：奇偶分量
 obj-1.2.6-preview-2,preview,point:1.2.6,skill,easy,[4.5],自动核验通过,待教师复核,
-obj-1.2.6-preview-2-r,preview_retest,point:1.2.6,skill,easy,[4.5],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.2.6-in_class-1,in_class,point:1.2.6,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.2.6-preview-2-r,preview_retest,point:1.2.6,skill,easy,[4.5],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.2.6-in_class-1,in_class,point:1.2.6,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.6-in_class-1-r,in_class_retest,point:1.2.6,skill,medium,[11],自动核验通过,待教师复核,
 obj-1.2.6-in_class-2,in_class,point:1.2.6,skill,medium,[1],自动核验通过,待教师复核,
 obj-1.2.6-in_class-2-r,in_class_retest,point:1.2.6,skill,medium,[3],自动核验通过,待教师复核,
 obj-1.2.6-in_class-3,in_class,point:1.2.6,skill,medium,[22],自动核验通过,待教师复核,
 obj-1.2.6-in_class-3-r,in_class_retest,point:1.2.6,skill,medium,[6],自动核验通过,待教师复核,
-obj-1.2.6-after_class-1,after_class,point:1.2.6,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.2.6-after_class-2,after_class,point:1.2.6,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-1.2.6-after_class-1,after_class,point:1.2.6,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：明确等幅反向与固定零偏模型，半差 10 mV、半和 2 mV
+obj-1.2.6-after_class-2,after_class,point:1.2.6,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：原点奇分量为同一有限值相减再除以 2
 obj-1.2.6-after_class-3,after_class,point:1.2.6,skill,applied,[10],自动核验通过,待教师复核,
-kp-1.2.1-1,practice,point:1.2.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.2.1-1（专项参数练习），暂保留变式
-kp-1.2.1-2,practice,point:1.2.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 kp-1.2.1-1（专项参数练习），暂保留变式
-kp-1.2.1-3,practice,point:1.2.1,skill,medium,[7],自动核验通过,待教师复核,同组首题 kp-1.2.1-1（专项参数练习），暂保留变式
-drill-1.2.1-1,practice,point:1.2.1,skill,medium,[-11],自动核验通过,待教师复核,同组首题 obj-1.2.1-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.2.1-2,practice,point:1.2.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.2.1-3,practice,point:1.2.1,skill,medium,[25],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-3（阶段与专项练习），暂保留变式
-drill-1.2.1-4,practice,point:1.2.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.2.1-5,practice,point:1.2.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.2.1-after_class-3（阶段与专项练习），暂保留变式
+kp-1.2.1-1,practice,point:1.2.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.2.1-1（专项参数练习），保留专项练习，延迟后的峰值时刻
+kp-1.2.1-2,practice,point:1.2.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 kp-1.2.1-1（专项参数练习），保留专项练习，延迟后的峰值时刻
+kp-1.2.1-3,practice,point:1.2.1,skill,medium,[7],自动核验通过,待教师复核,同组首题 kp-1.2.1-1（专项参数练习），保留专项练习，延迟后的峰值时刻
+drill-1.2.1-1,practice,point:1.2.1,skill,medium,[-11],自动核验通过,待教师复核,同组首题 obj-1.2.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.2.1-2,practice,point:1.2.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.2.1-3,practice,point:1.2.1,skill,medium,[25],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.2.1-4,practice,point:1.2.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.2.1-5,practice,point:1.2.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.2.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.2.1-6,practice,point:1.2.1,skill,medium,[-4],自动核验通过,待教师复核,
 drill-1.2.1-7,practice,point:1.2.1,skill,medium,[7],自动核验通过,待教师复核,
-drill-1.2.2-1,practice,point:1.2.2,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.2-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.2.2-2,practice,point:1.2.2,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.2.2-3,practice,point:1.2.2,skill,medium,[-1],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-3（阶段与专项练习），暂保留变式
-drill-1.2.2-4,practice,point:1.2.2,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.2.4-1,practice,point:1.2.4,skill,medium,[6.5],自动核验通过,待教师复核,同组首题 obj-1.2.4-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.2.4-2,practice,point:1.2.4,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.2.4-3,practice,point:1.2.4,skill,medium,[49],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-3（阶段与专项练习），暂保留变式
-drill-1.2.4-4,practice,point:1.2.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-4-r（阶段与专项练习），暂保留变式
-kp-1.2.5-1,practice,point:1.2.5,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.2.5-1（专项参数练习），暂保留变式
-kp-1.2.5-2,practice,point:1.2.5,skill,medium,[9],自动核验通过,待教师复核,同组首题 kp-1.2.5-1（专项参数练习），暂保留变式
-kp-1.2.5-3,practice,point:1.2.5,skill,medium,[15],自动核验通过,待教师复核,同组首题 kp-1.2.5-1（专项参数练习），暂保留变式
-drill-1.2.5-1,practice,point:1.2.5,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.2.5-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.2.5-2,practice,point:1.2.5,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.2.5-3,practice,point:1.2.5,skill,medium,[192],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-3（阶段与专项练习），暂保留变式
+drill-1.2.2-1,practice,point:1.2.2,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.2.2-2,practice,point:1.2.2,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.2.2-3,practice,point:1.2.2,skill,medium,[-1],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.2.2-4,practice,point:1.2.2,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.2.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.2.4-1,practice,point:1.2.4,skill,medium,[6.5],自动核验通过,待教师复核,同组首题 obj-1.2.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.2.4-2,practice,point:1.2.4,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.2.4-3,practice,point:1.2.4,skill,medium,[49],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.2.4-4,practice,point:1.2.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.2.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+kp-1.2.5-1,practice,point:1.2.5,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.2.5-1（专项参数练习），保留专项练习，同一时刻先乘后减
+kp-1.2.5-2,practice,point:1.2.5,skill,medium,[9],自动核验通过,待教师复核,同组首题 kp-1.2.5-1（专项参数练习），保留专项练习，同一时刻先乘后减
+kp-1.2.5-3,practice,point:1.2.5,skill,medium,[15],自动核验通过,待教师复核,同组首题 kp-1.2.5-1（专项参数练习），保留专项练习，同一时刻先乘后减
+drill-1.2.5-1,practice,point:1.2.5,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.2.5-2,practice,point:1.2.5,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.2.5-3,practice,point:1.2.5,skill,medium,[192],自动核验通过,待教师复核,同组首题 obj-1.2.5-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 ss-1-2-preview-v1,preview,point:1.2.3,knowledge,easy,[C],自动核验通过,待教师复核,
 ss-1-2-in_class-v1,in_class,point:1.2.3,skill,medium,[1 s],自动核验通过,待教师复核,
 ss-1-2-in_class-v1,in_class,point:1.2.3,skill,medium,[2 s],自动核验通过,待教师复核,
@@ -956,29 +956,29 @@ ss-1-2-in-class-followup-v1,in_class_retest,point:1.2.3,skill,medium,[4 s],自�
 obj-1.3.1-preview-1,preview,point:1.3.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：阶跃接通时刻
 obj-1.3.1-preview-1-r,preview_retest,point:1.3.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：阶跃接通时刻
 obj-1.3.1-preview-2,preview,point:1.3.1,skill,easy,[11],自动核验通过,待教师复核,
-obj-1.3.1-preview-2-r,preview_retest,point:1.3.1,skill,easy,[10],自动核验通过,待教师复核,同组首题 obj-1.3.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.3.1-preview-2-r,preview_retest,point:1.3.1,skill,easy,[10],自动核验通过,待教师复核,同组首题 obj-1.3.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.1-preview-3,preview,point:1.3.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：阶跃累积面积
 obj-1.3.1-preview-3-r,preview_retest,point:1.3.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：阶跃累积面积
-obj-1.3.1-in_class-1,in_class,point:1.3.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.3.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.3.1-in_class-1,in_class,point:1.3.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.3.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.1-in_class-1-r,in_class_retest,point:1.3.1,skill,medium,[5],自动核验通过,待教师复核,
 obj-1.3.1-in_class-2,in_class,point:1.3.1,skill,medium,[11],自动核验通过,待教师复核,
-obj-1.3.1-in_class-2-r,in_class_retest,point:1.3.1,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.3.1-in_class-3,in_class,point:1.3.1,skill,medium,[62.5],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-3（阶段与专项练习），暂保留变式
+obj-1.3.1-in_class-2-r,in_class_retest,point:1.3.1,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.3.1-in_class-3,in_class,point:1.3.1,skill,medium,[62.5],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.3.1-in_class-3-r,in_class_retest,point:1.3.1,skill,medium,[11],自动核验通过,待教师复核,
 obj-1.3.1-in_class-4,in_class,point:1.3.1,skill,medium,[-4],自动核验通过,待教师复核,
-obj-1.3.1-in_class-4-r,in_class_retest,point:1.3.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.3.1-after_class-1,after_class,point:1.3.1,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.3.1-after_class-2,after_class,point:1.3.1,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.3.1-in_class-4-r,in_class_retest,point:1.3.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.3.1-after_class-1,after_class,point:1.3.1,quality,applied,[B],自动核验通过,待教师复核,技术初审：关断在 5 s，不能将 3 s 持续时间误写成关断时刻
+obj-1.3.1-after_class-2,after_class,point:1.3.1,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：单点取值改变不影响普通积分
 obj-1.3.1-after_class-3,after_class,point:1.3.1,skill,applied,[16],自动核验通过,待教师复核,
 obj-1.3.1-after_class-4,after_class,point:1.3.1,skill,applied,[22.5],自动核验通过,待教师复核,
 obj-1.3.1-after_class-5,after_class,point:1.3.1,skill,applied,[5],自动核验通过,待教师复核,
 obj-1.3.2-preview-1,preview,point:1.3.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：单位冲激面积
 obj-1.3.2-preview-1-r,preview_retest,point:1.3.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：单位冲激面积
 obj-1.3.2-preview-2,preview,point:1.3.2,skill,easy,[2],自动核验通过,待教师复核,
-obj-1.3.2-preview-2-r,preview_retest,point:1.3.2,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-1.3.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.3.2-preview-2-r,preview_retest,point:1.3.2,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-1.3.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.2-preview-3,preview,point:1.3.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：冲激取样位置
 obj-1.3.2-preview-3-r,preview_retest,point:1.3.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：冲激取样位置
-obj-1.3.2-in_class-1,in_class,point:1.3.2,skill,medium,[26],自动核验通过,待教师复核,同组首题 obj-1.3.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.3.2-in_class-1,in_class,point:1.3.2,skill,medium,[26],自动核验通过,待教师复核,同组首题 obj-1.3.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.2-in_class-1-r,in_class_retest,point:1.3.2,skill,medium,[6],自动核验通过,待教师复核,
 obj-1.3.2-in_class-2,in_class,point:1.3.2,skill,medium,[0.75],自动核验通过,待教师复核,
 obj-1.3.2-in_class-2-r,in_class_retest,point:1.3.2,skill,medium,[9],自动核验通过,待教师复核,
@@ -994,45 +994,45 @@ obj-1.3.2-after_class-5,after_class,point:1.3.2,skill,applied,[6],自动核验�
 obj-1.3.3-preview-1,preview,point:1.3.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：门的开关边界
 obj-1.3.3-preview-1-r,preview_retest,point:1.3.3,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：门的开关边界
 obj-1.3.3-preview-2,preview,point:1.3.3,skill,easy,[4],自动核验通过,待教师复核,
-obj-1.3.3-preview-2-r,preview_retest,point:1.3.3,skill,easy,[4],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.3.3-in_class-1,in_class,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.3.3-preview-2-r,preview_retest,point:1.3.3,skill,easy,[4],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.3.3-in_class-1,in_class,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.3-in_class-1-r,in_class_retest,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,
 obj-1.3.3-in_class-2,in_class,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,
-obj-1.3.3-in_class-2-r,in_class_retest,point:1.3.3,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.3.3-in_class-3,in_class,point:1.3.3,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-3（阶段与专项练习），暂保留变式
+obj-1.3.3-in_class-2-r,in_class_retest,point:1.3.3,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.3.3-in_class-3,in_class,point:1.3.3,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.3.3-in_class-3-r,in_class_retest,point:1.3.3,skill,medium,[2],自动核验通过,待教师复核,
-obj-1.3.3-after_class-1,after_class,point:1.3.3,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.3.3-after_class-2,after_class,point:1.3.3,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.3.3-after_class-1,after_class,point:1.3.3,quality,applied,[B],自动核验通过,待教师复核,技术初审：中心 10 ms、宽 4 ms 的曝光窗恰好覆盖目标区间
+obj-1.3.3-after_class-2,after_class,point:1.3.3,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：全轴积分覆盖整个窗，平移不改变面积
 obj-1.3.3-after_class-3,after_class,point:1.3.3,skill,applied,[24],自动核验通过,待教师复核,
 obj-1.3.4-preview-1,preview,point:1.3.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：斜升起点
 obj-1.3.4-preview-1-r,preview_retest,point:1.3.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：斜升起点
 obj-1.3.4-preview-2,preview,point:1.3.4,skill,easy,[9],自动核验通过,待教师复核,
-obj-1.3.4-preview-2-r,preview_retest,point:1.3.4,skill,easy,[33],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.3.4-in_class-1,in_class,point:1.3.4,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.3.4-preview-2-r,preview_retest,point:1.3.4,skill,easy,[33],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.3.4-in_class-1,in_class,point:1.3.4,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.4-in_class-1-r,in_class_retest,point:1.3.4,skill,medium,[8],自动核验通过,待教师复核,
 obj-1.3.4-in_class-2,in_class,point:1.3.4,skill,medium,[9],自动核验通过,待教师复核,
-obj-1.3.4-in_class-2-r,in_class_retest,point:1.3.4,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.3.4-in_class-3,in_class,point:1.3.4,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-3（阶段与专项练习），暂保留变式
+obj-1.3.4-in_class-2-r,in_class_retest,point:1.3.4,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.3.4-in_class-3,in_class,point:1.3.4,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.3.4-in_class-3-r,in_class_retest,point:1.3.4,skill,medium,[3],自动核验通过,待教师复核,
-obj-1.3.4-after_class-1,after_class,point:1.3.4,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.3.4-after_class-2,after_class,point:1.3.4,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-1.3.4-after_class-1,after_class,point:1.3.4,quality,applied,[A],自动核验通过,待教师复核,技术初审：两个斜升相减会在 3 s 后保持常值，直接截断则回零
+obj-1.3.4-after_class-2,after_class,point:1.3.4,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：斜升在原点连续，乘积求导项 tδ(t) 为零
 obj-1.3.4-after_class-3,after_class,point:1.3.4,skill,applied,[16],自动核验通过,待教师复核,
-drill-1.3.1-1,practice,point:1.3.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.3.1-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.3.1-2,practice,point:1.3.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.3.1-3,practice,point:1.3.1,skill,medium,[108],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-3（阶段与专项练习），暂保留变式
-drill-1.3.1-4,practice,point:1.3.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-4-r（阶段与专项练习），暂保留变式
-kp-1.3.3-1,practice,point:1.3.3,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.3.3-1（专项参数练习），暂保留变式
-kp-1.3.3-2,practice,point:1.3.3,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.3.3-1（专项参数练习），暂保留变式
-kp-1.3.3-3,practice,point:1.3.3,skill,medium,[8],自动核验通过,待教师复核,同组首题 kp-1.3.3-1（专项参数练习），暂保留变式
-drill-1.3.3-1,practice,point:1.3.3,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.3.3-2,practice,point:1.3.3,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.3.3-3,practice,point:1.3.3,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-3（阶段与专项练习），暂保留变式
-kp-1.3.4-1,practice,point:1.3.4,skill,medium,[0],自动核验通过,待教师复核,同组首题 kp-1.3.4-1（专项参数练习），暂保留变式
-kp-1.3.4-2,practice,point:1.3.4,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.3.4-1（专项参数练习），暂保留变式
-kp-1.3.4-3,practice,point:1.3.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.3.4-1（专项参数练习），暂保留变式
-drill-1.3.4-1,practice,point:1.3.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.3.4-2,practice,point:1.3.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.3.4-3,practice,point:1.3.4,skill,medium,[48],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-3（阶段与专项练习），暂保留变式
+drill-1.3.1-1,practice,point:1.3.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.3.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.3.1-2,practice,point:1.3.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.3.1-3,practice,point:1.3.1,skill,medium,[108],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.3.1-4,practice,point:1.3.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.3.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+kp-1.3.3-1,practice,point:1.3.3,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.3.3-1（专项参数练习），保留专项练习，开关时刻之差
+kp-1.3.3-2,practice,point:1.3.3,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.3.3-1（专项参数练习），保留专项练习，开关时刻之差
+kp-1.3.3-3,practice,point:1.3.3,skill,medium,[8],自动核验通过,待教师复核,同组首题 kp-1.3.3-1（专项参数练习），保留专项练习，开关时刻之差
+drill-1.3.3-1,practice,point:1.3.3,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.3.3-2,practice,point:1.3.3,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.3.3-3,practice,point:1.3.3,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+kp-1.3.4-1,practice,point:1.3.4,skill,medium,[0],自动核验通过,待教师复核,同组首题 kp-1.3.4-1（专项参数练习），保留专项练习，接通前后分段求值
+kp-1.3.4-2,practice,point:1.3.4,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.3.4-1（专项参数练习），保留专项练习，接通前后分段求值
+kp-1.3.4-3,practice,point:1.3.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.3.4-1（专项参数练习），保留专项练习，接通前后分段求值
+drill-1.3.4-1,practice,point:1.3.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.3.4-2,practice,point:1.3.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.3.4-3,practice,point:1.3.4,skill,medium,[48],自动核验通过,待教师复核,同组首题 obj-1.3.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 ss-1-3-preview-v1,preview,point:1.3.2,knowledge,easy,[B],自动核验通过,待教师复核,
 ss-1-3-in_class-v1,in_class,point:1.3.2,skill,medium,[2.5],自动核验通过,待教师复核,
 ss-1-3-after_class-v1,after_class,point:1.x.3,skill,applied,[-2],自动核验通过,待教师复核,
@@ -1041,168 +1041,168 @@ ss-1-3-in-class-followup-v1,in_class_retest,point:1.3.2,skill,medium,[1.66666666
 obj-1.4.1-preview-1,preview,point:1.4.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：初始储能与外部激励
 obj-1.4.1-preview-1-r,preview_retest,point:1.4.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：初始储能与外部激励
 obj-1.4.1-preview-2,preview,point:1.4.1,skill,easy,[10],自动核验通过,待教师复核,
-obj-1.4.1-preview-2-r,preview_retest,point:1.4.1,skill,easy,[13],自动核验通过,待教师复核,同组首题 obj-1.4.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.1-preview-2-r,preview_retest,point:1.4.1,skill,easy,[13],自动核验通过,待教师复核,同组首题 obj-1.4.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.1-preview-3,preview,point:1.4.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：响应叠加
 obj-1.4.1-preview-3-r,preview_retest,point:1.4.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：响应叠加
-obj-1.4.1-in_class-1,in_class,point:1.4.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.1-in_class-1,in_class,point:1.4.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.1-in_class-1-r,in_class_retest,point:1.4.1,skill,medium,[4],自动核验通过,待教师复核,
 obj-1.4.1-in_class-2,in_class,point:1.4.1,skill,medium,[-3],自动核验通过,待教师复核,
 obj-1.4.1-in_class-2-r,in_class_retest,point:1.4.1,skill,medium,[7],自动核验通过,待教师复核,
-obj-1.4.1-in_class-3,in_class,point:1.4.1,skill,medium,[6.5],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-3（阶段与专项练习），暂保留变式
+obj-1.4.1-in_class-3,in_class,point:1.4.1,skill,medium,[6.5],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.1-in_class-3-r,in_class_retest,point:1.4.1,skill,medium,[10],自动核验通过,待教师复核,
 obj-1.4.1-in_class-4,in_class,point:1.4.1,skill,medium,[9],自动核验通过,待教师复核,
-obj-1.4.1-in_class-4-r,in_class_retest,point:1.4.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.4.1-after_class-1,after_class,point:1.4.1,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.4.1-after_class-2,after_class,point:1.4.1,knowledge,medium,[B],自动核验通过,待教师复核,
-obj-1.4.1-after_class-3,after_class,point:1.4.1,skill,applied,[4],自动核验通过,待教师复核,同组首题 obj-1.4.1-after_class-3（阶段与专项练习），暂保留变式
+obj-1.4.1-in_class-4-r,in_class_retest,point:1.4.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.1-after_class-1,after_class,point:1.4.1,quality,applied,[A],自动核验通过,待教师复核,技术初审并修订：限定一次直接测量并排除相减法，清除初始储能后施加阶跃
+obj-1.4.1-after_class-2,after_class,point:1.4.1,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：预充电容无外源仍可放电，给出反例
+obj-1.4.1-after_class-3,after_class,point:1.4.1,skill,applied,[4],自动核验通过,待教师复核,同组首题 obj-1.4.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.1-after_class-4,after_class,point:1.4.1,skill,applied,[3],自动核验通过,待教师复核,
 obj-1.4.1-after_class-5,after_class,point:1.4.1,skill,applied,[4],自动核验通过,待教师复核,
 obj-1.4.2-preview-1,preview,point:1.4.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：线性与齐次性
 obj-1.4.2-preview-1-r,preview_retest,point:1.4.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：线性与齐次性
 obj-1.4.2-preview-2,preview,point:1.4.2,skill,easy,[36],自动核验通过,待教师复核,
-obj-1.4.2-preview-2-r,preview_retest,point:1.4.2,skill,easy,[288],自动核验通过,待教师复核,同组首题 obj-1.4.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.2-preview-2-r,preview_retest,point:1.4.2,skill,easy,[288],自动核验通过,待教师复核,同组首题 obj-1.4.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.2-preview-3,preview,point:1.4.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：可加性检验
 obj-1.4.2-preview-3-r,preview_retest,point:1.4.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：可加性检验
-obj-1.4.2-in_class-1,in_class,point:1.4.2,skill,medium,[32],自动核验通过,待教师复核,同组首题 obj-1.4.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.2-in_class-1,in_class,point:1.4.2,skill,medium,[32],自动核验通过,待教师复核,同组首题 obj-1.4.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.2-in_class-1-r,in_class_retest,point:1.4.2,skill,medium,[5],自动核验通过,待教师复核,
 obj-1.4.2-in_class-2,in_class,point:1.4.2,skill,medium,[42],自动核验通过,待教师复核,
-obj-1.4.2-in_class-2-r,in_class_retest,point:1.4.2,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.4.2-in_class-3,in_class,point:1.4.2,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-3（阶段与专项练习），暂保留变式
+obj-1.4.2-in_class-2-r,in_class_retest,point:1.4.2,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.2-in_class-3,in_class,point:1.4.2,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.2-in_class-3-r,in_class_retest,point:1.4.2,skill,medium,[11],自动核验通过,待教师复核,
 obj-1.4.2-in_class-4,in_class,point:1.4.2,skill,medium,[4],自动核验通过,待教师复核,
-obj-1.4.2-in_class-4-r,in_class_retest,point:1.4.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.4.2-after_class-1,after_class,point:1.4.2,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.4.2-after_class-2,after_class,point:1.4.2,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.4.2-in_class-4-r,in_class_retest,point:1.4.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.2-after_class-1,after_class,point:1.4.2,quality,applied,[B],自动核验通过,待教师复核,技术初审：2 V 输入出现削顶，低幅测试结论不能外推
+obj-1.4.2-after_class-2,after_class,point:1.4.2,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：平方器输入加倍后输出变四倍，违反齐次性
 obj-1.4.2-after_class-3,after_class,point:1.4.2,skill,applied,[8],自动核验通过,待教师复核,
 obj-1.4.2-after_class-4,after_class,point:1.4.2,skill,applied,[-5],自动核验通过,待教师复核,
 obj-1.4.2-after_class-5,after_class,point:1.4.2,skill,applied,[5],自动核验通过,待教师复核,
 obj-1.4.3-preview-1,preview,point:1.4.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：输入输出同量平移
 obj-1.4.3-preview-1-r,preview_retest,point:1.4.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：输入输出同量平移
 obj-1.4.3-preview-2,preview,point:1.4.3,skill,easy,[3],自动核验通过,待教师复核,
-obj-1.4.3-preview-2-r,preview_retest,point:1.4.3,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-1.4.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.3-preview-2-r,preview_retest,point:1.4.3,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-1.4.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.3-preview-3,preview,point:1.4.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：显式时间因子
 obj-1.4.3-preview-3-r,preview_retest,point:1.4.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：显式时间因子
-obj-1.4.3-in_class-1,in_class,point:1.4.3,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.3-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.3-in_class-1,in_class,point:1.4.3,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.3-in_class-1-r,in_class_retest,point:1.4.3,skill,medium,[6],自动核验通过,待教师复核,
 obj-1.4.3-in_class-2,in_class,point:1.4.3,skill,medium,[4],自动核验通过,待教师复核,
-obj-1.4.3-in_class-2-r,in_class_retest,point:1.4.3,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.4.3-in_class-3,in_class,point:1.4.3,skill,medium,[121],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-3（阶段与专项练习），暂保留变式
+obj-1.4.3-in_class-2-r,in_class_retest,point:1.4.3,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.3-in_class-3,in_class,point:1.4.3,skill,medium,[121],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.3-in_class-3-r,in_class_retest,point:1.4.3,skill,medium,[12],自动核验通过,待教师复核,
 obj-1.4.3-in_class-4,in_class,point:1.4.3,skill,medium,[-8],自动核验通过,待教师复核,
-obj-1.4.3-in_class-4-r,in_class_retest,point:1.4.3,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.4.3-after_class-1,after_class,point:1.4.3,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.4.3-after_class-2,after_class,point:1.4.3,knowledge,medium,[B],自动核验通过,待教师复核,
-obj-1.4.3-after_class-3,after_class,point:1.4.3,skill,applied,[11],自动核验通过,待教师复核,同组首题 obj-1.4.3-after_class-3（阶段与专项练习），暂保留变式
+obj-1.4.3-in_class-4-r,in_class_retest,point:1.4.3,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.3-after_class-1,after_class,point:1.4.3,quality,applied,[A],自动核验通过,待教师复核,技术初审并修订：对齐激励且控制初态再比较，单次吻合不足以证明时不变
+obj-1.4.3-after_class-2,after_class,point:1.4.3,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：对 x(2t) 输入延迟一秒只产生半秒输出延迟
+obj-1.4.3-after_class-3,after_class,point:1.4.3,skill,applied,[11],自动核验通过,待教师复核,同组首题 obj-1.4.3-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.3-after_class-4,after_class,point:1.4.3,skill,applied,[-55],自动核验通过,待教师复核,
 obj-1.4.3-after_class-5,after_class,point:1.4.3,skill,applied,[6],自动核验通过,待教师复核,
 obj-1.4.4-preview-1,preview,point:1.4.4,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：未来输入依赖
 obj-1.4.4-preview-1-r,preview_retest,point:1.4.4,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：未来输入依赖
 obj-1.4.4-preview-2,preview,point:1.4.4,skill,easy,[2],自动核验通过,待教师复核,
-obj-1.4.4-preview-2-r,preview_retest,point:1.4.4,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.4.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.4-preview-2-r,preview_retest,point:1.4.4,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.4.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.4-preview-3,preview,point:1.4.4,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：冲激响应与因果性
 obj-1.4.4-preview-3-r,preview_retest,point:1.4.4,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：冲激响应与因果性
-obj-1.4.4-in_class-1,in_class,point:1.4.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.4-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.4-in_class-1,in_class,point:1.4.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.4-in_class-1-r,in_class_retest,point:1.4.4,skill,medium,[7],自动核验通过,待教师复核,
 obj-1.4.4-in_class-2,in_class,point:1.4.4,skill,medium,[19],自动核验通过,待教师复核,
-obj-1.4.4-in_class-2-r,in_class_retest,point:1.4.4,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.4.4-in_class-3,in_class,point:1.4.4,skill,medium,[15],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-3（阶段与专项练习），暂保留变式
+obj-1.4.4-in_class-2-r,in_class_retest,point:1.4.4,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.4-in_class-3,in_class,point:1.4.4,skill,medium,[15],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.4-in_class-3-r,in_class_retest,point:1.4.4,skill,medium,[2],自动核验通过,待教师复核,
 obj-1.4.4-in_class-4,in_class,point:1.4.4,skill,medium,[8],自动核验通过,待教师复核,
-obj-1.4.4-in_class-4-r,in_class_retest,point:1.4.4,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.4.4-after_class-1,after_class,point:1.4.4,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.4.4-after_class-2,after_class,point:1.4.4,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.4.4-in_class-4-r,in_class_retest,point:1.4.4,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.4-after_class-1,after_class,point:1.4.4,quality,applied,[B],自动核验通过,待教师复核,技术初审：原算法需两帧前视，一帧延迟仍少一帧
+obj-1.4.4-after_class-2,after_class,point:1.4.4,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：一阶后向差分只需当前及上一点
 obj-1.4.4-after_class-3,after_class,point:1.4.4,skill,applied,[1.5],自动核验通过,待教师复核,
 obj-1.4.4-after_class-4,after_class,point:1.4.4,skill,applied,[-5],自动核验通过,待教师复核,
 obj-1.4.4-after_class-5,after_class,point:1.4.4,skill,applied,[7],自动核验通过,待教师复核,
 obj-1.4.5-preview-1,preview,point:1.4.5,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：有界输入检验
 obj-1.4.5-preview-1-r,preview_retest,point:1.4.5,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：有界输入检验
 obj-1.4.5-preview-2,preview,point:1.4.5,skill,easy,[12],自动核验通过,待教师复核,
-obj-1.4.5-preview-2-r,preview_retest,point:1.4.5,skill,easy,[14],自动核验通过,待教师复核,同组首题 obj-1.4.5-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.5-preview-2-r,preview_retest,point:1.4.5,skill,easy,[14],自动核验通过,待教师复核,同组首题 obj-1.4.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.5-preview-3,preview,point:1.4.5,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：稳定性的反例
 obj-1.4.5-preview-3-r,preview_retest,point:1.4.5,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：稳定性的反例
-obj-1.4.5-in_class-1,in_class,point:1.4.5,skill,medium,[20],自动核验通过,待教师复核,同组首题 obj-1.4.5-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.5-in_class-1,in_class,point:1.4.5,skill,medium,[20],自动核验通过,待教师复核,同组首题 obj-1.4.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.5-in_class-1-r,in_class_retest,point:1.4.5,skill,medium,[8],自动核验通过,待教师复核,
 obj-1.4.5-in_class-2,in_class,point:1.4.5,skill,medium,[20],自动核验通过,待教师复核,
-obj-1.4.5-in_class-2-r,in_class_retest,point:1.4.5,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.4.5-in_class-3,in_class,point:1.4.5,skill,medium,[1.5],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-3（阶段与专项练习），暂保留变式
+obj-1.4.5-in_class-2-r,in_class_retest,point:1.4.5,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.5-in_class-3,in_class,point:1.4.5,skill,medium,[1.5],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.5-in_class-3-r,in_class_retest,point:1.4.5,skill,medium,[3],自动核验通过,待教师复核,
 obj-1.4.5-in_class-4,in_class,point:1.4.5,skill,medium,[6],自动核验通过,待教师复核,
-obj-1.4.5-in_class-4-r,in_class_retest,point:1.4.5,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.4.5-after_class-1,after_class,point:1.4.5,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.4.5-after_class-2,after_class,point:1.4.5,knowledge,medium,[B],自动核验通过,待教师复核,
-obj-1.4.5-after_class-3,after_class,point:1.4.5,skill,applied,[98],自动核验通过,待教师复核,同组首题 obj-1.4.5-after_class-3（阶段与专项练习），暂保留变式
+obj-1.4.5-in_class-4-r,in_class_retest,point:1.4.5,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.5-after_class-1,after_class,point:1.4.5,quality,applied,[A],自动核验通过,待教师复核,技术初审并修订：限定理想积分器，恒定偏置累积为 0.01t V·s，无有限上界
+obj-1.4.5-after_class-2,after_class,point:1.4.5,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：稳定性要求所有有界输入都满足条件，常值输入构成反例
+obj-1.4.5-after_class-3,after_class,point:1.4.5,skill,applied,[98],自动核验通过,待教师复核,同组首题 obj-1.4.5-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.5-after_class-4,after_class,point:1.4.5,skill,applied,[0.3],自动核验通过,待教师复核,
 obj-1.4.5-after_class-5,after_class,point:1.4.5,skill,applied,[8],自动核验通过,待教师复核,
 obj-1.4.6-preview-1,preview,point:1.4.6,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：记忆与历史输入
 obj-1.4.6-preview-1-r,preview_retest,point:1.4.6,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：记忆与历史输入
 obj-1.4.6-preview-2,preview,point:1.4.6,skill,easy,[5],自动核验通过,待教师复核,
-obj-1.4.6-preview-2-r,preview_retest,point:1.4.6,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.4.6-in_class-1,in_class,point:1.4.6,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.6-preview-2-r,preview_retest,point:1.4.6,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.4.6-in_class-1,in_class,point:1.4.6,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.6-in_class-1-r,in_class_retest,point:1.4.6,skill,medium,[9],自动核验通过,待教师复核,
 obj-1.4.6-in_class-2,in_class,point:1.4.6,skill,medium,[12],自动核验通过,待教师复核,
-obj-1.4.6-in_class-2-r,in_class_retest,point:1.4.6,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.4.6-in_class-3,in_class,point:1.4.6,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-3（阶段与专项练习），暂保留变式
-obj-1.4.6-in_class-3-r,in_class_retest,point:1.4.6,skill,medium,[4],自动核验通过,待教师复核,
-obj-1.4.6-after_class-1,after_class,point:1.4.6,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.4.6-after_class-2,after_class,point:1.4.6,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.4.6-in_class-2-r,in_class_retest,point:1.4.6,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.6-in_class-3,in_class,point:1.4.6,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-3（阶段与专项练习），已修正离散下标，保留换参练习
+obj-1.4.6-in_class-3-r,in_class_retest,point:1.4.6,skill,medium,[4],自动核验通过,待教师复核,修正离散下标 y[30] 和复测题面，保留反推关系
+obj-1.4.6-after_class-1,after_class,point:1.4.6,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：改用前一采样值后须保存一个历史样本，单有时钟不够
+obj-1.4.6-after_class-2,after_class,point:1.4.6,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：随时刻变化的增益未引用其他时刻输入，仍无记忆
 obj-1.4.6-after_class-3,after_class,point:1.4.6,skill,applied,[128],自动核验通过,待教师复核,
 obj-1.4.7-preview-1,preview,point:1.4.7,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：逆映射唯一性
 obj-1.4.7-preview-1-r,preview_retest,point:1.4.7,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：逆映射唯一性
 obj-1.4.7-preview-2,preview,point:1.4.7,skill,easy,[2],自动核验通过,待教师复核,
-obj-1.4.7-preview-2-r,preview_retest,point:1.4.7,skill,easy,[2.3333333333333335],自动核验通过,待教师复核,同组首题 obj-1.4.7-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.4.7-in_class-1,in_class,point:1.4.7,skill,medium,[3.3333333333333335],自动核验通过,待教师复核,同组首题 obj-1.4.7-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.4.7-preview-2-r,preview_retest,point:1.4.7,skill,easy,[2.3333333333333335],自动核验通过,待教师复核,同组首题 obj-1.4.7-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.4.7-in_class-1,in_class,point:1.4.7,skill,medium,[3.3333333333333335],自动核验通过,待教师复核,同组首题 obj-1.4.7-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.7-in_class-1-r,in_class_retest,point:1.4.7,skill,medium,[10],自动核验通过,待教师复核,
 obj-1.4.7-in_class-2,in_class,point:1.4.7,skill,medium,[-12],自动核验通过,待教师复核,
-obj-1.4.7-in_class-2-r,in_class_retest,point:1.4.7,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.4.7-in_class-3,in_class,point:1.4.7,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-3（阶段与专项练习），暂保留变式
+obj-1.4.7-in_class-2-r,in_class_retest,point:1.4.7,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.4.7-in_class-3,in_class,point:1.4.7,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.4.7-in_class-3-r,in_class_retest,point:1.4.7,skill,medium,[5],自动核验通过,待教师复核,
-obj-1.4.7-after_class-1,after_class,point:1.4.7,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.4.7-after_class-2,after_class,point:1.4.7,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-1.4.7-after_class-1,after_class,point:1.4.7,quality,applied,[A],自动核验通过,待教师复核,技术初审：超量程多对一映射丢失峰值信息，必须换量程复测
+obj-1.4.7-after_class-2,after_class,point:1.4.7,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：实数正负同幅值输入给出相同平方，逆映射不唯一
 obj-1.4.7-after_class-3,after_class,point:1.4.7,skill,applied,[5.5],自动核验通过,待教师复核,
-kp-1.4.1-1,practice,point:1.4.1,skill,medium,[-1],自动核验通过,待教师复核,同组首题 kp-1.4.1-1（专项参数练习），暂保留变式
-kp-1.4.1-2,practice,point:1.4.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 kp-1.4.1-1（专项参数练习），暂保留变式
-kp-1.4.1-3,practice,point:1.4.1,skill,medium,[7],自动核验通过,待教师复核,同组首题 kp-1.4.1-1（专项参数练习），暂保留变式
-drill-1.4.1-1,practice,point:1.4.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.1-preview-2-r（阶段与专项练习），暂保留变式
+kp-1.4.1-1,practice,point:1.4.1,skill,medium,[-1],自动核验通过,待教师复核,同组首题 kp-1.4.1-1（专项参数练习），保留专项练习，从全响应扣除初态贡献
+kp-1.4.1-2,practice,point:1.4.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 kp-1.4.1-1（专项参数练习），保留专项练习，从全响应扣除初态贡献
+kp-1.4.1-3,practice,point:1.4.1,skill,medium,[7],自动核验通过,待教师复核,同组首题 kp-1.4.1-1（专项参数练习），保留专项练习，从全响应扣除初态贡献
+drill-1.4.1-1,practice,point:1.4.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 drill-1.4.1-2,practice,point:1.4.1,skill,medium,[2],自动核验通过,待教师复核,
-drill-1.4.1-3,practice,point:1.4.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-3（阶段与专项练习），暂保留变式
-drill-1.4.1-4,practice,point:1.4.1,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.4.1-5,practice,point:1.4.1,skill,medium,[14],自动核验通过,待教师复核,同组首题 obj-1.4.1-after_class-3（阶段与专项练习），暂保留变式
+drill-1.4.1-3,practice,point:1.4.1,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.4.1-4,practice,point:1.4.1,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.1-5,practice,point:1.4.1,skill,medium,[14],自动核验通过,待教师复核,同组首题 obj-1.4.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.4.1-6,practice,point:1.4.1,skill,medium,[-7],自动核验通过,待教师复核,
 drill-1.4.1-7,practice,point:1.4.1,skill,medium,[4],自动核验通过,待教师复核,
-drill-1.4.2-1,practice,point:1.4.2,skill,medium,[128],自动核验通过,待教师复核,同组首题 obj-1.4.2-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.4.2-2,practice,point:1.4.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.4.2-3,practice,point:1.4.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-3（阶段与专项练习），暂保留变式
-drill-1.4.2-4,practice,point:1.4.2,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.4.3-1,practice,point:1.4.3,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.3-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.4.3-2,practice,point:1.4.3,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.4.3-3,practice,point:1.4.3,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-3（阶段与专项练习），暂保留变式
-drill-1.4.3-4,practice,point:1.4.3,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.4.3-5,practice,point:1.4.3,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.3-after_class-3（阶段与专项练习），暂保留变式
+drill-1.4.2-1,practice,point:1.4.2,skill,medium,[128],自动核验通过,待教师复核,同组首题 obj-1.4.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.4.2-2,practice,point:1.4.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.2-3,practice,point:1.4.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.4.2-4,practice,point:1.4.2,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.3-1,practice,point:1.4.3,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.4.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.4.3-2,practice,point:1.4.3,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.3-3,practice,point:1.4.3,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.4.3-4,practice,point:1.4.3,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.3-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.3-5,practice,point:1.4.3,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.3-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.4.3-6,practice,point:1.4.3,skill,medium,[4],自动核验通过,待教师复核,
 drill-1.4.3-7,practice,point:1.4.3,skill,medium,[3.5],自动核验通过,待教师复核,
-drill-1.4.4-1,practice,point:1.4.4,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.4-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.4.4-2,practice,point:1.4.4,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.4.4-3,practice,point:1.4.4,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-3（阶段与专项练习），暂保留变式
-drill-1.4.4-4,practice,point:1.4.4,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.4.5-1,practice,point:1.4.5,skill,medium,[28],自动核验通过,待教师复核,同组首题 obj-1.4.5-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.4.5-2,practice,point:1.4.5,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.4.5-3,practice,point:1.4.5,skill,medium,[0.5],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-3（阶段与专项练习），暂保留变式
-drill-1.4.5-4,practice,point:1.4.5,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.4.5-5,practice,point:1.4.5,skill,medium,[288],自动核验通过,待教师复核,同组首题 obj-1.4.5-after_class-3（阶段与专项练习），暂保留变式
+drill-1.4.4-1,practice,point:1.4.4,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.4.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.4.4-2,practice,point:1.4.4,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.4-3,practice,point:1.4.4,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.4.4-4,practice,point:1.4.4,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.4.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.5-1,practice,point:1.4.5,skill,medium,[28],自动核验通过,待教师复核,同组首题 obj-1.4.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.4.5-2,practice,point:1.4.5,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.5-3,practice,point:1.4.5,skill,medium,[0.5],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.4.5-4,practice,point:1.4.5,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.4.5-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.5-5,practice,point:1.4.5,skill,medium,[288],自动核验通过,待教师复核,同组首题 obj-1.4.5-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.4.5-6,practice,point:1.4.5,skill,medium,[8],自动核验通过,待教师复核,
 drill-1.4.5-7,practice,point:1.4.5,skill,medium,[14],自动核验通过,待教师复核,
-kp-1.4.6-1,practice,point:1.4.6,skill,medium,[2],自动核验通过,待教师复核,同组首题 kp-1.4.6-1（专项参数练习），暂保留变式
-kp-1.4.6-2,practice,point:1.4.6,skill,medium,[4],自动核验通过,待教师复核,同组首题 kp-1.4.6-1（专项参数练习），暂保留变式
-kp-1.4.6-3,practice,point:1.4.6,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.4.6-1（专项参数练习），暂保留变式
-drill-1.4.6-1,practice,point:1.4.6,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.4.6-2,practice,point:1.4.6,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.4.6-3,practice,point:1.4.6,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-3（阶段与专项练习），暂保留变式
-kp-1.4.7-1,practice,point:1.4.7,skill,medium,[1],自动核验通过,待教师复核,同组首题 kp-1.4.7-1（专项参数练习），暂保留变式
-kp-1.4.7-2,practice,point:1.4.7,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.4.7-1（专项参数练习），暂保留变式
-kp-1.4.7-3,practice,point:1.4.7,skill,medium,[5],自动核验通过,待教师复核,同组首题 kp-1.4.7-1（专项参数练习），暂保留变式
-drill-1.4.7-1,practice,point:1.4.7,skill,medium,[1],自动核验通过,待教师复核,同组首题 obj-1.4.7-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.4.7-2,practice,point:1.4.7,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.4.7-3,practice,point:1.4.7,skill,medium,[17],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-3（阶段与专项练习），暂保留变式
+kp-1.4.6-1,practice,point:1.4.6,skill,medium,[2],自动核验通过,待教师复核,同组首题 kp-1.4.6-1（专项参数练习），保留专项练习，已改写，连续 N 点跨 N−1 个间隔
+kp-1.4.6-2,practice,point:1.4.6,skill,medium,[4],自动核验通过,待教师复核,同组首题 kp-1.4.6-1（专项参数练习），保留专项练习，已改写，连续 N 点跨 N−1 个间隔
+kp-1.4.6-3,practice,point:1.4.6,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.4.6-1（专项参数练习），保留专项练习，已改写，连续 N 点跨 N−1 个间隔
+drill-1.4.6-1,practice,point:1.4.6,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.4.6-2,practice,point:1.4.6,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.6-3,practice,point:1.4.6,skill,medium,[16],自动核验通过,待教师复核,同组首题 obj-1.4.6-in_class-3（阶段与专项练习），已修正离散下标，保留换参练习
+kp-1.4.7-1,practice,point:1.4.7,skill,medium,[1],自动核验通过,待教师复核,同组首题 kp-1.4.7-1（专项参数练习），保留专项练习，反解带偏置增益
+kp-1.4.7-2,practice,point:1.4.7,skill,medium,[3],自动核验通过,待教师复核,同组首题 kp-1.4.7-1（专项参数练习），保留专项练习，反解带偏置增益
+kp-1.4.7-3,practice,point:1.4.7,skill,medium,[5],自动核验通过,待教师复核,同组首题 kp-1.4.7-1（专项参数练习），保留专项练习，反解带偏置增益
+drill-1.4.7-1,practice,point:1.4.7,skill,medium,[1],自动核验通过,待教师复核,同组首题 obj-1.4.7-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.4.7-2,practice,point:1.4.7,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.4.7-3,practice,point:1.4.7,skill,medium,[17],自动核验通过,待教师复核,同组首题 obj-1.4.7-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 ss-1-4-preview-v1,preview,point:1.4.2,knowledge,easy,[A],自动核验通过,待教师复核,
 ss-1-4-in_class-v1,in_class,point:1.4.5,skill,medium,[C],自动核验通过,待教师复核,
 ss-1-4-after_class-v1,after_class,point:1.4.2,knowledge,applied,[B],自动核验通过,待教师复核,
@@ -1211,56 +1211,56 @@ ss-1-4-in-class-followup-v1,in_class_retest,point:1.4.5,skill,medium,[A],自动�
 obj-1.5.1-preview-1,preview,point:1.5.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：方程阶数
 obj-1.5.1-preview-1-r,preview_retest,point:1.5.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：方程阶数
 obj-1.5.1-preview-2,preview,point:1.5.1,skill,easy,[4.5],自动核验通过,待教师复核,
-obj-1.5.1-preview-2-r,preview_retest,point:1.5.1,skill,easy,[-22],自动核验通过,待教师复核,同组首题 obj-1.5.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.5.1-preview-2-r,preview_retest,point:1.5.1,skill,easy,[-22],自动核验通过,待教师复核,同组首题 obj-1.5.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.5.1-preview-3,preview,point:1.5.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：初态与方程
 obj-1.5.1-preview-3-r,preview_retest,point:1.5.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：初态与方程
-obj-1.5.1-in_class-1,in_class,point:1.5.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.5.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.5.1-in_class-1,in_class,point:1.5.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.5.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.5.1-in_class-1-r,in_class_retest,point:1.5.1,skill,medium,[3],自动核验通过,待教师复核,
 obj-1.5.1-in_class-2,in_class,point:1.5.1,skill,medium,[-5],自动核验通过,待教师复核,
-obj-1.5.1-in_class-2-r,in_class_retest,point:1.5.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.5.1-in_class-3,in_class,point:1.5.1,skill,medium,[0.75],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-3（阶段与专项练习），暂保留变式
+obj-1.5.1-in_class-2-r,in_class_retest,point:1.5.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.5.1-in_class-3,in_class,point:1.5.1,skill,medium,[0.75],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.5.1-in_class-3-r,in_class_retest,point:1.5.1,skill,medium,[9],自动核验通过,待教师复核,
 obj-1.5.1-in_class-4,in_class,point:1.5.1,skill,medium,[13],自动核验通过,待教师复核,
-obj-1.5.1-in_class-4-r,in_class_retest,point:1.5.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.5.1-after_class-1,after_class,point:1.5.1,quality,applied,[B],自动核验通过,待教师复核,
-obj-1.5.1-after_class-2,after_class,point:1.5.1,knowledge,medium,[A],自动核验通过,待教师复核,
-obj-1.5.1-after_class-3,after_class,point:1.5.1,skill,applied,[1000],自动核验通过,待教师复核,同组首题 obj-1.5.1-after_class-3（阶段与专项练习），暂保留变式
+obj-1.5.1-in_class-4-r,in_class_retest,point:1.5.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.5.1-after_class-1,after_class,point:1.5.1,quality,applied,[B],自动核验通过,待教师复核,技术初审：零初态且无驱动时输出恒为零，调电阻不能恢复初始电压
+obj-1.5.1-after_class-2,after_class,point:1.5.1,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：初速度影响二阶方程齐次解的系数
+obj-1.5.1-after_class-3,after_class,point:1.5.1,skill,applied,[1000],自动核验通过,待教师复核,同组首题 obj-1.5.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.5.1-after_class-4,after_class,point:1.5.1,skill,applied,[-0.6545454545454545],自动核验通过,待教师复核,
 obj-1.5.1-after_class-5,after_class,point:1.5.1,skill,applied,[3],自动核验通过,待教师复核,
 obj-1.5.2-preview-1,preview,point:1.5.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：加法器符号
 obj-1.5.2-preview-1-r,preview_retest,point:1.5.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：加法器符号
 obj-1.5.2-preview-2,preview,point:1.5.2,skill,easy,[33],自动核验通过,待教师复核,
-obj-1.5.2-preview-2-r,preview_retest,point:1.5.2,skill,easy,[19],自动核验通过,待教师复核,同组首题 obj-1.5.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.5.2-preview-2-r,preview_retest,point:1.5.2,skill,easy,[19],自动核验通过,待教师复核,同组首题 obj-1.5.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.5.2-preview-3,preview,point:1.5.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：积分与增益
 obj-1.5.2-preview-3-r,preview_retest,point:1.5.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：积分与增益
-obj-1.5.2-in_class-1,in_class,point:1.5.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.5.2-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.5.2-in_class-1,in_class,point:1.5.2,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.5.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.5.2-in_class-1-r,in_class_retest,point:1.5.2,skill,medium,[4],自动核验通过,待教师复核,
 obj-1.5.2-in_class-2,in_class,point:1.5.2,skill,medium,[0.8571428571428571],自动核验通过,待教师复核,
 obj-1.5.2-in_class-2-r,in_class_retest,point:1.5.2,skill,medium,[7],自动核验通过,待教师复核,
-obj-1.5.2-in_class-3,in_class,point:1.5.2,skill,medium,[-21],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-3（阶段与专项练习），暂保留变式
+obj-1.5.2-in_class-3,in_class,point:1.5.2,skill,medium,[-21],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.5.2-in_class-3-r,in_class_retest,point:1.5.2,skill,medium,[10],自动核验通过,待教师复核,
 obj-1.5.2-in_class-4,in_class,point:1.5.2,skill,medium,[-34],自动核验通过,待教师复核,
-obj-1.5.2-in_class-4-r,in_class_retest,point:1.5.2,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-4-r（阶段与专项练习），暂保留变式
-obj-1.5.2-after_class-1,after_class,point:1.5.2,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.5.2-after_class-2,after_class,point:1.5.2,knowledge,medium,[B],自动核验通过,待教师复核,
-obj-1.5.2-after_class-3,after_class,point:1.5.2,skill,applied,[0],自动核验通过,待教师复核,同组首题 obj-1.5.2-after_class-3（阶段与专项练习），暂保留变式
+obj-1.5.2-in_class-4-r,in_class_retest,point:1.5.2,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.5.2-after_class-1,after_class,point:1.5.2,quality,applied,[A],自动核验通过,待教师复核,技术初审：负反馈误差应为 1，读数 7 与正反馈相符
+obj-1.5.2-after_class-2,after_class,point:1.5.2,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：改变反馈符号还会改变闭环分母及可能的稳定性
+obj-1.5.2-after_class-3,after_class,point:1.5.2,skill,applied,[0],自动核验通过,待教师复核,同组首题 obj-1.5.2-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.5.2-after_class-4,after_class,point:1.5.2,skill,applied,[-18],自动核验通过,待教师复核,
 obj-1.5.2-after_class-5,after_class,point:1.5.2,skill,applied,[4],自动核验通过,待教师复核,
-drill-1.5.1-1,practice,point:1.5.1,skill,medium,[-10],自动核验通过,待教师复核,同组首题 obj-1.5.1-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.5.1-2,practice,point:1.5.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.5.1-3,practice,point:1.5.1,skill,medium,[0.5],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-3（阶段与专项练习），暂保留变式
-drill-1.5.1-4,practice,point:1.5.1,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.5.1-5,practice,point:1.5.1,skill,medium,[285.7142857142857],自动核验通过,待教师复核,同组首题 obj-1.5.1-after_class-3（阶段与专项练习），暂保留变式
+drill-1.5.1-1,practice,point:1.5.1,skill,medium,[-10],自动核验通过,待教师复核,同组首题 obj-1.5.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.5.1-2,practice,point:1.5.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.5.1-3,practice,point:1.5.1,skill,medium,[0.5],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.5.1-4,practice,point:1.5.1,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.5.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.5.1-5,practice,point:1.5.1,skill,medium,[285.7142857142857],自动核验通过,待教师复核,同组首题 obj-1.5.1-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.5.1-6,practice,point:1.5.1,skill,medium,[21],自动核验通过,待教师复核,
 drill-1.5.1-7,practice,point:1.5.1,skill,medium,[8],自动核验通过,待教师复核,
-kp-1.5.2-1,practice,point:1.5.2,skill,medium,[-3],自动核验通过,待教师复核,同组首题 kp-1.5.2-1（专项参数练习），暂保留变式
-kp-1.5.2-2,practice,point:1.5.2,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.5.2-1（专项参数练习），暂保留变式
-kp-1.5.2-3,practice,point:1.5.2,skill,medium,[15],自动核验通过,待教师复核,同组首题 kp-1.5.2-1（专项参数练习），暂保留变式
-drill-1.5.2-1,practice,point:1.5.2,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.5.2-preview-2-r（阶段与专项练习），暂保留变式
+kp-1.5.2-1,practice,point:1.5.2,skill,medium,[-3],自动核验通过,待教师复核,同组首题 kp-1.5.2-1（专项参数练习），保留专项练习，带符号合并两支路再乘输入
+kp-1.5.2-2,practice,point:1.5.2,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-1.5.2-1（专项参数练习），保留专项练习，带符号合并两支路再乘输入
+kp-1.5.2-3,practice,point:1.5.2,skill,medium,[15],自动核验通过,待教师复核,同组首题 kp-1.5.2-1（专项参数练习），保留专项练习，带符号合并两支路再乘输入
+drill-1.5.2-1,practice,point:1.5.2,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.5.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 drill-1.5.2-2,practice,point:1.5.2,skill,medium,[2],自动核验通过,待教师复核,
-drill-1.5.2-3,practice,point:1.5.2,skill,medium,[0],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-3（阶段与专项练习），暂保留变式
-drill-1.5.2-4,practice,point:1.5.2,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-4-r（阶段与专项练习），暂保留变式
-drill-1.5.2-5,practice,point:1.5.2,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.5.2-after_class-3（阶段与专项练习），暂保留变式
+drill-1.5.2-3,practice,point:1.5.2,skill,medium,[0],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-1.5.2-4,practice,point:1.5.2,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.5.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.5.2-5,practice,point:1.5.2,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.5.2-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-1.5.2-6,practice,point:1.5.2,skill,medium,[-14],自动核验通过,待教师复核,
 drill-1.5.2-7,practice,point:1.5.2,skill,medium,[-0.04166666666666663],自动核验通过,待教师复核,
 ss-1-5-preview-v1,preview,point:1.5.1,knowledge,easy,[C],自动核验通过,待教师复核,
@@ -1271,22 +1271,22 @@ ss-1-5-in-class-followup-v1,in_class_retest,point:1.5.1,skill,medium,[0.2 s],自
 obj-1.6.1-preview-1,preview,point:1.6.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：分析方法的选择
 obj-1.6.1-preview-1-r,preview_retest,point:1.6.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：分析方法的选择
 obj-1.6.1-preview-2,preview,point:1.6.1,skill,easy,[27],自动核验通过,待教师复核,
-obj-1.6.1-preview-2-r,preview_retest,point:1.6.1,skill,easy,[4.5],自动核验通过,待教师复核,同组首题 obj-1.6.1-preview-2-r（阶段与专项练习），暂保留变式
-obj-1.6.1-in_class-1,in_class,point:1.6.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.6.1-preview-2-r（阶段与专项练习），暂保留变式
+obj-1.6.1-preview-2-r,preview_retest,point:1.6.1,skill,easy,[4.5],自动核验通过,待教师复核,同组首题 obj-1.6.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.6.1-in_class-1,in_class,point:1.6.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.6.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.6.1-in_class-1-r,in_class_retest,point:1.6.1,skill,medium,[2],自动核验通过,待教师复核,
 obj-1.6.1-in_class-2,in_class,point:1.6.1,skill,medium,[12],自动核验通过,待教师复核,
-obj-1.6.1-in_class-2-r,in_class_retest,point:1.6.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-2-r（阶段与专项练习），暂保留变式
-obj-1.6.1-in_class-3,in_class,point:1.6.1,skill,medium,[1.4],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-3（阶段与专项练习），暂保留变式
+obj-1.6.1-in_class-2-r,in_class_retest,point:1.6.1,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-1.6.1-in_class-3,in_class,point:1.6.1,skill,medium,[1.4],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.6.1-in_class-3-r,in_class_retest,point:1.6.1,skill,medium,[8],自动核验通过,待教师复核,
-obj-1.6.1-after_class-1,after_class,point:1.6.1,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.6.1-after_class-2,after_class,point:1.6.1,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-1.6.1-after_class-1,after_class,point:1.6.1,quality,applied,[A],自动核验通过,待教师复核,技术初审：启动瞬态需保留初值与动态过程，调稳态相位不足以解释
+obj-1.6.1-after_class-2,after_class,point:1.6.1,knowledge,medium,[B],自动核验通过,待教师复核,技术初审并修订：限定复增益非零，避免零输出相位无定义
 obj-1.6.1-after_class-3,after_class,point:1.6.1,skill,applied,[8],自动核验通过,待教师复核,
-kp-1.6.1-1,practice,point:1.6.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 kp-1.6.1-1（专项参数练习），暂保留变式
-kp-1.6.1-2,practice,point:1.6.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 kp-1.6.1-1（专项参数练习），暂保留变式
-kp-1.6.1-3,practice,point:1.6.1,skill,medium,[16],自动核验通过,待教师复核,同组首题 kp-1.6.1-1（专项参数练习），暂保留变式
-drill-1.6.1-1,practice,point:1.6.1,skill,medium,[2.5],自动核验通过,待教师复核,同组首题 obj-1.6.1-preview-2-r（阶段与专项练习），暂保留变式
-drill-1.6.1-2,practice,point:1.6.1,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-2-r（阶段与专项练习），暂保留变式
-drill-1.6.1-3,practice,point:1.6.1,skill,medium,[2.2],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-3（阶段与专项练习），暂保留变式
+kp-1.6.1-1,practice,point:1.6.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 kp-1.6.1-1（专项参数练习），保留专项练习，复增益与输入谱相乘
+kp-1.6.1-2,practice,point:1.6.1,skill,medium,[10],自动核验通过,待教师复核,同组首题 kp-1.6.1-1（专项参数练习），保留专项练习，复增益与输入谱相乘
+kp-1.6.1-3,practice,point:1.6.1,skill,medium,[16],自动核验通过,待教师复核,同组首题 kp-1.6.1-1（专项参数练习），保留专项练习，复增益与输入谱相乘
+drill-1.6.1-1,practice,point:1.6.1,skill,medium,[2.5],自动核验通过,待教师复核,同组首题 obj-1.6.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+drill-1.6.1-2,practice,point:1.6.1,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-1.6.1-3,practice,point:1.6.1,skill,medium,[2.2],自动核验通过,待教师复核,同组首题 obj-1.6.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 ss-1-6-preview-v1,preview,point:1.6.1,knowledge,easy,[B],自动核验通过,待教师复核,
 ss-1-6-in_class-v1,in_class,point:2.3.3,skill,medium,[3],自动核验通过,待教师复核,
 ss-1-6-after_class-v1,after_class,point:1.4.1,knowledge,applied,[C],自动核验通过,待教师复核,

@@ -1272,24 +1272,24 @@
           "baseQuestionID": "cosine-average-power",
           "answer": 3,
           "zh": {
-            "prompt": "x(t)=4cos(5t)，其平均功率是多少？",
+            "prompt": "1 Ω 电阻两端电压为 4cos(5t+π/3) V。一个完整周期内的平均功率是多少瓦？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "4",
+              "16",
+              "2",
               "8"
             ],
-            "explanation": "cos² 的周期平均值为 1/2，P=4²/2=8。"
+            "explanation": "初相不改变周期均方值，平均功率为 4²/(2×1)=8 W。"
           },
           "en": {
-            "prompt": "What is the average power of x(t)=4cos(5t)?",
+            "prompt": "The voltage across a 1 Ω resistor is 4cos(5t+π/3) V. What is the average power in watts over one full cycle?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "4",
+              "16",
+              "2",
               "8"
             ],
-            "explanation": "The period average of cos² is 1/2, so P=4²/2=8."
+            "explanation": "Phase does not affect the mean square over a cycle. The average power is 4²/(2×1)=8 W."
           },
           "check": {
             "kind": "cosine-power",
@@ -1308,24 +1308,24 @@
           "baseQuestionID": "cosine-average-power",
           "answer": 0,
           "zh": {
-            "prompt": "x(t)=6cos(2t)，其平均功率是多少？",
+            "prompt": "无直流分量的余弦波在 1 Ω 电阻上测得峰峰值 12 V。平均功率是多少瓦？",
             "options": [
               "18",
-              "0",
-              "1",
-              "-1"
+              "36",
+              "72",
+              "6"
             ],
-            "explanation": "cos² 的周期平均值为 1/2，P=6²/2=18。"
+            "explanation": "峰值为峰峰值的一半，即 6 V。功率为 6²/2=18 W。"
           },
           "en": {
-            "prompt": "What is the average power of x(t)=6cos(2t)?",
+            "prompt": "A sinusoidal voltage with zero DC offset measures 12 V peak to peak across 1 Ω. What is the average power in watts?",
             "options": [
               "18",
-              "0",
-              "1",
-              "-1"
+              "36",
+              "72",
+              "6"
             ],
-            "explanation": "The period average of cos² is 1/2, so P=6²/2=18."
+            "explanation": "The peak voltage is half the peak-to-peak reading, or 6 V. The power is 6²/2=18 W."
           },
           "check": {
             "kind": "cosine-power",
@@ -1389,29 +1389,29 @@
           "baseQuestionID": "rectangle-energy",
           "answer": 0,
           "zh": {
-            "prompt": "矩形信号在 [0,2] 秒内幅度为 3，其余为零。总能量是多少？",
+            "prompt": "矩形信号在 −1 s 到 1 s 之间为 −3，其余时间为零。全轴能量是多少？",
             "options": [
               "18",
-              "0",
-              "1",
-              "-1"
+              "6",
+              "9",
+              "12"
             ],
-            "explanation": "E=幅度平方×时长=3²×2=18。"
+            "explanation": "持续时间为 2 s，平方消去负号，能量为 (−3)²×2=18。"
           },
           "en": {
-            "prompt": "A rectangle has amplitude 3 on [0,2] seconds and is zero elsewhere. What is its energy?",
+            "prompt": "A rectangular signal equals −3 from −1 s to 1 s and zero elsewhere. What is its total energy?",
             "options": [
               "18",
-              "0",
-              "1",
-              "-1"
+              "6",
+              "9",
+              "12"
             ],
-            "explanation": "E=amplitude squared × duration=3²×2=18."
+            "explanation": "The duration is 2 s. Squaring removes the sign, giving (−3)²×2=18."
           },
           "check": {
             "kind": "rectangle-energy",
             "parameters": [
-              3,
+              -3,
               2
             ],
             "unit": ""
@@ -1425,24 +1425,24 @@
           "baseQuestionID": "rectangle-energy",
           "answer": 1,
           "zh": {
-            "prompt": "矩形信号在 [0,1] 秒内幅度为 4，其余为零。总能量是多少？",
+            "prompt": "两个互不重叠的矩形脉冲高度均为 4，各宽 0.5 s，其余时间信号为零。总能量是多少？",
             "options": [
-              "0",
+              "4",
               "16",
-              "1",
-              "-1"
+              "8",
+              "32"
             ],
-            "explanation": "E=幅度平方×时长=4²×1=16。"
+            "explanation": "两段各贡献 4²×0.5=8，合计 16。"
           },
           "en": {
-            "prompt": "A rectangle has amplitude 4 on [0,1] seconds and is zero elsewhere. What is its energy?",
+            "prompt": "Two nonoverlapping rectangular pulses each have height 4 and duration 0.5 s. The signal is zero elsewhere. What is its total energy?",
             "options": [
-              "0",
+              "4",
               "16",
-              "1",
-              "-1"
+              "8",
+              "32"
             ],
-            "explanation": "E=amplitude squared × duration=4²×1=16."
+            "explanation": "Each pulse contributes 4²×0.5=8, giving a total of 16."
           },
           "check": {
             "kind": "rectangle-energy",
@@ -1506,24 +1506,24 @@
           "baseQuestionID": "exponential-energy",
           "answer": 1,
           "zh": {
-            "prompt": "x(t)=3e^(−3t)u(t)，总能量是多少？",
+            "prompt": "x(t)=3e^(−3(t−2))u(t−2)。把积分起点移到接通时刻后，信号的总能量为多少？",
             "options": [
-              "0",
+              "3",
               "1.5",
-              "1",
-              "-1"
+              "9",
+              "0.5"
             ],
-            "explanation": "E=∫₀∞9e^(−6t)dt=1.5。"
+            "explanation": "令 τ=t−2，能量为 9e^(−6τ) 从 0 到无穷的积分，等于 9/6=1.5。"
           },
           "en": {
-            "prompt": "What is the energy of x(t)=3e^(−3t)u(t)?",
+            "prompt": "For x(t)=3e^(−3(t−2))u(t−2), what is the total energy when integration starts at switch-on?",
             "options": [
-              "0",
+              "3",
               "1.5",
-              "1",
-              "-1"
+              "9",
+              "0.5"
             ],
-            "explanation": "E=∫₀∞9e^(−6t)dt=1.5."
+            "explanation": "With τ=t−2, integrate 9e^(−6τ) from zero to infinity to obtain 9/6=1.5."
           },
           "check": {
             "kind": "exponential-energy",
@@ -1542,24 +1542,24 @@
           "baseQuestionID": "exponential-energy",
           "answer": 2,
           "zh": {
-            "prompt": "x(t)=4e^(−2t)u(t)，总能量是多少？",
+            "prompt": "左边信号 x(t)=4e^(2t)u(−t) 沿负时间衰减。它的全轴能量是多少？",
             "options": [
-              "0",
-              "1",
+              "8",
+              "2",
               "4",
-              "-1"
+              "16"
             ],
-            "explanation": "E=∫₀∞16e^(−4t)dt=4。"
+            "explanation": "只需在负半轴积分。16e^(4t) 从负无穷到 0 的积分为 4。"
           },
           "en": {
-            "prompt": "What is the energy of x(t)=4e^(−2t)u(t)?",
+            "prompt": "The left-sided signal x(t)=4e^(2t)u(−t) decays toward negative infinity. What is its total energy?",
             "options": [
-              "0",
-              "1",
+              "8",
+              "2",
               "4",
-              "-1"
+              "16"
             ],
-            "explanation": "E=∫₀∞16e^(−4t)dt=4."
+            "explanation": "Only the negative half-axis contributes. Integrating 16e^(4t) from negative infinity to zero gives 4."
           },
           "check": {
             "kind": "exponential-energy",
@@ -1623,24 +1623,24 @@
           "baseQuestionID": "angular-to-hertz",
           "answer": 2,
           "zh": {
-            "prompt": "角频率 ω=100π rad/s，对应频率是多少 Hz？",
+            "prompt": "振动传感器输出为 2sin(100πt+π/6)，t 以秒计。频谱仪上相应的正频率是多少？",
             "options": [
-              "0 Hz",
-              "1 Hz",
+              "100 Hz",
+              "25 Hz",
               "50 Hz",
-              "-1 Hz"
+              "200 Hz"
             ],
-            "explanation": "f=ω/(2π)=50 Hz。"
+            "explanation": "相位中 t 的系数为 100π rad/s，初相不影响频率。除以 2π 得 50 Hz。"
           },
           "en": {
-            "prompt": "An angular frequency is ω=100π rad/s. What is its frequency in Hz?",
+            "prompt": "A vibration sensor outputs 2sin(100πt+π/6), with t in seconds. What positive frequency appears on a spectrum analyzer?",
             "options": [
-              "0 Hz",
-              "1 Hz",
+              "100 Hz",
+              "25 Hz",
               "50 Hz",
-              "-1 Hz"
+              "200 Hz"
             ],
-            "explanation": "f=ω/(2π)=50 Hz."
+            "explanation": "The coefficient of t is 100π rad/s. The phase offset does not affect frequency. Dividing by 2π gives 50 Hz."
           },
           "check": {
             "kind": "angular-hertz",
@@ -1658,24 +1658,24 @@
           "baseQuestionID": "angular-to-hertz",
           "answer": 3,
           "zh": {
-            "prompt": "角频率 ω=240π rad/s，对应频率是多少 Hz？",
+            "prompt": "角频率为 120π rad/s 的正弦信号通过理想二倍频器。输出频率是多少？",
             "options": [
-              "0 Hz",
-              "1 Hz",
-              "-1 Hz",
+              "60 Hz",
+              "240 Hz",
+              "480 Hz",
               "120 Hz"
             ],
-            "explanation": "f=ω/(2π)=120 Hz。"
+            "explanation": "输出角频率为 240π rad/s，换算为 240π/(2π)=120 Hz。"
           },
           "en": {
-            "prompt": "An angular frequency is ω=240π rad/s. What is its frequency in Hz?",
+            "prompt": "An ideal frequency doubler receives a sinusoid at 120π rad/s. What is the output frequency?",
             "options": [
-              "0 Hz",
-              "1 Hz",
-              "-1 Hz",
+              "60 Hz",
+              "240 Hz",
+              "480 Hz",
               "120 Hz"
             ],
-            "explanation": "f=ω/(2π)=120 Hz."
+            "explanation": "The output angular frequency is 240π rad/s. Dividing by 2π gives 120 Hz."
           },
           "check": {
             "kind": "angular-hertz",
@@ -1737,24 +1737,24 @@
           "baseQuestionID": "harmonic-period",
           "answer": 3,
           "zh": {
-            "prompt": "x(t)=cos(3t)+cos(6t)，最小正周期 T=kπ 秒，k 是多少？",
+            "prompt": "x(t)=cos(3t+π/4)+sin(6t)。最小正周期为 kπ 秒，k 最接近哪一项？",
             "options": [
-              "0",
+              "0.333333",
+              "1.333333",
               "1",
-              "-1",
               "0.666667"
             ],
-            "explanation": "两频率为 1:2，基波角频率 3 rad/s，所以 T=2π/3。"
+            "explanation": "两个分量的角频率为 3 和 6，初相不影响周期。共同基波角频率为 3，故 k=2/3。"
           },
           "en": {
-            "prompt": "For x(t)=cos(3t)+cos(6t), its fundamental period is T=kπ seconds. What is k?",
+            "prompt": "For x(t)=cos(3t+π/4)+sin(6t), the fundamental period is kπ seconds. Which value is closest to k?",
             "options": [
-              "0",
+              "0.333333",
+              "1.333333",
               "1",
-              "-1",
               "0.666667"
             ],
-            "explanation": "The frequencies are in a 1:2 ratio, so ω0=3 rad/s and T=2π/3."
+            "explanation": "The phase offset leaves both periods unchanged. The fundamental angular frequency is 3 rad/s, giving k=2/3."
           },
           "check": {
             "kind": "harmonic-period",
@@ -1773,24 +1773,24 @@
           "baseQuestionID": "harmonic-period",
           "answer": 0,
           "zh": {
-            "prompt": "x(t)=cos(4t)+cos(8t)，最小正周期 T=kπ 秒，k 是多少？",
+            "prompt": "波形 5+cos(4t)−2cos(8t) 每隔 kπ 秒完整重复。最小的正数 k 是多少？",
             "options": [
               "0.5",
-              "0",
+              "0.25",
               "1",
-              "-1"
+              "2"
             ],
-            "explanation": "两频率为 1:2，基波角频率 4 rad/s，所以 T=2π/4。"
+            "explanation": "常数项无需对齐。两条角频率 4、8 的最小共同周期为 2π/4=π/2。"
           },
           "en": {
-            "prompt": "For x(t)=cos(4t)+cos(8t), its fundamental period is T=kπ seconds. What is k?",
+            "prompt": "The waveform 5+cos(4t)−2cos(8t) repeats after kπ seconds. What is the smallest positive k?",
             "options": [
               "0.5",
-              "0",
+              "0.25",
               "1",
-              "-1"
+              "2"
             ],
-            "explanation": "The frequencies are in a 1:2 ratio, so ω0=4 rad/s and T=2π/4."
+            "explanation": "The constant term adds no timing constraint. The shortest common period for angular frequencies 4 and 8 is 2π/4=π/2."
           },
           "check": {
             "kind": "harmonic-period",
@@ -1854,30 +1854,30 @@
           "baseQuestionID": "time-width-scale",
           "answer": 0,
           "zh": {
-            "prompt": "x(t) 非零区间宽度为 8 秒，x(2t) 的非零区间宽度是多少秒？",
+            "prompt": "录音中一段连续非零波形长 10 s。对整段作 y(t)=x(−2t)，这段波形在输出中持续多久？",
             "options": [
-              "4 s",
-              "0 s",
-              "1 s",
-              "-1 s"
+              "5 s",
+              "10 s",
+              "20 s",
+              "2 s"
             ],
-            "explanation": "正时间压缩 2 倍，宽度为 8/2=4 秒。"
+            "explanation": "负号改变先后顺序，间隔除以尺度的绝对值 2，因此持续 5 s。"
           },
           "en": {
-            "prompt": "x(t) has support width 8 seconds. What is the support width of x(2t)?",
+            "prompt": "A recording has a continuous nonzero segment lasting 10 s. How long is the segment in y(t)=x(−2t)?",
             "options": [
-              "4 s",
-              "0 s",
-              "1 s",
-              "-1 s"
+              "5 s",
+              "10 s",
+              "20 s",
+              "2 s"
             ],
-            "explanation": "Time compression by 2 divides width by 2: 4 seconds."
+            "explanation": "The negative sign reverses the order. Durations divide by the absolute scale of 2, giving 5 s."
           },
           "check": {
             "kind": "width-scale",
             "parameters": [
-              8,
-              2
+              10,
+              -2
             ],
             "unit": " s"
           },
@@ -1890,24 +1890,24 @@
           "baseQuestionID": "time-width-scale",
           "answer": 1,
           "zh": {
-            "prompt": "x(t) 非零区间宽度为 15 秒，x(5t) 的非零区间宽度是多少秒？",
+            "prompt": "脉冲仅在 2 s 至 17 s 之间非零。变换为 x(5t−10) 后，脉宽是多少？",
             "options": [
-              "0 s",
+              "5 s",
               "3 s",
-              "1 s",
-              "-1 s"
+              "15 s",
+              "75 s"
             ],
-            "explanation": "正时间压缩 5 倍，宽度为 15/5=3 秒。"
+            "explanation": "原宽度为 15 s，时间压缩后为 15/5=3 s。平移只改变起止时刻。"
           },
           "en": {
-            "prompt": "x(t) has support width 15 seconds. What is the support width of x(5t)?",
+            "prompt": "A pulse occupies the interval from 2 s to 17 s. What is its width in x(5t−10)?",
             "options": [
-              "0 s",
+              "5 s",
               "3 s",
-              "1 s",
-              "-1 s"
+              "15 s",
+              "75 s"
             ],
-            "explanation": "Time compression by 5 divides width by 5: 3 seconds."
+            "explanation": "The original width is 15 s. Time compression gives 15/5=3 s. Translation moves both endpoints equally."
           },
           "check": {
             "kind": "width-scale",
@@ -1971,30 +1971,31 @@
           "baseQuestionID": "support-delay-scale",
           "answer": 1,
           "zh": {
-            "prompt": "x(t) 仅在 [0,3] 非零。x(3t−6) 非零区间的左端点是多少？",
+            "prompt": "x(t) 的支撑为 [3,6]。y(t)=x(3t−6) 最早在哪个 t 进入该支撑？",
             "options": [
-              "0",
               "2",
-              "1",
-              "-1"
+              "3",
+              "4",
+              "9"
             ],
-            "explanation": "解 0≤3t−6≤3，左端点为 6/3=2。"
+            "explanation": "左端满足 3t−6=3，解得 t=3。将右端 6 代入得到的是结束时刻 4。"
           },
           "en": {
-            "prompt": "x(t) is supported on [0,3]. What is the left endpoint of the support of x(3t−6)?",
+            "prompt": "The support of x(t) is [3,6]. At what t does y(t)=x(3t−6) first enter this support?",
             "options": [
-              "0",
               "2",
-              "1",
-              "-1"
+              "3",
+              "4",
+              "9"
             ],
-            "explanation": "Solve 0≤3t−6≤3; the left endpoint is 6/3=2."
+            "explanation": "The left endpoint solves 3t−6=3, giving t=3. Using 6 yields the right endpoint at 4."
           },
           "check": {
             "kind": "support-start",
             "parameters": [
               3,
               6,
+              3,
               3
             ],
             "unit": ""
@@ -2008,24 +2009,24 @@
           "baseQuestionID": "support-delay-scale",
           "answer": 2,
           "zh": {
-            "prompt": "x(t) 仅在 [0,4] 非零。x(2t−8) 非零区间的左端点是多少？",
+            "prompt": "原波形的支撑为 [0,4]。先右移 8 个时间单位，再关于原点将时间压缩到一半。新支撑的左端点是多少？",
             "options": [
-              "0",
-              "1",
+              "2",
+              "6",
               "4",
-              "-1"
+              "8"
             ],
-            "explanation": "解 0≤2t−8≤4，左端点为 8/2=4。"
+            "explanation": "先平移到 [8,12]，再把两个端点都除以 2，得到 [4,6]。"
           },
           "en": {
-            "prompt": "x(t) is supported on [0,4]. What is the left endpoint of the support of x(2t−8)?",
+            "prompt": "A waveform has support [0,4]. Shift it right by 8 time units, then halve all time coordinates about the origin. What is the new left endpoint?",
             "options": [
-              "0",
-              "1",
+              "2",
+              "6",
               "4",
-              "-1"
+              "8"
             ],
-            "explanation": "Solve 0≤2t−8≤4; the left endpoint is 8/2=4."
+            "explanation": "The shift gives [8,12]. Halving both endpoints yields [4,6]."
           },
           "check": {
             "kind": "support-start",
@@ -2091,24 +2092,24 @@
           "baseQuestionID": "energy-time-scale",
           "answer": 2,
           "zh": {
-            "prompt": "x(t) 的能量为 20，x(4t) 的能量是多少？",
+            "prompt": "原信号能量为 20，变成 x(4t−8) 后能量是多少？",
             "options": [
-              "0",
-              "1",
+              "20",
+              "80",
               "5",
-              "-1"
+              "1.25"
             ],
-            "explanation": "变量代换得 E新=E原/|a|=20/4=5。"
+            "explanation": "平移不影响全轴积分，压缩后面积缩为四分之一，能量为 20/4=5。"
           },
           "en": {
-            "prompt": "The energy of x(t) is 20. What is the energy of x(4t)?",
+            "prompt": "A signal has energy 20. What is the energy of x(4t−8)?",
             "options": [
-              "0",
-              "1",
+              "20",
+              "80",
               "5",
-              "-1"
+              "1.25"
             ],
-            "explanation": "A change of variable gives Enew=Eold/|a|=5."
+            "explanation": "Translation preserves the full integral. Compression divides it by four, giving 20/4=5."
           },
           "check": {
             "kind": "energy-scale",
@@ -2127,24 +2128,24 @@
           "baseQuestionID": "energy-time-scale",
           "answer": 3,
           "zh": {
-            "prompt": "x(t) 的能量为 18，x(-2t) 的能量是多少？",
+            "prompt": "能量为 18 的信号变成 −x(−2t)。新能量是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "36",
+              "18",
+              "4.5",
               "9"
             ],
-            "explanation": "变量代换得 E新=E原/|a|=18/2=9。"
+            "explanation": "外部负号在取模平方时消去，反转也保留能量，只有压缩使能量变为 18/2=9。"
           },
           "en": {
-            "prompt": "The energy of x(t) is 18. What is the energy of x(-2t)?",
+            "prompt": "A signal with energy 18 becomes −x(−2t). What is its new energy?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "36",
+              "18",
+              "4.5",
               "9"
             ],
-            "explanation": "A change of variable gives Enew=Eold/|a|=9."
+            "explanation": "The outer sign disappears on squaring, and reversal preserves energy. Compression gives 18/2=9."
           },
           "check": {
             "kind": "energy-scale",
@@ -2208,29 +2209,29 @@
           "baseQuestionID": "impulse-scale-weight",
           "answer": 3,
           "zh": {
-            "prompt": "δ(4t)=cδ(t)，系数 c 是多少？",
+            "prompt": "全轴积分 ∫δ(−4t)dt 的值是多少？",
             "options": [
-              "0",
+              "4",
+              "-0.25",
               "1",
-              "-1",
               "0.25"
             ],
-            "explanation": "δ(at)=δ(t)/|a|，因此 c=1/4。"
+            "explanation": "负尺度会交换积分上下限，权重取尺度绝对值的倒数 1/4，即 0.25。"
           },
           "en": {
-            "prompt": "In δ(4t)=cδ(t), what is c?",
+            "prompt": "What is the value of ∫δ(−4t)dt over the entire real line?",
             "options": [
-              "0",
+              "4",
+              "-0.25",
               "1",
-              "-1",
               "0.25"
             ],
-            "explanation": "δ(at)=δ(t)/|a|, hence c=1/4."
+            "explanation": "The reversed limits cancel the sign of the scale, so the weight is 1/4=0.25."
           },
           "check": {
             "kind": "impulse-scale",
             "parameters": [
-              4
+              -4
             ],
             "unit": ""
           },
@@ -2243,24 +2244,24 @@
           "baseQuestionID": "impulse-scale-weight",
           "answer": 0,
           "zh": {
-            "prompt": "δ(5t)=cδ(t)，系数 c 是多少？",
+            "prompt": "将 δ(5t−10) 写成 cδ(t−2)。系数 c 是多少？",
             "options": [
               "0.2",
-              "0",
               "1",
-              "-1"
+              "5",
+              "0.04"
             ],
-            "explanation": "δ(at)=δ(t)/|a|，因此 c=1/5。"
+            "explanation": "提出 5 后，冲激位于 2，权重为 1/5。位移不改变权重。"
           },
           "en": {
-            "prompt": "In δ(5t)=cδ(t), what is c?",
+            "prompt": "Write δ(5t−10) as cδ(t−2). What is c?",
             "options": [
               "0.2",
-              "0",
               "1",
-              "-1"
+              "5",
+              "0.04"
             ],
-            "explanation": "δ(at)=δ(t)/|a|, hence c=1/5."
+            "explanation": "Factoring out 5 places the impulse at 2 with weight 1/5. The shift preserves this weight."
           },
           "check": {
             "kind": "impulse-scale",
@@ -2322,29 +2323,29 @@
           "baseQuestionID": "impulse-sifting",
           "answer": 0,
           "zh": {
-            "prompt": "全实轴积分 ∫(t²+1)δ(t−3)dt 等于多少？",
+            "prompt": "连续波形 f(t)=t²+1 与 δ(t+3) 相乘后对全轴积分。积分值是多少？",
             "options": [
               "10",
-              "0",
-              "1",
-              "-1"
+              "9",
+              "-2",
+              "1"
             ],
-            "explanation": "冲激取样 t=3，结果 3²+1=10。"
+            "explanation": "冲激在 t=−3 取样，代入得 (−3)²+1=10。"
           },
           "en": {
-            "prompt": "What is ∫(t²+1)δ(t−3)dt over the real line?",
+            "prompt": "Integrate the product of f(t)=t²+1 and δ(t+3) over the real line. What is the result?",
             "options": [
               "10",
-              "0",
-              "1",
-              "-1"
+              "9",
+              "-2",
+              "1"
             ],
-            "explanation": "Sifting evaluates the polynomial at t=3: 10."
+            "explanation": "The impulse samples at t=−3, giving (−3)²+1=10."
           },
           "check": {
             "kind": "impulse-sift",
             "parameters": [
-              3,
+              -3,
               1
             ],
             "unit": ""
@@ -2358,24 +2359,24 @@
           "baseQuestionID": "impulse-sifting",
           "answer": 1,
           "zh": {
-            "prompt": "全实轴积分 ∫(t²+2)δ(t−4)dt 等于多少？",
+            "prompt": "只在区间 [3,5] 积分，∫(t²+2)δ(t−4)dt 的值是多少？",
             "options": [
-              "0",
+              "16",
               "18",
-              "1",
-              "-1"
+              "2",
+              "0"
             ],
-            "explanation": "冲激取样 t=4，结果 4²+2=18。"
+            "explanation": "取样点 4 在窗口内部，完整保留该冲激，结果为 4²+2=18。"
           },
           "en": {
-            "prompt": "What is ∫(t²+2)δ(t−4)dt over the real line?",
+            "prompt": "What is the integral of (t²+2)δ(t−4) over [3,5]?",
             "options": [
-              "0",
+              "16",
               "18",
-              "1",
-              "-1"
+              "2",
+              "0"
             ],
-            "explanation": "Sifting evaluates the polynomial at t=4: 18."
+            "explanation": "The sampling instant 4 lies inside the interval, so the full contribution is 4²+2=18."
           },
           "check": {
             "kind": "impulse-sift",
@@ -2439,24 +2440,24 @@
           "baseQuestionID": "linear-superposition",
           "answer": 1,
           "zh": {
-            "prompt": "线性系统 y(t)=3x(t)。同一时刻 x₁=2、x₂=5，输入 x₁+x₂ 的输出是多少？",
+            "prompt": "两个通道分别将输入放大 3 倍，再把输出相加。若当前输入分别为 2、5，叠加结果是多少？",
             "options": [
-              "0",
+              "7",
               "21",
-              "1",
-              "-1"
+              "11",
+              "15"
             ],
-            "explanation": "T(x₁+x₂)=3(2+5)=21，与两输出之和一致。"
+            "explanation": "两支路输出分别为 6 和 15，相加得到 21。它也等于 3×(2+5)。"
           },
           "en": {
-            "prompt": "For y(t)=3x(t), at one instant x₁=2 and x₂=5. What is the output for x₁+x₂?",
+            "prompt": "Two channels each apply a gain of 3 before their outputs are added. What is the sum for inputs 2 and 5?",
             "options": [
-              "0",
+              "7",
               "21",
-              "1",
-              "-1"
+              "11",
+              "15"
             ],
-            "explanation": "T(x₁+x₂)=3(2+5)=21, the sum of the separate outputs."
+            "explanation": "The two outputs are 6 and 15. Their sum is 21, equal to 3×(2+5)."
           },
           "check": {
             "kind": "linear-sum",
@@ -2476,24 +2477,24 @@
           "baseQuestionID": "linear-superposition",
           "answer": 2,
           "zh": {
-            "prompt": "线性系统 y(t)=4x(t)。同一时刻 x₁=1、x₂=3，输入 x₁+x₂ 的输出是多少？",
+            "prompt": "放大器输出为 4(x₁−x₂)，此刻 x₁=1、x₂=−3。输出是多少？",
             "options": [
-              "0",
-              "1",
+              "4",
+              "12",
               "16",
-              "-1"
+              "8"
             ],
-            "explanation": "T(x₁+x₂)=4(1+3)=16，与两输出之和一致。"
+            "explanation": "负端输入为负数，等效相加，4×(1+3)=16。"
           },
           "en": {
-            "prompt": "For y(t)=4x(t), at one instant x₁=1 and x₂=3. What is the output for x₁+x₂?",
+            "prompt": "An amplifier produces 4(x₁−x₂). What is its output when x₁=1 and x₂=−3?",
             "options": [
-              "0",
-              "1",
+              "4",
+              "12",
               "16",
-              "-1"
+              "8"
             ],
-            "explanation": "T(x₁+x₂)=4(1+3)=16, the sum of the separate outputs."
+            "explanation": "Subtracting the negative input gives 4×(1+3)=16."
           },
           "check": {
             "kind": "linear-sum",
@@ -2559,30 +2560,30 @@
           "baseQuestionID": "square-homogeneity",
           "answer": 2,
           "zh": {
-            "prompt": "非线性系统 T[x]=x²。对某时刻 x=2，T[3x] 的值是多少？",
+            "prompt": "输入 x=4 先经过增益 −3，再通过平方器 T[z]=z²。最终输出是多少？",
             "options": [
-              "0",
-              "1",
-              "36",
-              "-1"
+              "-12",
+              "16",
+              "144",
+              "-48"
             ],
-            "explanation": "T[ax]=(ax)²=36，一般不等于 aT[x]。"
+            "explanation": "平方器输入为 −12，平方后为 144。把 −3 移到平方器外会错误地得到 −48。"
           },
           "en": {
-            "prompt": "For the nonlinear system T[x]=x² and x=2 at one instant, what is T[3x]?",
+            "prompt": "An input x=4 passes through a gain of −3 and then a squarer T[z]=z². What is the output?",
             "options": [
-              "0",
-              "1",
-              "36",
-              "-1"
+              "-12",
+              "16",
+              "144",
+              "-48"
             ],
-            "explanation": "T[ax]=(ax)²=36, generally different from aT[x]."
+            "explanation": "The squarer receives −12 and produces 144. Moving the gain outside the square would incorrectly give −48."
           },
           "check": {
             "kind": "square-scale",
             "parameters": [
-              3,
-              2
+              -3,
+              4
             ],
             "unit": ""
           },
@@ -2595,24 +2596,24 @@
           "baseQuestionID": "square-homogeneity",
           "answer": 3,
           "zh": {
-            "prompt": "非线性系统 T[x]=x²。对某时刻 x=4，T[2x] 的值是多少？",
+            "prompt": "平方器 T[x]=x² 对某输入的输出为 16。将该输入加倍后，输出是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "16",
+              "32",
+              "8",
               "64"
             ],
-            "explanation": "T[ax]=(ax)²=64，一般不等于 aT[x]。"
+            "explanation": "输入乘 2，输出乘 2²，所以新输出为 4×16=64。输入原来的符号不影响结果。"
           },
           "en": {
-            "prompt": "For the nonlinear system T[x]=x² and x=4 at one instant, what is T[2x]?",
+            "prompt": "A squarer T[x]=x² produces 16 for an unknown input. What does it produce when that input is doubled?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "16",
+              "32",
+              "8",
               "64"
             ],
-            "explanation": "T[ax]=(ax)²=64, generally different from aT[x]."
+            "explanation": "Doubling the input multiplies its square by four. The new output is 64 for either sign of the original input."
           },
           "check": {
             "kind": "square-scale",
@@ -2955,29 +2956,29 @@
           "baseQuestionID": "bounded-gain",
           "answer": 2,
           "zh": {
-            "prompt": "y=4x 且 |x(t)|≤3，最紧的统一输出幅度上界是多少？",
+            "prompt": "反相放大器满足 y=−4x，输入可在 [−3,3] 内任意取值。输出绝对值的最大值是多少？",
             "options": [
-              "0",
-              "1",
+              "3",
+              "7",
               "12",
-              "-1"
+              "4"
             ],
-            "explanation": "|y|=4|x|≤12，常数输入取边界可达到。"
+            "explanation": "绝对值消去增益的负号，任一端点都可达到 4×3=12。"
           },
           "en": {
-            "prompt": "For y=4x and |x(t)|≤3, what is the tight uniform bound on |y(t)|?",
+            "prompt": "An inverting amplifier has y=−4x and input range [−3,3]. What is the maximum absolute output?",
             "options": [
-              "0",
-              "1",
+              "3",
+              "7",
               "12",
-              "-1"
+              "4"
             ],
-            "explanation": "|y|=4|x|≤12; a constant boundary input attains this bound."
+            "explanation": "Taking the magnitude removes the sign. Either endpoint attains 4×3=12."
           },
           "check": {
             "kind": "bounded-gain",
             "parameters": [
-              4,
+              -4,
               3
             ],
             "unit": ""
@@ -2991,24 +2992,24 @@
           "baseQuestionID": "bounded-gain",
           "answer": 3,
           "zh": {
-            "prompt": "y=2x 且 |x(t)|≤5，最紧的统一输出幅度上界是多少？",
+            "prompt": "系统 y=2x 的输入范围为 [−5,3]。使所有输出都落在 [−M,M] 内的最小 M 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "6",
+              "7",
+              "5",
               "10"
             ],
-            "explanation": "|y|=2|x|≤10，常数输入取边界可达到。"
+            "explanation": "输出范围为 [−10,6]。左端点离零更远，最小对称界为 10。"
           },
           "en": {
-            "prompt": "For y=2x and |x(t)|≤5, what is the tight uniform bound on |y(t)|?",
+            "prompt": "The system y=2x has input range [−5,3]. What is the smallest M for which all outputs lie in [−M,M]?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "6",
+              "7",
+              "5",
               "10"
             ],
-            "explanation": "|y|=2|x|≤10; a constant boundary input attains this bound."
+            "explanation": "The output range is [−10,6]. The negative endpoint has larger magnitude, so M=10."
           },
           "check": {
             "kind": "bounded-gain",
@@ -3072,24 +3073,24 @@
           "baseQuestionID": "rc-time-units",
           "answer": 3,
           "zh": {
-            "prompt": "RC y′+y=x，R=3 kΩ、C=200 μF，时间常数为多少秒？",
+            "prompt": "一阶 RC 电路中，电容为 200 μF，放电路径由 1 kΩ 和 2 kΩ 串联组成。时间常数是多少？",
             "options": [
-              "0 s",
-              "1 s",
-              "-1 s",
+              "600 s",
+              "0.0006 s",
+              "0.3 s",
               "0.6 s"
             ],
-            "explanation": "τ=RC=3×10³×200×10⁻⁶=0.6 s。"
+            "explanation": "等效电阻为 3000 Ω。与 200×10⁻⁶ F 相乘得 0.6 s。"
           },
           "en": {
-            "prompt": "For RC y′+y=x, R=3 kΩ and C=200 μF. What is the time constant in seconds?",
+            "prompt": "A 200 μF capacitor discharges through 1 kΩ and 2 kΩ in series. What is the time constant?",
             "options": [
-              "0 s",
-              "1 s",
-              "-1 s",
+              "600 s",
+              "0.0006 s",
+              "0.3 s",
               "0.6 s"
             ],
-            "explanation": "τ=RC=3×10³×200×10⁻⁶=0.6 s."
+            "explanation": "The equivalent resistance is 3000 Ω. Multiplying by 200×10⁻⁶ F gives 0.6 s."
           },
           "check": {
             "kind": "rc-time",
@@ -3109,29 +3110,29 @@
           "baseQuestionID": "rc-time-units",
           "answer": 0,
           "zh": {
-            "prompt": "RC y′+y=x，R=4 kΩ、C=50 μF，时间常数为多少秒？",
+            "prompt": "50 μF 电容通过两只并联的 4 kΩ 电阻放电。时间常数是多少？",
             "options": [
+              "0.1 s",
               "0.2 s",
-              "0 s",
-              "1 s",
-              "-1 s"
+              "0.4 s",
+              "100 s"
             ],
-            "explanation": "τ=RC=4×10³×50×10⁻⁶=0.2 s。"
+            "explanation": "并联等效电阻为 2 kΩ，故 τ=2000×50×10⁻⁶ s=0.1 s。"
           },
           "en": {
-            "prompt": "For RC y′+y=x, R=4 kΩ and C=50 μF. What is the time constant in seconds?",
+            "prompt": "A 50 μF capacitor discharges through two 4 kΩ resistors in parallel. What is the time constant?",
             "options": [
+              "0.1 s",
               "0.2 s",
-              "0 s",
-              "1 s",
-              "-1 s"
+              "0.4 s",
+              "100 s"
             ],
-            "explanation": "τ=RC=4×10³×50×10⁻⁶=0.2 s."
+            "explanation": "The parallel equivalent is 2 kΩ, giving τ=2000×50×10⁻⁶ s=0.1 s."
           },
           "check": {
             "kind": "rc-time",
             "parameters": [
-              4,
+              2,
               50
             ],
             "unit": " s"

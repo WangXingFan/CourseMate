@@ -15,13 +15,13 @@ type pointExercise struct {
 
 var pointExercises = map[string]pointExercise{
 	"1.1.1": {"对连续信号每秒均匀取样 %d 次，半开区间 [0,2) 内有多少个样本？", "Sample a continuous signal %d times per second. How many samples lie in [0,2)?", "N = 2fₛ", [3]int{3, 5, 8}, [3]int{6, 10, 16}},
-	"1.1.4": {"信号 x(t)=tu(−t) 为反因果信号。求 x(%d)。", "For the anti-causal signal x(t)=tu(−t), find x(%d).", "tu(−t) = min(t,0)", [3]int{-2, 4, -7}, [3]int{-2, 0, -7}},
+	"1.1.4": {"反因果信号 x(t)=(t+1)u(−t)。求 x(%d)。", "For the anti-causal signal x(t)=(t+1)u(−t), find x(%d).", "t<0 → x(t)=t+1, t>0 → x(t)=0", [3]int{-3, 4, -8}, [3]int{-2, 0, -7}},
 	"1.2.1": {"x(t) 在 t=2 处有唯一峰值。x(t−%d) 的峰值时刻是多少？", "The only peak of x(t) is at t=2. When does x(t−%d) peak?", "t − a = 2 → t = 2 + a", [3]int{1, 3, 5}, [3]int{3, 5, 7}},
 	"1.2.5": {"x(1)=%d，y(1)=3。求 t=1 时 x(t)y(t)−y(t) 的值。", "Given x(1)=%d and y(1)=3, evaluate x(t)y(t)−y(t) at t=1.", "3[x(1)−1]", [3]int{2, 4, 6}, [3]int{3, 9, 15}},
 	"1.3.3": {"门函数 u(t−1)−u(t−%d) 的宽度是多少？", "Find the width of the gate u(t−1)−u(t−%d).", "Δt = b − 1", [3]int{4, 7, 9}, [3]int{3, 6, 8}},
 	"1.3.4": {"令 r(t)=tu(t)。求 r(%d−2)。", "Let r(t)=tu(t). Find r(%d−2).", "r(t) = max(t,0)", [3]int{1, 5, 8}, [3]int{0, 3, 6}},
 	"1.4.1": {"某时刻全响应为 %d，零输入响应为 2。若只清除初始状态，线性系统此时的响应是多少？", "At one instant the total response is %d and the zero-input response is 2. What remains if the linear system starts from rest with the same input?", "y_zs = y − y_zi", [3]int{1, 6, 9}, [3]int{-1, 4, 7}},
-	"1.4.6": {"系统 y[n]=x[n]+x[n−%d] 最多需要回看多少个采样间隔？", "How many sample periods must y[n]=x[n]+x[n−%d] look back at most?", "n − (n−k) = k", [3]int{2, 4, 6}, [3]int{2, 4, 6}},
+	"1.4.6": {"滑动平均使用包括当前点在内的最近 %d 个连续样本。最早点比当前点早多少个采样间隔？", "A moving average uses the latest %d consecutive samples including the current one. How many sample periods separate the oldest and newest samples?", "N → x[n−(N−1)], …, x[n] → N−1", [3]int{3, 5, 7}, [3]int{2, 4, 6}},
 	"1.4.7": {"可逆系统 y(t)=2x(t)+1，测得 y(0)=%d。求 x(0)。", "For the invertible system y(t)=2x(t)+1, y(0)=%d. Find x(0).", "x(0) = [y(0)−1]/2", [3]int{3, 7, 11}, [3]int{1, 3, 5}},
 	"1.5.2": {"框图中输入分两路，一路增益为 %d，另一路增益为 2 后接加法器负端。输入为 3，输出为多少？", "The positive branch has gain %d and the negative branch gain 2. What is the summer output for input 3?", "y = (K−2)·3", [3]int{1, 4, 7}, [3]int{-3, 6, 15}},
 	"1.6.1": {"已知 LTI 系统在某频率处 H(jω)=%d，X(jω)=2。用频域法求零状态输出 Y(jω)。", "At one frequency an LTI system has H(jω)=%d and X(jω)=2. Find the zero-state spectrum Y(jω).", "Y(jω) = H(jω)X(jω)", [3]int{2, 5, 8}, [3]int{4, 10, 16}},

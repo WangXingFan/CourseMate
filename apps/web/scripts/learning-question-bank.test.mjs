@@ -21,7 +21,7 @@ const calculations = {
   "angular-hertz": (k) => k / 2,
   "harmonic-period": (a, b) => { assert.equal(b / a, 2); return 2 / a; },
   "width-scale": (t, a) => t / Math.abs(a),
-  "support-start": (_t, b, a) => b / a,
+  "support-start": (_width, b, a, start = 0) => (start + b) / a,
   "energy-scale": (e, a) => e / Math.abs(a),
   "impulse-scale": (a) => 1 / Math.abs(a),
   "impulse-sift": (a, b) => a ** 2 + b,
