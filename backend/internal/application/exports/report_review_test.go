@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -16,6 +17,7 @@ import (
 	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	review "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labreport"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/go-pdf/fpdf"
 )
 
@@ -118,14 +120,14 @@ func TestReportProgressCountsCompletedPDFsForActiveOwner(t *testing.T) {
 	d.students = append([]class.Student{{ID: 2}, {ID: 3}, {ID: 4}}, d.students...)
 	s := &Service{}
 	fake := &exportReviewFake{onReview: func() {
-		completed, total := s.ReportProgress(7, "class-a", "export-a")
-		if total != 4 || completed < 1 || completed >= total {
+		completed, total, status := s.ReportProgress(7, "class-a", "export-a")
+		if total != 4 || completed < 1 || completed >= total || status != "running" {
 			t.Errorf("progress during review: %d/%d", completed, total)
 		}
-		if _, total := s.ReportProgress(8, "class-a", "export-a"); total != 0 {
+		if _, total, _ := s.ReportProgress(8, "class-a", "export-a"); total != 0 {
 			t.Error("another teacher could see export progress")
 		}
-		if _, total := s.ReportProgress(7, "class-a", "export-b"); total != 0 {
+		if _, total, _ := s.ReportProgress(7, "class-a", "export-b"); total != 0 {
 			t.Error("progress leaked to another export")
 		}
 	}}
@@ -136,8 +138,73 @@ func TestReportProgressCountsCompletedPDFsForActiveOwner(t *testing.T) {
 	if len(fake.contents) != 1 {
 		t.Fatal("expected one review")
 	}
-	if _, total := s.ReportProgress(7, "class-a", "export-a"); total != 0 {
+	if _, total, _ := s.ReportProgress(7, "class-a", "export-a"); total != 0 {
 		t.Error("progress retained after export")
+	}
+}
+
+type pausedReview struct {
+	release chan struct{}
+	err     error
+}
+
+func (r pausedReview) CreateExport(ctx context.Context, _ uint, _ string, _ uint, _, _, _ string) (review.Report, error) {
+	select {
+	case <-r.release:
+		return review.Report{}, r.err
+	case <-ctx.Done():
+		return review.Report{}, ctx.Err()
+	case <-time.After(5 * time.Second):
+		return review.Report{}, errors.New("start request blocked on review")
+	}
+}
+
+func TestBackgroundReportExport(t *testing.T) {
+	d := finalReportFixture(t, "L1")
+	classes := fakeClasses{owner: 7, students: d.students}
+	labs := fakeLabs{assignments: []lab.Assignment{d.labs[0].item}, states: []lab.State{d.labs[0].states[1]}}
+	s := NewService(classes, labs, nil, nil, fakeUsers{user.RoleTeacher})
+	o := Options{Kind: "reports", CourseID: "L1"}.WithProgressID("export")
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	release := make(chan struct{})
+	s.SetReportReviewer(pausedReview{release: release})
+	if err := s.StartReportExport(ctx, 7, "class", o); err != nil {
+		t.Fatal(err)
+	}
+	cancel() // The POST has returned while the model is still busy.
+	if completed, total, status := s.ReportProgress(7, "class", "export"); completed != 0 || total != 1 || status != "running" {
+		t.Fatalf("initial progress: %d/%d %s", completed, total, status)
+	}
+	if _, err := s.DownloadReportExport(t.Context(), 7, "class", "export"); !errors.Is(err, ErrReportNotReady) {
+		t.Fatalf("premature download: %v", err)
+	}
+	close(release)
+	wait := func(id, want string) {
+		t.Helper()
+		value, _ := s.reportExports.Load(reportExportKey{7, "class", id})
+		select {
+		case <-value.(*reportExport).done:
+		case <-time.After(10 * time.Second):
+			t.Fatal("export did not complete")
+		}
+		if _, _, status := s.ReportProgress(7, "class", id); status != want {
+			t.Fatalf("status: got %s, want %s", status, want)
+		}
+	}
+	wait("export", "ready")
+	file, err := s.DownloadReportExport(t.Context(), 7, "class", "export")
+	if err != nil || !bytes.HasPrefix(reportPDF(t, file), []byte("%PDF-")) {
+		t.Fatalf("download after POST ended: %v", err)
+	}
+	s.SetReportReviewer(pausedReview{release: release, err: errors.New("review unavailable")})
+	if err := s.StartReportExport(t.Context(), 7, "class", o.WithProgressID("failed")); err != nil {
+		t.Fatal(err)
+	}
+	wait("failed", "failed")
+	s.classes = fakeClasses{owner: 8}
+	if _, err := s.DownloadReportExport(t.Context(), 7, "class", "export"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("former owner downloaded archive: %v", err)
 	}
 }
 

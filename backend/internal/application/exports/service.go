@@ -31,7 +31,7 @@ type Service struct {
 	users         userReader
 	now           func() time.Time
 	reviewer      reportReviewer
-	reportExports sync.Map // reportExportKey -> *reportExportProgress, only while generating a ZIP
+	reportExports sync.Map // reportExportKey -> *reportExport
 	history       analysisHistory
 	reviews       repository.LabReportRepository
 }
@@ -229,11 +229,8 @@ func (s *Service) Export(ctx context.Context, actor uint, id string, o Options) 
 	if err != nil {
 		return nil, err
 	}
-	if o.Kind == "reports" {
+	if o.Kind == "reports" || o.Kind == "homework_reports" {
 		return s.reports(ctx, *d, o)
-	}
-	if o.Kind == "homework_reports" {
-		return homeworkReports(ctx, *d, o)
 	}
 	return workbook(*d, o)
 }

@@ -339,6 +339,7 @@
     "beforeInFuture": "The log cleanup cutoff cannot be in the future."
   },
   "service": {
+    "gatewayTimeout": "The gateway timed out waiting for the server. Please try again later.",
     "unavailable": "Service is unavailable. Try again later."
   },
   "settings": {
@@ -438,6 +439,9 @@
     "classroom": "This classroom is unavailable."
   },
   "exports": {
+    "reportExpired": "The export was not found or has expired. Please start a new export.",
+    "reportNotReady": "The archive is not ready. Please try again later.",
+    "reportFailed": "Could not create the PDF archive. Please try exporting again.",
     "analysis_input": "Check the experiments, threshold and sample size.",
     "analysis_empty": "No valid submissions. Select another experiment or include ongoing assessments.",
     "baseline": "No usable comparison scores. Check the mapping, scores out of 100 and spreadsheet headers.",

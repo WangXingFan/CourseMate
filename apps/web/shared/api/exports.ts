@@ -1,8 +1,7 @@
 import type { ClassroomExportProfile, ClassroomExportRequest, ReportExportProgress } from "@deeix/api-contract";
-import { authedFetch } from "@/shared/api/authed-client";
-import { authedRequest } from "@/shared/api/authed-client";
+import { authedFetch, authedRequest } from "@/shared/api/authed-client";
 import type { GradePreviewResponse, GradeRecordResponse, GradeRecordListResponse, LabAnalysisPreview } from "@deeix/api-contract";
-import { pathParam } from "@/shared/api/http-client";
+import { ApiError, ApiNetworkError, pathParam } from "@/shared/api/http-client";
 
 export type { LabAnalysisPreview };
 export type AnalysisFormat = "effects" | "skills" | "data";
@@ -41,14 +40,42 @@ export async function downloadGradeRecord(accessToken: string, id: string, recor
   return response.blob();
 }
 
-export function getReportExportProgress(accessToken: string, id: string, progressID: string, signal: AbortSignal) {
-  return authedRequest<ReportExportProgress>(`/api/v1/classrooms/${pathParam(id)}/exports/${pathParam(progressID)}/progress`, { accessToken, signal });
+type ReportProgressHandler = (progress: ReportExportProgress) => void;
+
+async function downloadReportExport(accessToken: string, path: string, signal?: AbortSignal, onProgress?: ReportProgressHandler) {
+  let failures = 0;
+  let ready = false;
+  while (true) {
+    signal?.throwIfAborted();
+    try {
+      if (!ready) {
+        const progress = await authedRequest<ReportExportProgress>(`${path}/progress`, { accessToken, signal });
+        if (progress.status === "missing") throw new Error("errors.exports.reportExpired");
+        if (progress.status === "failed") throw new Error("errors.exports.reportFailed");
+        onProgress?.(progress);
+        ready = progress.status === "ready";
+        failures = 0;
+      }
+      if (ready) {
+        const response = await authedFetch(`${path}/download`, { accessToken, signal });
+        return await response.blob();
+      }
+    } catch (error) {
+      // Retry only reads of this job. Reposting could start another round of reviews.
+      const transient = error instanceof ApiNetworkError || error instanceof ApiError && [502, 503, 504, 524].includes(error.status);
+      if (!transient || ++failures > 2) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
 }
 
-export async function exportClassroom(accessToken: string, id: string, options: ClassroomExportRequest, signal?: AbortSignal, onDownload?: () => void): Promise<Blob> {
-  const response = await authedFetch(`/api/v1/classrooms/${pathParam(id)}/exports`, {
+export async function exportClassroom(accessToken: string, id: string, options: ClassroomExportRequest, signal?: AbortSignal, onProgress?: ReportProgressHandler): Promise<Blob> {
+  const path = `/api/v1/classrooms/${pathParam(id)}/exports`;
+  const response = await authedFetch(path, {
     accessToken, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(options), signal,
   });
-  onDownload?.();
+  if (response.status === 202 && options.progressId) {
+    return downloadReportExport(accessToken, `${path}/${pathParam(options.progressId)}`, signal, onProgress);
+  }
   return response.blob();
 }

@@ -65,6 +65,7 @@ const records = [];
 const workbook = Buffer.from("PK-grade-snapshot-browser-fixture");
 const homeworkZip = Buffer.from("PK-homework-papers-browser-fixture");
 const homeworkExports = [];
+let homeworkReady = false;
 let homeworkLoadFailure = false;
 const archiveProfile = { academicTerm: "2025–2026 学年第二学期", courseCode: "CS3017", courseName: "信号与系统", teacherName: "示例教师", college: "电子信息学院", teachingLocation: "A201" };
 const exportProfiles = new Map([
@@ -137,12 +138,21 @@ async function session(role, locale = "zh-CN") {
     } else if (path.endsWith("/classrooms/class/exports")) {
       const options = request.postDataJSON();
       if (options.kind === "homework_reports") {
+        assert.equal(options.async, true);
+        assert.ok(options.progressId);
         homeworkExports.push(options);
-        await route.fulfill({ contentType: "application/zip", body: homeworkZip });
+        await route.fulfill({ status: 202 });
       } else {
         excelExports++;
         await route.fulfill({ contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", body: workbook });
       }
+      return;
+    }
+    else if (path.endsWith(`/classrooms/class/exports/${homeworkExports.at(-1)?.progressId}/progress`)) {
+      data = { completed: homeworkReady ? 2 : 1, total: 2, status: homeworkReady ? "ready" : "running" };
+    }
+    else if (path.endsWith(`/classrooms/class/exports/${homeworkExports.at(-1)?.progressId}/download`)) {
+      await route.fulfill({ contentType: "application/zip", body: homeworkZip });
       return;
     }
     else if (path.endsWith("/classrooms/class-target/students")) data = {students:[{...roster[0],id:"target-student"}]};
@@ -397,6 +407,11 @@ try {
     await filename.fill("{班级}_{学号}_{姓名}_{作业}");
     const downloading = teacher.waitForEvent("download");
     await downloadButton.click();
+    const progress = teacher.getByRole("progressbar", { name: "正在生成学生作业答卷" });
+    await teacher.getByRole("status").filter({ hasText: "已生成 1 / 2 份" }).waitFor();
+    assert.equal(await progress.getAttribute("aria-valuenow"), "1");
+    assert.equal(await progress.getAttribute("aria-valuemax"), "2");
+    homeworkReady = true;
     const download = await downloading;
     assert.ok(download.suggestedFilename().endsWith(".zip"));
     assert.ok(download.suggestedFilename().includes("作业一"));

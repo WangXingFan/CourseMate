@@ -24,8 +24,8 @@ const base = `http://127.0.0.1:${server.address().port}`, now = new Date().toISO
 let role = "student", setting = "", fail = false, calls = 0, joined = true;
 const reports = [], errors = [], engine = createVirtualLabEngine();
 const exportZip = Buffer.from("PK-report-browser-fixture");
-let finishExport, progressID, completedPDFs = 2;
-const exportReady = new Promise((done) => { finishExport = done; });
+let progressID, completedPDFs = 2, exportReady = false, polls = 0, downloads = 0;
+const gatewayPage = "<!DOCTYPE html><html><title>504: Gateway time-out</title></html>";
 const identity = (snapshot) => {
   const document = JSON.parse(snapshot.document);
   delete document.createdAt; delete document.updatedAt;
@@ -62,18 +62,30 @@ try {
     else if (path.endsWith("/classrooms/class-a/exports")) {
       assert.equal(req.postDataJSON().kind, "reports");
       assert.equal(req.postDataJSON().courseID, "L1");
+      assert.equal(req.postDataJSON().async, true);
       if (progressID) {
         assert.notEqual(req.postDataJSON().progressId, progressID);
-        await route.fulfill({ status: 400, json: { errorCode: "exports.invalid", errorMsg: "invalid settings", data: null } });
+        await route.fulfill({ status: 504, contentType: "text/html", body: gatewayPage });
         return;
       }
       progressID = req.postDataJSON().progressId;
       assert.ok(progressID);
-      await exportReady;
+      await route.fulfill({ status: 202 });
+      return;
+    }
+    else if (path.endsWith(`/classrooms/class-a/exports/${progressID}/progress`)) {
+      if (++polls === 2) {
+        await route.fulfill({ status: 504, contentType: "text/html", body: gatewayPage });
+        return;
+      }
+      data = { completed: completedPDFs, total: 5, status: exportReady ? "ready" : "running" };
+    }
+    else if (path.endsWith(`/classrooms/class-a/exports/${progressID}/download`)) {
+      assert.ok(exportReady);
+      downloads++;
       await route.fulfill({ contentType: "application/zip", body: exportZip });
       return;
     }
-    else if (path.endsWith(`/classrooms/class-a/exports/${progressID}/progress`)) data = { completed: completedPDFs, total: 5 };
     else if (path.endsWith("/student/quizzes")) {
       if (!joined) { await route.fulfill({ status: 403, json: { errorCode: "classroom.not_joined", errorMsg: "not joined", data: null } }); return; }
       data = { classroom, quizzes: [] };
@@ -221,6 +233,7 @@ try {
   assert.ok(await exportSection.getByRole("button", { name: "正在生成" }).isDisabled());
   const bar = page.getByRole("progressbar", { name: "正在生成学生实验报告" });
   await page.getByRole("status").filter({ hasText: "已生成 2 / 5 份" }).waitFor();
+  await page.getByRole("status").filter({ hasText: "40%" }).waitFor();
   assert.equal(await bar.getAttribute("aria-valuenow"), "2");
   assert.equal(await bar.getAttribute("aria-valuemax"), "5");
   await page.getByText(/已用时 00:0[1-9]/).waitFor();
@@ -233,14 +246,18 @@ try {
   }
   completedPDFs = 5;
   await page.getByRole("progressbar", { name: "正在打包实验报告 PDF" }).waitFor();
+  assert.equal(downloads, 0);
   const downloading = page.waitForEvent("download");
-  finishExport();
+  exportReady = true;
   const download = await downloading;
+  assert.equal(downloads, 1);
   assert.ok(download.suggestedFilename().endsWith(".zip"));
   assert.deepEqual(await readFile(await download.path()), exportZip);
   await page.getByText("学生实验报告已打包，已开始下载。").waitFor();
   await exportButton.click();
   await page.getByText("学生实验报告导出失败").waitFor();
+  await page.getByText("网关等待服务器响应超时，请稍后重试。").waitFor();
+  assert.equal(await page.getByText(/<!DOCTYPE html>/i).count(), 0);
   assert.ok(await exportButton.isEnabled());
   assert.equal(await page.getByRole("progressbar").count(), 0);
   reports.push({ ...reports[0], id: "export-report", project: "导出中心实验报告", teacherEdited: false, revision: 1, snapshot: { source: "export", courseId: "L1", locale: "zh-CN", document: "", content: "广东东软学院\n学生实验报告\n实验课程名称：信号与系统\n导出中心冻结的实验记录与正式验收结果", charts: "[]", images: [], options: { project: "导出中心实验报告", classroom: classroom.name } } });

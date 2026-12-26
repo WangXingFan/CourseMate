@@ -8289,6 +8289,9 @@ const docTemplate = `{
                             "type": "file"
                         }
                     },
+                    "202": {
+                        "description": "Background PDF export accepted. Poll progress with the supplied progressId."
+                    },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
@@ -8316,6 +8319,70 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/exports/{progress_id}/download": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/zip"
+                ],
+                "tags": [
+                    "exports"
+                ],
+                "summary": "Download the caller's completed PDF archive within five minutes of completion",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Owned classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "UUID supplied as progressId in the background export request",
+                        "name": "progress_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/exports/{progress_id}/progress": {
             "get": {
                 "security": [
@@ -8329,7 +8396,7 @@ const docTemplate = `{
                 "tags": [
                     "exports"
                 ],
-                "summary": "Count finished PDFs for the caller's active lab report export",
+                "summary": "Check PDF generation progress and ZIP availability for the caller's export",
                 "parameters": [
                     {
                         "type": "string",
@@ -8348,7 +8415,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "Both counts are zero when no matching export is active",
+                        "description": "Download only when ready. Missing or expired exports have zero counts.",
                         "schema": {
                             "allOf": [
                                 {
@@ -22091,6 +22158,10 @@ const docTemplate = `{
                 "aiActivityStartDate": {
                     "type": "string"
                 },
+                "async": {
+                    "description": "Generate a PDF archive in the background. Requires progressId.",
+                    "type": "boolean"
+                },
                 "courseID": {
                     "type": "string",
                     "enum": [
@@ -34988,11 +35059,21 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "completed",
+                "status",
                 "total"
             ],
             "properties": {
                 "completed": {
                     "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "running",
+                        "ready",
+                        "failed",
+                        "missing"
+                    ]
                 },
                 "total": {
                     "type": "integer"

@@ -88,6 +88,47 @@ func TestHomeworkReportExportSelectionAndAccess(t *testing.T) {
 		c.Set(middleware.ContextKeyUserID, actor)
 	})
 	NewModule(app.NewService(repo, nil, nil, nil, users)).RegisterRoutes(group)
+	t.Run("background archive", func(t *testing.T) {
+		const path = "/api/v1/classrooms/one/exports"
+		const id = "55862473-da30-42db-b17f-98b08fa86043"
+		request := func(actor, method, suffix, body string, want int) *httptest.ResponseRecorder {
+			t.Helper()
+			req := httptest.NewRequest(method, path+suffix, strings.NewReader(body))
+			req.Header.Set("X-User", actor)
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			if w.Code != want {
+				t.Fatalf("%s %s: got %d, want %d", method, suffix, w.Code, want)
+			}
+			return w
+		}
+		body := `{"kind":"homework_reports","homeworkId":"second","async":true,"progressId":"` + id + `"}`
+		request("3", "POST", "", body, 403)
+		request("1", "POST", "", body, 202)
+		request("1", "POST", "", body, 400)
+		var envelope struct{ Data ReportExportProgress }
+		deadline := time.Now().Add(10 * time.Second)
+		for {
+			w := request("1", "GET", "/"+id+"/progress", "", 200)
+			if err := json.Unmarshal(w.Body.Bytes(), &envelope); err != nil {
+				t.Fatal(err)
+			}
+			if envelope.Data.Status != "running" || time.Now().After(deadline) {
+				break
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		if p := envelope.Data; p.Status != "ready" || p.Completed != 3 || p.Total != 3 {
+			t.Fatalf("unexpected progress: %+v", p)
+		}
+		request("2", "GET", "/"+id+"/download", "", 404)
+		w := request("1", "GET", "/"+id+"/download", "", 200)
+		z, err := zip.NewReader(bytes.NewReader(w.Body.Bytes()), int64(w.Body.Len()))
+		if err != nil || len(z.File) != 3 || w.Header().Get("Cache-Control") != "no-store" {
+			t.Fatalf("invalid background archive: %v", err)
+		}
+	})
 	for _, tc := range []struct {
 		actor  uint
 		id     string

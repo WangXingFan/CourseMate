@@ -51,11 +51,8 @@ func (s *Service) collectHomeworkReport(ctx context.Context, d *dataset, id stri
 	return nil
 }
 
-func homeworkReports(ctx context.Context, d dataset, o Options) (*File, error) {
+func homeworkReports(ctx context.Context, d dataset, o Options, progress *reportExport) (*File, error) {
 	homework := d.homeworks[0]
-	if _, err := pdfReportName(o.FilenameTemplate, d, class.Student{}, "作业", homework.item.Title); err != nil {
-		return nil, err
-	}
 	var buffer bytes.Buffer
 	archive := zip.NewWriter(&buffer)
 	names := map[string]bool{}
@@ -80,6 +77,7 @@ func homeworkReports(ctx context.Context, d dataset, o Options) (*File, error) {
 		if _, err = entry.Write(pdf); err != nil {
 			return nil, err
 		}
+		progress.completed.Add(1)
 	}
 	if err := archive.Close(); err != nil {
 		return nil, err

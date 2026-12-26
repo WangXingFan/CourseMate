@@ -3,6 +3,8 @@ package exports
 import "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 
 var (
+	ErrReportExpired   = apperr.New("exports.report_expired", "report export not found or expired")
+	ErrReportNotReady  = apperr.New("exports.report_not_ready", "report export is not ready")
 	ErrAnalysisInput   = apperr.New("exports.analysis_input", "invalid lab analysis settings")
 	ErrAnalysisEmpty   = apperr.New("exports.analysis_empty", "no valid lab assessments in scope")
 	ErrBaseline        = apperr.New("exports.baseline", "check baseline scores and lab mapping")

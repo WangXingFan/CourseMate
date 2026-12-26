@@ -187,10 +187,18 @@ function readEnvelope(payload: unknown): UntypedEnvelope {
   };
 }
 
+// A proxy may return a full HTML error page instead of the API envelope.
+async function readErrorText(response: Response): Promise<string> {
+  if (response.status === 504 || response.status === 524) return "errors.service.gatewayTimeout";
+  if (response.headers.get("content-type")?.includes("text/html")) return "errors.service.unavailable";
+  const text = (await response.text()).trim();
+  return /^<(?:!doctype\s+html|html|head|body)\b/i.test(text) ? "errors.service.unavailable" : text;
+}
+
 // toApiError parses the unified error envelope from a failed response into an ApiError carrying the error code and request ID.
 export async function toApiError(response: Response): Promise<ApiError> {
   const contentType = response.headers.get("content-type") || "";
-  const requestId = response.headers.get("x-request-id") || undefined;
+  const requestId = response.headers.get("x-request-id") || response.headers.get("cf-ray") || undefined;
   if (contentType.includes("application/json")) {
     try {
       const payload = readEnvelope(await response.json());
@@ -215,7 +223,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
   }
 
   try {
-    const text = (await response.text()).trim();
+    const text = await readErrorText(response);
     return new ApiError(
       text || `request failed: ${response.status}`,
       response.status,
@@ -268,11 +276,11 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new ApiNetworkError(error);
   }
   const contentType = response.headers.get("content-type") || "";
-  const responseRequestId = response.headers.get("x-request-id") || undefined;
+  const responseRequestId = response.headers.get("x-request-id") || response.headers.get("cf-ray") || undefined;
   const isJSON = contentType.includes("application/json");
   const payload: UntypedEnvelope = isJSON
     ? readEnvelope(await response.json())
-    : { errorMsg: response.ok ? "" : await response.text(), requestId: responseRequestId, data: undefined };
+    : { errorMsg: response.ok ? "" : await readErrorText(response), requestId: responseRequestId, data: undefined };
 
   if (!response.ok) {
     if (payload.errorCode === FEATURE_DISABLED_ERROR_CODE) {

@@ -1,16 +1,26 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { useExportReportProgress } from "../../hooks/use-export-report-progress";
+import type { ReportExportProgress as Progress } from "@/shared/api/exports";
 
-type Props = { accessToken: string; classroomID: string; progressID?: string };
+type Props = { homework: boolean; report?: Progress };
 
-export function ReportExportProgress({ accessToken, classroomID, progressID }: Props) {
+export function ReportExportProgress({ homework, report }: Props) {
   const t = useTranslations("classrooms.exports");
   const reducedMotion = useReducedMotion();
-  const { progress, elapsed } = useExportReportProgress(accessToken, classroomID, progressID);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const downloading = report?.status === "ready";
+  const progress = report && report.total > 0 && !downloading ? report : undefined;
   const packing = progress && progress.completed === progress.total;
-  const title = t(!progressID ? "reportsDownloading" : packing ? "reportsPacking" : "reportsGenerating");
+  const title = homework
+    ? t(downloading ? "homeworkDownloading" : packing ? "homeworkPacking" : "homeworkGenerating")
+    : t(downloading ? "reportsDownloading" : packing ? "reportsPacking" : "reportsGenerating");
   const count = progress && t("reportsCount", { completed: progress.completed, total: progress.total });
   const time = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
 
@@ -38,7 +48,7 @@ export function ReportExportProgress({ accessToken, classroomID, progressID }: P
           )}
         </div>
         <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-muted-foreground">
-          {progressID && !packing && <p>{t("reportsPreparing")}</p>}
+          {!homework && !downloading && !packing && <p>{t("reportsPreparing")}</p>}
           <span className="font-mono">{t("reportsElapsed", { time })}</span>
         </div>
       </div>

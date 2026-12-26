@@ -339,6 +339,7 @@
     "tikaUnavailable": "Tika 运行时不可用。"
   },
   "service": {
+    "gatewayTimeout": "网关等待服务器响应超时，请稍后重试。",
     "unavailable": "服务暂不可用，请稍后重试。"
   },
   "settings": {
@@ -438,6 +439,9 @@
     "classroom": "该班级不存在或无权查看。"
   },
   "exports": {
+    "reportExpired": "未找到导出任务或文件已过期，请重新打包。",
+    "reportNotReady": "压缩包尚未生成，请稍后重试。",
+    "reportFailed": "PDF 打包失败，请重新导出。",
     "analysis_input": "请核对实验范围、达标线和样本人数。",
     "analysis_empty": "当前范围内没有有效验收记录，请更换实验或包含进行中的考核。",
     "baseline": "未找到可用对照成绩。请核对实验匹配、百分制分数和 Excel 表头。",

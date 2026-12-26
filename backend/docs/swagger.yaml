@@ -1385,6 +1385,9 @@ definitions:
         type: string
       aiActivityStartDate:
         type: string
+      async:
+        description: Generate a PDF archive in the background. Requires progressId.
+        type: boolean
       courseID:
         enum:
         - L1
@@ -10424,10 +10427,18 @@ definitions:
     properties:
       completed:
         type: integer
+      status:
+        enum:
+        - running
+        - ready
+        - failed
+        - missing
+        type: string
       total:
         type: integer
     required:
     - completed
+    - status
     - total
     type: object
   ResetClassroomStudentPasswordRequest:
@@ -18495,6 +18506,9 @@ paths:
           description: OK
           schema:
             type: file
+        "202":
+          description: Background PDF export accepted. Poll progress with the supplied
+            progressId.
         "400":
           description: Bad Request
           schema:
@@ -18516,6 +18530,48 @@ paths:
       summary: Export classroom scores as XLSX or individual PDF reports in a ZIP
       tags:
       - exports
+  /classrooms/{id}/exports/{progress_id}/download:
+    get:
+      parameters:
+      - description: Owned classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: UUID supplied as progressId in the background export request
+        in: path
+        name: progress_id
+        required: true
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Download the caller's completed PDF archive within five minutes of
+        completion
+      tags:
+      - exports
   /classrooms/{id}/exports/{progress_id}/progress:
     get:
       parameters:
@@ -18533,7 +18589,8 @@ paths:
       - application/json
       responses:
         "200":
-          description: Both counts are zero when no matching export is active
+          description: Download only when ready. Missing or expired exports have zero
+            counts.
           schema:
             allOf:
             - $ref: '#/definitions/Envelope'
@@ -18543,7 +18600,8 @@ paths:
               type: object
       security:
       - BearerAuth: []
-      summary: Count finished PDFs for the caller's active lab report export
+      summary: Check PDF generation progress and ZIP availability for the caller's
+        export
       tags:
       - exports
   /classrooms/{id}/grade-preview:

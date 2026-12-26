@@ -91,6 +91,6 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
         {!m.validTemplate && <p role="status" className="text-sm text-destructive">{t("invalidTemplate")}</p>}
       </section>
     </div></div>
-    {m.pending === "reports" && <ReportExportProgress accessToken={accessToken} classroomID={m.classroomID} progressID={m.reportProgressID} />}
+    {(m.pending === "reports" || m.pending === "homework_reports") && <ReportExportProgress homework={m.pending === "homework_reports"} report={m.reportProgress} />}
   </main>;
 }

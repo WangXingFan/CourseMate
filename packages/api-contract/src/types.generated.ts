@@ -579,6 +579,8 @@ export interface ClassroomExportRequest {
   adjustments?: GradeAdjustment[];
   aiActivityEndDate?: string;
   aiActivityStartDate?: string;
+  /** Generate a PDF archive in the background. Requires progressId. */
+  async?: boolean;
   courseID: "L1" | "L2" | "L3";
   filenameTemplate: string;
   /** @maxLength 64 */
@@ -4448,6 +4450,7 @@ export interface ReorderModelsRequest {
 
 export interface ReportExportProgress {
   completed: number;
+  status: "running" | "ready" | "failed" | "missing";
   total: number;
 }
 
@@ -8801,8 +8804,29 @@ export namespace Classrooms {
   /**
    * No description
    * @tags exports
+   * @name ExportsDownloadList
+   * @summary Download the caller's completed PDF archive within five minutes of completion
+   * @request GET:/classrooms/{id}/exports/{progress_id}/download
+   * @secure
+   */
+  export namespace ExportsDownloadList {
+    export type RequestParams = {
+      /** Owned classroom ID */
+      id: string;
+      /** UUID supplied as progressId in the background export request */
+      progressId: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags exports
    * @name ExportsProgressList
-   * @summary Count finished PDFs for the caller's active lab report export
+   * @summary Check PDF generation progress and ZIP availability for the caller's export
    * @request GET:/classrooms/{id}/exports/{progress_id}/progress
    * @secure
    */

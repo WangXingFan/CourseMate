@@ -21,6 +21,7 @@ func (m *Module) RegisterRoutes(g *gin.RouterGroup) {
 	g.PUT("/classrooms/:id/export-profile", m.SaveExportProfile)
 	g.POST("/classrooms/:id/exports", m.Export)
 	g.GET("/classrooms/:id/exports/:progress_id/progress", m.ReportProgress)
+	g.GET("/classrooms/:id/exports/:progress_id/download", m.DownloadReport)
 	g.POST("/classrooms/:id/lab-analysis/preview", m.LabAnalysisPreview)
 	g.POST("/classrooms/:id/lab-analysis/export", m.LabAnalysisExport)
 	g.POST("/classrooms/:id/grade-preview", m.GradePreview)
@@ -36,6 +37,7 @@ type GradeAdjustment struct {
 	Reason string  `json:"reason" binding:"required,max=500"`
 }
 type ClassroomExportRequest struct {
+	Async               bool               `json:"async,omitempty"` // Generate a PDF archive in the background. Requires progressId.
 	ProgressID          string             `json:"progressId,omitempty" binding:"omitempty,uuid"`
 	Adjustments         []GradeAdjustment  `json:"adjustments,omitempty" binding:"max=12,dive"`
 	Kind                string             `json:"kind" binding:"required" enums:"homeworks,labs,attendance,performance,ai_activity,summary,reports,homework_reports"`
@@ -58,23 +60,24 @@ func (in ClassroomExportRequest) options() app.Options {
 }
 
 type ReportExportProgress struct {
-	Completed int `json:"completed"`
-	Total     int `json:"total"`
+	Completed int    `json:"completed"`
+	Total     int    `json:"total"`
+	Status    string `json:"status" enums:"running,ready,failed,missing"`
 }
 
 // ReportProgress godoc
-// @Summary Count finished PDFs for the caller's active lab report export
+// @Summary Check PDF generation progress and ZIP availability for the caller's export
 // @Tags exports
 // @Produce json
 // @Security BearerAuth
 // @Param id path string true "Owned classroom ID"
 // @Param progress_id path string true "UUID supplied as progressId in the export request"
-// @Success 200 {object} response.Envelope{data=ReportExportProgress} "Both counts are zero when no matching export is active"
+// @Success 200 {object} response.Envelope{data=ReportExportProgress} "Download only when ready. Missing or expired exports have zero counts."
 // @Router /classrooms/{id}/exports/{progress_id}/progress [get]
 func (m *Module) ReportProgress(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
-	completed, total := m.service.ReportProgress(middleware.MustUserID(c), c.Param("id"), c.Param("progress_id"))
-	response.Success(c, ReportExportProgress{Completed: completed, Total: total})
+	completed, total, status := m.service.ReportProgress(middleware.MustUserID(c), c.Param("id"), c.Param("progress_id"))
+	response.Success(c, ReportExportProgress{Completed: completed, Total: total, Status: status})
 }
 
 // Export godoc
@@ -86,6 +89,7 @@ func (m *Module) ReportProgress(c *gin.Context) {
 // @Param id path string true "Owned classroom ID"
 // @Param body body ClassroomExportRequest true "Export settings"
 // @Success 200 {file} binary
+// @Success 202 "Background PDF export accepted. Poll progress with the supplied progressId."
 // @Failure 400 {object} response.Envelope
 // @Failure 403 {object} response.Envelope
 // @Failure 404 {object} response.Envelope
@@ -98,21 +102,64 @@ func (m *Module) Export(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	f, err := m.service.Export(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), in.options().WithProgressID(in.ProgressID))
-	if err != nil {
-		switch {
-		case errors.Is(err, app.ErrInvalid), errors.Is(err, app.ErrProfileRequired):
-			response.ErrorFrom(c, 400, err)
-		case errors.Is(err, app.ErrForbidden):
-			response.ErrorFrom(c, 403, err)
-		case errors.Is(err, app.ErrNotFound):
-			response.ErrorFrom(c, 404, err)
-		default:
-			slog.ErrorContext(c.Request.Context(), "classroom export failed", "classroom", c.Param("id"), "kind", in.Kind, "error", err)
-			response.InternalError(c)
+	ctx, actor, id := c.Request.Context(), middleware.MustUserID(c), c.Param("id")
+	options := in.options().WithProgressID(in.ProgressID)
+	if in.Async {
+		if err := m.service.StartReportExport(ctx, actor, id, options); err != nil {
+			exportError(c, in.Kind, err)
+			return
 		}
+		c.Header("Cache-Control", "no-store")
+		c.Status(http.StatusAccepted)
 		return
 	}
+	f, err := m.service.Export(ctx, actor, id, options)
+	if err != nil {
+		exportError(c, in.Kind, err)
+		return
+	}
+	sendExport(c, f)
+}
+
+// DownloadReport godoc
+// @Summary Download the caller's completed PDF archive within five minutes of completion
+// @Tags exports
+// @Produce application/zip
+// @Security BearerAuth
+// @Param id path string true "Owned classroom ID"
+// @Param progress_id path string true "UUID supplied as progressId in the background export request"
+// @Success 200 {file} binary
+// @Failure 403 {object} response.Envelope
+// @Failure 404 {object} response.Envelope
+// @Failure 409 {object} response.Envelope
+// @Failure 500 {object} response.Envelope
+// @Router /classrooms/{id}/exports/{progress_id}/download [get]
+func (m *Module) DownloadReport(c *gin.Context) {
+	f, err := m.service.DownloadReportExport(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Param("progress_id"))
+	if err != nil {
+		exportError(c, "download", err)
+		return
+	}
+	sendExport(c, f)
+}
+
+func exportError(c *gin.Context, kind string, err error) {
+	switch {
+	case errors.Is(err, app.ErrInvalid), errors.Is(err, app.ErrProfileRequired):
+		response.ErrorFrom(c, 400, err)
+	case errors.Is(err, app.ErrForbidden):
+		response.ErrorFrom(c, 403, err)
+	case errors.Is(err, app.ErrNotFound), errors.Is(err, app.ErrReportExpired):
+		response.ErrorFrom(c, 404, err)
+	case errors.Is(err, app.ErrReportNotReady):
+		response.ErrorFrom(c, 409, err)
+	default:
+		slog.ErrorContext(c.Request.Context(), "classroom export failed", "classroom", c.Param("id"), "kind", kind, "error", err)
+		response.InternalError(c)
+	}
+}
+
+func sendExport(c *gin.Context, f *app.File) {
 	c.Header("Cache-Control", "no-store")
 	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": f.Name}))
 	c.Data(http.StatusOK, f.ContentType, f.Data)
