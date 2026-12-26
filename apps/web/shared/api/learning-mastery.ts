@@ -1,5 +1,5 @@
 import type { ClassroomMasteryResponse, Learning, LearningMasteryResponse } from "@deeix/api-contract";
-import { authedRequest } from "@/shared/api/authed-client";
+import { authedFetch, authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
 
 export type LearningMasteryData = LearningMasteryResponse;
@@ -7,11 +7,17 @@ export type MasteryConcept = LearningMasteryData["concepts"][number];
 export type ClassroomMasteryData = ClassroomMasteryResponse;
 export type MasteryPeriod = Learning.MasteryList.RequestQuery;
 
-function periodQuery(period: MasteryPeriod): string {
+function periodQuery(period: MasteryPeriod, studentID?: string): string {
   const query = new URLSearchParams();
   if (period.startAt) query.set("startAt", period.startAt);
   if (period.endAt) query.set("endAt", period.endAt);
+  if (studentID) query.set("studentId", studentID);
   return query.size ? `?${query}` : "";
+}
+
+export async function downloadPointScores(accessToken: string, classroomID: string, period: MasteryPeriod, studentID: string, signal: AbortSignal) {
+  const response = await authedFetch(`/api/v1/classrooms/${pathParam(classroomID)}/mastery/export${periodQuery(period, studentID)}`, { accessToken, signal });
+  return response.blob();
 }
 
 export function getLearningMastery(accessToken: string, period: MasteryPeriod, signal?: AbortSignal): Promise<LearningMasteryData> {

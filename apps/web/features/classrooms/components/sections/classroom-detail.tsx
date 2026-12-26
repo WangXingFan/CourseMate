@@ -207,7 +207,7 @@ export function ClassroomDetail({
           ) : canManage && tab === "homeworks" ? (
             <ClassroomHomeworks taskID={taskID} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "mastery" ? (
-            <ClassroomMastery key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
+            <ClassroomMastery key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroom={selected} />
           ) : canManage && tab === "activities" ? (
             <ClassroomActivitiesSection taskID={taskID} accessToken={accessToken} classroomID={selected.id} />
           ) : studentsLoading && students.length === 0 ? (

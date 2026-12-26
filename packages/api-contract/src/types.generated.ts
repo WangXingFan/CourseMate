@@ -9080,6 +9080,32 @@ export namespace Classrooms {
   /**
    * No description
    * @tags classrooms
+   * @name MasteryExportList
+   * @summary Export knowledge point scores and chart data for the class or one current student
+   * @request GET:/classrooms/{id}/mastery/export
+   * @secure
+   */
+  export namespace MasteryExportList {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {
+      /** Exclusive end time (RFC3339) */
+      endAt?: string;
+      /** Inclusive start time (RFC3339) */
+      startAt?: string;
+      /** Current student public ID. Omit to include the full class */
+      studentId?: string;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
    * @name MasteryWeightsUpdate
    * @summary Set the three objective weights for an owned class
    * @request PUT:/classrooms/{id}/mastery/weights

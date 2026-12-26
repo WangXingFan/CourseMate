@@ -5,13 +5,15 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ClassroomGoals } from "./classroom-goals";
-import { MasteryPeriodFilter, MasteryProfile, percent } from "@/features/learning";
+import { MasteryPeriodFilter, MasteryProfile, percent, PointScoreExport } from "@/features/learning";
+import type { ClassroomDTO } from "@/shared/api/classroom-types";
 import { useClassroomMastery } from "@/features/classrooms/hooks/use-classroom-mastery";
 import { PracticePublishDialog } from "./practice-publish-dialog";
 import { cn } from "@/lib/utils";
 import { RemediationDialog } from "@/features/classrooms/components/shared/remediation-dialog";
 
-export function ClassroomMastery({ accessToken, classroomID }: { accessToken: string; classroomID: string }) {
+export function ClassroomMastery({ accessToken, classroom }: { accessToken: string; classroom: ClassroomDTO }) {
+  const classroomID = classroom.id;
   const t = useTranslations("learning.mastery");
   const a = useTranslations("learning.attainment");
   const practice = useTranslations("classrooms.practice");
@@ -28,6 +30,8 @@ export function ClassroomMastery({ accessToken, classroomID }: { accessToken: st
   return <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 md:px-8" data-classroom-mastery>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{selected ? t("studentTitle", { name: selected.name || selected.username }) : t("classTitle")}</h2><div className="flex gap-2">{model.studentID && <Button variant="outline" onClick={() => model.selectStudent("")}>{t("backClass")}</Button>}<Button variant="ghost" onClick={model.refresh}>{t("refresh")}</Button></div></div>
     <MasteryPeriodFilter period={model.period} onChange={(period) => { setConceptID(""); model.setPeriod(period); }} />
+    {model.report && <div className="mb-6"><PointScoreExport accessToken={accessToken} classroom={classroom} period={model.period}
+      studentID={model.studentID} username={selected?.username} disabled={model.saving} /></div>}
     {model.error ? <p role="alert" className="text-sm text-destructive">{model.error}</p> : !model.report ? <div role="status" className="flex items-center gap-2 text-sm"><Spinner />{t("loading")}</div> : model.studentID ? (model.profileError ? <p role="alert" className="text-sm text-destructive">{model.profileError}</p> : model.profile ? <MasteryProfile key={model.studentID} profile={model.profile} readOnly /> : <div role="status" className="flex items-center gap-2 text-sm"><Spinner />{t("loading")}</div>) : <div className="space-y-8">
       <ClassroomGoals accessToken={accessToken} model={model} report={model.report} />
       <p className="text-sm leading-7">{t("classScope")}</p>

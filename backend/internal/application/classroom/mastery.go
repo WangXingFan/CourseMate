@@ -48,6 +48,7 @@ type MasteryReport struct {
 	CanEditWeights bool
 	Attainment     domain.Attainment
 	ClassroomID    string
+	ClassroomName  string
 	Students       []MasteryStudent
 	Concepts       []MasteryConceptSummary
 }
@@ -72,7 +73,7 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 	if err != nil {
 		return nil, err
 	}
-	report := &MasteryReport{ClassroomID: id, Students: []MasteryStudent{}, Concepts: []MasteryConceptSummary{}}
+	report := &MasteryReport{ClassroomID: id, ClassroomName: classroom.Name, Students: []MasteryStudent{}, Concepts: []MasteryConceptSummary{}}
 	report.CanEditWeights = classroom.TeacherID == actor
 	if len(students) > 0 {
 		report.Weights = profiles[students[0].ID].Weights

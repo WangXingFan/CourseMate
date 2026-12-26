@@ -2,7 +2,10 @@ package classroom
 
 import (
 	"errors"
+	"mime"
+
 	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/exports"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
@@ -93,6 +96,38 @@ func (h *Handler) MasteryReport(c *gin.Context) {
 	}
 	c.Header("Cache-Control", "no-store")
 	response.Success(c, masteryReportResponse(item))
+}
+
+// ExportMastery godoc
+// @Summary Export knowledge point scores and chart data for the class or one current student
+// @Tags classrooms
+// @Produce application/octet-stream
+// @Security BearerAuth
+// @Param id path string true "Classroom ID"
+// @Param studentId query string false "Current student public ID. Omit to include the full class"
+// @Param startAt query string false "Inclusive start time (RFC3339)"
+// @Param endAt query string false "Exclusive end time (RFC3339)"
+// @Success 200 {file} binary
+// @Failure 400,401,403,404,500 {object} response.Envelope
+// @Router /classrooms/{id}/mastery/export [get]
+func (h *Handler) ExportMastery(c *gin.Context) {
+	period, ok := learningview.ParseMasteryPeriod(c)
+	if !ok {
+		return
+	}
+	report, err := h.service.MasteryReport(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), period)
+	if err != nil {
+		h.writeError(c, err)
+		return
+	}
+	file, err := exports.MasteryWorkbook(report, period, c.Query("studentId"))
+	if err != nil {
+		h.writeError(c, err)
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": file.Name}))
+	c.Data(200, file.ContentType, file.Data)
 }
 
 // StudentMastery godoc

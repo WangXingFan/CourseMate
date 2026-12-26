@@ -18906,6 +18906,59 @@ paths:
       summary: Read the classroom's knowledge gaps and student summaries
       tags:
       - classrooms
+  /classrooms/{id}/mastery/export:
+    get:
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Current student public ID. Omit to include the full class
+        in: query
+        name: studentId
+        type: string
+      - description: Inclusive start time (RFC3339)
+        in: query
+        name: startAt
+        type: string
+      - description: Exclusive end time (RFC3339)
+        in: query
+        name: endAt
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Export knowledge point scores and chart data for the class or one current
+        student
+      tags:
+      - classrooms
   /classrooms/{id}/mastery/weights:
     put:
       consumes:

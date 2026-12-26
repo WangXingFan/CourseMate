@@ -47,6 +47,7 @@ func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/homeworks/:id/students/:student_id/corrections", m.Handler.CorrectHomework)
 	group.GET("/classrooms", m.Handler.ListClassrooms)
 	group.GET("/classrooms/:id/mastery", m.Handler.MasteryReport)
+	group.GET("/classrooms/:id/mastery/export", m.Handler.ExportMastery)
 	group.PUT("/classrooms/:id/mastery/weights", m.Handler.UpdateGoalWeights)
 	group.GET("/classrooms/:id/video-progress/:lesson", m.Handler.VideoReport)
 	group.GET("/classrooms/:id/remediation-bank", m.Handler.RemediationBank)

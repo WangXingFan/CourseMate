@@ -19,6 +19,7 @@ export { GoalAttainment } from "./components/goal-attainment";
 export { goals, grade, groupGoals, percent, percentage, studentsByGoal, type Goal, type GoalWeights } from "./model/goal-scores";
 export { MasteryProfile } from "@/features/learning/components/mastery-profile";
 export { MasteryPeriodFilter } from "@/features/learning/components/shared/mastery-period-filter";
+export { PointScoreExport } from "./components/point-score-export";
 export { SignalWorkbench } from "@/features/learning/components/workbench/signal-workbench";
 export { KnowledgeCourse } from "./components/knowledge-course";
 

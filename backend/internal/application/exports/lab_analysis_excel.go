@@ -167,9 +167,16 @@ func analysisWorkbook(r *analysisReport) (*File, error) {
 	}
 	f := excelize.NewFile()
 	defer f.Close()
+	if err := writeAnalysisSheets(f, sheets); err != nil {
+		return nil, err
+	}
+	return analysisFile(f, r.class+"_实验统计依据")
+}
+
+func writeAnalysisSheets(f *excelize.File, sheets []sheet) error {
 	header, err := f.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true, Color: "FFFFFF"}, Fill: excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{"204969"}}})
 	if err != nil {
-		return nil, err
+		return err
 	}
 	for i, s := range sheets {
 		if i == 0 {
@@ -178,16 +185,18 @@ func analysisWorkbook(r *analysisReport) (*File, error) {
 			_, err = f.NewSheet(s.name)
 		}
 		if err != nil {
-			return nil, err
+			return err
 		}
 		for j, values := range s.rows {
 			if err = f.SetSheetRow(s.name, cellAt(1, j+1), &values); err != nil {
-				return nil, err
+				return err
 			}
 		}
 		for j, h := range s.rows[0] {
 			width := max(16, len([]rune(h.(string)))*2+3)
 			switch h {
+			case "知识点":
+				width = 56
 			case "内容":
 				width = 108
 			case "首次参数", "重试参数", "试卷参数", "首次常见错项", "作答项":
@@ -197,19 +206,23 @@ func analysisWorkbook(r *analysisReport) (*File, error) {
 			}
 			col, _ := excelize.ColumnNumberToName(j + 1)
 			if err = f.SetColWidth(s.name, col, col, float64(width)); err != nil {
-				return nil, err
+				return err
 			}
 		}
 		if err = f.SetCellStyle(s.name, "A1", cellAt(len(s.rows[0]), 1), header); err != nil {
-			return nil, err
+			return err
 		}
 		if err = f.SetPanes(s.name, &excelize.Panes{Freeze: true, YSplit: 1, XSplit: 1, TopLeftCell: "B2", ActivePane: "bottomRight"}); err != nil {
-			return nil, err
+			return err
 		}
 	}
+	return nil
+}
+
+func analysisFile(f *excelize.File, name string) (*File, error) {
 	buf, err := f.WriteToBuffer()
 	if err != nil {
 		return nil, err
 	}
-	return &File{safeName(r.class+"_实验统计依据") + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buf.Bytes()}, nil
+	return &File{safeName(name) + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buf.Bytes()}, nil
 }

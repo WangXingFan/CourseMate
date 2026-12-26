@@ -110,6 +110,16 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	call(2, "/classrooms/one/mastery", 404)
 	call(1, "/classrooms/one/students/d/mastery", 404)
 	call(5, "/classrooms/one/mastery", 200)
+	const exportPath = "/classrooms/one/mastery/export"
+	call(0, exportPath, 401)
+	call(3, exportPath, 403)
+	call(2, exportPath, 404)
+	call(1, exportPath+"?studentId=d", 404)
+	call(1, exportPath+"?startAt=bad", 400)
+	file := request(t, router, 1, "GET", exportPath+"?studentId=c", "")
+	if file.Code != 200 || file.Header().Get("Cache-Control") != "no-store" || !strings.Contains(file.Header().Get("Content-Disposition"), ".xlsx") || !strings.HasPrefix(file.Body.String(), "PK") {
+		t.Fatalf("invalid score export: %d %v", file.Code, file.Header())
+	}
 	self := profile(3, "/learning/mastery?userId=4")
 	other := profile(4, "/learning/mastery?userId=3")
 	if self.Counts.Assessed != 2 || other.Counts.Assessed != 0 {

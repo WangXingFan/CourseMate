@@ -8,7 +8,7 @@ import type { ClassroomDTO, ClassroomStudentDTO } from "@/shared/api/classroom-t
 import { listClassroomStudents } from "@/shared/api/classrooms";
 import { getTeacherLibrary } from "@/shared/api/homework-authoring";
 import { getLearningCourse } from "@/shared/api/learning";
-import { getClassroomMastery } from "@/shared/api/learning-mastery";
+import { getClassroomMastery, type MasteryPeriod } from "@/shared/api/learning-mastery";
 import { getQuestionBank } from "@/shared/api/question-bank";
 import { downloadBlob } from "@/shared/lib/export-download";
 import { type CsvRow, goalCSV } from "../model/goal-csv";
@@ -24,6 +24,7 @@ export function useExportGoalReports(accessToken: string, classroom: ClassroomDT
   const resolveError = useLocalizedErrorMessage();
   const [students, setStudents] = useState<ClassroomStudentDTO[]>([]);
   const [studentID, setStudentID] = useState("");
+  const [period, setPeriod] = useState<MasteryPeriod>({});
   const [progress, setProgress] = useState<number>();
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -66,7 +67,7 @@ export function useExportGoalReports(accessToken: string, classroom: ClassroomDT
           setProgress(Math.min(100, Math.floor(page * 10000 / total)));
         }
       } else {
-        const report = await getClassroomMastery(accessToken, classroom.id, {}, signal);
+        const report = await getClassroomMastery(accessToken, classroom.id, period, signal);
         const { weights } = report;
         const selected = report.students.filter((item) => !studentID || item.id === studentID);
         if (studentID && !selected.length) throw new Error(t("pending"));
@@ -115,5 +116,5 @@ export function useExportGoalReports(accessToken: string, classroom: ClassroomDT
       setProgress(undefined);
     }
   }
-  return { students, studentID, setStudentID, progress, error, done, download };
+  return { students, studentID, setStudentID, period, setPeriod, progress, error, done, download };
 }
