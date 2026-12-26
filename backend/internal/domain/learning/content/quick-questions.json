@@ -1158,24 +1158,24 @@
           "baseQuestionID": "finite-energy-power",
           "answer": 2,
           "zh": {
-            "prompt": "已知非零信号总能量 E=8<∞，按双边时间平均定义，其平均功率是多少？",
+            "prompt": "一段振动只持续 4 s，总能量为 8。把它放入越来越长的观察窗，窗外信号也为零。全时间平均功率是多少？",
             "options": [
-              "1",
-              "-1",
+              "2",
+              "8",
               "0",
-              "2"
+              "4"
             ],
-            "explanation": "P=lim(E_T/(2T))=0，因为分子有界而观察时长趋于无穷。"
+            "explanation": "4 s 内的平均功率是 2。观察窗覆盖整段振动后，分子固定为 8，除以无限增长的窗长得到 0。"
           },
           "en": {
-            "prompt": "A nonzero signal has finite total energy E=8. What is its two-sided time-average power?",
+            "prompt": "A burst lasts 4 s and has energy 8. The signal is zero everywhere else. What is its average power over all time?",
             "options": [
-              "1",
-              "-1",
+              "2",
+              "8",
               "0",
-              "2"
+              "4"
             ],
-            "explanation": "P=lim(E_T/(2T))=0: energy is bounded while observation length tends to infinity."
+            "explanation": "The average during the burst is 2. Once the window contains the entire burst, the energy stays at 8 while the window length grows without bound."
           },
           "check": {
             "kind": "finite-power",
@@ -1193,24 +1193,24 @@
           "baseQuestionID": "finite-energy-power",
           "answer": 3,
           "zh": {
-            "prompt": "已知非零信号总能量 E=12<∞，按双边时间平均定义，其平均功率是多少？",
+            "prompt": "两次互不重叠的脉冲能量分别为 5 和 7，其余时间信号为零。两脉冲相隔一小时，全时间平均功率是多少？",
             "options": [
-              "1",
-              "-1",
+              "12",
+              "6",
               "2",
               "0"
             ],
-            "explanation": "P=lim(E_T/(2T))=0，因为分子有界而观察时长趋于无穷。"
+            "explanation": "不重叠时能量相加得 12。改变间隔不会让总能量随观察窗增长，所以平均功率仍为零。"
           },
           "en": {
-            "prompt": "A nonzero signal has finite total energy E=12. What is its two-sided time-average power?",
+            "prompt": "Two nonoverlapping pulses of energy 5 and 7 occur an hour apart. The signal is otherwise zero. What is its average power over all time?",
             "options": [
-              "1",
-              "-1",
+              "12",
+              "6",
               "2",
               "0"
             ],
-            "explanation": "P=lim(E_T/(2T))=0: energy is bounded while observation length tends to infinity."
+            "explanation": "The energies add to 12. Changing the gap leaves the total energy finite, so dividing by an ever longer observation time gives zero."
           },
           "check": {
             "kind": "finite-power",
@@ -2676,24 +2676,24 @@
           "baseQuestionID": "delay-causality",
           "answer": 0,
           "zh": {
-            "prompt": "y(t)=x(t−2)，在全实轴信号上，该系统是否因果、是否有记忆？",
+            "prompt": "一台回声器输出 y(t)=x(t)+0.4x(t−2)。在当前时刻需要哪些输入？",
             "options": [
-              "因果且有记忆",
-              "因果且无记忆",
-              "非因果且有记忆",
-              "线性所以无记忆"
+              "当前值和两秒前的值",
+              "仅当前值",
+              "当前值和两秒后的值",
+              "只需两秒前的值"
             ],
-            "explanation": "输出依赖过去输入，因此因果，但不是仅依赖当前输入。"
+            "explanation": "直达声取当前输入，回声取过去输入。因此可以实时输出，但需保存历史。"
           },
           "en": {
-            "prompt": "For y(t)=x(t−2) on real-line signals, which classification is correct?",
+            "prompt": "An echo unit produces y(t)=x(t)+0.4x(t−2), with t in seconds. Which inputs does it need now?",
             "options": [
-              "Causal, with memory",
-              "Causal, memoryless",
-              "Noncausal, with memory",
-              "Linear, therefore memoryless"
+              "The current value and the value two seconds ago",
+              "Only the current value",
+              "The current value and the value two seconds ahead",
+              "Only the value two seconds ago"
             ],
-            "explanation": "It uses past input, so it is causal but not memoryless."
+            "explanation": "The direct path uses the current input and the echo uses a past value. Real-time operation requires memory."
           },
           "sources": [
             "ss-1-4"
@@ -2704,24 +2704,24 @@
           "baseQuestionID": "delay-causality",
           "answer": 0,
           "zh": {
-            "prompt": "y(t)=x(t−3)，在全实轴信号上，该系统是否因果、是否有记忆？",
+            "prompt": "设备输出 y[n]=x[n−3]。两次输入在 n=10 的值相同，怎样让该时刻的两次输出不同？",
             "options": [
-              "因果且有记忆",
-              "因果且无记忆",
-              "非因果且有记忆",
-              "线性所以无记忆"
+              "让 x[7] 不同",
+              "只让 x[9] 不同",
+              "只让 x[13] 不同",
+              "当前值相同就无法做到"
             ],
-            "explanation": "输出依赖过去输入，因此因果，但不是仅依赖当前输入。"
+            "explanation": "y[10] 只读取 x[7]。同一当前输入可产生不同输出，说明系统有记忆且只依赖过去。"
           },
           "en": {
-            "prompt": "For y(t)=x(t−3) on real-line signals, which classification is correct?",
+            "prompt": "A device outputs y[n]=x[n−3]. Two runs have the same x[10]. What would make their outputs at n=10 differ?",
             "options": [
-              "Causal, with memory",
-              "Causal, memoryless",
-              "Noncausal, with memory",
-              "Linear, therefore memoryless"
+              "Different values of x[7]",
+              "A difference only at x[9]",
+              "A difference only at x[13]",
+              "Equal current inputs make this impossible"
             ],
-            "explanation": "It uses past input, so it is causal but not memoryless."
+            "explanation": "The device reads x[7] for y[10]. A past sample can change the output even when the current inputs agree."
           },
           "sources": [
             "ss-1-4"
@@ -2769,24 +2769,24 @@
           "baseQuestionID": "advance-causality",
           "answer": 1,
           "zh": {
-            "prompt": "y(t)=x(t+2)，其因果性如何？",
+            "prompt": "滤波器计算 y[n]=(x[n]+x[n+2])/2。输入逐点到达且任意变化，最少等待几个采样间隔才能准确输出第 n 点？",
             "options": [
-              "因果，因为线性",
-              "非因果，需要未来输入",
-              "因果，因为增益为1",
-              "只取决于信号幅度"
+              "0 个",
+              "2 个",
+              "1 个",
+              "3 个"
             ],
-            "explanation": "时刻 t 的输出需要 t+2 的输入，即未来输入。"
+            "explanation": "最晚需要的样本是 x[n+2]。等待两拍后才有足够的信息，原映射依赖未来。"
           },
           "en": {
-            "prompt": "Is y(t)=x(t+2) causal?",
+            "prompt": "A filter computes y[n]=(x[n]+x[n+2])/2 for an arbitrary input arriving one sample at a time. How many sample intervals must pass after x[n] arrives before y[n] is known exactly?",
             "options": [
-              "Causal because it is linear",
-              "Noncausal: future input is needed",
-              "Causal because gain is 1",
-              "Depends only on amplitude"
+              "0",
+              "2",
+              "1",
+              "3"
             ],
-            "explanation": "The output at t needs the future input at t+2."
+            "explanation": "The last required sample is x[n+2]. Its arrival two intervals later sets the minimum delay."
           },
           "sources": [
             "ss-1-4"
@@ -2797,24 +2797,24 @@
           "baseQuestionID": "advance-causality",
           "answer": 1,
           "zh": {
-            "prompt": "y(t)=x(t+3)，其因果性如何？",
+            "prompt": "原算法 y(t)=x(t+3)，现在将输出整体延迟 2 s 得到 z(t)=y(t−2)。新映射能否实时实现？",
             "options": [
-              "因果，因为线性",
-              "非因果，需要未来输入",
-              "因果，因为增益为1",
-              "只取决于信号幅度"
+              "能，任何延迟都能消除超前",
+              "不能，仍需下一秒的输入",
+              "能，恰好使用当前输入",
+              "能，只需上一秒的输入"
             ],
-            "explanation": "时刻 t 的输出需要 t+3 的输入，即未来输入。"
+            "explanation": "代入得到 z(t)=x(t+1)。补偿只抵消两秒，仍差一秒。"
           },
           "en": {
-            "prompt": "Is y(t)=x(t+3) causal?",
+            "prompt": "An algorithm uses y(t)=x(t+3). Its output is delayed by 2 s to form z(t)=y(t−2). Can the new mapping run in real time for arbitrary input?",
             "options": [
-              "Causal because it is linear",
-              "Noncausal: future input is needed",
-              "Causal because gain is 1",
-              "Depends only on amplitude"
+              "Yes, any delay removes lookahead",
+              "No, it still needs input one second ahead",
+              "Yes, it uses just the present input",
+              "Yes, it only needs input from one second ago"
             ],
-            "explanation": "The output at t needs the future input at t+3."
+            "explanation": "Substitution gives z(t)=x(t+1). The delay cancels two of the three seconds of lookahead."
           },
           "sources": [
             "ss-1-4"
@@ -2862,24 +2862,24 @@
           "baseQuestionID": "time-varying-multiplier",
           "answer": 2,
           "zh": {
-            "prompt": "y(t)=t^2x(t)，在全实轴上属于时不变系统吗？",
+            "prompt": "对 T[x](t)=t²x(t)，分别将输入延迟 1 s 再通过系统、将原输出延迟 1 s。两条路径中 x(t−1) 前的系数依次是什么？",
             "options": [
-              "是，所有乘法系统都时不变",
-              "是，因为满足线性",
-              "否，显式时间系数使移位检验不成立",
-              "只在输入为零时才能定义系统"
+              "t² 和 t²",
+              "(t−1)² 和 (t−1)²",
+              "t² 和 (t−1)²",
+              "(t−1)² 和 t²"
             ],
-            "explanation": "移位输入得到 t^n x(t−t0)，移位输出为 (t−t0)^n x(t−t0)，一般不相同。"
+            "explanation": "延迟输入不改变系统时钟。延迟整个输出会连同增益一起平移，两条路径一般不同。"
           },
           "en": {
-            "prompt": "Is y(t)=t^2x(t) time invariant on the real line?",
+            "prompt": "For T[x](t)=t²x(t), first delay the input by one second before applying T. In a separate run delay the original output by one second. Which coefficients multiply x(t−1), in that order?",
             "options": [
-              "Yes: all multipliers are time invariant",
-              "Yes because it is linear",
-              "No: the explicit time coefficient fails the shift test",
-              "The system is defined only for zero input"
+              "t² and t²",
+              "(t−1)² and (t−1)²",
+              "t² and (t−1)²",
+              "(t−1)² and t²"
             ],
-            "explanation": "Shifting the input gives t^n x(t−t0), while shifting the output gives (t−t0)^n x(t−t0); these generally differ."
+            "explanation": "Delaying the input leaves the system clock unchanged. Delaying the entire output shifts the gain as well. The results generally differ."
           },
           "sources": [
             "ss-1-4"
@@ -2890,24 +2890,24 @@
           "baseQuestionID": "time-varying-multiplier",
           "answer": 2,
           "zh": {
-            "prompt": "y(t)=t^3x(t)，在全实轴上属于时不变系统吗？",
+            "prompt": "给 y(t)=t³x(t) 输入全时间恒为 1 的信号。将输入延迟一秒，怎样用这次试验判断时不变性？",
             "options": [
-              "是，所有乘法系统都时不变",
-              "是，因为满足线性",
-              "否，显式时间系数使移位检验不成立",
-              "只在输入为零时才能定义系统"
+              "输入没变，所以系统时不变",
+              "系统线性，所以时不变",
+              "延迟输入后输出仍为 t³，延迟原输出却为 (t−1)³，故系统时变",
+              "必须先让输入变为零才可检验"
             ],
-            "explanation": "移位输入得到 t^n x(t−t0)，移位输出为 (t−t0)^n x(t−t0)，一般不相同。"
+            "explanation": "全时间常值信号平移后不变。两条路径的输出不一致，一次反例就能否定时不变性。"
           },
           "en": {
-            "prompt": "Is y(t)=t^3x(t) time invariant on the real line?",
+            "prompt": "Drive y(t)=t³x(t) with x(t)=1 for all time. What does a one-second input delay reveal about time invariance?",
             "options": [
-              "Yes: all multipliers are time invariant",
-              "Yes because it is linear",
-              "No: the explicit time coefficient fails the shift test",
-              "The system is defined only for zero input"
+              "Unchanged input proves time invariance",
+              "Linearity proves time invariance",
+              "Delaying the input gives t³, but delaying the output gives (t−1)³, so the system is time varying",
+              "The test requires a zero input"
             ],
-            "explanation": "Shifting the input gives t^n x(t−t0), while shifting the output gives (t−t0)^n x(t−t0); these generally differ."
+            "explanation": "A constant input is unchanged by a shift. The two different outputs give a counterexample to time invariance."
           },
           "sources": [
             "ss-1-4"
@@ -8883,24 +8883,24 @@
           "baseQuestionID": "hidden-unstable-mode",
           "answer": 1,
           "zh": {
-            "prompt": "某实现内部含模态 e^(2t)，但在约分后的输入输出传递函数中被零点对消。能否据约分后 H(s) 断言内部渐近稳定？",
+            "prompt": "零输入时，某实现的状态满足 z′=2z，z(0)=1，输出端始终看不到 z。该状态会怎样？",
             "options": [
-              "能，约分会删除物理状态",
-              "不能，可能存在隐藏的不稳定模态",
-              "能，只要输入为零",
-              "只需检查所有零点"
+              "输出为零就立即消失",
+              "按 e^(2t) 增长",
+              "按 e^(−2t) 衰减",
+              "保持初值不变"
             ],
-            "explanation": "代数对消只描述输入输出关系，内部渐近稳定仍需检查完整状态矩阵。"
+            "explanation": "状态方程的解为 z(t)=e^(2t)。输出无法观测这一状态，内部仍会发散。"
           },
           "en": {
-            "prompt": "An implementation has an internal e^(2t) mode cancelled in its reduced input-output transfer function. Does the reduced H(s) prove internal asymptotic stability?",
+            "prompt": "With zero input a state satisfies z′=2z and z(0)=1. It never appears in the measured output. What happens to this state?",
             "options": [
-              "Yes: cancellation removes physical states",
-              "No: a hidden unstable mode may remain",
-              "Yes whenever the input is zero",
-              "Only the zeros need checking"
+              "It disappears when the output is zero",
+              "It grows as e^(2t)",
+              "It decays as e^(−2t)",
+              "It stays at its initial value"
             ],
-            "explanation": "Algebraic cancellation describes input-output behavior; internal asymptotic stability still requires the full state matrix."
+            "explanation": "The state equation gives z(t)=e^(2t). The state diverges even though it is invisible at the output."
           },
           "sources": [
             "ss-5-6"
@@ -8911,24 +8911,24 @@
           "baseQuestionID": "hidden-unstable-mode",
           "answer": 1,
           "zh": {
-            "prompt": "某实现内部含模态 e^(3t)，但在约分后的输入输出传递函数中被零点对消。能否据约分后 H(s) 断言内部渐近稳定？",
+            "prompt": "某因果实现的传递函数为 (s−3)/[(s−3)(s+1)]，内部保留特征值 +3。区分输入输出稳定性与内部渐近稳定性，哪项成立？",
             "options": [
-              "能，约分会删除物理状态",
-              "不能，可能存在隐藏的不稳定模态",
-              "能，只要输入为零",
-              "只需检查所有零点"
+              "两者都稳定",
+              "输入输出稳定，内部不渐近稳定",
+              "输入输出不稳定，内部渐近稳定",
+              "两者都不稳定"
             ],
-            "explanation": "代数对消只描述输入输出关系，内部渐近稳定仍需检查完整状态矩阵。"
+            "explanation": "约分后只剩 −1 这个传递函数极点，冲激响应绝对可积。内部特征值 +3 仍可使非零初态增长。"
           },
           "en": {
-            "prompt": "An implementation has an internal e^(3t) mode cancelled in its reduced input-output transfer function. Does the reduced H(s) prove internal asymptotic stability?",
+            "prompt": "A causal realization has transfer function (s−3)/[(s−3)(s+1)] and retains an internal eigenvalue of +3. Which stability assessment is correct?",
             "options": [
-              "Yes: cancellation removes physical states",
-              "No: a hidden unstable mode may remain",
-              "Yes whenever the input is zero",
-              "Only the zeros need checking"
+              "Both BIBO and asymptotically stable",
+              "BIBO stable but internally unstable",
+              "BIBO unstable but internally asymptotically stable",
+              "Unstable in both senses"
             ],
-            "explanation": "Algebraic cancellation describes input-output behavior; internal asymptotic stability still requires the full state matrix."
+            "explanation": "After cancellation the only transfer pole is −1, so the impulse response is absolutely integrable. The internal eigenvalue +3 can still cause an initial state to grow."
           },
           "sources": [
             "ss-5-6"
