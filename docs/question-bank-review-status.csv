@@ -3318,10 +3318,15 @@ L1-1-checkpoint-1,lab_checkpoint,point:1.2.5,skill,applied,2,结构与评分键�
 L1-1-checkpoint-1,lab_checkpoint,point:1.2.3,skill,applied,2,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-1,lab_checkpoint,point:1.2.1,skill,applied,1,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-1,lab_checkpoint,point:1.2.3,skill,applied,1.5,结构与评分键已核验,待教师复核,
+L1-1-checkpoint-1,lab_checkpoint,point:1.2.2,skill,applied,[B] −4，−1，1,结构与评分键已核验,待教师复核,"实验 v4 新增 reverseSpan。三个横坐标分别取反，原右端变为左端。反转后的支撑区间为 [−4,1]，峰值在 −1 s。"
+L1-1-checkpoint-1,lab_checkpoint,point:1.2.6,skill,applied,2,结构与评分键已核验,待教师复核,实验 v4 新增 evenPart。成对游标得 x(0.5)=3，x(−0.5)=1。两者半和为 2。容差 0.001。
+L1-1-checkpoint-1,lab_checkpoint,point:1.2.6,skill,applied,1,结构与评分键已核验,待教师复核,实验 v4 新增 oddPart。两者半差为 (3−1)/2=1，偶分量加奇分量得 3，与 x(0.5) 一致。容差 0.001。
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,0.2,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,5,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,0.1,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,10,结构与评分键已核验,待教师复核,
+L1-1-checkpoint-2,lab_checkpoint,point:1.1.3,skill,applied,"[A] 同为 (1,0.5) → (1,0.25) 和 (2,0.5)",结构与评分键已核验,待教师复核,实验 v4 新增 energyWindows。对 |x|² 积分。两窗都包含整个矩形，余弦每秒累积 0.5。窗平均功率等于窗内能量除以窗长。
+L1-1-checkpoint-2,lab_checkpoint,point:1.1.3,skill,applied,0,结构与评分键已核验,待教师复核,实验 v4 新增 pulsePower。能量保持为 1，平均功率 1/T 趋于 0。余弦的长期平均功率仍为 0.5。容差 0.001。
 L1-2-concept-1-1,lab_concept,point:1.4.2,knowledge,applied,一个有效反例即可否定线性,结构与评分键已核验,待教师复核,
 L1-2-concept-1-2,lab_concept,point:1.4.2,knowledge,applied,一个有效反例即可否定线性,结构与评分键已核验,待教师复核,
 L1-2-concept-2-1,lab_concept,point:1.4.3,quality,applied,有限次吻合只是证据，普遍结论仍需证明,结构与评分键已核验,待教师复核,
@@ -3522,6 +3527,8 @@ L1-2-checkpoint-1,lab_checkpoint,point:1.4.2,skill,applied,4,结构与评分键�
 L1-2-checkpoint-1,lab_checkpoint,point:1.4.2,skill,applied,[C] 构成非线性的有效反例,结构与评分键已核验,待教师复核,
 L1-2-checkpoint-2,lab_checkpoint,point:1.4.3,skill,applied,0.5,结构与评分键已核验,待教师复核,
 L1-2-checkpoint-2,lab_checkpoint,point:1.4.3,skill,applied,[B] 构成非时不变性的有效反例,结构与评分键已核验,待教师复核,
+L1-2-checkpoint-2,lab_checkpoint,point:2.6.5,skill,applied,0.7357588823428847,结构与评分键已核验,待教师复核,实验 v4 新增 cascade。级联的冲激响应为 h₁*h₂=2t e⁻ᵗu(t)，在 1 s 时为 2/e。容差 0.001。
+L1-2-checkpoint-2,lab_checkpoint,point:2.6.5,skill,applied,1.103638323514327,结构与评分键已核验,待教师复核,实验 v4 新增 parallel。两支路输出相加为 3e⁻ᵗu(t)，在 1 s 时为 3/e。容差 0.001。
 L1-3-concept-1-1,lab_concept,point:2.3.1,knowledge,applied,初始储能或初始状态,结构与评分键已核验,待教师复核,
 L1-3-concept-1-2,lab_concept,point:2.3.1,knowledge,applied,初始储能或初始状态,结构与评分键已核验,待教师复核,
 L1-3-concept-2-1,lab_concept,point:2.3.2,knowledge,applied,稳定暂态衰减，持续输入决定长期值,结构与评分键已核验,待教师复核,
@@ -3723,6 +3730,9 @@ L1-3-checkpoint-1,lab_checkpoint,point:2.3.3,skill,applied,[B] 存在不重合�
 L1-3-checkpoint-1,lab_checkpoint,point:2.2.1,skill,applied,0.5,结构与评分键已核验,待教师复核,实验 v3 新增 initialFree。保留初态并关闭输入，起点为 0.5，容差 0.01
 L1-3-checkpoint-2,lab_checkpoint,point:1.4.1,quality,applied,[B] 两次初值都清零，分别保留各自输入,结构与评分键已核验,待教师复核,
 L1-3-checkpoint-2,lab_checkpoint,point:2.3.3,skill,applied,[A] 存在不重合的时段,结构与评分键已核验,待教师复核,
+L1-3-checkpoint-2,lab_checkpoint,point:2.2.2,skill,applied,0.7869386805747332,结构与评分键已核验,待教师复核,实验 v4 新增 wideRise。脉冲高度为 1/T。零状态响应在脉冲结束时为 (1−e⁻ᵀ)/T，减去开始前的 0。容差 0.001。
+L1-3-checkpoint-2,lab_checkpoint,point:2.2.2,skill,applied,0.9754115099857198,结构与评分键已核验,待教师复核,实验 v4 新增 narrowRise。脉冲高度为 1/T。零状态响应在脉冲结束时为 (1−e⁻ᵀ)/T，减去开始前的 0。容差 0.001。
+L1-3-checkpoint-2,lab_checkpoint,point:2.2.2,skill,applied,1,结构与评分键已核验,待教师复核,实验 v4 新增 impulseJump。积分区间收缩时有界状态的积分趋零，故 y(0⁺)−y(0⁻)=1。有限脉宽读数只是近似。容差 0.001。
 L1-4-concept-1-1,lab_concept,point:1.1.2,knowledge,applied,窗口覆盖整数个周期，正负面积相抵,结构与评分键已核验,待教师复核,
 L1-4-concept-1-2,lab_concept,point:1.1.2,knowledge,applied,窗口覆盖整数个周期，正负面积相抵,结构与评分键已核验,待教师复核,
 L1-4-concept-2-1,lab_concept,point:2.5.3,quality,applied,过去区间的平均值记在当前时刻；R峰还可能形变,结构与评分键已核验,待教师复核,
@@ -3921,10 +3931,13 @@ L1-4-version-64,lab_calculation,point:3.8.2,quality,applied,[A] 方案A：20 ms,
 L1-4-version-64,lab_calculation,point:2.5.1,skill,applied,440,结构与评分键已核验,待教师复核,
 L1-4-checkpoint-1,lab_checkpoint,point:3.8.2,quality,applied,[B] 接近零线，10 ms仍有波纹,结构与评分键已核验,待教师复核,
 L1-4-checkpoint-1,lab_checkpoint,point:1.4.6,skill,applied,1,结构与评分键已核验,待教师复核,实验 v3 新增 historyDelta。当前值相同，前半窗历史使输出相差 1，容差 0.005
+L1-4-checkpoint-1,lab_checkpoint,point:2.6.2,skill,applied,6,结构与评分键已核验,待教师复核,实验 v4 新增 convArea。两因子面积分别为 3 和 2，卷积总面积为 3×2=6。容差 0.001。
+L1-4-checkpoint-1,lab_checkpoint,point:2.6.2,skill,applied,[C] 漏掉了下降段,结构与评分键已核验,待教师复核,实验 v4 新增 truncatedArea。输出持续到 3.5 s。积分只到 2 s 时漏掉底为 1.5、高为 3 的三角形，少计 2.25。
 L1-4-checkpoint-2,lab_checkpoint,point:2.5.4,skill,applied,[B] 更早,结构与评分键已核验,待教师复核,
 L1-4-checkpoint-2,lab_checkpoint,point:2.5.4,skill,applied,[B] 由10 ms变为40 ms,结构与评分键已核验,待教师复核,
 L1-4-checkpoint-2,lab_checkpoint,point:2.5.2,skill,applied,30,结构与评分键已核验,待教师复核,新版实验试点 plateauMs。矩形卷积平台宽度 30 ms，容差 0.1 ms
 L1-4-checkpoint-2,lab_checkpoint,point:1.4.4,knowledge,applied,[B] 400 ms，可以,结构与评分键已核验,待教师复核,实验 v3 新增 latestInput。因果窗的右端是当前时刻，中心时刻不能代替右端
+L1-4-checkpoint-2,lab_checkpoint,point:2.6.3,skill,applied,[C] +1.5，−0.5，+1,结构与评分键已核验,待教师复核,实验 v4 新增 factorDelays。两因子独立时移，卷积整体平移量为代数和 1.5−0.5=1 s。
 L2-1-concept-1-1,lab_concept,point:3.2.1,knowledge,applied,更接近目标方波,结构与评分键已核验,待教师复核,
 L2-1-concept-1-2,lab_concept,point:3.2.1,knowledge,applied,更接近目标方波,结构与评分键已核验,待教师复核,
 L2-1-concept-2-1,lab_concept,point:3.x.1,knowledge,applied,过冲区域变窄，相对过冲不会完全消失,结构与评分键已核验,待教师复核,
@@ -4192,6 +4205,7 @@ L2-1-checkpoint-2,lab_checkpoint,point:3.x.1,skill,applied,1.1842251333780487,�
 L2-1-checkpoint-2,lab_checkpoint,point:3.x.1,skill,applied,1.1802841289227062,结构与评分键已核验,待教师复核,
 L2-1-checkpoint-2,lab_checkpoint,point:3.x.1,knowledge,applied,[B] 是,结构与评分键已核验,待教师复核,
 L2-1-checkpoint-2,lab_checkpoint,point:3.2.4,skill,applied,[B] 负、正,结构与评分键已核验,待教师复核,实验 v3 新增 sineSigns。按正指数合成约定判断正负频率系数的虚部符号
+L2-1-checkpoint-2,lab_checkpoint,point:3.1.1,skill,applied,"[C] (2,0.5) 和 (0,2.5)",结构与评分键已核验,待教师复核,实验 v4 新增 projection。系数等于内积除以基函数能量 0.5。同频项投影后仅余正弦，均方为 0.5。异频余弦与两项都正交，残差均方为 2.5。
 L2-2-concept-1-1,lab_concept,point:3.5.1,knowledge,applied,幅度谱不变，相位谱改变,结构与评分键已核验,待教师复核,
 L2-2-concept-1-2,lab_concept,point:3.5.1,knowledge,applied,幅度谱不变，相位谱改变,结构与评分键已核验,待教师复核,
 L2-2-concept-2-1,lab_concept,point:3.5.2,knowledge,applied,主瓣变宽,结构与评分键已核验,待教师复核,
@@ -4454,8 +4468,12 @@ L2-2-version-64,lab_calculation,point:3.4.2,skill,applied,2.6666666666666665,结
 L2-2-version-64,lab_calculation,point:3.5.1,skill,applied,-0.5235987755982988,结构与评分键已核验,待教师复核,
 L2-2-checkpoint-1,lab_checkpoint,point:3.4.2,skill,applied,2,结构与评分键已核验,待教师复核,
 L2-2-checkpoint-1,lab_checkpoint,point:3.4.2,skill,applied,1,结构与评分键已核验,待教师复核,
+L2-2-checkpoint-1,lab_checkpoint,point:3.4.3,skill,applied,0.5,结构与评分键已核验,待教师复核,实验 v4 新增 inverseLow。在 t=0 积分核为 1，对称积分得 2 arctan(B)/π。B=1 时恢复 0.5。容差 0.001。
+L2-2-checkpoint-1,lab_checkpoint,point:3.4.3,skill,applied,0.7951672353008665,结构与评分键已核验,待教师复核,实验 v4 新增 inverseHigh。B=3 时积分约 0.795，带外仍有正的谱面积，未恢复到 1。容差 0.001。
+L2-2-checkpoint-1,lab_checkpoint,point:3.4.3,skill,applied,[A] 带外的正谱面积被截去,结构与评分键已核验,待教师复核,实验 v4 新增 inverseLoss。理想全频积分为 1。有限带宽下缺少的两侧尾部积分均为正。
 L2-2-checkpoint-2,lab_checkpoint,point:3.5.1,skill,applied,-1.5707963267948966,结构与评分键已核验,待教师复核,
 L2-2-checkpoint-2,lab_checkpoint,point:3.4.1,skill,applied,1,结构与评分键已核验,待教师复核,
+L2-2-checkpoint-2,lab_checkpoint,point:3.5.3,skill,applied,"[B] (−8,−6,−4) 和 (4,6,8)",结构与评分键已核验,待教师复核,实验 v4 新增 sidebands。调制后为 0.5[X(f−6)+X(f+6)]，各谱中心移至 ±6 Hz，半宽仍为 2 Hz。
 L2-3-concept-1-1,lab_concept,point:4.5.2,knowledge,applied,让虚轴零点对准干扰频率,结构与评分键已核验,待教师复核,
 L2-3-concept-1-2,lab_concept,point:4.5.2,knowledge,applied,让虚轴零点对准干扰频率,结构与评分键已核验,待教师复核,
 L2-3-concept-2-1,lab_concept,point:3.8.1,quality,applied,探针只检验两个频点，还需检查完整波形失真,结构与评分键已核验,待教师复核,
@@ -4791,6 +4809,9 @@ L2-3-checkpoint-2,lab_checkpoint,point:4.5.2,skill,applied,50,结构与评分键
 L2-3-checkpoint-2,lab_checkpoint,point:3.8.2,skill,applied,10,结构与评分键已核验,待教师复核,
 L2-3-checkpoint-2,lab_checkpoint,point:3.7.2,skill,applied,0.998858020779801,结构与评分键已核验,待教师复核,
 L2-3-checkpoint-2,lab_checkpoint,point:3.7.2,skill,applied,0,结构与评分键已核验,待教师复核,
+L2-3-checkpoint-2,lab_checkpoint,point:3.5.5,skill,applied,0,结构与评分键已核验,待教师复核,"实验 v4 新增 linearError。线性卷积为 [1,1,1,4,1,2]，6 点 DFT 相乘再逆变换与之相等，数值误差在舍入量级。容差 0.001。"
+L2-3-checkpoint-2,lab_checkpoint,point:3.5.5,skill,applied,2,结构与评分键已核验,待教师复核,实验 v4 新增 wrappedFirst。线性卷积下标 4 的值 1 折回首样本，故首项为 1+1=2。容差 0.001。
+L2-3-checkpoint-2,lab_checkpoint,point:3.5.5,skill,applied,[C] 两长度相加减一,结构与评分键已核验,待教师复核,实验 v4 新增 padding。两个有限长序列需先补零到至少 4+3−1=6 点，输出才能容纳线性卷积的全部样本。
 L2-4-concept-1-1,lab_concept,point:3.9.3,quality,applied,有限插值截断误差与混叠是不同问题,结构与评分键已核验,待教师复核,
 L2-4-concept-1-2,lab_concept,point:3.9.3,quality,applied,有限插值截断误差与混叠是不同问题,结构与评分键已核验,待教师复核,
 L2-4-concept-2-1,lab_concept,point:3.9.2,quality,applied,不能，抗混叠滤波应在采样前进行,结构与评分键已核验,待教师复核,
@@ -5118,6 +5139,8 @@ L2-4-version-64,lab_calculation,point:3.8.2,skill,applied,[B] 采样前衰减它
 L2-4-checkpoint-1,lab_checkpoint,point:3.9.2,skill,applied,5,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-1,lab_checkpoint,point:3.9.2,skill,applied,0,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-1,lab_checkpoint,point:1.4.7,knowledge,applied,[A] 不能，不同频率可有相同样本,结构与评分键已核验,待教师复核,实验 v3 新增 uniqueInput。10 Hz 与 5 Hz 余弦在 15 Hz 采样下无法区分
+L2-4-checkpoint-1,lab_checkpoint,point:3.5.6,skill,applied,[D] 8→2 Hz，由合并到分开,结构与评分键已核验,待教师复核,实验 v4 新增 gateSpectrum。时域相乘对应频域卷积。每条谱线展成 T sinc(fT) 的平移，第一零点在中心两边各 1/T，主瓣全宽为 2/T。
+L2-4-checkpoint-1,lab_checkpoint,point:3.5.6,skill,applied,[A] 原谱与门的 sinc 谱卷积,结构与评分键已核验,待教师复核,实验 v4 新增 gateReason。门越宽，其 sinc 谱越窄，卷积后相邻谱线越容易分辨。
 L2-4-checkpoint-2,lab_checkpoint,point:3.9.2,skill,applied,1000,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-2,lab_checkpoint,point:3.8.2,skill,applied,2,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-2,lab_checkpoint,point:3.8.2,skill,applied,200,结构与评分键已核验,待教师复核,
@@ -5386,6 +5409,8 @@ L3-1-version-64,lab_calculation,point:4.2.2,skill,applied,1,结构与评分键�
 L3-1-checkpoint-1,lab_checkpoint,point:4.1.4,skill,applied,1,结构与评分键已核验,待教师复核,
 L3-1-checkpoint-1,lab_checkpoint,point:4.1.4,skill,applied,1,结构与评分键已核验,待教师复核,
 L3-1-checkpoint-1,lab_checkpoint,point:4.2.2,skill,applied,0,结构与评分键已核验,待教师复核,
+L3-1-checkpoint-1,lab_checkpoint,point:4.2.3,skill,applied,2,结构与评分键已核验,待教师复核,实验 v4 新增 poleShift。X(s−3)=1/(s−2)，极点从 −1 移到 2。容差 0.001。
+L3-1-checkpoint-1,lab_checkpoint,point:4.2.3,skill,applied,-3,结构与评分键已核验,待教师复核,实验 v4 新增 rocShift。乘 eᵃᵗ 后极点和收敛边界同移 a。a=−2 时 Re(s)>−3。容差 0.001。
 L3-1-checkpoint-2,lab_checkpoint,point:4.1.4,skill,applied,3,结构与评分键已核验,待教师复核,
 L3-1-checkpoint-2,lab_checkpoint,point:4.1.4,skill,applied,0,结构与评分键已核验,待教师复核,
 L3-1-checkpoint-2,lab_checkpoint,point:4.2.2,skill,applied,1,结构与评分键已核验,待教师复核,
@@ -6057,6 +6082,7 @@ L3-3-checkpoint-1,lab_checkpoint,point:4.5.2,skill,applied,-60,结构与评分�
 L3-3-checkpoint-1,lab_checkpoint,point:4.5.2,skill,applied,10,结构与评分键已核验,待教师复核,
 L3-3-checkpoint-1,lab_checkpoint,point:4.6.1,skill,applied,[B] 不稳定,结构与评分键已核验,待教师复核,
 L3-3-checkpoint-1,lab_checkpoint,point:4.1.5,knowledge,applied,[D] 仅 5 和 60,结构与评分键已核验,待教师复核,实验 v3 新增 axisInROC。因果系统的收敛域 Re(s)>−α 须包含虚轴
+L3-3-checkpoint-1,lab_checkpoint,point:4.1.3,skill,applied,[C] −2<σ<1，空集，空集,结构与评分键已核验,待教师复核,实验 v4 新增 rocStrip。右边项要求 σ>r，左边项要求 σ<l，取交集。r≥l 时没有公共收敛域，重合的边界也不能取。
 L3-3-checkpoint-2,lab_checkpoint,point:4.5.2,skill,applied,50,结构与评分键已核验,待教师复核,
 L3-3-checkpoint-2,lab_checkpoint,point:4.5.2,skill,applied,10,结构与评分键已核验,待教师复核,
 L3-3-checkpoint-2,lab_checkpoint,point:4.7.1,skill,applied,0.998858020779801,结构与评分键已核验,待教师复核,
