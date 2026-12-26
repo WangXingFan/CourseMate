@@ -8,10 +8,10 @@ import (
 )
 
 type GoalWeights struct {
-	Knowledge int `json:"knowledge"`
-	Skill     int `json:"skill"`
-	Quality   int `json:"quality"`
-	Version   int `json:"version"`
+	Knowledge int
+	Skill     int
+	Quality   int
+	Version   int
 }
 
 func DefaultWeights() GoalWeights   { return GoalWeights{Knowledge: 30, Skill: 50, Quality: 20} }
@@ -23,28 +23,28 @@ func (w GoalWeights) Valid() bool {
 // Formal evidence comes only from assigned work with a known denominator.
 // A missing submission is distinguished from an incorrect answer.
 type GoalEvidence struct {
-	UserID     uint      `json:"-"`
-	PointID    string    `json:"pointId"`
-	QuestionID string    `json:"questionId"`
-	Goal       string    `json:"goal"`
-	Stage      string    `json:"stage"`
-	Label      string    `json:"label"`
-	Earned     float64   `json:"earned"`
-	Possible   float64   `json:"possible"`
-	Missing    bool      `json:"missing"`
-	At         time.Time `json:"at"`
+	UserID     uint
+	PointID    string
+	QuestionID string
+	Goal       string
+	Stage      string
+	Label      string
+	Earned     float64
+	Possible   float64
+	Missing    bool
+	At         time.Time
 }
 type GoalScore struct {
-	Goal     string  `json:"goal"`
-	Earned   float64 `json:"earned"`
-	Possible float64 `json:"possible"`
-	Covered  int     `json:"covered"`
+	Goal     string
+	Earned   float64
+	Possible float64
+	Covered  int
 }
 type Attainment struct {
-	Scores  []GoalScore `json:"scores"`
-	Overall *float64    `json:"overall" extensions:"x-nullable"`
-	Covered int         `json:"covered"`
-	Total   int         `json:"total"`
+	Scores  []GoalScore
+	Overall *float64
+	Covered int
+	Total   int
 }
 
 func SummarizeGoals(rows []GoalEvidence, weights GoalWeights, total int) Attainment {

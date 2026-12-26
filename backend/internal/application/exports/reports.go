@@ -89,8 +89,8 @@ func (s *Service) reports(ctx context.Context, d dataset, o Options) (*File, err
 		return nil, err
 	}
 	progress := &reportExportProgress{total: len(d.students)}
-	if o.ProgressID != "" {
-		key := reportExportKey{d.class.TeacherID, d.class.PublicID, o.ProgressID}
+	if o.progressID != "" {
+		key := reportExportKey{d.class.TeacherID, d.class.PublicID, o.progressID}
 		if _, loaded := s.reportExports.LoadOrStore(key, progress); loaded {
 			return nil, ErrInvalid
 		}

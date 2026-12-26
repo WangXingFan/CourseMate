@@ -100,7 +100,11 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 		var env struct {
 			Data learningview.LearningMasteryResponse
 		}
-		if err := json.Unmarshal(call(actor, path, 200), &env); err != nil {
+		body := call(actor, path, 200)
+		if strings.Contains(strings.ToLower(string(body)), `"userid":`) {
+			t.Fatal("mastery evidence exposed an internal user ID")
+		}
+		if err := json.Unmarshal(body, &env); err != nil {
 			t.Fatal(err)
 		}
 		return env.Data
@@ -180,7 +184,8 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 		call(1, path+"?startAt=invalid", 400)
 		call(1, path+"?startAt=2026-11-02T00:00:00Z&endAt=2026-11-01T00:00:00Z", 400)
 	}
-	if self.Weights != domain.DefaultWeights() || self.Attainment.Overall != nil || len(self.GoalEvidence) != 1 || self.GoalEvidence[0].Earned != 0 || self.GoalEvidence[0].Goal != "knowledge" {
+	defaults := learningview.GoalWeights(domain.DefaultWeights())
+	if self.Weights != defaults || self.Attainment.Overall != nil || len(self.GoalEvidence) != 1 || self.GoalEvidence[0].Earned != 0 || self.GoalEvidence[0].Goal != "knowledge" {
 		t.Fatalf("unexpected defaults or hidden evidence: %+v %+v", self.Weights, self.GoalEvidence)
 	}
 	put := func(actor uint, body string, want int) {
@@ -197,7 +202,7 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	put(1, update, 200)
 	put(1, update, 409)
 	personal := profile(3, "/learning/mastery")
-	if personal.Weights.Knowledge != 100 || personal.Weights.Version != 1 || personal.Attainment.Overall == nil || *personal.Attainment.Overall != 0 || profile(4, "/learning/mastery").Weights != domain.DefaultWeights() {
+	if personal.Weights.Knowledge != 100 || personal.Weights.Version != 1 || personal.Attainment.Overall == nil || *personal.Attainment.Overall != 0 || profile(4, "/learning/mastery").Weights != defaults {
 		t.Fatal("weights should apply to the current class only")
 	}
 	put(1, `{"knowledge":20,"skill":50,"quality":30,"version":1}`, 200)

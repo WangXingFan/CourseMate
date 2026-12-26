@@ -2,7 +2,7 @@ package classroom
 
 import (
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"time"
 )
 
@@ -51,15 +51,15 @@ type HomeworkDeadlineChangeResponse struct {
 	CreatedAt        time.Time `json:"createdAt"`
 }
 type HomeworkQuestionResponse struct {
-	Alignment   learning.QuestionMapping `json:"alignment"`
-	Explanation string                   `json:"explanation,omitempty"`
-	ID          string                   `json:"id"`
-	Kind        string                   `json:"kind"`
-	Prompt      string                   `json:"prompt"`
-	Options     []string                 `json:"options"`
-	Points      *int                     `json:"points,omitempty"`
-	BlankCount  int                      `json:"blankCount"`
-	Accepted    [][]string               `json:"accepted,omitempty"`
+	Alignment   learningview.QuestionMapping `json:"alignment"`
+	Explanation string                       `json:"explanation,omitempty"`
+	ID          string                       `json:"id"`
+	Kind        string                       `json:"kind"`
+	Prompt      string                       `json:"prompt"`
+	Options     []string                     `json:"options"`
+	Points      *int                         `json:"points,omitempty"`
+	BlankCount  int                          `json:"blankCount"`
+	Accepted    [][]string                   `json:"accepted,omitempty"`
 }
 type HomeworkPaperResponse struct {
 	ID        string                     `json:"id"`
@@ -126,7 +126,7 @@ type HomeworkReportResponse struct {
 func homeworkQuestions(questions []domain.HomeworkQuestion, teacher bool) []HomeworkQuestionResponse {
 	views := make([]HomeworkQuestionResponse, 0, len(questions))
 	for _, q := range questions {
-		view := HomeworkQuestionResponse{Alignment: q.Mapping(), ID: q.ID, Kind: q.Kind, Prompt: q.Prompt, Options: q.Options, BlankCount: len(q.Accepted)}
+		view := HomeworkQuestionResponse{Alignment: learningview.QuestionMapping(q.Mapping()), ID: q.ID, Kind: q.Kind, Prompt: q.Prompt, Options: q.Options, BlankCount: len(q.Accepted)}
 		if teacher {
 			view.Points = &q.Points
 			view.Accepted = q.Accepted

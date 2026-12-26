@@ -140,6 +140,11 @@ func TestGradeSnapshotHTTPStalenessEligibilityAndImmutability(t *testing.T) {
 	if preview().Fingerprint != first.Fingerprint {
 		t.Fatal("unchanged preview became stale")
 	}
+	options.ProgressID = "deed01a7-0674-4cfa-bcee-1017c043ea00"
+	if preview().Fingerprint != first.Fingerprint {
+		t.Fatal("export progress changed the grade fingerprint")
+	}
+	options.ProgressID = ""
 	input := GradeFinalizeRequest{Title: "期末成绩", Fingerprint: first.Fingerprint, Options: options}
 	profile.TeachingLocation = "新教室"
 	request(1, "PUT", "one/export-profile", profile, 200)

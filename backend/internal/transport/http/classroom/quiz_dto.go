@@ -3,8 +3,7 @@ package classroom
 import (
 	"time"
 
-	domainclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 )
 
 type QuizLessonResponse struct {
@@ -37,17 +36,17 @@ type CreateQuizRequest struct {
 
 // QuizQuestionResponse is the teacher view and includes the correct option.
 type QuizQuestionResponse struct {
-	Alignment    learning.QuestionMapping `json:"alignment"`
-	Formula      string                   `json:"formula"`
-	Fields       []QuizFieldResponse      `json:"fields"`
-	ID           string                   `json:"id"`
-	Prompt       string                   `json:"prompt"`
-	Options      []string                 `json:"options"`
-	Answer       int                      `json:"answer"`
-	LessonID     string                   `json:"lessonId"`
-	ConceptID    string                   `json:"conceptId"`
-	ConceptTitle string                   `json:"conceptTitle"`
-	Explanation  string                   `json:"explanation"`
+	Alignment    learningview.QuestionMapping `json:"alignment"`
+	Formula      string                       `json:"formula"`
+	Fields       []QuizFieldResponse          `json:"fields"`
+	ID           string                       `json:"id"`
+	Prompt       string                       `json:"prompt"`
+	Options      []string                     `json:"options"`
+	Answer       int                          `json:"answer"`
+	LessonID     string                       `json:"lessonId"`
+	ConceptID    string                       `json:"conceptId"`
+	ConceptTitle string                       `json:"conceptTitle"`
+	Explanation  string                       `json:"explanation"`
 }
 
 // QuizResponse is the teacher-facing quiz summary.
@@ -112,15 +111,29 @@ type QuizStatisticsResponse struct {
 	Questions       []QuizQuestionStatisticsResponse `json:"questions"`
 }
 
+type GoalComparison struct {
+	PointID    string     `json:"pointId"`
+	Title      string     `json:"title"`
+	Goal       string     `json:"goal"`
+	StartAt    *time.Time `json:"startAt,omitempty"`
+	EndAt      time.Time  `json:"endAt"`
+	BeforeOnly int        `json:"beforeOnly"`
+	AfterOnly  int        `json:"afterOnly"`
+	Neither    int        `json:"neither"`
+	Paired     int        `json:"paired"`
+	BeforeRate float64    `json:"beforeRate"`
+	AfterRate  float64    `json:"afterRate"`
+}
+
 // QuizReportResponse is the teacher statistics view.
 type QuizReportResponse struct {
-	GoalComparison *domainclassroom.GoalComparison `json:"goalComparison,omitempty"`
-	Quiz           QuizResponse                    `json:"quiz"`
-	Students       []StudentResponse               `json:"students"`
-	Submissions    []QuizSubmissionResponse        `json:"submissions"`
-	Missing        []StudentResponse               `json:"missing"`
-	Statistics     QuizStatisticsResponse          `json:"statistics"`
-	Comparison     *QuizComparisonResponse         `json:"comparison" extensions:"x-nullable"`
+	GoalComparison *GoalComparison          `json:"goalComparison,omitempty"`
+	Quiz           QuizResponse             `json:"quiz"`
+	Students       []StudentResponse        `json:"students"`
+	Submissions    []QuizSubmissionResponse `json:"submissions"`
+	Missing        []StudentResponse        `json:"missing"`
+	Statistics     QuizStatisticsResponse   `json:"statistics"`
+	Comparison     *QuizComparisonResponse  `json:"comparison" extensions:"x-nullable"`
 }
 
 type QuizFieldResponse struct {
@@ -138,12 +151,12 @@ type StudentQuizFieldResponse struct {
 
 // StudentQuizQuestionResponse never contains the correct option.
 type StudentQuizQuestionResponse struct {
-	Alignment learning.QuestionMapping   `json:"alignment"`
-	Formula   string                     `json:"formula"`
-	Fields    []StudentQuizFieldResponse `json:"fields"`
-	ID        string                     `json:"id"`
-	Prompt    string                     `json:"prompt"`
-	Options   []string                   `json:"options"`
+	Alignment learningview.QuestionMapping `json:"alignment"`
+	Formula   string                       `json:"formula"`
+	Fields    []StudentQuizFieldResponse   `json:"fields"`
+	ID        string                       `json:"id"`
+	Prompt    string                       `json:"prompt"`
+	Options   []string                     `json:"options"`
 }
 
 // StudentQuizResponse is the student-facing quiz view.

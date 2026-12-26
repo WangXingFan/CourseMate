@@ -30,7 +30,24 @@ func (r *Repo) QuestionEdits(ctx context.Context, categories ...string) (domain.
 }
 
 func (r *Repo) SaveQuestionEdit(ctx context.Context, actor uint, q domain.BankQuestion) error {
-	payload, err := json.Marshal(q)
+	// Alignment is derived from the current catalog, not part of the saved edit.
+	type storedPart struct {
+		Label, Explanation string
+		Options, Answers   []string
+		Unit, Kind         string
+		Expected           float64
+	}
+	parts := make([]storedPart, len(q.Parts))
+	for i, p := range q.Parts {
+		parts[i] = storedPart{
+			Label: p.Label, Explanation: p.Explanation, Options: p.Options, Answers: p.Answers,
+			Unit: p.Unit, Kind: p.Kind, Expected: p.Expected,
+		}
+	}
+	payload, err := json.Marshal(struct {
+		domain.BankQuestion
+		Parts []storedPart
+	}{q, parts})
 	if err != nil {
 		return err
 	}

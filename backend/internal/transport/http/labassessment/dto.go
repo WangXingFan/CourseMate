@@ -2,6 +2,7 @@ package labassessment
 
 import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"reflect"
 	"time"
 
@@ -28,13 +29,13 @@ type LabOptionResponse struct {
 	Label string `json:"label"`
 }
 type LabFieldResponse struct {
-	Alignment learning.QuestionMapping `json:"alignment"`
-	ID        string                   `json:"id"`
-	Label     string                   `json:"label"`
-	Unit      string                   `json:"unit"`
-	Points    *float64                 `json:"points,omitempty"`
-	Kind      string                   `json:"kind"`
-	Options   []LabOptionResponse      `json:"options"`
+	Alignment learningview.QuestionMapping `json:"alignment"`
+	ID        string                       `json:"id"`
+	Label     string                       `json:"label"`
+	Unit      string                       `json:"unit"`
+	Points    *float64                     `json:"points,omitempty"`
+	Kind      string                       `json:"kind"`
+	Options   []LabOptionResponse          `json:"options"`
 }
 type LabPointResponse struct {
 	X float64 `json:"x"`
@@ -242,7 +243,7 @@ func assignmentView(a domain.Assignment) LabAssignmentResponse {
 func paperView(p domain.Paper, teacher bool) LabPaperResponse {
 	out := LabPaperResponse{TaskID: p.TaskID, Title: p.Title, Prompt: p.Prompt, Formula: p.Formula, Fields: []LabFieldResponse{}, Reference: []LabPointResponse{}}
 	for _, f := range p.Fields {
-		field := LabFieldResponse{Alignment: learning.LabAlignment(p.TaskID, f.ID), ID: f.ID, Label: f.Label, Unit: f.Unit, Kind: f.Kind, Options: []LabOptionResponse{}}
+		field := LabFieldResponse{Alignment: learningview.QuestionMapping(learning.LabAlignment(p.TaskID, f.ID)), ID: f.ID, Label: f.Label, Unit: f.Unit, Kind: f.Kind, Options: []LabOptionResponse{}}
 		if teacher {
 			field.Points = &f.Points
 		}

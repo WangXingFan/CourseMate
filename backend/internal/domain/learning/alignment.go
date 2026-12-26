@@ -13,11 +13,11 @@ const (
 )
 
 type QuestionMapping struct {
-	PointID    string `json:"pointId"`
-	Title      string `json:"title"`
-	Goal       string `json:"goal"`
-	Difficulty string `json:"difficulty"`
-	Href       string `json:"href"`
+	PointID    string
+	Title      string
+	Goal       string
+	Difficulty string
+	Href       string
 }
 
 func Align(number, goal, difficulty string) QuestionMapping {

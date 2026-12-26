@@ -7,6 +7,7 @@ import (
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 )
@@ -18,13 +19,13 @@ type QuestionBankText struct {
 }
 
 type QuestionBankPartResponse struct {
-	Alignment   domain.QuestionMapping `json:"alignment"`
-	Unit        string                 `json:"unit"`
-	Calculated  bool                   `json:"calculated"`
-	Label       string                 `json:"label"`
-	Options     []string               `json:"options"`
-	Answers     []string               `json:"answers"`
-	Explanation string                 `json:"explanation"`
+	Alignment   learningview.QuestionMapping `json:"alignment"`
+	Unit        string                       `json:"unit"`
+	Calculated  bool                         `json:"calculated"`
+	Label       string                       `json:"label"`
+	Options     []string                     `json:"options"`
+	Answers     []string                     `json:"answers"`
+	Explanation string                       `json:"explanation"`
 }
 
 type QuestionBankItemResponse struct {
@@ -107,7 +108,7 @@ func bankItem(q domain.BankQuestion) QuestionBankItemResponse {
 		item.Translation = &QuestionBankText{Prompt: other.Prompt, Options: other.Options, Explanation: other.Explanation}
 	}
 	for _, part := range q.Parts {
-		item.Parts = append(item.Parts, QuestionBankPartResponse{Alignment: part.Alignment, Label: part.Label, Options: append([]string{}, part.Options...), Answers: part.Answers, Explanation: part.Explanation, Unit: part.Unit, Calculated: part.Kind == "alpha" || part.Kind == "ratio"})
+		item.Parts = append(item.Parts, QuestionBankPartResponse{Alignment: learningview.QuestionMapping(part.Alignment), Label: part.Label, Options: append([]string{}, part.Options...), Answers: part.Answers, Explanation: part.Explanation, Unit: part.Unit, Calculated: part.Kind == "alpha" || part.Kind == "ratio"})
 	}
 	return item
 }

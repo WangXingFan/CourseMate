@@ -14,7 +14,7 @@ type BankQuestion struct {
 }
 
 type BankPart struct {
-	Alignment          QuestionMapping `json:"-"`
+	Alignment          QuestionMapping
 	Label, Explanation string
 	Options, Answers   []string
 	Unit, Kind         string
