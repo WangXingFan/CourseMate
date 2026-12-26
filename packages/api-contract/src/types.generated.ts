@@ -4956,6 +4956,13 @@ export interface TeachingPortfolio {
   weights: Record<string, number>;
 }
 
+export interface TeachingPractice {
+  closedAt: string;
+  comparison: GoalComparison;
+  quizId: string;
+  title: string;
+}
+
 export interface TeachingProject {
   classroomId: number;
   createdAt: string;
@@ -4971,6 +4978,21 @@ export interface TeachingProject {
   term: string;
   title: string;
   version: number;
+}
+
+export interface TeachingReportResponse {
+  attainment: Attainment;
+  classroomName: string;
+  points: PointComparison[];
+  practices: TeachingPractice[];
+  students: TeachingReportStudent[];
+  weights: GoalWeights;
+}
+
+export interface TeachingReportStudent {
+  evidence: GoalEvidence[];
+  name: string;
+  username: string;
 }
 
 export interface TwoFactorCodeRequest {
@@ -9160,6 +9182,32 @@ export namespace Classrooms {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = PointScoreReport;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name MasteryTeachingReportList
+   * @summary Generate an attainment and teaching improvement report with supporting grades and paired practice
+   * @request GET:/classrooms/{id}/mastery/teaching-report
+   * @secure
+   */
+  export namespace MasteryTeachingReportList {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {
+      /** Exclusive end time (RFC3339) */
+      endAt?: string;
+      /** Inclusive start time (RFC3339) */
+      startAt?: string;
+      /** Current student public ID. Omit to include the full class */
+      studentId?: string;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = TeachingReportResponse;
   }
 
   /**

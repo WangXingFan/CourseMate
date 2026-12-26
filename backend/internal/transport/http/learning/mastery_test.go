@@ -122,6 +122,22 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	call(2, scoresPath, 404)
 	call(1, scoresPath+"?studentId=d", 404)
 	call(1, scoresPath+"?startAt=bad", 400)
+	const teachingPath = "/classrooms/one/mastery/teaching-report"
+	call(0, teachingPath, 401)
+	call(3, teachingPath, 403)
+	call(2, teachingPath, 404)
+	call(1, teachingPath+"?studentId=d", 404)
+	call(1, teachingPath+"?endAt=bad", 400)
+	var teaching struct {
+		Data classhttp.TeachingReportResponse
+	}
+	if err := json.Unmarshal(call(1, teachingPath+"?studentId=c", 200), &teaching); err != nil {
+		t.Fatal(err)
+	}
+	if len(teaching.Data.Students) != 1 || teaching.Data.Students[0].Username != "c" || len(teaching.Data.Students[0].Evidence) != 1 ||
+		teaching.Data.Attainment.Overall != nil || teaching.Data.Attainment.Covered != 1 || len(teaching.Data.Points) == 0 || len(teaching.Data.Practices) != 0 {
+		t.Fatal("incorrect teaching report scope, evidence, or incomplete attainment")
+	}
 	scores := request(t, router, 1, "GET", scoresPath+"?studentId=c", "")
 	if scores.Code != 200 || scores.Header().Get("Cache-Control") != "no-store" || !strings.Contains(scores.Body.String(), `"points":[{`) || !strings.Contains(scores.Body.String(), `"students":[{`) {
 		t.Fatalf("invalid point scores: %d %v", scores.Code, scores.Header())

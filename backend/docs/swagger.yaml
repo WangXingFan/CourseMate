@@ -11599,6 +11599,22 @@ definitions:
     - version
     - weights
     type: object
+  TeachingPractice:
+    properties:
+      closedAt:
+        type: string
+      comparison:
+        $ref: '#/definitions/GoalComparison'
+      quizId:
+        type: string
+      title:
+        type: string
+    required:
+    - closedAt
+    - comparison
+    - quizId
+    - title
+    type: object
   TeachingProject:
     properties:
       classroomId:
@@ -11650,6 +11666,49 @@ definitions:
     - term
     - title
     - version
+    type: object
+  TeachingReportResponse:
+    properties:
+      attainment:
+        $ref: '#/definitions/Attainment'
+      classroomName:
+        type: string
+      points:
+        items:
+          $ref: '#/definitions/PointComparison'
+        type: array
+      practices:
+        items:
+          $ref: '#/definitions/TeachingPractice'
+        type: array
+      students:
+        items:
+          $ref: '#/definitions/TeachingReportStudent'
+        type: array
+      weights:
+        $ref: '#/definitions/GoalWeights'
+    required:
+    - attainment
+    - classroomName
+    - points
+    - practices
+    - students
+    - weights
+    type: object
+  TeachingReportStudent:
+    properties:
+      evidence:
+        items:
+          $ref: '#/definitions/GoalEvidence'
+        type: array
+      name:
+        type: string
+      username:
+        type: string
+    required:
+    - evidence
+    - name
+    - username
     type: object
   TwoFactorCodeRequest:
     properties:
@@ -19098,6 +19157,59 @@ paths:
       security:
       - BearerAuth: []
       summary: Read the knowledge point figures used in the classroom score workbook
+      tags:
+      - classrooms
+  /classrooms/{id}/mastery/teaching-report:
+    get:
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Current student public ID. Omit to include the full class
+        in: query
+        name: studentId
+        type: string
+      - description: Inclusive start time (RFC3339)
+        in: query
+        name: startAt
+        type: string
+      - description: Exclusive end time (RFC3339)
+        in: query
+        name: endAt
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/TeachingReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Generate an attainment and teaching improvement report with supporting
+        grades and paired practice
       tags:
       - classrooms
   /classrooms/{id}/mastery/weights:

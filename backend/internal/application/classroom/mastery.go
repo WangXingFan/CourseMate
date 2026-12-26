@@ -32,6 +32,7 @@ func (s *Service) SetGoalWeights(ctx context.Context, actor uint, id string, w d
 }
 
 type MasteryStudent struct {
+	userID             uint
 	Attainment         domain.Attainment
 	GoalEvidence       []domain.GoalEvidence
 	ID, Name, Username string
@@ -44,6 +45,7 @@ type MasteryConceptSummary struct {
 	Assessed, Weak, Developing, Secure int
 }
 type MasteryReport struct {
+	classID        uint
 	Weights        domain.GoalWeights
 	CanEditWeights bool
 	Attainment     domain.Attainment
@@ -73,7 +75,7 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 	if err != nil {
 		return nil, err
 	}
-	report := &MasteryReport{ClassroomID: id, ClassroomName: classroom.Name, Students: []MasteryStudent{}, Concepts: []MasteryConceptSummary{}}
+	report := &MasteryReport{classID: classroom.ID, ClassroomID: id, ClassroomName: classroom.Name, Students: []MasteryStudent{}, Concepts: []MasteryConceptSummary{}}
 	report.CanEditWeights = classroom.TeacherID == actor
 	if len(students) > 0 {
 		report.Weights = profiles[students[0].ID].Weights
@@ -101,7 +103,7 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 				report.Concepts = append(report.Concepts, MasteryConceptSummary{Concept: concept})
 			}
 		}
-		row := MasteryStudent{Attainment: profile.Attainment, GoalEvidence: profile.GoalEvidence, ID: student.PublicID, Name: student.DisplayName, Username: student.Username, Counts: profile.Counts, WeakConceptIDs: []string{}}
+		row := MasteryStudent{userID: student.ID, Attainment: profile.Attainment, GoalEvidence: profile.GoalEvidence, ID: student.PublicID, Name: student.DisplayName, Username: student.Username, Counts: profile.Counts, WeakConceptIDs: []string{}}
 		for i, concept := range profile.Concepts {
 			row.Statuses = append(row.Statuses, concept.Status)
 			item := &report.Concepts[i]

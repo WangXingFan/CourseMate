@@ -9488,6 +9488,87 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/mastery/teaching-report": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Generate an attainment and teaching improvement report with supporting grades and paired practice",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Current student public ID. Omit to include the full class",
+                        "name": "studentId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Inclusive start time (RFC3339)",
+                        "name": "startAt",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Exclusive end time (RFC3339)",
+                        "name": "endAt",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/TeachingReportResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/mastery/weights": {
             "put": {
                 "security": [
@@ -36372,6 +36453,29 @@ const docTemplate = `{
                 }
             }
         },
+        "TeachingPractice": {
+            "type": "object",
+            "required": [
+                "closedAt",
+                "comparison",
+                "quizId",
+                "title"
+            ],
+            "properties": {
+                "closedAt": {
+                    "type": "string"
+                },
+                "comparison": {
+                    "$ref": "#/definitions/GoalComparison"
+                },
+                "quizId": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "TeachingProject": {
             "type": "object",
             "required": [
@@ -36441,6 +36545,68 @@ const docTemplate = `{
                 },
                 "version": {
                     "type": "integer"
+                }
+            }
+        },
+        "TeachingReportResponse": {
+            "type": "object",
+            "required": [
+                "attainment",
+                "classroomName",
+                "points",
+                "practices",
+                "students",
+                "weights"
+            ],
+            "properties": {
+                "attainment": {
+                    "$ref": "#/definitions/Attainment"
+                },
+                "classroomName": {
+                    "type": "string"
+                },
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PointComparison"
+                    }
+                },
+                "practices": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingPractice"
+                    }
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/TeachingReportStudent"
+                    }
+                },
+                "weights": {
+                    "$ref": "#/definitions/GoalWeights"
+                }
+            }
+        },
+        "TeachingReportStudent": {
+            "type": "object",
+            "required": [
+                "evidence",
+                "name",
+                "username"
+            ],
+            "properties": {
+                "evidence": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/GoalEvidence"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
                 }
             }
         },
