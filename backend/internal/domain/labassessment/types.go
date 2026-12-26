@@ -100,7 +100,7 @@ type Checkpoint struct {
 type CheckpointResult struct {
 	Passed bool
 	// Older snapshots also contain raw field scores, but only a pass earned credit.
-	PerField bool `json:",omitempty"`
+	PerField bool
 	At       time.Time
 	Paper    *Paper
 	Answers  map[string]string

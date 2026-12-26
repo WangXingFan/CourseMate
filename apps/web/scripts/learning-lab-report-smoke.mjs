@@ -247,13 +247,15 @@ try {
   completedPDFs = 5;
   await page.getByRole("progressbar", { name: "正在打包实验报告 PDF" }).waitFor();
   assert.equal(downloads, 0);
-  const downloading = page.waitForEvent("download");
+  const downloading = Promise.all([
+    page.waitForEvent("download"),
+    page.getByText("学生实验报告已打包，已开始下载。").waitFor(),
+  ]);
   exportReady = true;
-  const download = await downloading;
+  const [download] = await downloading;
   assert.equal(downloads, 1);
   assert.ok(download.suggestedFilename().endsWith(".zip"));
   assert.deepEqual(await readFile(await download.path()), exportZip);
-  await page.getByText("学生实验报告已打包，已开始下载。").waitFor();
   await exportButton.click();
   await page.getByText("学生实验报告导出失败").waitFor();
   await page.getByText("网关等待服务器响应超时，请稍后重试。").waitFor();
