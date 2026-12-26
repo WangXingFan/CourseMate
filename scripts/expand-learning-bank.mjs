@@ -370,12 +370,17 @@ add(3, "modulation", "modulation", "mixer-difference-frequency", six((n) => [100
   explanation: ["两余弦乘积产生和频与差频，低通保留 |fRF−fLO|。", "Multiplying two cosines produces sum and difference frequencies. The low-pass retains |fRF−fLO|."],
 }));
 
-add(4, "laplace-properties", "laplace", "laplace-exponential-value", six((n) => [n+2, n+1, n+3]), (a, decay, s) => ({
+// Keep the two base questions and vary the evaluation points independently.
+// The former progression made s + decay equal to 2a on every attempt.
+add(4, "laplace-properties", "laplace", "laplace-exponential-value", [
+  [3, 2, 4], [4, 3, 7], [5, 4, 16],
+  [6, 5, 7], [7, 6, 14], [8, 7, 18],
+], (a, decay, s) => ({
   value: a/(s+decay), wrong: [a/(s-decay), a/decay, a/(s+decay)**2, 0],
   prompt: [`x(t)=${a}e^(−${decay}t)u(t)，求单边拉氏变换 X(${s})。`, `For x(t)=${a}e^(−${decay}t)u(t), what is the unilateral Laplace transform X(${s})?`],
   explanation: ["X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。", "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a."],
 }));
-add(4, "laplace-properties", "laplace", "laplace-polynomial-value", six((n) => [n, 2]), (power, s) => ({
+add(4, "laplace-properties", "laplace", "laplace-polynomial-value", six((n) => [n, n === 2 ? 4 : 2]), (power, s) => ({
   value: Array.from({length:power},(_,i)=>i+1).reduce((a,b)=>a*b,1)/s**(power+1), wrong: [1/s**(power+1), power/s**power, s**(power+1), 0],
   prompt: [`x(t)=t^${power}u(t)，求单边拉氏变换 X(${s})。`, `For x(t)=t^${power}u(t), what is the unilateral Laplace transform X(${s})?`],
   explanation: ["L[tⁿu(t)]=n!/s^(n+1)，注意分子是阶乘，Re(s)>0。", "L[tⁿu(t)]=n!/s^(n+1), with the factorial in the numerator and Re(s)>0."],

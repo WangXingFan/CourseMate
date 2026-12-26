@@ -13,7 +13,7 @@ var chapter3Problems = map[string]problemSet{
 			{"函数 x(t)=@t 在 [0,2] 上投影到常数 1", "投影系数", func(n float64) float64 { return n }, "积分得 2×@，除以区间长度 2"},
 			{"原记录能量 20，正交投影能量 @", "残差能量", func(n float64) float64 { return 20 - n }, "投影与残差正交，总能量减已解释能量"},
 		},
-		decision: decisionCase{"两个基向量的内积为 0.8，能否直接把各自投影能量相加作为保留能量？", "需先正交化或计入交叉项", "可直接相加，归一化就足够", "非零内积使平方和中存在交叉项，单位长度不保证正交。"},
+		decision: decisionCase{"两实单位向量 u、v 满足 ⟨u,v⟩=0.8。按 y=2u+v 合成信号，哪一项是 y 的能量？", "8.2", "5", "平方范数为 4+1+2×2×1×0.8=8.2。只相加两支路能量会漏掉非正交基的交叉项。"},
 	},
 	"3.2.1": {
 		preview: [2]decisionCase{
@@ -32,7 +32,7 @@ var chapter3Problems = map[string]problemSet{
 			{"实奇信号基波正弦系数为 @", "复系数 C₁ 的虚部", func(n float64) float64 { return -n / 2 }, "由 C₁=b₁/(2j) 取虚部"},
 			{"传感器在对称时刻读数为 @ 和 −3，理想波形为奇函数且存在固定偏置", "估计的偏置", func(n float64) float64 { return (n - 3) / 2 }, "两读数相加消掉奇分量，再除以 2"},
 		},
-		decision: decisionCase{"理论奇对称波形测出明显直流分量，如何处理？", "先核对传感器零偏，再检查对称样本", "直接把直流分量解释为奇次谐波", "奇函数在对称周期内积分为零，固定零偏会产生直流分量。"},
+		decision: decisionCase{"理论上为奇函数的周期波形，整周期测得明显直流分量。为区分传感器零偏和波形不对称，先怎样做？", "测量零输入读数，再核对对称时刻的样本和", "直接减去波形均值，并据此认定原信号奇对称", "奇对称要求每对对称读数之和为零。去除均值只保证平均值为零，独立测量零偏才能排除仪器影响。"},
 	},
 	"3.2.2": {
 		preview: [2]decisionCase{
@@ -51,7 +51,7 @@ var chapter3Problems = map[string]problemSet{
 			{"实偶信号的 C₂ 为 −@", "对应余弦系数 a₂", func(n float64) float64 { return -2 * n }, "正负频率系数相同，合并得两倍实系数"},
 			{"周期脉冲的一对对称边沿在 2 ms 和 @+4 ms", "选作偶对称原点的中心时刻（ms）", func(n float64) float64 { return (n + 6) / 2 }, "取两边沿时刻的中点"},
 		},
-		decision: decisionCase{"对称矩形脉冲以左边沿作时间原点后出现正弦项，先做什么？", "改以脉冲中心为原点重新展开", "认定脉冲形状已失去对称性", "偶性取决于展开原点，偏移会令谐波产生相位变化。"},
+		decision: decisionCase{"周期矩形脉冲列以左边沿为时间原点，展开后出现正弦项。怎样检验单个脉冲是否仍关于中心对称？", "以脉冲中心为原点重新展开", "保持原点不变，只增加展开的谐波次数", "对称性与展开原点有关。增加阶数不会消除偏移引起的相位。"},
 	},
 	"3.2.3": {
 		preview: [2]decisionCase{
@@ -79,7 +79,7 @@ var chapter3Problems = map[string]problemSet{
 			{"实信号 C₃=2+j@", "C₋₃ 的虚部", func(n float64) float64 { return -n }, "取共轭时虚部变号"},
 			{"双边系数 C₁=C₋₁=−@，其他均为零", "重建值 x(0)", func(n float64) float64 { return -2 * n }, "零时刻复指数均等于 1，系数代数相加"},
 		},
-		decision: decisionCase{"合成实波形时 C₁=2+3j，负频率应填什么？", "2−3j", "2+3j", "共轭成对保证两项相加后虚部相消。"},
+		decision: decisionCase{"合成实波形时已填入 C₂=1−2j，却把 C₋₂ 也填成 1−2j。只改负频率的虚部，应填什么数？", "2", "−2", "负频率系数须为正频率系数的共轭，即 1+2j。原样复制会使合成信号出现虚部。"},
 	},
 	"3.2.5": {
 		preview: [2]decisionCase{
@@ -93,7 +93,7 @@ var chapter3Problems = map[string]problemSet{
 			{"周期为 @ s，单周期内 ∫x(t)e^(−j2πt/@)dt=3", "C₁", func(n float64) float64 { return 3 / n }, "复系数用基波投影积分除以周期"},
 			{"测量 @ 个完整周期，每周期 2 s，总面积 10", "信号均值", func(n float64) float64 { return 5 / n }, "总面积除以总时长 2×@"},
 		},
-		decision: decisionCase{"周期 20 ms 的波形，估算直流时应选哪个记录窗？", "100 ms，恰好五周期", "110 ms，多留半个周期", "额外半周期可能带来相位相关的均值偏差。"},
+		decision: decisionCase{"用记录窗内的平均值估计周期为 20 ms 的信号的直流分量，起始相位未知。哪个窗长能保证覆盖整数个周期？", "100 ms", "110 ms", "100 ms 覆盖五个完整周期。110 ms 多出的半周期可能引入与起始相位有关的偏差。"},
 	},
 	"3.3.1": {
 		preview: [2]decisionCase{
@@ -150,7 +150,7 @@ var chapter3Problems = map[string]problemSet{
 			{"x(t)=t 在 [0,@] 内成立，区间外为零", "X(0)", func(n float64) float64 { return n * n / 2 }, "从 0 对 t 积至 @，得到三角形面积"},
 			{"长 4 s 的记录总面积 @，基线恒为 0.5", "扣除基线后的零频值", func(n float64) float64 { return n - 2 }, "原面积扣除 4×0.5 的偏置面积"},
 		},
-		decision: decisionCase{"波形整体延迟后完整记录的零频值变小，应先查什么？", "记录窗是否截断了波形", "纯时移必然减小零频分量", "零频值等于全轴面积，纯时移不改变面积，截断才可能丢失贡献。"},
+		decision: decisionCase{"同一脉冲仅作延迟，测得的零频值却变小。采集窗的起止时刻没有随脉冲移动，先查什么？", "延迟后脉冲尾部是否超出记录窗", "先按延迟量补偿零频处的相位", "零频处的延迟因子为 1。全轴面积保持不变，但固定窗口可能漏掉部分脉冲。"},
 	},
 	"3.4.2": {
 		preview: [2]decisionCase{
@@ -169,7 +169,7 @@ var chapter3Problems = map[string]problemSet{
 			{"x(t)=e^(−@abs(t))", "X(0)", func(n float64) float64 { return 2 / n }, "利用偶性将单侧积分加倍"},
 			{"矩形电脉冲宽 @ ms", "两侧首零点之间的主瓣宽度（Hz）", func(n float64) float64 { return 2000 / n }, "两零点分别在正负 1000/@ Hz"},
 		},
-		decision: decisionCase{"脉冲宽度从 2 ms 缩到 1 ms，采集带宽保持不变。应关注什么？", "主瓣变宽，原带宽可能丢失更多细节", "主瓣变窄，原带宽裕量增大", "首零点频率与脉冲宽度成反比，缩短脉冲会增加带宽需求。"},
+		decision: decisionCase{"矩形脉冲宽度从 2 ms 缩到 1 ms，采集带宽保持不变。怎样评估所需带宽？", "第一正零点从 500 Hz 升到 1 kHz，要复核带宽", "第一正零点从 500 Hz 降到 250 Hz，带宽裕量增大", "矩形脉冲的第一正零点频率为脉宽的倒数。脉宽减半，主瓣宽度加倍。"},
 	},
 	"3.4.3": {
 		preview: [2]decisionCase{
@@ -183,7 +183,7 @@ var chapter3Problems = map[string]problemSet{
 			{"X(ω)=@πδ(ω−2)", "x(π/4) 的虚部", func(n float64) float64 { return n / 2 }, "除以 2π 后乘 e^(jπ/2)=j"},
 			{"采用 Hz 频率约定，双边频谱仅在 [−2,2] Hz 为 @", "重建值 x(0)", func(n float64) float64 { return 4 * n }, "以 Hz 积分无额外 1/(2π)，谱宽为 4"},
 		},
-		decision: decisionCase{"把按 Hz 给出的频谱直接用 dω/(2π) 积分且未换横坐标，幅值偏小。怎样修正？", "保留 Hz 横轴并按 df 积分", "再把幅度除以 2π", "ω=2πf，变量替换需要同步换算微分。"},
+		decision: decisionCase{"频谱 X(f) 按 Hz 给出，正变换核为 e^(−j2πft)。计算 x(0) 时把频谱对 f 积分后又除以 2π，结果偏小。怎样修正？", "直接对 f 积分，去掉额外的 1/(2π)", "保留原系数，再把频谱幅值除以 2π", "在 x(0) 处逆变换核为 1。按 Hz 积分时 df=dω/(2π)，不应再除一次。"},
 	},
 	"3.5.1": {
 		preview: [2]decisionCase{
@@ -221,7 +221,7 @@ var chapter3Problems = map[string]problemSet{
 			{"x 的能量为 @，y(t)=3x(2t)", "y 的能量", func(n float64) float64 { return 4.5 * n }, "幅值平方放大 9 倍，时间压缩使积分减半"},
 			{"原带宽 2 kHz，回放速度变为 @ 倍，采样率取新带宽的 2.5 倍", "所需采样率（kHz）", func(n float64) float64 { return 5 * n }, "先按倍速展宽，再乘 2.5"},
 		},
-		decision: decisionCase{"带宽 3 kHz 的数据按两倍速输出，仍用 10 kHz 采样，是否有混叠风险？", "有，新上限 6 kHz 超过奈奎斯特频率", "没有，原带宽低于 5 kHz", "必须对变速后的频带检查采样条件。"},
+		decision: decisionCase{"实基带信号最高频率为 3 kHz，将波形变为 x(2t) 后直接以 10 kHz 取样。是否有混叠风险？", "有，新上限 6 kHz 超过半采样率", "没有，原上限只有 3 kHz", "时间压缩后频率加倍，6 kHz 超过 5 kHz 的奈奎斯特频率。"},
 	},
 	"3.5.3": {
 		preview: [2]decisionCase{
@@ -270,7 +270,7 @@ var chapter3Problems = map[string]problemSet{
 			{"输入在某频带有非零谱值，系统在该带的频率响应为零。零状态输出在该带如何？", "谱值为零", "保持输入谱值", "输出频谱为 XH，其中一个因子为零就消去该频率。"},
 			{"两个信号的普通频谱支撑互不相交，变换与卷积均存在。两信号时域卷积结果是什么？", "恒为零", "包含两个频带的叠加", "没有任何频率使两谱同时非零，频域乘积处处为零。"},
 		},
-		concept: conceptCase{"若两个可积信号的频谱支撑互不相交，它们的时域卷积为零。", true, "卷积频谱为逐频乘积，每个频率至少有一个因子为零。"},
+		concept: conceptCase{"两个绝对可积信号在某个频率处的谱值均非零，则它们的时域卷积不可能处处为零。", true, "该频率处的谱值乘积非零，卷积的傅里叶变换就不是零函数。"},
 		problems: []numericCase{
 			{"某频率 X=−2，H=@", "时域卷积结果的频谱值", func(n float64) float64 { return -2 * n }, "频域直接相乘，无额外系数"},
 			{"某频率 X=1+j@，H=2+j", "卷积频谱的实部", func(n float64) float64 { return 2 - n }, "展开复数乘法，实部由 2 和 j²×@ 相加得到"},
@@ -308,7 +308,7 @@ var chapter3Problems = map[string]problemSet{
 			{"两条振幅相同的正弦波分别为 10 Hz 和 100 Hz。求导后哪一条的幅度更大？", "100 Hz", "10 Hz", "微分把振幅乘以角频率的绝对值，高频分量放大更多。"},
 			{"波形中叠加了一个恒定直流偏置，理想求导后偏置有何贡献？", "贡献为零", "保留原偏置", "常数斜率为零，微分乘子在零频也为零。"},
 		},
-		concept: conceptCase{"对足够光滑且两端趋零的可积信号，一阶导数可积时其零频值为零。", true, "导数的变换为 jωX(ω)，也可由两端函数值相减验证。"},
+		concept: conceptCase{"x(t) 光滑且在正负无穷处都趋于零，x 和 x′ 均可积。则 x′ 的傅里叶变换在零频处为零。", true, "对 x′ 作全轴积分，结果为 x 在两端极限之差。两端均为零，所以导数的零频值为零。"},
 		problems: []numericCase{
 			{"ω=@ 时 X 的模为 3", "一次微分后的谱模", func(n float64) float64 { return 3 * n }, "频谱乘 jω，模放大 @ 倍"},
 			{"ω=2 时 X=1+j@", "导数频谱的实部", func(n float64) float64 { return -2 * n }, "展开 2j(1+j@)，实部来自虚数乘积"},
@@ -327,7 +327,7 @@ var chapter3Problems = map[string]problemSet{
 			{"若频谱可微且满足时间加权变换公式，X′(0)=0 表明哪个积分为零？", "∫t x(t)dt", "∫x(t)dt", "把 F{tx}=jX′ 在零频求值，得到全轴一阶矩。"},
 			{"按负指数正变换，X 在一段频带内为常数。t x(t) 的频谱在这段内部怎样？", "为零", "随 ω 线性上升", "频带内部的导数为零，边界处需另行考虑。"},
 		},
-		concept: conceptCase{"按 e^(−jωt) 约定，t x(t) 的变换等于 −jX′(ω)。", false, "对积分核求导会带出 −jt，移项后应为 jX′(ω)。"},
+		concept: conceptCase{"设 x(t) 和 t x(t) 均绝对可积。按 e^(−jωt) 的正变换约定，t x(t) 的变换等于 −jX′(ω)。", false, "对指数核关于 ω 求导会带出 −jt，因此 X′(ω)=−jF{t x(t)}，解得 F{t x(t)}=jX′(ω)。"},
 		problems: []numericCase{
 			{"采用 e^(−jωt) 核，X′(1)=−j@", "t x(t) 的变换在 1 处的值", func(n float64) float64 { return n }, "时间加权对应 jX′，两个虚数单位相乘"},
 			{"采用角频率约定，X(ω)=1/(@+jω)", "t x(t) 的变换在零频的值", func(n float64) float64 { return 1 / (n * n) }, "对 X 求导后乘 j 得 1/(@+jω)²，再令 ω=0"},
@@ -363,7 +363,7 @@ var chapter3Problems = map[string]problemSet{
 			{"x(t)=@cos(3t)，采用角频率约定", "在 ω=−3 处的冲激权重除以 π", func(n float64) float64 { return n }, "余弦负频率系数为 @/2，乘 2π"},
 			{"周期振动的相邻谐波间隔 @ Hz，未缺失谐波", "振动周期（ms）", func(n float64) float64 { return 1000 / n }, "谱线间隔等于基频，取倒数并换算"},
 		},
-		decision: decisionCase{"改变观察窗后谱线峰高改变，怎样更可靠地核对理想冲激权重？", "按统一标度估算隔离谱线的面积", "直接比较各自最高一个频点的高度", "理想冲激按面积定义，窗宽和分辨率会影响峰高。"},
+		decision: decisionCase{"用不同长度的矩形窗分析同一条频率已知的孤立谐波。每次都截取整数个周期。怎样比较对应复级数系数的模？", "将该频率处的复投影积分除以各自窗长，再比较模", "直接比较两次未经归一化的投影积分的模", "相干观测时投影积分的模随窗长成比例增长。除以窗长后得到同一标度的级数系数模，才能据此比较冲激权重。"},
 	},
 	"3.7.1": {
 		preview: [2]decisionCase{
@@ -398,7 +398,7 @@ var chapter3Problems = map[string]problemSet{
 			{"两路非零音调经系统后分别放大 2 倍和 3 倍。能否用同一增益和延迟还原输入？", "不能，相对振幅已变", "能，只需补偿同一延迟", "无失真传输要求信号所占频带内幅度增益一致。"},
 			{"信号带内 H(jω)=2e^(−jωτ)，τ>0。输出波形怎样？", "整体放大两倍并延迟 τ", "时间轴压缩一半并延迟 τ", "常数增益控制幅度，线性相位让各频率经历相同延迟。"},
 		},
-		concept: conceptCase{"判断某个带限波形能否无失真通过时，只需在它实际占用的频带上检验传输条件。", true, "带外输入谱为零，带外增益不会产生输出分量。"},
+		concept: conceptCase{"对零状态稳定 LTI 系统，判断带限输入能否无失真传输时，只需在该输入实际占用的频带上检验传输条件。", true, "输出谱为 H(jω)X(jω)。带外 X 为零，带外增益不影响这次输入的零状态输出。"},
 		problems: []numericCase{
 			{"无失真传输 y(t)=@x(t−2)，输入峰值为 3", "输出峰值", func(n float64) float64 { return 3 * n }, "纯时移不改峰值，乘固定增益"},
 			{"H(jω)=2e^(−jω@)，输入峰在 t=1", "输出峰时刻", func(n float64) float64 { return n + 1 }, "从线性相位读出延迟 @"},
@@ -447,7 +447,7 @@ var chapter3Problems = map[string]problemSet{
 			{"采样率 50 Hz，观测到 @ Hz，原频率在 25 至 50 Hz 之间", "原频率（Hz）", func(n float64) float64 { return 50 - n }, "此频段反折，原频率为采样率减观测频率"},
 			{"采样率 32 Hz，某干扰在第二个采样率倍频点上方 @ Hz", "干扰原频率（Hz）", func(n float64) float64 { return 64 + n }, "先定位 2×32 Hz，再加折叠后的偏移"},
 		},
-		decision: decisionCase{"20 Hz 与 80 Hz 余弦以 100 Hz 采样后无法区分。怎样复核？", "提高到 200 Hz 并确认前端带宽后复测", "只把原来的采样时长加倍", "原采样率下两者折叠到同频，延长记录无法消除歧义。"},
+		decision: decisionCase{"20 Hz 和 80 Hz 的单位幅度零初相余弦，从 t=0 起以 100 Hz 取样，样本相同。如何仅靠重新取样区分两者？", "确认前端带宽后改用 200 Hz 复测", "保持 100 Hz 和原取样起点，将记录加长一倍", "原样本满足 cos(2π·0.8n)=cos(2π·0.2n)。改用 200 Hz 后两频率均低于 100 Hz 的半采样率，能分辨开。"},
 	},
 	"3.9.3": {
 		preview: [2]decisionCase{

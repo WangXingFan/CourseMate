@@ -345,24 +345,24 @@
           "baseQuestionID": "aliasing",
           "answer": 3,
           "zh": {
-            "prompt": "700 Hz 正弦信号以 800 Hz 采样，折叠到 [0,400] Hz 后的频率是多少？",
+            "prompt": "两次测量分别输入 700 Hz 和 900 Hz 的零初相余弦，从 t=0 起以 800 Hz 采样。两组样本在第一奈奎斯特区间内共同对应哪个频率？",
             "options": [
-              "700 Hz",
-              "800 Hz",
-              "1500 Hz",
+              "200 Hz",
+              "300 Hz",
+              "400 Hz",
               "100 Hz"
             ],
-            "explanation": "|700−800|=100 Hz；混叠频率需落在第一奈奎斯特区间。"
+            "explanation": "两频率相对 800 Hz 的偏移分别为 −100 Hz 和 +100 Hz。零初相余弦关于频率正负对称，因此两组样本都对应 100 Hz。"
           },
           "en": {
-            "prompt": "A 700 Hz sinusoid is sampled at 800 Hz. What frequency appears in [0,400] Hz?",
+            "prompt": "Two separate runs sample zero-phase cosines at 700 Hz and 900 Hz, starting at t=0 at a rate of 800 Hz. Which frequency in the first Nyquist zone do both records represent?",
             "options": [
-              "700 Hz",
-              "800 Hz",
-              "1500 Hz",
+              "200 Hz",
+              "300 Hz",
+              "400 Hz",
               "100 Hz"
             ],
-            "explanation": "|700−800|=100 Hz is in the first Nyquist interval."
+            "explanation": "The offsets from 800 Hz are −100 Hz and +100 Hz. A zero-phase cosine is even in frequency, so both sample sequences represent 100 Hz."
           },
           "sources": [
             "ss-3-9"
@@ -3312,20 +3312,20 @@
           "zh": {
             "prompt": "齐次方程 y′+3y=0，解 y=Ce^(λt) 中 λ 是多少？",
             "options": [
-              "0",
+              "3",
               "-3",
-              "1",
-              "-1"
+              "-0.333333",
+              "0"
             ],
             "explanation": "代入得 λ+3=0，所以 λ=−3。"
           },
           "en": {
             "prompt": "For y′+3y=0 and y=Ce^(λt), what is λ?",
             "options": [
-              "0",
+              "3",
               "-3",
-              "1",
-              "-1"
+              "-0.333333",
+              "0"
             ],
             "explanation": "Substitution gives λ+3=0, hence λ=−3."
           },
@@ -3347,20 +3347,20 @@
           "zh": {
             "prompt": "齐次方程 y′+5y=0，解 y=Ce^(λt) 中 λ 是多少？",
             "options": [
-              "0",
-              "1",
+              "5",
+              "-0.2",
               "-5",
-              "-1"
+              "0"
             ],
             "explanation": "代入得 λ+5=0，所以 λ=−5。"
           },
           "en": {
             "prompt": "For y′+5y=0 and y=Ce^(λt), what is λ?",
             "options": [
-              "0",
-              "1",
+              "5",
+              "-0.2",
               "-5",
-              "-1"
+              "0"
             ],
             "explanation": "Substitution gives λ+5=0, hence λ=−5."
           },
@@ -3426,20 +3426,20 @@
           "zh": {
             "prompt": "y′+3y=12，稳定稳态常值是多少？",
             "options": [
-              "0",
-              "1",
+              "12",
+              "3",
               "4",
-              "-1"
+              "36"
             ],
             "explanation": "稳态 y′=0，因此 y∞=12/3=4。"
           },
           "en": {
             "prompt": "For y′+3y=12, what is the stable constant steady-state value?",
             "options": [
-              "0",
-              "1",
+              "12",
+              "3",
               "4",
-              "-1"
+              "36"
             ],
             "explanation": "At steady state y′=0, so y∞=12/3=4."
           },
@@ -3462,9 +3462,9 @@
           "zh": {
             "prompt": "y′+4y=8，稳定稳态常值是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "8",
+              "4",
+              "32",
               "2"
             ],
             "explanation": "稳态 y′=0，因此 y∞=8/4=2。"
@@ -3472,9 +3472,9 @@
           "en": {
             "prompt": "For y′+4y=8, what is the stable constant steady-state value?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "8",
+              "4",
+              "32",
               "2"
             ],
             "explanation": "At steady state y′=0, so y∞=8/4=2."
@@ -3543,9 +3543,9 @@
           "zh": {
             "prompt": "y′+2y=4δ(t)，y(0−)=2，求 y(0+)。",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "4",
+              "2",
+              "-2",
               "6"
             ],
             "explanation": "跨零积分得 Δy=4，所以 y(0+)=6。"
@@ -3553,9 +3553,9 @@
           "en": {
             "prompt": "For y′+2y=4δ(t) and y(0−)=2, what is y(0+)?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "4",
+              "2",
+              "-2",
               "6"
             ],
             "explanation": "Integrating across zero gives Δy=4, hence y(0+)=6."
@@ -3580,8 +3580,8 @@
             "prompt": "y′+2y=5δ(t)，y(0−)=-1，求 y(0+)。",
             "options": [
               "4",
-              "0",
-              "1",
+              "5",
+              "6",
               "-1"
             ],
             "explanation": "跨零积分得 Δy=5，所以 y(0+)=4。"
@@ -3590,8 +3590,8 @@
             "prompt": "For y′+2y=5δ(t) and y(0−)=-1, what is y(0+)?",
             "options": [
               "4",
-              "0",
-              "1",
+              "5",
+              "6",
               "-1"
             ],
             "explanation": "Integrating across zero gives Δy=5, hence y(0+)=4."
@@ -3661,9 +3661,9 @@
             "prompt": "y″+3y′+2y=5δ(t)，y(0−) 有限，y′(0−)=-2。求 y′(0+)。",
             "options": [
               "3",
-              "0",
-              "1",
-              "-1"
+              "5",
+              "-2",
+              "7"
             ],
             "explanation": "无 δ′ 激励，y 连续；δ 系数匹配给出 Δy′=5，结果 3。"
           },
@@ -3671,9 +3671,9 @@
             "prompt": "For y″+3y′+2y=5δ(t), with finite y(0−) and y′(0−)=-2, find y′(0+).",
             "options": [
               "3",
-              "0",
-              "1",
-              "-1"
+              "5",
+              "-2",
+              "7"
             ],
             "explanation": "With no δ′ input, y is continuous; matching δ gives Δy′=5, so the result is 3."
           },
@@ -3696,20 +3696,20 @@
           "zh": {
             "prompt": "y″+3y′+2y=4δ(t)，y(0−) 有限，y′(0−)=3。求 y′(0+)。",
             "options": [
-              "0",
+              "4",
               "7",
-              "1",
-              "-1"
+              "3",
+              "1"
             ],
             "explanation": "无 δ′ 激励，y 连续；δ 系数匹配给出 Δy′=4，结果 7。"
           },
           "en": {
             "prompt": "For y″+3y′+2y=4δ(t), with finite y(0−) and y′(0−)=3, find y′(0+).",
             "options": [
-              "0",
+              "4",
               "7",
-              "1",
-              "-1"
+              "3",
+              "1"
             ],
             "explanation": "With no δ′ input, y is continuous; matching δ gives Δy′=4, so the result is 7."
           },
@@ -3779,8 +3779,8 @@
             "options": [
               "0",
               "5",
-              "1",
-              "-1"
+              "-5",
+              "2.5"
             ],
             "explanation": "输入置零，无冲激引起跳变，A=y(0+)=5。"
           },
@@ -3789,8 +3789,8 @@
             "options": [
               "0",
               "5",
-              "1",
-              "-1"
+              "-5",
+              "2.5"
             ],
             "explanation": "Set the input to zero. With no impulse jump, A=y(0+)=5."
           },
@@ -3813,7 +3813,7 @@
             "prompt": "y′+2y=x，y(0−)=-2。零输入响应 A e^(−2t) 在 t≥0 的系数 A 是多少？",
             "options": [
               "0",
-              "1",
+              "2",
               "-2",
               "-1"
             ],
@@ -3823,7 +3823,7 @@
             "prompt": "For y′+2y=x and y(0−)=-2, what is A in the zero-input response A e^(−2t), t≥0?",
             "options": [
               "0",
-              "1",
+              "2",
               "-2",
               "-1"
             ],
@@ -3889,30 +3889,30 @@
           "baseQuestionID": "impulse-step-final",
           "answer": 2,
           "zh": {
-            "prompt": "h(t)=6e^(−3t)u(t)，零状态单位阶跃响应终值是多少？",
+            "prompt": "零状态 LTI 系统的冲激响应为 9e^(−6t)u(t)，输入为 u(t−2)。输出趋于哪个值？",
             "options": [
-              "0",
-              "1",
-              "2",
-              "-1"
+              "9",
+              "3",
+              "1.5",
+              "6"
             ],
-            "explanation": "g∞=∫₀∞h(t)dt=6/3=2。"
+            "explanation": "延迟只改变启动时刻。终值等于冲激响应的面积 9/6=1.5。"
           },
           "en": {
-            "prompt": "For h(t)=6e^(−3t)u(t), what is the final zero-state unit-step response?",
+            "prompt": "A zero-state LTI system has impulse response 9e^(−6t)u(t) and input u(t−2). What is the limiting output?",
             "options": [
-              "0",
-              "1",
-              "2",
-              "-1"
+              "9",
+              "3",
+              "1.5",
+              "6"
             ],
-            "explanation": "g∞=∫₀∞h(t)dt=6/3=2."
+            "explanation": "The delay changes the onset time. The limiting output equals the impulse response area, 9/6=1.5."
           },
           "check": {
             "kind": "quotient",
             "parameters": [
-              6,
-              3
+              9,
+              6
             ],
             "unit": ""
           },
@@ -3927,9 +3927,9 @@
           "zh": {
             "prompt": "h(t)=8e^(−2t)u(t)，零状态单位阶跃响应终值是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "8",
+              "2",
+              "16",
               "4"
             ],
             "explanation": "g∞=∫₀∞h(t)dt=8/2=4。"
@@ -3937,9 +3937,9 @@
           "en": {
             "prompt": "For h(t)=8e^(−2t)u(t), what is the final zero-state unit-step response?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "8",
+              "2",
+              "16",
               "4"
             ],
             "explanation": "g∞=∫₀∞h(t)dt=8/2=4."
@@ -4008,9 +4008,9 @@
           "zh": {
             "prompt": "零状态阶跃响应 g(t)=3(1−e^(−4t))u(t)，h(t)=A e^(−4t)u(t)，A 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "3",
+              "4",
+              "0.75",
               "12"
             ],
             "explanation": "h=g′，且 g 在零点连续为0，无 δ 项；A=3×4=12。"
@@ -4018,9 +4018,9 @@
           "en": {
             "prompt": "The zero-state step response is g(t)=3(1−e^(−4t))u(t). In h(t)=A e^(−4t)u(t), what is A?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "3",
+              "4",
+              "0.75",
               "12"
             ],
             "explanation": "h=g′. Since g is continuous and zero at the origin, there is no δ term; A=12."
@@ -4045,9 +4045,9 @@
             "prompt": "零状态阶跃响应 g(t)=4(1−e^(−2t))u(t)，h(t)=A e^(−2t)u(t)，A 是多少？",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "4",
+              "2",
+              "0.5"
             ],
             "explanation": "h=g′，且 g 在零点连续为0，无 δ 项；A=4×2=8。"
           },
@@ -4055,9 +4055,9 @@
             "prompt": "The zero-state step response is g(t)=4(1−e^(−2t))u(t). In h(t)=A e^(−2t)u(t), what is A?",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "4",
+              "2",
+              "0.5"
             ],
             "explanation": "h=g′. Since g is continuous and zero at the origin, there is no δ term; A=8."
           },
@@ -4126,9 +4126,9 @@
             "prompt": "x(t)*[3δ(t−2)]=A x(t−2)，A 是多少？",
             "options": [
               "3",
-              "0",
-              "1",
-              "-1"
+              "2",
+              "6",
+              "1"
             ],
             "explanation": "延迟冲激负责平移，冲激权重保留为增益 3。"
           },
@@ -4136,9 +4136,9 @@
             "prompt": "In x(t)*[3δ(t−2)]=A x(t−2), what is A?",
             "options": [
               "3",
-              "0",
-              "1",
-              "-1"
+              "2",
+              "6",
+              "1"
             ],
             "explanation": "The impulse delay shifts the signal and its weight remains the gain 3."
           },
@@ -4161,20 +4161,20 @@
           "zh": {
             "prompt": "x(t)*[4δ(t−1)]=A x(t−1)，A 是多少？",
             "options": [
-              "0",
-              "4",
               "1",
-              "-1"
+              "4",
+              "0.25",
+              "5"
             ],
             "explanation": "延迟冲激负责平移，冲激权重保留为增益 4。"
           },
           "en": {
             "prompt": "In x(t)*[4δ(t−1)]=A x(t−1), what is A?",
             "options": [
-              "0",
-              "4",
               "1",
-              "-1"
+              "4",
+              "0.25",
+              "5"
             ],
             "explanation": "The impulse delay shifts the signal and its weight remains the gain 4."
           },
@@ -4242,20 +4242,20 @@
           "zh": {
             "prompt": "两幅度1的因果矩形宽度分别为 3 s、6 s，其卷积峰值是多少？",
             "options": [
-              "0",
+              "6",
               "3",
-              "1",
-              "-1"
+              "9",
+              "18"
             ],
             "explanation": "峰值等于最大重叠长度 min(3,6)=3。"
           },
           "en": {
             "prompt": "Two unit-amplitude causal rectangles have widths 3 s and 6 s. What is their convolution peak?",
             "options": [
-              "0",
+              "6",
               "3",
-              "1",
-              "-1"
+              "9",
+              "18"
             ],
             "explanation": "The peak is the maximum overlap length min(3,6)=3."
           },
@@ -4278,20 +4278,20 @@
           "zh": {
             "prompt": "两幅度1的因果矩形宽度分别为 4 s、7 s，其卷积峰值是多少？",
             "options": [
-              "0",
-              "1",
+              "7",
+              "11",
               "4",
-              "-1"
+              "3"
             ],
             "explanation": "峰值等于最大重叠长度 min(4,7)=4。"
           },
           "en": {
             "prompt": "Two unit-amplitude causal rectangles have widths 4 s and 7 s. What is their convolution peak?",
             "options": [
-              "0",
-              "1",
+              "7",
+              "11",
               "4",
-              "-1"
+              "3"
             ],
             "explanation": "The peak is the maximum overlap length min(4,7)=4."
           },
@@ -4359,20 +4359,20 @@
           "zh": {
             "prompt": "两单位幅度因果矩形支撑为 [0,3] 和 [0,5]，卷积的非零支撑闭包宽度是多少？",
             "options": [
-              "0",
-              "1",
+              "2",
+              "5",
               "8",
-              "-1"
+              "15"
             ],
             "explanation": "支撑端点相加，卷积支撑闭包为 [0,8]。"
           },
           "en": {
             "prompt": "Two unit causal rectangles are supported on [0,3] and [0,5]. What is the width of the closure of their convolution support?",
             "options": [
-              "0",
-              "1",
+              "2",
+              "5",
               "8",
-              "-1"
+              "15"
             ],
             "explanation": "Support endpoints add, giving [0,8]."
           },
@@ -4395,9 +4395,9 @@
           "zh": {
             "prompt": "两单位幅度因果矩形支撑为 [0,4] 和 [0,6]，卷积的非零支撑闭包宽度是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "4",
+              "6",
+              "2",
               "10"
             ],
             "explanation": "支撑端点相加，卷积支撑闭包为 [0,10]。"
@@ -4405,9 +4405,9 @@
           "en": {
             "prompt": "Two unit causal rectangles are supported on [0,4] and [0,6]. What is the width of the closure of their convolution support?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "4",
+              "6",
+              "2",
               "10"
             ],
             "explanation": "Support endpoints add, giving [0,10]."
@@ -4476,9 +4476,9 @@
           "zh": {
             "prompt": "x=3e^(−2t)u(t)，h=4e^(−2t)u(t)。卷积为 A t e^(−2t)u(t)，A 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "7",
+              "6",
+              "24",
               "12"
             ],
             "explanation": "积分内指数合为 e^(−2t)，积分区间长 t，A=12。"
@@ -4486,9 +4486,9 @@
           "en": {
             "prompt": "x=3e^(−2t)u(t) and h=4e^(−2t)u(t). Their convolution is A t e^(−2t)u(t). Find A.",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "7",
+              "6",
+              "24",
               "12"
             ],
             "explanation": "The exponential product is e^(−2t) and the integration interval has length t, giving A=12."
@@ -4514,9 +4514,9 @@
             "prompt": "x=4e^(−3t)u(t)，h=2e^(−3t)u(t)。卷积为 A t e^(−3t)u(t)，A 是多少？",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "6",
+              "24",
+              "2"
             ],
             "explanation": "积分内指数合为 e^(−3t)，积分区间长 t，A=8。"
           },
@@ -4524,9 +4524,9 @@
             "prompt": "x=4e^(−3t)u(t) and h=2e^(−3t)u(t). Their convolution is A t e^(−3t)u(t). Find A.",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "6",
+              "24",
+              "2"
             ],
             "explanation": "The exponential product is e^(−3t) and the integration interval has length t, giving A=8."
           },
@@ -4597,9 +4597,9 @@
             "prompt": "两 LTI 系统级联，h₁=3δ(t)、h₂=4δ(t)。总 h=Aδ(t)，A 是多少？",
             "options": [
               "12",
-              "0",
-              "1",
-              "-1"
+              "7",
+              "4",
+              "3"
             ],
             "explanation": "级联用卷积，δ*δ=δ，增益相乘得 12。"
           },
@@ -4607,9 +4607,9 @@
             "prompt": "Two cascaded LTI systems have h₁=3δ(t) and h₂=4δ(t). Find A in h=Aδ(t).",
             "options": [
               "12",
-              "0",
-              "1",
-              "-1"
+              "7",
+              "4",
+              "3"
             ],
             "explanation": "Cascade uses convolution; δ*δ=δ, so gains multiply to 12."
           },
@@ -4632,20 +4632,20 @@
           "zh": {
             "prompt": "两 LTI 系统级联，h₁=4δ(t)、h₂=5δ(t)。总 h=Aδ(t)，A 是多少？",
             "options": [
-              "0",
+              "9",
               "20",
-              "1",
-              "-1"
+              "4",
+              "5"
             ],
             "explanation": "级联用卷积，δ*δ=δ，增益相乘得 20。"
           },
           "en": {
             "prompt": "Two cascaded LTI systems have h₁=4δ(t) and h₂=5δ(t). Find A in h=Aδ(t).",
             "options": [
-              "0",
+              "9",
               "20",
-              "1",
-              "-1"
+              "4",
+              "5"
             ],
             "explanation": "Cascade uses convolution; δ*δ=δ, so gains multiply to 20."
           },
@@ -4713,20 +4713,20 @@
           "zh": {
             "prompt": "两 LTI 支路并联，输入相同且输出相加，h₁=3δ(t)、h₂=-1δ(t)。总冲激权重是多少？",
             "options": [
-              "0",
+              "4",
               "2",
-              "1",
-              "-1"
+              "-3",
+              "3"
             ],
             "explanation": "并联冲激响应相加：h=(3+(-1))δ(t)，权重为 2。"
           },
           "en": {
             "prompt": "Two parallel LTI branches share an input and their outputs add, with h₁=3δ(t), h₂=-1δ(t). What is the total impulse weight?",
             "options": [
-              "0",
+              "4",
               "2",
-              "1",
-              "-1"
+              "-3",
+              "3"
             ],
             "explanation": "Parallel impulse responses add, giving weight 2."
           },
@@ -4749,20 +4749,20 @@
           "zh": {
             "prompt": "两 LTI 支路并联，输入相同且输出相加，h₁=4δ(t)、h₂=5δ(t)。总冲激权重是多少？",
             "options": [
-              "0",
+              "20",
               "1",
               "9",
-              "-1"
+              "5"
             ],
             "explanation": "并联冲激响应相加：h=(4+(5))δ(t)，权重为 9。"
           },
           "en": {
             "prompt": "Two parallel LTI branches share an input and their outputs add, with h₁=4δ(t), h₂=5δ(t). What is the total impulse weight?",
             "options": [
-              "0",
+              "20",
               "1",
               "9",
-              "-1"
+              "5"
             ],
             "explanation": "Parallel impulse responses add, giving weight 9."
           },
@@ -4830,20 +4830,20 @@
           "zh": {
             "prompt": "实矩形信号在 [0,2] 幅度为 3，定义 Rxx(τ)=∫x(t)x(t−τ)dt，Rxx(0) 是多少？",
             "options": [
-              "0",
-              "1",
+              "6",
+              "9",
               "18",
-              "-1"
+              "3"
             ],
             "explanation": "零延迟自相关等于能量：3²×2=18。"
           },
           "en": {
             "prompt": "A real rectangle has amplitude 3 on [0,2]. With Rxx(τ)=∫x(t)x(t−τ)dt, find Rxx(0).",
             "options": [
-              "0",
-              "1",
+              "6",
+              "9",
               "18",
-              "-1"
+              "3"
             ],
             "explanation": "Zero-lag autocorrelation is energy: 3²×2=18."
           },
@@ -4866,9 +4866,9 @@
           "zh": {
             "prompt": "实矩形信号在 [0,1] 幅度为 4，定义 Rxx(τ)=∫x(t)x(t−τ)dt，Rxx(0) 是多少？",
             "options": [
-              "0",
+              "4",
+              "8",
               "1",
-              "-1",
               "16"
             ],
             "explanation": "零延迟自相关等于能量：4²×1=16。"
@@ -4876,9 +4876,9 @@
           "en": {
             "prompt": "A real rectangle has amplitude 4 on [0,1]. With Rxx(τ)=∫x(t)x(t−τ)dt, find Rxx(0).",
             "options": [
-              "0",
+              "4",
+              "8",
               "1",
-              "-1",
               "16"
             ],
             "explanation": "Zero-lag autocorrelation is energy: 4²×1=16."
@@ -4945,30 +4945,30 @@
           "baseQuestionID": "autocorrelation-overlap",
           "answer": 3,
           "zh": {
-            "prompt": "x(t) 为 [0,5] 上幅度1矩形。Rxx(τ)=∫x(t)x(t−τ)dt，求 Rxx(2)。",
+            "prompt": "单位高度矩形覆盖 [1,8]，区间外为零。按 Rxx(τ)=∫x(t)x(t−τ)dt 计算 Rxx(−3)。",
             "options": [
-              "0",
-              "1",
-              "-1",
-              "3"
+              "7",
+              "3",
+              "10",
+              "4"
             ],
-            "explanation": "重叠长度为 5−2=3，即相关值。"
+            "explanation": "平移副本覆盖 [−2,5]，两窗相交于 [1,5]，重叠长度为 4。"
           },
           "en": {
-            "prompt": "x(t) is a unit rectangle on [0,5]. For Rxx(τ)=∫x(t)x(t−τ)dt, find Rxx(2).",
+            "prompt": "A pulse is one on [1,8] and zero elsewhere. Using Rxx(τ)=∫x(t)x(t−τ)dt, find Rxx(−3).",
             "options": [
-              "0",
-              "1",
-              "-1",
-              "3"
+              "7",
+              "3",
+              "10",
+              "4"
             ],
-            "explanation": "The overlap length and correlation value are 5−2=3."
+            "explanation": "The shifted copy occupies [−2,5]. The overlap is [1,5], with length 4."
           },
           "check": {
             "kind": "difference",
             "parameters": [
-              5,
-              2
+              7,
+              3
             ],
             "unit": ""
           },
@@ -4984,9 +4984,9 @@
             "prompt": "x(t) 为 [0,6] 上幅度1矩形。Rxx(τ)=∫x(t)x(t−τ)dt，求 Rxx(4)。",
             "options": [
               "2",
-              "0",
-              "1",
-              "-1"
+              "6",
+              "4",
+              "10"
             ],
             "explanation": "重叠长度为 6−4=2，即相关值。"
           },
@@ -4994,9 +4994,9 @@
             "prompt": "x(t) is a unit rectangle on [0,6]. For Rxx(τ)=∫x(t)x(t−τ)dt, find Rxx(4).",
             "options": [
               "2",
-              "0",
-              "1",
-              "-1"
+              "6",
+              "4",
+              "10"
             ],
             "explanation": "The overlap length and correlation value are 6−4=2."
           },
@@ -5065,9 +5065,9 @@
             "prompt": "连续卷积的黎曼和近似中，离散 conv 结果某点为 80，dt=0.02 s。积分近似值是多少？",
             "options": [
               "1.6",
-              "0",
-              "1",
-              "-1"
+              "80",
+              "4000",
+              "0.16"
             ],
             "explanation": "离散求和需乘积分步长：80×0.02=1.6。"
           },
@@ -5075,9 +5075,9 @@
             "prompt": "For a Riemann approximation of continuous convolution, discrete conv gives 80 at a sample and dt=0.02 s. What is the integral approximation?",
             "options": [
               "1.6",
-              "0",
-              "1",
-              "-1"
+              "80",
+              "4000",
+              "0.16"
             ],
             "explanation": "Multiply the discrete sum by the integration step: 80×0.02=1.6."
           },
@@ -5101,20 +5101,20 @@
           "zh": {
             "prompt": "连续卷积的黎曼和近似中，离散 conv 结果某点为 50，dt=0.04 s。积分近似值是多少？",
             "options": [
-              "0",
+              "50",
               "2",
-              "1",
-              "-1"
+              "1250",
+              "0.2"
             ],
             "explanation": "离散求和需乘积分步长：50×0.04=2。"
           },
           "en": {
             "prompt": "For a Riemann approximation of continuous convolution, discrete conv gives 50 at a sample and dt=0.04 s. What is the integral approximation?",
             "options": [
-              "0",
+              "50",
               "2",
-              "1",
-              "-1"
+              "1250",
+              "0.2"
             ],
             "explanation": "Multiply the discrete sum by the integration step: 50×0.04=2."
           },
@@ -5184,20 +5184,20 @@
           "zh": {
             "prompt": "周期 T=0.01 s，傅里叶级数谱线间隔是多少 Hz？",
             "options": [
-              "0 Hz",
+              "50 Hz",
               "100 Hz",
-              "1 Hz",
-              "-1 Hz"
+              "200 Hz",
+              "0.01 Hz"
             ],
             "explanation": "Δf=f0=1/T=100 Hz。"
           },
           "en": {
             "prompt": "For period T=0.01 s, what is the Fourier-series line spacing in Hz?",
             "options": [
-              "0 Hz",
+              "50 Hz",
               "100 Hz",
-              "1 Hz",
-              "-1 Hz"
+              "200 Hz",
+              "0.01 Hz"
             ],
             "explanation": "Δf=f0=1/T=100 Hz."
           },
@@ -5219,20 +5219,20 @@
           "zh": {
             "prompt": "周期 T=0.04 s，傅里叶级数谱线间隔是多少 Hz？",
             "options": [
-              "0 Hz",
-              "1 Hz",
+              "50 Hz",
+              "12.5 Hz",
               "25 Hz",
-              "-1 Hz"
+              "0.04 Hz"
             ],
             "explanation": "Δf=f0=1/T=25 Hz。"
           },
           "en": {
             "prompt": "For period T=0.04 s, what is the Fourier-series line spacing in Hz?",
             "options": [
-              "0 Hz",
-              "1 Hz",
+              "50 Hz",
+              "12.5 Hz",
               "25 Hz",
-              "-1 Hz"
+              "0.04 Hz"
             ],
             "explanation": "Δf=f0=1/T=25 Hz."
           },
@@ -5298,20 +5298,20 @@
           "zh": {
             "prompt": "x(t)=3+6cos(Ωt)，复指数级数系数 F₁ 是多少？",
             "options": [
-              "0",
-              "1",
+              "6",
+              "1.5",
               "3",
-              "-1"
+              "9"
             ],
             "explanation": "余弦拆为正负频率两项，每项系数 6/2=3。"
           },
           "en": {
             "prompt": "For x(t)=3+6cos(Ωt), what is complex Fourier-series coefficient F₁?",
             "options": [
-              "0",
-              "1",
+              "6",
+              "1.5",
               "3",
-              "-1"
+              "9"
             ],
             "explanation": "The cosine splits into positive and negative frequencies, each with coefficient 3."
           },
@@ -5334,9 +5334,9 @@
           "zh": {
             "prompt": "x(t)=1+8cos(Ωt)，复指数级数系数 F₁ 是多少？",
             "options": [
-              "0",
+              "8",
               "1",
-              "-1",
+              "2",
               "4"
             ],
             "explanation": "余弦拆为正负频率两项，每项系数 8/2=4。"
@@ -5344,9 +5344,9 @@
           "en": {
             "prompt": "For x(t)=1+8cos(Ωt), what is complex Fourier-series coefficient F₁?",
             "options": [
-              "0",
+              "8",
               "1",
-              "-1",
+              "2",
               "4"
             ],
             "explanation": "The cosine splits into positive and negative frequencies, each with coefficient 4."
@@ -5415,9 +5415,9 @@
           "zh": {
             "prompt": "周期矩形脉冲串高电平为 3、低电平为0，占空比 50%。直流系数是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "3",
+              "0.5",
+              "4.5",
               "1.5"
             ],
             "explanation": "周期平均值为幅度×占空比=3×0.5=1.5。"
@@ -5425,9 +5425,9 @@
           "en": {
             "prompt": "A periodic pulse train has high level 3, low level 0 and duty cycle 50%. What is its DC coefficient?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "3",
+              "0.5",
+              "4.5",
               "1.5"
             ],
             "explanation": "The period average is amplitude × duty cycle=1.5."
@@ -5452,9 +5452,9 @@
             "prompt": "周期矩形脉冲串高电平为 4、低电平为0，占空比 25%。直流系数是多少？",
             "options": [
               "1",
-              "0",
-              "-1",
-              "2"
+              "4",
+              "0.25",
+              "3"
             ],
             "explanation": "周期平均值为幅度×占空比=4×0.25=1。"
           },
@@ -5462,9 +5462,9 @@
             "prompt": "A periodic pulse train has high level 4, low level 0 and duty cycle 25%. What is its DC coefficient?",
             "options": [
               "1",
-              "0",
-              "-1",
-              "2"
+              "4",
+              "0.25",
+              "3"
             ],
             "explanation": "The period average is amplitude × duty cycle=1."
           },
@@ -5533,9 +5533,9 @@
             "prompt": "x(t)=3e^(−2t)u(t)，X(j0) 是多少？",
             "options": [
               "1.5",
-              "0",
-              "1",
-              "-1"
+              "3",
+              "2",
+              "6"
             ],
             "explanation": "X(j0)=∫x(t)dt=3/2=1.5。"
           },
@@ -5543,9 +5543,9 @@
             "prompt": "For x(t)=3e^(−2t)u(t), find X(j0).",
             "options": [
               "1.5",
-              "0",
-              "1",
-              "-1"
+              "3",
+              "2",
+              "6"
             ],
             "explanation": "X(j0)=∫x(t)dt=3/2=1.5."
           },
@@ -5569,20 +5569,20 @@
           "zh": {
             "prompt": "x(t)=4e^(−5t)u(t)，X(j0) 是多少？",
             "options": [
-              "0",
+              "4",
               "0.8",
-              "1",
-              "-1"
+              "1.25",
+              "20"
             ],
             "explanation": "X(j0)=∫x(t)dt=4/5=0.8。"
           },
           "en": {
             "prompt": "For x(t)=4e^(−5t)u(t), find X(j0).",
             "options": [
-              "0",
+              "4",
               "0.8",
-              "1",
-              "-1"
+              "1.25",
+              "20"
             ],
             "explanation": "X(j0)=∫x(t)dt=4/5=0.8."
           },
@@ -5652,20 +5652,20 @@
           "zh": {
             "prompt": "可积信号 X(j0)=10，y(t)=x(2t)，Y(j0) 是多少？",
             "options": [
-              "0",
+              "20",
               "5",
-              "1",
-              "-1"
+              "10",
+              "2.5"
             ],
             "explanation": "时间尺度性质给出 Y(jω)=X(jω/2)/2，零频值为 5。"
           },
           "en": {
             "prompt": "An integrable signal has X(j0)=10. For y(t)=x(2t), find Y(j0).",
             "options": [
-              "0",
+              "20",
               "5",
-              "1",
-              "-1"
+              "10",
+              "2.5"
             ],
             "explanation": "Time scaling gives Y(jω)=X(jω/2)/2, hence Y(j0)=5."
           },
@@ -5686,29 +5686,29 @@
           "baseQuestionID": "fourier-scale-dc",
           "answer": 2,
           "zh": {
-            "prompt": "可积信号 X(j0)=20，y(t)=x(4t)，Y(j0) 是多少？",
+            "prompt": "可积信号满足 X(j0)=24。令 y(t)=x(−4t)，Y(j0) 是多少？",
             "options": [
-              "0",
-              "1",
-              "5",
-              "-1"
+              "24",
+              "96",
+              "6",
+              "-6"
             ],
-            "explanation": "时间尺度性质给出 Y(jω)=X(jω/4)/4，零频值为 5。"
+            "explanation": "时间反转不改变面积。压缩后面积为 24/4=6。"
           },
           "en": {
-            "prompt": "An integrable signal has X(j0)=20. For y(t)=x(4t), find Y(j0).",
+            "prompt": "An integrable signal has X(j0)=24. For y(t)=x(−4t), find Y(j0).",
             "options": [
-              "0",
-              "1",
-              "5",
-              "-1"
+              "24",
+              "96",
+              "6",
+              "-6"
             ],
-            "explanation": "Time scaling gives Y(jω)=X(jω/4)/4, hence Y(j0)=5."
+            "explanation": "Time reversal preserves the area. Compression reduces it to 24/4=6."
           },
           "check": {
             "kind": "quotient",
             "parameters": [
-              20,
+              24,
               4
             ],
             "unit": ""
@@ -5769,20 +5769,20 @@
           "zh": {
             "prompt": "y(t)=x(t−3)，在 ω=4 rad/s，延迟因子引入的未折叠相位是多少 rad？",
             "options": [
-              "0 rad",
-              "1 rad",
+              "12 rad",
+              "-3 rad",
               "-12 rad",
-              "-1 rad"
+              "-4 rad"
             ],
             "explanation": "延迟因子 e^(−jωtd)，相位为 −ωtd=−4×3=-12 rad。"
           },
           "en": {
             "prompt": "For y(t)=x(t−3), what unwrapped phase in rad does the delay factor add at ω=4 rad/s?",
             "options": [
-              "0 rad",
-              "1 rad",
+              "12 rad",
+              "-3 rad",
               "-12 rad",
-              "-1 rad"
+              "-4 rad"
             ],
             "explanation": "The delay factor e^(−jωtd) adds phase −ωtd=-12 rad."
           },
@@ -5805,9 +5805,9 @@
           "zh": {
             "prompt": "y(t)=x(t−4)，在 ω=2 rad/s，延迟因子引入的未折叠相位是多少 rad？",
             "options": [
-              "0 rad",
-              "1 rad",
-              "-1 rad",
+              "8 rad",
+              "-4 rad",
+              "-2 rad",
               "-8 rad"
             ],
             "explanation": "延迟因子 e^(−jωtd)，相位为 −ωtd=−2×4=-8 rad。"
@@ -5815,9 +5815,9 @@
           "en": {
             "prompt": "For y(t)=x(t−4), what unwrapped phase in rad does the delay factor add at ω=2 rad/s?",
             "options": [
-              "0 rad",
-              "1 rad",
-              "-1 rad",
+              "8 rad",
+              "-4 rad",
+              "-2 rad",
               "-8 rad"
             ],
             "explanation": "The delay factor e^(−jωtd) adds phase −ωtd=-8 rad."
@@ -5886,9 +5886,9 @@
           "zh": {
             "prompt": "基带频谱支撑 [−4,4] kHz，乘 cos(2π·120kHz·t)。平移后正频率频带的上界是多少 kHz？",
             "options": [
-              "0 kHz",
-              "1 kHz",
-              "-1 kHz",
+              "116 kHz",
+              "120 kHz",
+              "128 kHz",
               "124 kHz"
             ],
             "explanation": "频谱移到 ±fc，上边界 fc+B=124 kHz。"
@@ -5896,9 +5896,9 @@
           "en": {
             "prompt": "A baseband spectrum is supported on [−4,4] kHz and is multiplied by a 120 kHz cosine. What is the upper edge of the translated positive-frequency support?",
             "options": [
-              "0 kHz",
-              "1 kHz",
-              "-1 kHz",
+              "116 kHz",
+              "120 kHz",
+              "128 kHz",
               "124 kHz"
             ],
             "explanation": "The spectrum shifts to ±fc; the upper edge is fc+B=124 kHz."
@@ -5923,9 +5923,9 @@
             "prompt": "基带频谱支撑 [−5,5] kHz，乘 cos(2π·80kHz·t)。平移后正频率频带的上界是多少 kHz？",
             "options": [
               "85 kHz",
-              "0 kHz",
-              "1 kHz",
-              "-1 kHz"
+              "75 kHz",
+              "80 kHz",
+              "90 kHz"
             ],
             "explanation": "频谱移到 ±fc，上边界 fc+B=85 kHz。"
           },
@@ -5933,9 +5933,9 @@
             "prompt": "A baseband spectrum is supported on [−5,5] kHz and is multiplied by a 80 kHz cosine. What is the upper edge of the translated positive-frequency support?",
             "options": [
               "85 kHz",
-              "0 kHz",
-              "1 kHz",
-              "-1 kHz"
+              "75 kHz",
+              "80 kHz",
+              "90 kHz"
             ],
             "explanation": "The spectrum shifts to ±fc; the upper edge is fc+B=85 kHz."
           },
@@ -6004,9 +6004,9 @@
             "prompt": "稳定 LTI 系统在输入余弦频率处 |H|=2，输入幅度为 4。正弦稳态输出幅度是多少？",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "2",
+              "6",
+              "4"
             ],
             "explanation": "同频输出幅度为 |H|A=2×4=8。"
           },
@@ -6014,9 +6014,9 @@
             "prompt": "A stable LTI system has |H|=2 at the input cosine frequency and input amplitude 4. What is its sinusoidal steady-state output amplitude?",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "2",
+              "6",
+              "4"
             ],
             "explanation": "The output amplitude is |H|A=8 at the same frequency."
           },
@@ -6039,20 +6039,20 @@
           "zh": {
             "prompt": "稳定 LTI 系统在输入余弦频率处 |H|=0.25，输入幅度为 8。正弦稳态输出幅度是多少？",
             "options": [
-              "0",
+              "32",
               "2",
-              "1",
-              "-1"
+              "8",
+              "0.25"
             ],
             "explanation": "同频输出幅度为 |H|A=0.25×8=2。"
           },
           "en": {
             "prompt": "A stable LTI system has |H|=0.25 at the input cosine frequency and input amplitude 8. What is its sinusoidal steady-state output amplitude?",
             "options": [
-              "0",
+              "32",
               "2",
-              "1",
-              "-1"
+              "8",
+              "0.25"
             ],
             "explanation": "The output amplitude is |H|A=2 at the same frequency."
           },
@@ -6120,20 +6120,20 @@
           "zh": {
             "prompt": "H(jω)=3e^(−j2ω)，群时延是多少秒？",
             "options": [
-              "0 s",
+              "-2 s",
               "2 s",
-              "1 s",
-              "-1 s"
+              "3 s",
+              "0.5 s"
             ],
             "explanation": "τg=−dφ/dω=−d(−2ω)/dω=2 s。"
           },
           "en": {
             "prompt": "For H(jω)=3e^(−j2ω), what is the group delay in seconds?",
             "options": [
-              "0 s",
+              "-2 s",
               "2 s",
-              "1 s",
-              "-1 s"
+              "3 s",
+              "0.5 s"
             ],
             "explanation": "τg=−dφ/dω=2 s."
           },
@@ -6156,20 +6156,20 @@
           "zh": {
             "prompt": "H(jω)=4e^(−j5ω)，群时延是多少秒？",
             "options": [
-              "0 s",
-              "1 s",
+              "4 s",
+              "-5 s",
               "5 s",
-              "-1 s"
+              "0.2 s"
             ],
             "explanation": "τg=−dφ/dω=−d(−5ω)/dω=5 s。"
           },
           "en": {
             "prompt": "For H(jω)=4e^(−j5ω), what is the group delay in seconds?",
             "options": [
-              "0 s",
-              "1 s",
+              "4 s",
+              "-5 s",
               "5 s",
-              "-1 s"
+              "0.2 s"
             ],
             "explanation": "τg=−dφ/dω=5 s."
           },
@@ -6237,20 +6237,20 @@
           "zh": {
             "prompt": "采用角频率傅里叶约定，∫|X(jω)|²dω=12π，总能量是多少？",
             "options": [
-              "0",
-              "1",
+              "12",
+              "24",
               "6",
-              "-1"
+              "3"
             ],
             "explanation": "Parseval：E=(1/(2π))∫|X|²dω=12/2=6。"
           },
           "en": {
             "prompt": "Under the angular-frequency Fourier convention, ∫|X(jω)|²dω=12π. What is the total energy?",
             "options": [
-              "0",
-              "1",
+              "12",
+              "24",
               "6",
-              "-1"
+              "3"
             ],
             "explanation": "Parseval gives E=(1/(2π))∫|X|²dω=6."
           },
@@ -6272,9 +6272,9 @@
           "zh": {
             "prompt": "采用角频率傅里叶约定，∫|X(jω)|²dω=20π，总能量是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "20",
+              "40",
+              "5",
               "10"
             ],
             "explanation": "Parseval：E=(1/(2π))∫|X|²dω=20/2=10。"
@@ -6282,9 +6282,9 @@
           "en": {
             "prompt": "Under the angular-frequency Fourier convention, ∫|X(jω)|²dω=20π. What is the total energy?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "20",
+              "40",
+              "5",
               "10"
             ],
             "explanation": "Parseval gives E=(1/(2π))∫|X|²dω=10."
@@ -6351,9 +6351,9 @@
           "zh": {
             "prompt": "单位幅度、宽度 0.01 s 的单个矩形脉冲，其频谱第一个正零点是多少 Hz？",
             "options": [
-              "0 Hz",
-              "1 Hz",
-              "-1 Hz",
+              "50 Hz",
+              "200 Hz",
+              "0.01 Hz",
               "100 Hz"
             ],
             "explanation": "X(f)∝sinc(fT)，首个正零点 f=1/T=100 Hz。"
@@ -6361,9 +6361,9 @@
           "en": {
             "prompt": "A single unit rectangle has width 0.01 s. What is its first positive spectral zero in Hz?",
             "options": [
-              "0 Hz",
-              "1 Hz",
-              "-1 Hz",
+              "50 Hz",
+              "200 Hz",
+              "0.01 Hz",
               "100 Hz"
             ],
             "explanation": "X(f)∝sinc(fT), so the first positive zero is 1/T=100 Hz."
@@ -6388,9 +6388,9 @@
             "prompt": "单位幅度、宽度 0.05 s 的单个矩形脉冲，其频谱第一个正零点是多少 Hz？",
             "options": [
               "20 Hz",
-              "0 Hz",
-              "1 Hz",
-              "-1 Hz"
+              "10 Hz",
+              "40 Hz",
+              "0.05 Hz"
             ],
             "explanation": "X(f)∝sinc(fT)，首个正零点 f=1/T=20 Hz。"
           },
@@ -6398,9 +6398,9 @@
             "prompt": "A single unit rectangle has width 0.05 s. What is its first positive spectral zero in Hz?",
             "options": [
               "20 Hz",
-              "0 Hz",
-              "1 Hz",
-              "-1 Hz"
+              "10 Hz",
+              "40 Hz",
+              "0.05 Hz"
             ],
             "explanation": "X(f)∝sinc(fT), so the first positive zero is 1/T=20 Hz."
           },
@@ -6469,9 +6469,9 @@
             "prompt": "均匀采样率 fs=2000 Hz，采样周期是多少毫秒？",
             "options": [
               "0.5 ms",
-              "0 ms",
-              "1 ms",
-              "-1 ms"
+              "2 ms",
+              "0.0005 ms",
+              "5 ms"
             ],
             "explanation": "Ts=1/fs 秒=1000/2000=0.5 ms。"
           },
@@ -6479,9 +6479,9 @@
             "prompt": "At a uniform sampling rate fs=2000 Hz, what is the sampling period in milliseconds?",
             "options": [
               "0.5 ms",
-              "0 ms",
-              "1 ms",
-              "-1 ms"
+              "2 ms",
+              "0.0005 ms",
+              "5 ms"
             ],
             "explanation": "Ts=1/fs seconds=0.5 ms."
           },
@@ -6503,20 +6503,20 @@
           "zh": {
             "prompt": "均匀采样率 fs=500 Hz，采样周期是多少毫秒？",
             "options": [
-              "0 ms",
+              "0.5 ms",
               "2 ms",
-              "1 ms",
-              "-1 ms"
+              "0.002 ms",
+              "20 ms"
             ],
             "explanation": "Ts=1/fs 秒=1000/500=2 ms。"
           },
           "en": {
             "prompt": "At a uniform sampling rate fs=500 Hz, what is the sampling period in milliseconds?",
             "options": [
-              "0 ms",
+              "0.5 ms",
               "2 ms",
-              "1 ms",
-              "-1 ms"
+              "0.002 ms",
+              "20 ms"
             ],
             "explanation": "Ts=1/fs seconds=2 ms."
           },
@@ -6582,20 +6582,20 @@
           "zh": {
             "prompt": "fs=1000 Hz，采集 200 个真实样本，不补零。DFT 频点间隔是多少 Hz？",
             "options": [
-              "0 Hz",
+              "0.2 Hz",
               "5 Hz",
-              "1 Hz",
-              "-1 Hz"
+              "10 Hz",
+              "2.5 Hz"
             ],
             "explanation": "Δf=fs/N=1000/200=5 Hz；频点间隔不等于所有信号条件下的实际分辨能力。"
           },
           "en": {
             "prompt": "At fs=1000 Hz, 200 actual samples are collected without zero padding. What is the DFT bin spacing in Hz?",
             "options": [
-              "0 Hz",
+              "0.2 Hz",
               "5 Hz",
-              "1 Hz",
-              "-1 Hz"
+              "10 Hz",
+              "2.5 Hz"
             ],
             "explanation": "Δf=fs/N=5 Hz; grid spacing is not a universal measure of actual resolvability."
           },
@@ -6618,20 +6618,20 @@
           "zh": {
             "prompt": "fs=2000 Hz，采集 500 个真实样本，不补零。DFT 频点间隔是多少 Hz？",
             "options": [
-              "0 Hz",
-              "1 Hz",
+              "0.25 Hz",
+              "8 Hz",
               "4 Hz",
-              "-1 Hz"
+              "2 Hz"
             ],
             "explanation": "Δf=fs/N=2000/500=4 Hz；频点间隔不等于所有信号条件下的实际分辨能力。"
           },
           "en": {
             "prompt": "At fs=2000 Hz, 500 actual samples are collected without zero padding. What is the DFT bin spacing in Hz?",
             "options": [
-              "0 Hz",
-              "1 Hz",
+              "0.25 Hz",
+              "8 Hz",
               "4 Hz",
-              "-1 Hz"
+              "2 Hz"
             ],
             "explanation": "Δf=fs/N=4 Hz; grid spacing is not a universal measure of actual resolvability."
           },
@@ -6699,20 +6699,20 @@
           "zh": {
             "prompt": "实周期信号复系数 F₂=4+j(-2)，F₋₂ 的虚部是多少？",
             "options": [
-              "0",
-              "1",
+              "-2",
+              "4",
               "2",
-              "-1"
+              "-4"
             ],
             "explanation": "实信号 F₋n=F_n*，虚部变号，所以为 2。"
           },
           "en": {
             "prompt": "A real periodic signal has F₂=4+j(-2). What is the imaginary part of F₋₂?",
             "options": [
-              "0",
-              "1",
+              "-2",
+              "4",
               "2",
-              "-1"
+              "-4"
             ],
             "explanation": "For a real signal F₋n=F_n*, which negates the imaginary part to 2."
           },
@@ -6735,9 +6735,9 @@
           "zh": {
             "prompt": "实周期信号复系数 F₂=3+j(5)，F₋₂ 的虚部是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "5",
+              "3",
+              "-3",
               "-5"
             ],
             "explanation": "实信号 F₋n=F_n*，虚部变号，所以为 -5。"
@@ -6745,9 +6745,9 @@
           "en": {
             "prompt": "A real periodic signal has F₂=3+j(5). What is the imaginary part of F₋₂?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "5",
+              "3",
+              "-3",
               "-5"
             ],
             "explanation": "For a real signal F₋n=F_n*, which negates the imaginary part to -5."
@@ -6816,9 +6816,9 @@
           "zh": {
             "prompt": "周期信号复指数级数系数 F₁=3，傅里叶变换在 ω=Ω 的冲激系数为 Kπ，K 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "3",
+              "1.5",
+              "12",
               "6"
             ],
             "explanation": "X(jω)=2πΣF_nδ(ω−nΩ)，因此 K=2F₁=6。"
@@ -6826,9 +6826,9 @@
           "en": {
             "prompt": "A periodic signal has F₁=3. Its Fourier-transform impulse at ω=Ω has weight Kπ. Find K.",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "3",
+              "1.5",
+              "12",
               "6"
             ],
             "explanation": "X(jω)=2πΣF_nδ(ω−nΩ), hence K=2F₁=6."
@@ -6852,9 +6852,9 @@
             "prompt": "周期信号复指数级数系数 F₁=4，傅里叶变换在 ω=Ω 的冲激系数为 Kπ，K 是多少？",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "4",
+              "2",
+              "16"
             ],
             "explanation": "X(jω)=2πΣF_nδ(ω−nΩ)，因此 K=2F₁=8。"
           },
@@ -6862,9 +6862,9 @@
             "prompt": "A periodic signal has F₁=4. Its Fourier-transform impulse at ω=Ω has weight Kπ. Find K.",
             "options": [
               "8",
-              "0",
-              "1",
-              "-1"
+              "4",
+              "2",
+              "16"
             ],
             "explanation": "X(jω)=2πΣF_nδ(ω−nΩ), hence K=2F₁=8."
           },
@@ -6931,9 +6931,9 @@
             "prompt": "x=e^(−3t)u(t) 的双边拉氏 ROC 为 Re(s)>b，b 是多少？",
             "options": [
               "-3",
-              "0",
-              "1",
-              "-1"
+              "3",
+              "-0.333333",
+              "0"
             ],
             "explanation": "积分收敛要求 Re(s+3)>0，所以 b=−3，边界不含。"
           },
@@ -6941,9 +6941,9 @@
             "prompt": "For x=e^(−3t)u(t), the bilateral Laplace ROC is Re(s)>b. Find b.",
             "options": [
               "-3",
-              "0",
-              "1",
-              "-1"
+              "3",
+              "-0.333333",
+              "0"
             ],
             "explanation": "Convergence requires Re(s+3)>0, so b=−3; the boundary is excluded."
           },
@@ -6965,20 +6965,20 @@
           "zh": {
             "prompt": "x=e^(−5t)u(t) 的双边拉氏 ROC 为 Re(s)>b，b 是多少？",
             "options": [
-              "0",
+              "5",
               "-5",
-              "1",
-              "-1"
+              "-0.2",
+              "0"
             ],
             "explanation": "积分收敛要求 Re(s+5)>0，所以 b=−5，边界不含。"
           },
           "en": {
             "prompt": "For x=e^(−5t)u(t), the bilateral Laplace ROC is Re(s)>b. Find b.",
             "options": [
-              "0",
+              "5",
               "-5",
-              "1",
-              "-1"
+              "-0.2",
+              "0"
             ],
             "explanation": "Convergence requires Re(s+5)>0, so b=−5; the boundary is excluded."
           },
@@ -7137,20 +7137,20 @@
           "zh": {
             "prompt": "采用 0− 起点的单边拉氏变换，f(0−)=3，F(2)=4，L[f′] 在 s=2 的值是多少？",
             "options": [
-              "0",
-              "1",
+              "8",
+              "11",
               "5",
-              "-1"
+              "2"
             ],
             "explanation": "L[f′]=sF−f(0−)=2×4−3=5。"
           },
           "en": {
             "prompt": "Using the unilateral Laplace transform from 0−, f(0−)=3 and F(2)=4. Find L[f′] at s=2.",
             "options": [
-              "0",
-              "1",
+              "8",
+              "11",
               "5",
-              "-1"
+              "2"
             ],
             "explanation": "L[f′]=sF−f(0−)=5."
           },
@@ -7174,9 +7174,9 @@
           "zh": {
             "prompt": "采用 0− 起点的单边拉氏变换，f(0−)=1，F(3)=3，L[f′] 在 s=3 的值是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "9",
+              "10",
+              "6",
               "8"
             ],
             "explanation": "L[f′]=sF−f(0−)=3×3−1=8。"
@@ -7184,9 +7184,9 @@
           "en": {
             "prompt": "Using the unilateral Laplace transform from 0−, f(0−)=1 and F(3)=3. Find L[f′] at s=3.",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "9",
+              "10",
+              "6",
               "8"
             ],
             "explanation": "L[f′]=sF−f(0−)=8."
@@ -7257,9 +7257,9 @@
           "zh": {
             "prompt": "因果 F(s)=3/(s+4)，原信号无冲激，f(0+) 是多少？",
             "options": [
+              "0.75",
+              "4",
               "0",
-              "1",
-              "-1",
               "3"
             ],
             "explanation": "初值定理 lim(s→∞)sF(s)=3。"
@@ -7267,9 +7267,9 @@
           "en": {
             "prompt": "For causal F(s)=3/(s+4), with no impulse in f, find f(0+).",
             "options": [
+              "0.75",
+              "4",
               "0",
-              "1",
-              "-1",
               "3"
             ],
             "explanation": "The initial-value theorem gives lim(s→∞)sF(s)=3."
@@ -7294,9 +7294,9 @@
             "prompt": "因果 F(s)=4/(s+5)，原信号无冲激，f(0+) 是多少？",
             "options": [
               "4",
+              "0.8",
               "0",
-              "1",
-              "-1"
+              "5"
             ],
             "explanation": "初值定理 lim(s→∞)sF(s)=4。"
           },
@@ -7304,9 +7304,9 @@
             "prompt": "For causal F(s)=4/(s+5), with no impulse in f, find f(0+).",
             "options": [
               "4",
+              "0.8",
               "0",
-              "1",
-              "-1"
+              "5"
             ],
             "explanation": "The initial-value theorem gives lim(s→∞)sF(s)=4."
           },
@@ -7375,9 +7375,9 @@
             "prompt": "因果 F(s)=12/[s(s+3)]，sF 的极点严格位于左半平面。f(∞) 是多少？",
             "options": [
               "4",
-              "0",
-              "1",
-              "-1"
+              "12",
+              "3",
+              "0"
             ],
             "explanation": "终值定理适用：lim(s→0)sF=12/3=4。"
           },
@@ -7385,9 +7385,9 @@
             "prompt": "Causal F(s)=12/[s(s+3)] has all poles of sF strictly in the LHP. Find f(∞).",
             "options": [
               "4",
-              "0",
-              "1",
-              "-1"
+              "12",
+              "3",
+              "0"
             ],
             "explanation": "The final-value theorem applies: lim(s→0)sF=4."
           },
@@ -7410,20 +7410,20 @@
           "zh": {
             "prompt": "因果 F(s)=8/[s(s+4)]，sF 的极点严格位于左半平面。f(∞) 是多少？",
             "options": [
-              "0",
+              "8",
               "2",
-              "1",
-              "-1"
+              "4",
+              "0"
             ],
             "explanation": "终值定理适用：lim(s→0)sF=8/4=2。"
           },
           "en": {
             "prompt": "Causal F(s)=8/[s(s+4)] has all poles of sF strictly in the LHP. Find f(∞).",
             "options": [
-              "0",
+              "8",
               "2",
-              "1",
-              "-1"
+              "4",
+              "0"
             ],
             "explanation": "The final-value theorem applies: lim(s→0)sF=2."
           },
@@ -7491,20 +7491,20 @@
           "zh": {
             "prompt": "因果 X(s)=8/(s+3)³，x(t)=A t²e^(−3t)u(t)，A 是多少？",
             "options": [
-              "0",
+              "8",
               "4",
-              "1",
-              "-1"
+              "16",
+              "2"
             ],
             "explanation": "L[t²e^(−3t)u(t)]=2!/(s+3)³，所以 A=8/2=4。"
           },
           "en": {
             "prompt": "For causal X(s)=8/(s+3)³ and x(t)=A t²e^(−3t)u(t), find A.",
             "options": [
-              "0",
+              "8",
               "4",
-              "1",
-              "-1"
+              "16",
+              "2"
             ],
             "explanation": "L[t²e^(−3t)u(t)]=2!/(s+3)³, hence A=4."
           },
@@ -7527,20 +7527,20 @@
           "zh": {
             "prompt": "因果 X(s)=10/(s+4)³，x(t)=A t²e^(−4t)u(t)，A 是多少？",
             "options": [
-              "0",
-              "1",
+              "10",
+              "20",
               "5",
-              "-1"
+              "2.5"
             ],
             "explanation": "L[t²e^(−4t)u(t)]=2!/(s+4)³，所以 A=10/2=5。"
           },
           "en": {
             "prompt": "For causal X(s)=10/(s+4)³ and x(t)=A t²e^(−4t)u(t), find A.",
             "options": [
-              "0",
-              "1",
+              "10",
+              "20",
               "5",
-              "-1"
+              "2.5"
             ],
             "explanation": "L[t²e^(−4t)u(t)]=2!/(s+4)³, hence A=5."
           },
@@ -7608,20 +7608,20 @@
           "zh": {
             "prompt": "1/[(s+2)(s+4)]=A/(s+2)+B/(s+4)，A 是多少？",
             "options": [
-              "0",
-              "1",
+              "-0.5",
+              "2",
               "0.5",
-              "-1"
+              "0.25"
             ],
             "explanation": "两边乘(s+2)后代 s=−2，A=1/(4−2)=0.5。"
           },
           "en": {
             "prompt": "In 1/[(s+2)(s+4)]=A/(s+2)+B/(s+4), find A.",
             "options": [
-              "0",
-              "1",
+              "-0.5",
+              "2",
               "0.5",
-              "-1"
+              "0.25"
             ],
             "explanation": "Multiply by (s+2) and set s=−2: A=1/(4−2)=0.5."
           },
@@ -7644,9 +7644,9 @@
           "zh": {
             "prompt": "1/[(s+3)(s+6)]=A/(s+3)+B/(s+6)，A 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "-0.333333",
+              "3",
+              "0.166667",
               "0.333333"
             ],
             "explanation": "两边乘(s+3)后代 s=−3，A=1/(6−3)=0.333333。"
@@ -7654,9 +7654,9 @@
           "en": {
             "prompt": "In 1/[(s+3)(s+6)]=A/(s+3)+B/(s+6), find A.",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "-0.333333",
+              "3",
+              "0.166667",
               "0.333333"
             ],
             "explanation": "Multiply by (s+3) and set s=−3: A=1/(6−3)=0.333333."
@@ -7723,30 +7723,30 @@
           "baseQuestionID": "inductor-initial-term",
           "answer": 3,
           "zh": {
-            "prompt": "被动参考方向电感 L=3 H、i(0−)=2 A，单边拉氏 V=sLI+c，初始源常数项 c 是多少？",
+            "prompt": "被动参考方向下，L=3 H，初始电流 i(0⁻)=−2 A。单边变换 V(s)=sLI(s)+c 中常数项 c 的数值是多少？",
             "options": [
+              "-6",
+              "-2",
               "0",
-              "1",
-              "-1",
-              "-6"
+              "6"
             ],
-            "explanation": "V=L(sI−i(0−))，所以 c=−L i(0−)=-6。"
+            "explanation": "电感电压为 L di/dt，初值项 c=−Li(0⁻)=−3×(−2)=6。"
           },
           "en": {
-            "prompt": "With passive reference directions, an inductor has L=3 H and i(0−)=2 A. In unilateral V=sLI+c, find c.",
+            "prompt": "Using the passive sign convention, let L=3 H and i(0⁻)=−2 A. What is the numerical constant c in V(s)=sLI(s)+c for the unilateral transform?",
             "options": [
+              "-6",
+              "-2",
               "0",
-              "1",
-              "-1",
-              "-6"
+              "6"
             ],
-            "explanation": "V=L(sI−i(0−)), hence c=−L i(0−)=-6."
+            "explanation": "The inductor voltage is L di/dt, so the initial term is c=−Li(0⁻)=−3×(−2)=6."
           },
           "check": {
             "kind": "negative-product",
             "parameters": [
               3,
-              2
+              -2
             ],
             "unit": ""
           },
@@ -7762,9 +7762,9 @@
             "prompt": "被动参考方向电感 L=4 H、i(0−)=2 A，单边拉氏 V=sLI+c，初始源常数项 c 是多少？",
             "options": [
               "-8",
-              "0",
-              "1",
-              "-1"
+              "8",
+              "2",
+              "4"
             ],
             "explanation": "V=L(sI−i(0−))，所以 c=−L i(0−)=-8。"
           },
@@ -7772,9 +7772,9 @@
             "prompt": "With passive reference directions, an inductor has L=4 H and i(0−)=2 A. In unilateral V=sLI+c, find c.",
             "options": [
               "-8",
-              "0",
-              "1",
-              "-1"
+              "8",
+              "2",
+              "4"
             ],
             "explanation": "V=L(sI−i(0−)), hence c=−L i(0−)=-8."
           },
@@ -7843,9 +7843,9 @@
             "prompt": "已约分 H(s)=(s+4)/[(s+1)(s+3)]，有限零点在哪里？",
             "options": [
               "-4",
-              "0",
-              "1",
-              "-1"
+              "4",
+              "-1",
+              "-3"
             ],
             "explanation": "分子为零给出 s=−4，与分母无公因式。"
           },
@@ -7853,9 +7853,9 @@
             "prompt": "For reduced H(s)=(s+4)/[(s+1)(s+3)], where is its finite zero?",
             "options": [
               "-4",
-              "0",
-              "1",
-              "-1"
+              "4",
+              "-1",
+              "-3"
             ],
             "explanation": "The numerator vanishes at s=−4, with no common denominator factor."
           },
@@ -7879,20 +7879,20 @@
           "zh": {
             "prompt": "已约分 H(s)=(s+5)/[(s+2)(s+3)]，有限零点在哪里？",
             "options": [
-              "0",
+              "5",
               "-5",
-              "1",
-              "-1"
+              "-2",
+              "-3"
             ],
             "explanation": "分子为零给出 s=−5，与分母无公因式。"
           },
           "en": {
             "prompt": "For reduced H(s)=(s+5)/[(s+2)(s+3)], where is its finite zero?",
             "options": [
-              "0",
+              "5",
               "-5",
-              "1",
-              "-1"
+              "-2",
+              "-3"
             ],
             "explanation": "The numerator vanishes at s=−5, with no common denominator factor."
           },
@@ -7962,20 +7962,20 @@
           "zh": {
             "prompt": "H(s)=1/[(s+2)(s+5)]，最靠右的极点实部是多少？",
             "options": [
-              "0",
+              "-5",
               "-2",
-              "1",
-              "-1"
+              "2",
+              "5"
             ],
             "explanation": "极点为 −2、−5，较大的实部为 −2。"
           },
           "en": {
             "prompt": "For H(s)=1/[(s+2)(s+5)], what is the real part of its rightmost pole?",
             "options": [
-              "0",
+              "-5",
               "-2",
-              "1",
-              "-1"
+              "2",
+              "5"
             ],
             "explanation": "The poles are −2 and −5; the larger real part is −2."
           },
@@ -7998,20 +7998,20 @@
           "zh": {
             "prompt": "H(s)=1/[(s+3)(s+6)]，最靠右的极点实部是多少？",
             "options": [
-              "0",
-              "1",
+              "-6",
+              "3",
               "-3",
-              "-1"
+              "6"
             ],
             "explanation": "极点为 −3、−6，较大的实部为 −3。"
           },
           "en": {
             "prompt": "For H(s)=1/[(s+3)(s+6)], what is the real part of its rightmost pole?",
             "options": [
-              "0",
-              "1",
+              "-6",
+              "3",
               "-3",
-              "-1"
+              "6"
             ],
             "explanation": "The poles are −3 and −6; the larger real part is −3."
           },
@@ -8079,20 +8079,20 @@
           "zh": {
             "prompt": "h(t)=4e^(−2t)u(t)，∫|h(t)|dt 是多少？",
             "options": [
-              "0",
-              "1",
+              "4",
+              "8",
               "2",
-              "-1"
+              "0.5"
             ],
             "explanation": "h 非负，绝对积分为 4/2=2<∞，该系统 BIBO 稳定。"
           },
           "en": {
             "prompt": "For h(t)=4e^(−2t)u(t), find ∫|h(t)|dt.",
             "options": [
-              "0",
-              "1",
+              "4",
+              "8",
               "2",
-              "-1"
+              "0.5"
             ],
             "explanation": "h is nonnegative, so its absolute integral is 2<∞; the system is BIBO stable."
           },
@@ -8113,29 +8113,29 @@
           "baseQuestionID": "absolute-impulse-integral",
           "answer": 3,
           "zh": {
-            "prompt": "h(t)=6e^(−3t)u(t)，∫|h(t)|dt 是多少？",
+            "prompt": "因果系统 h(t)=−9e^(−3t)u(t)。检查稳定性时，全轴绝对积分 ∫|h(t)|dt 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
-              "2"
+              "-3",
+              "9",
+              "27",
+              "3"
             ],
-            "explanation": "h 非负，绝对积分为 6/3=2<∞，该系统 BIBO 稳定。"
+            "explanation": "取绝对值后系数为 9，全轴积分为 9/3=3。"
           },
           "en": {
-            "prompt": "For h(t)=6e^(−3t)u(t), find ∫|h(t)|dt.",
+            "prompt": "For h(t)=−9e^(−3t)u(t), what is the integral of |h(t)| over the full time axis in the stability test?",
             "options": [
-              "0",
-              "1",
-              "-1",
-              "2"
+              "-3",
+              "9",
+              "27",
+              "3"
             ],
-            "explanation": "h is nonnegative, so its absolute integral is 2<∞; the system is BIBO stable."
+            "explanation": "Taking the absolute value gives a coefficient of 9. The integral is 9/3=3."
           },
           "check": {
             "kind": "quotient",
             "parameters": [
-              6,
+              9,
               3
             ],
             "unit": ""
@@ -8196,9 +8196,9 @@
           "zh": {
             "prompt": "幅值增益 |H|=100，用 20log10|H| 表示为多少 dB？",
             "options": [
-              "0 dB",
-              "1 dB",
-              "-1 dB",
+              "20 dB",
+              "100 dB",
+              "10 dB",
               "40 dB"
             ],
             "explanation": "幅值比使用 20log10，得到 40 dB。"
@@ -8206,9 +8206,9 @@
           "en": {
             "prompt": "An amplitude gain is |H|=100. What is 20log10|H| in dB?",
             "options": [
-              "0 dB",
-              "1 dB",
-              "-1 dB",
+              "20 dB",
+              "100 dB",
+              "10 dB",
               "40 dB"
             ],
             "explanation": "Use 20log10 for an amplitude ratio, giving 40 dB."
@@ -8232,9 +8232,9 @@
             "prompt": "幅值增益 |H|=1000，用 20log10|H| 表示为多少 dB？",
             "options": [
               "60 dB",
-              "0 dB",
-              "1 dB",
-              "-1 dB"
+              "30 dB",
+              "100 dB",
+              "20 dB"
             ],
             "explanation": "幅值比使用 20log10，得到 60 dB。"
           },
@@ -8242,9 +8242,9 @@
             "prompt": "An amplitude gain is |H|=1000. What is 20log10|H| in dB?",
             "options": [
               "60 dB",
-              "0 dB",
-              "1 dB",
-              "-1 dB"
+              "30 dB",
+              "100 dB",
+              "20 dB"
             ],
             "explanation": "Use 20log10 for an amplitude ratio, giving 60 dB."
           },
@@ -8311,9 +8311,9 @@
             "prompt": "H(s)=4/(s+4)，−3 dB 截止角频率是多少 rad/s？",
             "options": [
               "4 rad/s",
-              "0 rad/s",
-              "1 rad/s",
-              "-1 rad/s"
+              "0.25 rad/s",
+              "2 rad/s",
+              "8 rad/s"
             ],
             "explanation": "相对直流增益降为 1/√2 时 ω=4 rad/s；这里求角频率，不是 Hz。"
           },
@@ -8321,9 +8321,9 @@
             "prompt": "For H(s)=4/(s+4), what is the −3 dB cutoff angular frequency in rad/s?",
             "options": [
               "4 rad/s",
-              "0 rad/s",
-              "1 rad/s",
-              "-1 rad/s"
+              "0.25 rad/s",
+              "2 rad/s",
+              "8 rad/s"
             ],
             "explanation": "The gain falls to 1/√2 of its DC value at ω=4 rad/s, not 4 Hz."
           },
@@ -8345,20 +8345,20 @@
           "zh": {
             "prompt": "H(s)=5/(s+5)，−3 dB 截止角频率是多少 rad/s？",
             "options": [
-              "0 rad/s",
+              "0.2 rad/s",
               "5 rad/s",
-              "1 rad/s",
-              "-1 rad/s"
+              "10 rad/s",
+              "2.5 rad/s"
             ],
             "explanation": "相对直流增益降为 1/√2 时 ω=5 rad/s；这里求角频率，不是 Hz。"
           },
           "en": {
             "prompt": "For H(s)=5/(s+5), what is the −3 dB cutoff angular frequency in rad/s?",
             "options": [
-              "0 rad/s",
+              "0.2 rad/s",
               "5 rad/s",
-              "1 rad/s",
-              "-1 rad/s"
+              "10 rad/s",
+              "2.5 rad/s"
             ],
             "explanation": "The gain falls to 1/√2 of its DC value at ω=5 rad/s, not 5 Hz."
           },
@@ -8422,29 +8422,29 @@
           "baseQuestionID": "mason-single-loop",
           "answer": 1,
           "zh": {
-            "prompt": "信号流图仅一条前向通路增益 P=8、一个接触通路的回路 L=-3。总传输增益是多少？",
+            "prompt": "信号流图只有一条前向通路，由增益 3 和 4 的支路串联组成。唯一回路与通路接触，回路增益为 −3。总传输增益是多少？",
             "options": [
-              "0",
-              "2",
-              "1",
-              "-1"
+              "-6",
+              "3",
+              "12",
+              "4"
             ],
-            "explanation": "梅森公式 T=P/(1−L)=8/(1−(-3))=2。"
+            "explanation": "前向通路增益为 3×4=12。唯一回路与其接触，故总增益为 12/[1−(−3)]=3。"
           },
           "en": {
-            "prompt": "A signal-flow graph has only one forward path P=8 and one touching loop L=-3. What is the transfer gain?",
+            "prompt": "The only forward path has consecutive branch gains 3 and 4. A single loop of gain −3 touches this path. What is the overall gain?",
             "options": [
-              "0",
-              "2",
-              "1",
-              "-1"
+              "-6",
+              "3",
+              "12",
+              "4"
             ],
-            "explanation": "Mason’s rule gives T=P/(1−L)=2."
+            "explanation": "The forward gain is 3×4=12. The loop touches this path, giving 12/[1−(−3)]=3."
           },
           "check": {
             "kind": "mason-single",
             "parameters": [
-              8,
+              12,
               -3
             ],
             "unit": ""
@@ -8458,30 +8458,30 @@
           "baseQuestionID": "mason-single-loop",
           "answer": 2,
           "zh": {
-            "prompt": "信号流图仅一条前向通路增益 P=10、一个接触通路的回路 L=-4。总传输增益是多少？",
+            "prompt": "唯一前向通路增益为 6，唯一回路与它接触，回路增益为 +0.5。按梅森公式，传输增益是多少？",
             "options": [
-              "0",
+              "3",
               "1",
-              "2",
-              "-1"
+              "12",
+              "6"
             ],
-            "explanation": "梅森公式 T=P/(1−L)=10/(1−(-4))=2。"
+            "explanation": "正回路使行列式变为 1−0.5=0.5，总增益为 6/0.5=12。"
           },
           "en": {
-            "prompt": "A signal-flow graph has only one forward path P=10 and one touching loop L=-4. What is the transfer gain?",
+            "prompt": "A single forward path has gain 6. The only loop touches the path and has gain +0.5. What is the transfer gain by Mason’s formula?",
             "options": [
-              "0",
+              "3",
               "1",
-              "2",
-              "-1"
+              "12",
+              "6"
             ],
-            "explanation": "Mason’s rule gives T=P/(1−L)=2."
+            "explanation": "The positive loop gives a determinant of 1−0.5=0.5, so the gain is 6/0.5=12."
           },
           "check": {
             "kind": "mason-single",
             "parameters": [
-              10,
-              -4
+              6,
+              0.5
             ],
             "unit": ""
           },
@@ -8539,30 +8539,30 @@
           "baseQuestionID": "mason-two-loops",
           "answer": 2,
           "zh": {
-            "prompt": "仅有两个互不接触回路 L₁=0.25、L₂=0.5，梅森行列式 Δ 是多少？",
+            "prompt": "信号流图只有两个互不接触的回路，增益均为 0.25。梅森行列式 Δ 为多少？",
             "options": [
-              "0",
-              "1",
-              "0.375",
-              "-1"
+              "0.5",
+              "0.0625",
+              "0.5625",
+              "0.9375"
             ],
-            "explanation": "Δ=1−L₁−L₂+L₁L₂=(1−0.25)(1−0.5)=0.375。"
+            "explanation": "不接触的两个回路产生乘积项。Δ=1−0.25−0.25+0.25²=0.5625。"
           },
           "en": {
-            "prompt": "There are only two nontouching loops L₁=0.25, L₂=0.5. What is Mason’s determinant Δ?",
+            "prompt": "A signal-flow graph has exactly two nontouching loops, each with gain 0.25. What is Mason’s determinant Δ?",
             "options": [
-              "0",
-              "1",
-              "0.375",
-              "-1"
+              "0.5",
+              "0.0625",
+              "0.5625",
+              "0.9375"
             ],
-            "explanation": "Δ=1−L₁−L₂+L₁L₂=0.375."
+            "explanation": "Nontouching loops contribute a product term. Δ=1−0.25−0.25+0.25²=0.5625."
           },
           "check": {
             "kind": "mason-two",
             "parameters": [
               0.25,
-              0.5
+              0.25
             ],
             "unit": ""
           },
@@ -8577,9 +8577,9 @@
           "zh": {
             "prompt": "仅有两个互不接触回路 L₁=0.5、L₂=0.125，梅森行列式 Δ 是多少？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "0.375",
+              "0.0625",
+              "0.5",
               "0.4375"
             ],
             "explanation": "Δ=1−L₁−L₂+L₁L₂=(1−0.5)(1−0.125)=0.4375。"
@@ -8587,9 +8587,9 @@
           "en": {
             "prompt": "There are only two nontouching loops L₁=0.5, L₂=0.125. What is Mason’s determinant Δ?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "0.375",
+              "0.0625",
+              "0.5",
               "0.4375"
             ],
             "explanation": "Δ=1−L₁−L₂+L₁L₂=0.4375."
@@ -8658,9 +8658,9 @@
           "zh": {
             "prompt": "一个 3 阶、严格真有理传递函数采用标准连续直接 II 型实现，需要多少个积分器？",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "2",
+              "4",
+              "6",
               "3"
             ],
             "explanation": "标准直接 II 型使用一条 3 级共享状态积分链，需要 3 个积分器。"
@@ -8668,9 +8668,9 @@
           "en": {
             "prompt": "A strictly proper order-3 transfer function uses the standard continuous-time direct-form II realization. How many integrators are required?",
             "options": [
-              "0",
-              "1",
-              "-1",
+              "2",
+              "4",
+              "6",
               "3"
             ],
             "explanation": "Standard direct-form II uses a shared chain of 3 state integrators."
@@ -8694,9 +8694,9 @@
             "prompt": "一个 4 阶、严格真有理传递函数采用标准连续直接 II 型实现，需要多少个积分器？",
             "options": [
               "4",
-              "0",
-              "1",
-              "-1"
+              "3",
+              "5",
+              "8"
             ],
             "explanation": "标准直接 II 型使用一条 4 级共享状态积分链，需要 4 个积分器。"
           },
@@ -8704,9 +8704,9 @@
             "prompt": "A strictly proper order-4 transfer function uses the standard continuous-time direct-form II realization. How many integrators are required?",
             "options": [
               "4",
-              "0",
-              "1",
-              "-1"
+              "3",
+              "5",
+              "8"
             ],
             "explanation": "Standard direct-form II uses a shared chain of 4 state integrators."
           },
@@ -8773,9 +8773,9 @@
             "prompt": "一阶 RC 低通时间常数 τ=0.2 s，其极点 s 是多少 s⁻¹？",
             "options": [
               "-5 s⁻¹",
-              "0 s⁻¹",
-              "1 s⁻¹",
-              "-1 s⁻¹"
+              "5 s⁻¹",
+              "-0.2 s⁻¹",
+              "0.2 s⁻¹"
             ],
             "explanation": "H=1/(1+τs)，极点为 s=−1/τ=-5 s⁻¹。"
           },
@@ -8783,9 +8783,9 @@
             "prompt": "A first-order RC low-pass has τ=0.2 s. Where is its pole in s⁻¹?",
             "options": [
               "-5 s⁻¹",
-              "0 s⁻¹",
-              "1 s⁻¹",
-              "-1 s⁻¹"
+              "5 s⁻¹",
+              "-0.2 s⁻¹",
+              "0.2 s⁻¹"
             ],
             "explanation": "H=1/(1+τs), so the pole is s=−1/τ=-5 s⁻¹."
           },
@@ -8807,20 +8807,20 @@
           "zh": {
             "prompt": "一阶 RC 低通时间常数 τ=0.5 s，其极点 s 是多少 s⁻¹？",
             "options": [
-              "0 s⁻¹",
+              "2 s⁻¹",
               "-2 s⁻¹",
-              "1 s⁻¹",
-              "-1 s⁻¹"
+              "-0.5 s⁻¹",
+              "0.5 s⁻¹"
             ],
             "explanation": "H=1/(1+τs)，极点为 s=−1/τ=-2 s⁻¹。"
           },
           "en": {
             "prompt": "A first-order RC low-pass has τ=0.5 s. Where is its pole in s⁻¹?",
             "options": [
-              "0 s⁻¹",
+              "2 s⁻¹",
               "-2 s⁻¹",
-              "1 s⁻¹",
-              "-1 s⁻¹"
+              "-0.5 s⁻¹",
+              "0.5 s⁻¹"
             ],
             "explanation": "H=1/(1+τs), so the pole is s=−1/τ=-2 s⁻¹."
           },
@@ -23382,31 +23382,31 @@
           "baseQuestionID": "ext-laplace-exponential-value-1",
           "answer": 1,
           "zh": {
-            "prompt": "x(t)=4e^(−3t)u(t)，求单边拉氏变换 X(5)。",
+            "prompt": "x(t)=4e^(−3t)u(t)，求单边拉氏变换 X(7)。",
             "options": [
-              "2",
-              "0.5",
+              "1",
+              "0.4",
               "1.333333",
-              "0.0625"
+              "0.04"
             ],
-            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.5。"
+            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.4。"
           },
           "en": {
-            "prompt": "For x(t)=4e^(−3t)u(t), what is the unilateral Laplace transform X(5)?",
+            "prompt": "For x(t)=4e^(−3t)u(t), what is the unilateral Laplace transform X(7)?",
             "options": [
-              "2",
-              "0.5",
+              "1",
+              "0.4",
               "1.333333",
-              "0.0625"
+              "0.04"
             ],
-            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.5."
+            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.4."
           },
           "check": {
             "kind": "expanded:laplace-exponential-value",
             "parameters": [
               4,
               3,
-              5
+              7
             ],
             "unit": ""
           },
@@ -23419,31 +23419,31 @@
           "baseQuestionID": "ext-laplace-exponential-value-1",
           "answer": 2,
           "zh": {
-            "prompt": "x(t)=5e^(−4t)u(t)，求单边拉氏变换 X(6)。",
+            "prompt": "x(t)=5e^(−4t)u(t)，求单边拉氏变换 X(16)。",
             "options": [
-              "2.5",
+              "0.416667",
               "1.25",
-              "0.5",
-              "0.05"
+              "0.25",
+              "0.0125"
             ],
-            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.5。"
+            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.25。"
           },
           "en": {
-            "prompt": "For x(t)=5e^(−4t)u(t), what is the unilateral Laplace transform X(6)?",
+            "prompt": "For x(t)=5e^(−4t)u(t), what is the unilateral Laplace transform X(16)?",
             "options": [
-              "2.5",
+              "0.416667",
               "1.25",
-              "0.5",
-              "0.05"
+              "0.25",
+              "0.0125"
             ],
-            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.5."
+            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.25."
           },
           "check": {
             "kind": "expanded:laplace-exponential-value",
             "parameters": [
               5,
               4,
-              6
+              16
             ],
             "unit": ""
           },
@@ -23502,31 +23502,31 @@
           "baseQuestionID": "ext-laplace-exponential-value-2",
           "answer": 0,
           "zh": {
-            "prompt": "x(t)=7e^(−6t)u(t)，求单边拉氏变换 X(8)。",
+            "prompt": "x(t)=7e^(−6t)u(t)，求单边拉氏变换 X(14)。",
             "options": [
-              "0.5",
-              "3.5",
+              "0.35",
+              "0.875",
               "1.166667",
-              "0.035714"
+              "0.0175"
             ],
-            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.5。"
+            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.35。"
           },
           "en": {
-            "prompt": "For x(t)=7e^(−6t)u(t), what is the unilateral Laplace transform X(8)?",
+            "prompt": "For x(t)=7e^(−6t)u(t), what is the unilateral Laplace transform X(14)?",
             "options": [
-              "0.5",
-              "3.5",
+              "0.35",
+              "0.875",
               "1.166667",
-              "0.035714"
+              "0.0175"
             ],
-            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.5."
+            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.35."
           },
           "check": {
             "kind": "expanded:laplace-exponential-value",
             "parameters": [
               7,
               6,
-              8
+              14
             ],
             "unit": ""
           },
@@ -23539,31 +23539,31 @@
           "baseQuestionID": "ext-laplace-exponential-value-2",
           "answer": 1,
           "zh": {
-            "prompt": "x(t)=8e^(−7t)u(t)，求单边拉氏变换 X(9)。",
+            "prompt": "x(t)=8e^(−7t)u(t)，求单边拉氏变换 X(18)。",
             "options": [
-              "4",
-              "0.5",
+              "0.727273",
+              "0.32",
               "1.142857",
-              "0.03125"
+              "0.0128"
             ],
-            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.5。"
+            "explanation": "X(s)=A/(s+a)，给定 s 在 Re(s)>−a 的收敛域内。代入得 0.32。"
           },
           "en": {
-            "prompt": "For x(t)=8e^(−7t)u(t), what is the unilateral Laplace transform X(9)?",
+            "prompt": "For x(t)=8e^(−7t)u(t), what is the unilateral Laplace transform X(18)?",
             "options": [
-              "4",
-              "0.5",
+              "0.727273",
+              "0.32",
               "1.142857",
-              "0.03125"
+              "0.0128"
             ],
-            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.5."
+            "explanation": "X(s)=A/(s+a), and the specified s is in the ROC Re(s)>−a. Substitution gives 0.32."
           },
           "check": {
             "kind": "expanded:laplace-exponential-value",
             "parameters": [
               8,
               7,
-              9
+              18
             ],
             "unit": ""
           },
@@ -23621,30 +23621,30 @@
           "baseQuestionID": "ext-laplace-polynomial-value-1",
           "answer": 2,
           "zh": {
-            "prompt": "x(t)=t^2u(t)，求单边拉氏变换 X(2)。",
+            "prompt": "x(t)=t^2u(t)，求单边拉氏变换 X(4)。",
             "options": [
+              "0.015625",
               "0.125",
-              "0.5",
-              "0.25",
-              "8"
+              "0.03125",
+              "64"
             ],
-            "explanation": "L[tⁿu(t)]=n!/s^(n+1)，注意分子是阶乘，Re(s)>0。代入得 0.25。"
+            "explanation": "L[tⁿu(t)]=n!/s^(n+1)，注意分子是阶乘，Re(s)>0。代入得 0.03125。"
           },
           "en": {
-            "prompt": "For x(t)=t^2u(t), what is the unilateral Laplace transform X(2)?",
+            "prompt": "For x(t)=t^2u(t), what is the unilateral Laplace transform X(4)?",
             "options": [
+              "0.015625",
               "0.125",
-              "0.5",
-              "0.25",
-              "8"
+              "0.03125",
+              "64"
             ],
-            "explanation": "L[tⁿu(t)]=n!/s^(n+1), with the factorial in the numerator and Re(s)>0. Substitution gives 0.25."
+            "explanation": "L[tⁿu(t)]=n!/s^(n+1), with the factorial in the numerator and Re(s)>0. Substitution gives 0.03125."
           },
           "check": {
             "kind": "expanded:laplace-polynomial-value",
             "parameters": [
               2,
-              2
+              4
             ],
             "unit": ""
           },

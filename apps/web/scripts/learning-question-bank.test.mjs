@@ -128,6 +128,13 @@ test("retained grading indices stay compatible and ambiguous assumptions are exp
   }
 });
 
+test("each expanded numerical question and its two variants require distinct results", () => {
+  for (const q of bank.questions.filter((q) => q.id.startsWith("ext-"))) {
+    const results = [q, ...q.variants].map((item) => item.zh.options[item.answer]);
+    assert.equal(new Set(results).size, 3, q.id);
+  }
+});
+
 test("all 480 additions and 3 scope replacements have independent answer checks and all 720 items cite handouts", () => {
   const prompts = { zh: new Set(), en: new Set() };
   const answers = [0,0,0,0];

@@ -36,13 +36,13 @@ var pointExercises = map[string]pointExercise{
 	"3.5.8": {"若 X 对 ω 的导数在 ω=1 处为 %dj，求 tx(t) 的傅里叶变换在该点的值。", "At ω=1, dX/dω=%dj. Evaluate the Fourier transform of tx(t) there.", "j·dX/dω, j² = −1", [3]int{1, 2, 5}, [3]int{-1, -2, -5}},
 	"3.5.9": {"X(0)=%d，Y(0)=3。求 2x(t)−y(t) 的傅里叶变换在零频处的值。", "X(0)=%d and Y(0)=3. Evaluate the transform of 2x(t)−y(t) at zero frequency.", "2X(0)−Y(0)", [3]int{1, 4, 6}, [3]int{-1, 5, 9}},
 	"3.8.1": {"无失真传输系统在信号频带内满足 H(jω)=3exp(−j%dω)。输入峰值在 t=2，输出峰值在何时？", "A distortionless system has H(jω)=3exp(−j%dω) over the signal band. The input peaks at t=2. When does the output peak?", "y(t) = 3x(t−τ), t_peak = 2 + τ", [3]int{1, 3, 6}, [3]int{3, 5, 8}},
-	"3.9.3": {"用间隔为 1/%d 秒的单位冲激串取样，无混叠。理想重建低通的通带增益为 1/k，求 k。", "Sampling uses a unit impulse train with period 1/%d s and no aliasing. The ideal reconstruction filter has passband gain 1/k. Find k.", "Xₛ = ΣX(ω−nωₛ)/Tₛ, H = Tₛ", [3]int{8, 12, 20}, [3]int{8, 12, 20}},
+	"3.9.3": {"用间隔为 1/%d 秒、每个冲激权重为 2 的冲激串取样，无混叠。理想重建低通的通带增益为 1/k，求 k。", "Sampling uses an impulse train with period 1/%d s and impulse weight 2 and no aliasing. The ideal reconstruction filter has passband gain 1/k. Find k.", "Xₛ = (2/Tₛ)ΣX(ω−nωₛ), H = Tₛ/2, k = 2/Tₛ", [3]int{4, 6, 10}, [3]int{8, 12, 20}},
 	"4.1.3": {"双边信号的两个分量分别要求 Re(s)>−%d 与 Re(s)<2。收敛带宽度是多少？", "Two components of a two-sided signal require Re(s)>−%d and Re(s)<2. What is the strip width?", "Δσ = 2 − (−a)", [3]int{1, 3, 5}, [3]int{3, 5, 7}},
-	"4.1.5": {"双边拉氏变换 X(s)=1/(s+%d)，收敛域包含虚轴。若傅里叶变换零频值为 1/k，求 k。", "A bilateral transform X(s)=1/(s+%d) converges on the imaginary axis. The Fourier value at zero is 1/k. Find k.", "X(j0) = 1/(0+a)", [3]int{2, 4, 7}, [3]int{2, 4, 7}},
+	"4.1.5": {"双边拉氏变换 X(s)=2/(s+%d)，收敛域包含虚轴。若傅里叶变换零频值为 1/k，求 k。", "A bilateral transform X(s)=2/(s+%d) converges on the imaginary axis. The Fourier value at zero is 1/k. Find k.", "X(j0) = 2/a = 1/k → k = a/2", [3]int{4, 8, 14}, [3]int{2, 4, 7}},
 	"4.2.1": {"因果 x(t) 的像函数 X(s)=1/(s+2)。x(%dt) 的像函数写成 1/(s+b)，求 b。", "A causal x(t) has X(s)=1/(s+2). Write the transform of x(%dt) as 1/(s+b). Find b.", "X(s/a)/a = 1/(s+2a)", [3]int{2, 3, 5}, [3]int{4, 6, 10}},
 	"4.2.7": {"两个因果信号的像函数在 s=1 处分别为 %d 和 4，该点在共同收敛域内。求卷积的像函数在该点的值。", "Two causal signals have transforms %d and 4 at s=1 in their common ROC. Find the transform of their convolution there.", "L{x*h} = X(s)H(s)", [3]int{2, 3, 7}, [3]int{8, 12, 28}},
 	"4.3.2": {"因果 X(s)=(s+%d)/(s+2)²。逆变换中 t exp(−2t)u(t) 的系数是多少？", "For causal X(s)=(s+%d)/(s+2)², find the coefficient of t exp(−2t)u(t).", "(s+a)/(s+2)² = 1/(s+2) + (a−2)/(s+2)²", [3]int{1, 5, 9}, [3]int{-1, 3, 7}},
-	"4.3.3": {"对 X(s)=(%ds+1)/(s+2) 长除，常数商是多少？", "Find the constant quotient in the long division of X(s)=(%ds+1)/(s+2).", "(as+1)/(s+2) = a + (1−2a)/(s+2)", [3]int{2, 4, 6}, [3]int{2, 4, 6}},
+	"4.3.3": {"对 X(s)=(%ds+1)/(3s+2) 长除，常数商是多少？", "Find the constant quotient in the long division of X(s)=(%ds+1)/(3s+2).", "(as+1)/(3s+2) = a/3 + (1−2a/3)/(3s+2)", [3]int{6, 12, 18}, [3]int{2, 4, 6}},
 	"4.5.1": {"零状态下 Y(1)=%d，X(1)=2。求系统函数 H(1)。", "Under zero initial conditions, Y(1)=%d and X(1)=2. Find H(1).", "H(1) = Y(1)/X(1)", [3]int{4, 6, 12}, [3]int{2, 3, 6}},
 }
 

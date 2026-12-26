@@ -37,7 +37,7 @@ var chapter4Problems = map[string]problemSet{
 			{"x(t)=e^(@t)u(−t)", "双边拉普拉斯变换 X(0)", func(n float64) float64 { return 1 / n }, "从负无穷到零积分 e^(@t)"},
 			{"左边信号收敛域 Re(s)<@，用 e^(−t) 加权", "新收敛域实部上界", func(n float64) float64 { return n - 1 }, "加权后要求 Re(s+1)<@"},
 		},
-		decision: decisionCase{"同一代数式 1/(s−2) 表示左边信号时，如何注明收敛域？", "Re(s)<2，包含虚轴", "Re(s)>2，不包含虚轴", "左边支撑要求向负无穷衰减，需选择极点左侧。"},
+		decision: decisionCase{"同一代数式 1/(s−2) 的双边逆变换要表示左边信号。怎样标注收敛域？", "Re(s)<2，包含虚轴", "Re(s)>2，不包含虚轴", "逆变换为 −e^(2t)u(−t)。当 t 趋于负无穷时，加权指数 e^((2−s)t) 需衰减，故 Re(s)<2。"},
 	},
 	"4.1.3": {
 		preview: [2]decisionCase{
@@ -56,7 +56,7 @@ var chapter4Problems = map[string]problemSet{
 			{"两右边项实部下界分别为 −20 和 −@，左边项实部上界为 3", "公共收敛带的左边界实部", func(n float64) float64 { return -n }, "取右边项要求中较大的下界"},
 			{"测量序列的连续模型为 e^(−2t)u(t)+e^(@t)u(−t)", "双边变换在 s=0 的值", func(n float64) float64 { return 0.5 + 1/n }, "虚轴落在公共带内，左右积分分别为 1/2 和 1/@"},
 		},
-		decision: decisionCase{"右边分量要求 Re(s)>3，左边分量要求 Re(s)<1，能直接相加两个像函数吗？", "无公共收敛域，不能作为该信号的双边变换", "可以，把 1 到 3 之间作为收敛带", "必须同时满足两个不等式，这里交集为空。"},
+		decision: decisionCase{"右边尾部要求 Re(s)>3，左边尾部要求 Re(s)<1。有人将两项的变换式相加并把 s=2 作为验证点。该如何判断？", "两段积分在 s=2 均发散，且不存在共同收敛域", "两个边界的中点必在收敛带内，可以代入", "分别代入可见 2 既不大于 3 也不小于 1。收敛域应取两个条件的交集，不能只按实部大小排列边界。"},
 	},
 	"4.1.4": {
 		preview: [2]decisionCase{
@@ -84,7 +84,7 @@ var chapter4Problems = map[string]problemSet{
 			{"x(t)=e^(@t)u(−t)", "傅里叶谱在 ω=1 的虚部", func(n float64) float64 { return 1 / (n*n + 1) }, "左边变换为 1/(@−s)，代入 j 并有理化分母"},
 			{"稳定系统 H(s)=@/(s+2)", "角频率 2 处频响的实部", func(n float64) float64 { return n / 4 }, "代入 j2，分子分母同乘 2−2j"},
 		},
-		decision: decisionCase{"记录为因果增长波形 e^t u(t)，直接把 1/(s−1) 中的 s 换成 jω 可否得到通常傅里叶谱？", "不可以，Re(s)>1 未覆盖虚轴", "可以，分母在虚轴上非零", "判断依据是实际信号的收敛域，仅检查代数式分母不够。"},
+		decision: decisionCase{"同一代数式 1/(s−1) 配有两份收敛域记录。要用 s=jω 得到普通傅里叶谱，哪份记录适用？", "Re(s)<1 的左边信号", "Re(s)>1 的右边信号", "虚轴实部为 0，只有左侧收敛域包含它。仅凭代数式不能判定傅里叶积分是否收敛。"},
 	},
 	"4.2.1": {
 		preview: [2]decisionCase{
@@ -122,7 +122,7 @@ var chapter4Problems = map[string]problemSet{
 			{"因果信号 X(s)=1/s²，令 y(t)=x(t−2)", "Y(@) 乘 e^(2×@)", func(n float64) float64 { return 1 / (n * n) }, "延迟因子与给定指数相消，剩下 X(@)"},
 			{"控制脉冲在 3 s 接通，持续 @ s", "关断项 e^(−as)/s 中的 a", func(n float64) float64 { return n + 3 }, "关断时刻是起点加持续时间"},
 		},
-		decision: decisionCase{"设备定时器从 4 s 开启，需保持 6 s。关断项应如何写？", "−e^(−10s)/s", "−e^(−6s)/s", "延迟因子编码绝对关断时刻，应为 4+6 秒。"},
+		decision: decisionCase{"定时器输出原为 0，在第 4 s 切换到 1，保持 6 s 后回到 0。单边拉普拉斯变换中的关断项应如何写？", "−e^(−10s)/s", "−e^(−6s)/s", "单位负阶跃发生在第 4+6=10 s，延迟因子编码关断时刻。"},
 	},
 	"4.2.3": {
 		preview: [2]decisionCase{
@@ -141,7 +141,7 @@ var chapter4Problems = map[string]problemSet{
 			{"x 的极点为 −1+2j，乘以 e^(j@t)", "对应极点的虚部", func(n float64) float64 { return n + 2 }, "纯虚移位只改变振荡角频率"},
 			{"加上 e^(−@t) 指数窗后测得实极点 −15", "去窗还原的实极点", func(n float64) float64 { return n - 15 }, "指数窗使极点左移 @，还原时要向右移"},
 		},
-		decision: decisionCase{"测振记录加 e^(−3t) 窗后拟合衰减率为 5。如何报告原衰减率？", "报告 2，并注明已扣除窗的影响", "报告 5，指数窗只改幅度", "实指数窗额外贡献 3 的衰减率，要先消除窗引入的偏移。"},
+		decision: decisionCase{"测振记录的单指数包络乘 e^(−3t) 窗，t 以秒计。加窗后拟合的衰减率为 5 s⁻¹。原衰减率是多少？", "2 s⁻¹", "5 s⁻¹", "原包络 e^(−at) 乘窗后为 e^(−(a+3)t)，故 a+3=5，原衰减率为 2 s⁻¹。"},
 	},
 	"4.2.4": {
 		preview: [2]decisionCase{
@@ -160,7 +160,7 @@ var chapter4Problems = map[string]problemSet{
 			{"x(t)=@u(t)，单边变换从 0− 起算", "导数变换在 s=3 的值", func(n float64) float64 { return n }, "导数为权重 @ 的冲激，接通前初值为零"},
 			{"电容 C=2 F，电压单边变换 V(2)=@，v(0−)=3 V，电流按被动符号约定", "电流像函数 I(2)", func(n float64) float64 { return 4*n - 6 }, "用 I=C(sV−v(0−))，保留初始电压"},
 		},
-		decision: decisionCase{"用 I(s)=CsV(s) 模拟带预充的电容时出现异常冲量，怎样修正？", "加入 −Cv(0−) 初值项", "把电容值调小直到冲量消失", "微分的单边变换含初值，漏项会把初始电压误当成接通时的跳变。"},
+		decision: decisionCase{"按被动参考方向，电容接通前电压为 V₀，接通时电压连续。用从 0⁻ 起算的单边变换求电流，怎样避免虚假的冲激项？", "取 I(s)=C[sV(s)−V₀]", "取 I(s)=C[sV(s)+V₀]", "由 i=C dv/dt，单边微分公式给出负的初值项。若电压始终为 V₀，两项应恰好抵消。"},
 	},
 	"4.2.5": {
 		preview: [2]decisionCase{
@@ -198,7 +198,7 @@ var chapter4Problems = map[string]problemSet{
 			{"L{t x(t)} 在 s=2 处为 @", "X′(2)", func(n float64) float64 { return -n }, "时间乘 t 对应像函数求导再取负"},
 			{"冲击力的像函数满足 F(0)=5、F′(0)=−@，矩存在", "力脉冲的时间重心", func(n float64) float64 { return n / 5 }, "时间一阶矩为 −F′(0)，再除以冲量"},
 		},
-		decision: decisionCase{"工程师把单位阶跃除以 t 后直接计算普通单边变换，问题在哪里？", "零点附近的 1/t 不可积", "只需把 s 取成更大的正数", "指数因子在零点附近趋于 1，无法消去 1/t 的发散。"},
+		decision: decisionCase{"仪器记录 x(t)=t e^(−t)u(t)。计算 x(t)/t 的普通单边拉普拉斯变换时，应怎样判断原点附近的积分？", "右极限为 1，原点附近可积", "分母有 t，必定在原点发散", "在 t>0 时可约去 t，商为 e^(−t)。原点处单个值不影响普通积分，需看被积函数实际的极限。"},
 	},
 	"4.2.7": {
 		preview: [2]decisionCase{
@@ -236,7 +236,7 @@ var chapter4Problems = map[string]problemSet{
 			{"因果 Y(s)=1/s+1/(2s−@)", "阻止使用终值定理的极点实部", func(n float64) float64 { return n / 2 }, "sY 仍有正实极点 @/2，该项随时间增长"},
 			{"单位阶跃作用于稳定系统 H(s)=@/(s+4)", "稳态输出", func(n float64) float64 { return n / 4 }, "输出为 H/s，消去 s 后计算 H(0)"},
 		},
-		decision: decisionCase{"Y(s)=1/(s²+4) 代入终值公式得到 0，可以作为稳态值吗？", "不可以，存在持续振荡", "可以，sY 在原点的极限为零", "sY 在 ±2j 处有极点，时域正弦持续振荡，没有通常终值。"},
+		decision: decisionCase{"评审阶跃测试报告时，Y(s)=(s+3)/[s(s²+4)]，报告将 3/4 写成输出终值。能否采纳？", "不能，虚轴极点引起持续振荡", "能，sY(s) 在原点的极限等于 3/4", "sY(s) 在 ±2j 有未消去极点。原点极限虽然为 3/4，输出却包含持续振荡，没有通常终值。"},
 	},
 	"4.3.1": {
 		preview: [2]decisionCase{
@@ -255,7 +255,7 @@ var chapter4Problems = map[string]problemSet{
 			{"X(s)=(3s+@)/[s(s+1)]", "展开式中 1/(s+1) 的系数", func(n float64) float64 { return 3 - n }, "在 −1 处求留数，分子 @−3 要除以 −1"},
 			{"响应模型 A/(s+1)+2/(s+4)，已知初值 @ 且无冲激", "模态系数 A", func(n float64) float64 { return n - 2 }, "两指数在零时刻均为 1，故 A+2=@"},
 		},
-		decision: decisionCase{"有人把 1/[(s+1)(s+2)] 拆成两项留数均为 1，如何核对？", "通分后分子应为 1，第二个留数应为 −1", "两极点都在左半平面，留数必为正", "留数符号由其他因子决定，两个正留数通分会得到 2s+3。"},
+		decision: decisionCase{"把 1/[(s+1)(s+2)] 写成 A/(s+1)+B/(s+2)。验算时发现 A=B=1，应该怎样处理？", "保留 A=1，改为 B=−1", "保留 B=1，改为 A=−1", "通分后分子为 (A+B)s+2A+B。两种改法都使一次项消失，但只有 A=1、B=−1 使常数项为 1。"},
 	},
 	"4.3.2": {
 		preview: [2]decisionCase{
@@ -274,7 +274,7 @@ var chapter4Problems = map[string]problemSet{
 			{"x(t)=(3+@t)e^(−2t)u(t)", "X(0)", func(n float64) float64 { return 1.5 + n/4 }, "两项变换分别为 3/(s+2) 和 @/(s+2)²"},
 			{"临界阻尼模型 y(t)=(2+Bt)e^(−t)，测得右导数 y′(0+)=@", "系数 B", func(n float64) float64 { return n + 2 }, "求导代入零时刻得 B−2=@"},
 		},
-		decision: decisionCase{"临界阻尼响应从零起步，先升后降。只拟合 Ae^(−2t) 足够吗？", "还需保留 Bt e^(−2t) 项", "只需调整 A 就能从零起步再升高", "单一指数若初值为零则恒为零，重根的时间乘指数项可描述先升后降。"},
+		decision: decisionCase{"系统有二重极点 −2，测得自由响应从零起步，先升后降。拟合时能否只用 Ae^(−2t)？", "还需保留 Bt e^(−2t) 项", "只调整 A 就能满足起点和上升段", "若只有单一指数，零初值要求 A=0，后续恒为零。二重极点的时间乘指数项可以产生观测到的形状。"},
 	},
 	"4.3.3": {
 		preview: [2]decisionCase{
@@ -288,7 +288,7 @@ var chapter4Problems = map[string]problemSet{
 			{"X(s)=(s²+@s+1)/(s+1)", "多项式商中的常数项", func(n float64) float64 { return n - 1 }, "先减 s(s+1)，再从一次项得到商的常数"},
 			{"传感器 H(s)=(2s+@)/(s+3)，取因果实现", "去掉直接通路后动态部分的直流增益", func(n float64) float64 { return (n - 6) / 3 }, "余项为 (@−6)/(s+3)，代入 s=0"},
 		},
-		decision: decisionCase{"模型高频极限为 2，反变换时能否只保留衰减指数？", "还应保留权重 2 的冲激", "可以，常数商只影响直流", "常数商在时域对应直通项，会影响快速输入的响应。"},
+		decision: decisionCase{"因果有理系统的 H(s) 在正实轴上随 s 趋于无穷时趋于 2。用普通衰减指数之和表示冲激响应时，还需补上什么？", "2δ(t)", "2u(t)", "非零高频极限对应长除得到的常数商 2。阶跃项的变换为 2/s，在该极限下趋于零。"},
 	},
 	"4.3.4": {
 		preview: [2]decisionCase{
@@ -302,7 +302,7 @@ var chapter4Problems = map[string]problemSet{
 			{"因果 X(s)=@/[(s+1)²+4]", "时域 e^(−t)sin(2t) 项的系数", func(n float64) float64 { return n / 2 }, "标准正弦变换分子为 2，故系数需除以 2"},
 			{"衰减正弦相邻两次过零相距 @ ms", "振荡频率（Hz）", func(n float64) float64 { return 500 / n }, "相邻过零间隔是半个周期，换算成秒后取倒数"},
 		},
-		decision: decisionCase{"振动过零间隔几乎不变，包络却衰减得更快。极点发生了什么变化？", "实部更负，虚部绝对值近似不变", "虚部绝对值增大，实部不变", "实部控制衰减，虚部绝对值决定振荡频率。"},
+		decision: decisionCase{"同一对共轭极点主导的自由振荡，相邻过零间隔几乎不变，包络却衰减得更快。极点怎样变化？", "实部更负，虚部绝对值近似不变", "虚部绝对值增大，实部不变", "实部控制指数包络，相邻过零间隔由振荡角频率决定。间隔不变说明虚部绝对值近似不变。"},
 	},
 	"4.4.1": {
 		preview: [2]decisionCase{
@@ -358,7 +358,7 @@ var chapter4Problems = map[string]problemSet{
 			{"因果有理系统分母为 (s+1)²+@²，无约分", "共轭极点到原点的距离平方", func(n float64) float64 { return 1 + n*n }, "两极点为 −1±j@，实部为负，模平方为 1+@²"},
 			{"闭环特征多项式为 s²+(15−@)s+4", "使系统达到临界稳定所需的一次项系数减小量", func(n float64) float64 { return 15 - n }, "二阶首项和常数为正，一次项降至零时极点到达虚轴"},
 		},
-		decision: decisionCase{"两个因果模型最右极点分别为 −0.01 和 −2，其余极点都更靠左。对相同实部右移误差哪一个更敏感？", "最右极点为 −0.01 的模型", "最右极点为 −2 的模型", "前者距虚轴只有 0.01，较小的参数扰动就可能改变稳定性。"},
+		decision: decisionCase{"两个因果真有理模型最右极点的实部分别为 −0.01 和 −2，单位为 s⁻¹。所有极点实部都增加 0.02 s⁻¹，且无零极点对消。哪个模型会失去有界输入有界输出稳定性？", "原最右极点实部为 −0.01 的模型", "原最右极点实部为 −2 的模型", "平移后最右极点实部分别为 0.01 和 −1.98，只有前者越过虚轴。"},
 	},
 	"4.7.1": {
 		preview: [2]decisionCase{
@@ -372,7 +372,7 @@ var chapter4Problems = map[string]problemSet{
 			{"一阶低通 H(s)=2/(1+s/@)", "半功率点角频率（rad/s）", func(n float64) float64 { return n }, "幅值平方降至直流的一半时 ω/@=1"},
 			{"一阶低通截止角频率为 4π×@ rad/s", "截止频率（Hz）", func(n float64) float64 { return 2 * n }, "角频率除以 2π 才是每秒周期数"},
 		},
-		decision: decisionCase{"低通直流增益为 4，实测幅值约 2.83。是否接近半功率点？", "是，幅值约为直流增益的 1/√2", "否，必须降至 0.707 才是", "半功率点按相对直流增益计算，参考值是 4。"},
+		decision: decisionCase{"低通滤波器的直流幅值增益为 4，某频率处测得输出与输入的幅值比为 2.83。按相对直流增益定义，这个频率是否接近半功率点？", "是，2.83/4 约等于 1/√2", "否，幅值比必须等于 0.707 才是", "相对功率比为 (2.83/4)²，约等于 0.5。比较前要以直流增益为基准。"},
 	},
 	"4.8.1": {
 		preview: [2]decisionCase{
