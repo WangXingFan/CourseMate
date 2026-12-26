@@ -59,7 +59,7 @@ func key(p domain.Paper) map[string]string {
 	return a
 }
 func TestCheckpointUsesPublishedVersion(t *testing.T) {
-	for _, version := range []string{"lab-grade-2026-11-v1", "lab-grade-2026-12-v2", domain.Version} {
+	for _, version := range []string{"lab-grade-2026-11-v1", "lab-grade-2026-12-v2", "lab-grade-2026-12-v3", domain.Version} {
 		t.Run(version, func(t *testing.T) {
 			s, db := setup(t)
 			ctx := t.Context()
@@ -84,10 +84,11 @@ func TestCheckpointUsesPublishedVersion(t *testing.T) {
 			answers := key(paper)
 			_, hasPlateau := answers["plateauMs"]
 			_, hasLatest := answers["latestInput"]
-			if hasPlateau != (version != "lab-grade-2026-11-v1") || hasLatest != (version == domain.Version) {
+			_, hasShift := answers["factorDelays"]
+			if hasPlateau != (version != "lab-grade-2026-11-v1") || hasLatest != (version == domain.Version || version == "lab-grade-2026-12-v3") || hasShift != (version == domain.Version) {
 				t.Fatalf("wrong fields: %v", answers)
 			}
-			delete(answers, "latestInput")
+			delete(answers, "factorDelays")
 			state, err := s.Checkpoint(ctx, 2, a.ID, "L1-4", "O2", answers)
 			if err != nil || state.Task("L1-4").Checkpoints["O2"].Passed != (version != domain.Version) {
 				t.Fatalf("original answers: %+v %v", state, err)

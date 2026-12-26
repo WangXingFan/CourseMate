@@ -21,6 +21,7 @@ import { NativeLabBlackBox } from "./native-lab-black-box";
 import { NativeLabResponseDiagnosis } from "./native-lab-response-diagnosis";
 import { NativeLabEcg } from "./native-lab-ecg";
 import { LabMaterialLinks } from "./lab-material-document";
+import { LabOperationPractice } from "./lab-operation";
 
 export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: string }) {
   const t = useTranslations("learning.virtualLab");
@@ -56,6 +57,7 @@ export function VirtualLabWorkspace({ initialRoute = "home" }: { initialRoute?: 
       {(status === "conflict" || status === "invalid") && <div role="alert" className="mb-5 rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm leading-7"><p>{t(status === "conflict" ? "conflictNote" : "invalidNote")}</p><Button className="mt-2" size="sm" variant="outline" onClick={reload}>{t("reload")}</Button></div>}
       {status === "closed" && <p role="alert" className="mb-4 text-sm">{t("access.saveClosed")}</p>}
       {snapshot?.localWarning && <p role="alert" className="mb-4 text-sm text-destructive">{t("localWarning")}</p>}
+      {engine && route.page === "task" && access.courses?.[route.id.slice(0, 2)] && <LabOperationPractice key={route.id} taskID={route.id} />}
       {importError && <p role="alert" className="mb-4 text-sm text-destructive">{importError}</p>}
       {engine ? <><nav hidden={route.page === "task"} aria-label={n("navigation")} className="mb-7 flex flex-wrap gap-1 rounded-lg border border-border/60 bg-card p-1.5">{links.map((link) => <a key={link.href} href={link.href} aria-current={link.active ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm leading-5 transition-colors ${link.active ? "bg-accent font-medium text-primary shadow-[inset_2px_0_0_var(--primary)]" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"}`}>{link.label}</a>)}</nav><div id="main" data-lab-route={`${route.page}/${route.id}`}>
         {(["task", "course"].includes(route.page) && !access.courses?.[route.id.slice(0, 2)] || route.page === "home" && !Object.values(access.courses ?? {}).some(Boolean)) ? <NativeLabClosed loading={!access.courses} error={access.error} refresh={access.refresh} /> : route.page === "task" ? route.id === "L1-2" ? <NativeLabBlackBox key={snapshot?.nonce} engine={engine} /> : route.id === "L1-3" ? <NativeLabResponseDiagnosis key={snapshot?.nonce} engine={engine} /> : route.id === "L1-4" ? <NativeLabEcg key={snapshot?.nonce} engine={engine} /> : <NativeLabTask key={`${snapshot?.nonce}-${route.id}`} model={model} engine={engine} taskID={route.id} /> : route.page === "records" ? <NativeLabRecords key={snapshot?.nonce} openCourses={access.courses ?? {}} engine={engine} courseID={route.id} onPrint={onPrint} classroom={model.classroom} /> : route.page === "help" ? <NativeLabHelp /> : <NativeLabOverview engine={engine} openCourses={access.courses ?? {}} courseID={route.page === "course" ? route.id : undefined} />}

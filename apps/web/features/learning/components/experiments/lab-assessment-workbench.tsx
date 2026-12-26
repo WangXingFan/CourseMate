@@ -4,18 +4,14 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MathFormula } from "@/features/learning/components/shared/math-formula";
-import { useLearningLabAccess } from "@/features/learning/hooks/use-learning-lab-access";
 import { labAssessmentMetrics, labObservationFormulas, labWorkbenchParameterChange } from "@/features/learning/model/virtual-lab-presentation";
 import { createVirtualLabEngine, type LabParameters } from "@/public/vendor/signal-lab/core.mjs";
-import { NativeLabClosed } from "./native-lab-closed";
 import { NativeLabParameter } from "./native-lab-parameter";
 import { NativeLabPlot } from "./native-lab-plot";
 import { NativeLabAudio } from "./native-lab-audio";
 import { LaplaceCheckpointWorkbench } from "./laplace-checkpoint-workbench";
 
 export function LabAssessmentWorkbench({ taskID, checkpoint, answers }: { taskID: string; checkpoint?: string; answers?: Record<string, string> }) {
-  const access = useLearningLabAccess();
-  if (!access.courses?.[taskID.slice(0, 2)]) return <NativeLabClosed loading={!access.courses && !access.error} error={access.error} refresh={access.refresh} />;
   if (checkpoint && answers) return <LaplaceCheckpointWorkbench taskID={taskID} checkpoint={checkpoint} answers={answers} />;
   return <InteractiveWorkbench key={taskID} taskID={taskID} />;
 }

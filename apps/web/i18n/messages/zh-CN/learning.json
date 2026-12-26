@@ -1840,6 +1840,101 @@
     "independent": "独立验收",
     "concepts": "规律判断",
     "operationTitle": "操作检查点",
+    "operations": {
+      "record": "记录本组读数",
+      "practice": "检查点练习（不计分）",
+      "recorded": "已记录",
+      "progress": "已记录 {count} / {total} 组",
+      "adjust": "按下表调整条件后记录。",
+      "finish": "请先记录题目要求的各组读数，再核对答案。",
+      "mirror": "波形",
+      "original": "原波形",
+      "reversed": "叠加反转",
+      "connection": "连接方式",
+      "series": "级联",
+      "parallel": "并联相加",
+      "limit": "积分上限 b / s",
+      "startX": "输入起点 / s",
+      "startH": "响应起点 / s",
+      "startY": "卷积起点 / s",
+      "coefficient": "投影系数",
+      "residual": "残差均方",
+      "error": "峰值差",
+      "negative": "负频带 / Hz",
+      "positive": "正频带 / Hz",
+      "maxError": "最大绝对误差",
+      "nulls": "10 Hz 两侧零点 / Hz",
+      "width": "主瓣宽度 / Hz",
+      "pole": "极点实部",
+      "roc": "收敛域",
+      "right": "右边项",
+      "left": "左边项",
+      "reverseSpan": {
+        "title": "反转与奇偶分解",
+        "instruction": "叠加反转波形。把成对游标移到 ±0.5 s，用两点的半和、半差求偶分量和奇分量，再核对两者之和。",
+        "axis": "幅度"
+      },
+      "energyWindows": {
+        "title": "观察窗内的能量与功率",
+        "instruction": "x₁ 为居中、宽 1 s、高 1 的矩形，x₂ 为 cos(2πt)。分别观察 2 s 和 4 s 的对称窗，比较平方曲线下的面积 E 与平均功率 P。",
+        "axis": "幅度平方"
+      },
+      "cascade": {
+        "title": "级联与并联",
+        "instruction": "给 h₁=e⁻ᵗu(t)、h₂=2e⁻ᵗu(t) 组成的系统输入单位冲激。切换连接方式，对照两支路响应，记录 1 s 处的输出。",
+        "axis": "冲激响应"
+      },
+      "wideRise": {
+        "title": "等面积脉冲与状态跳变",
+        "instruction": "令 y′+y=x，初态为零。把面积为 1 的矩形脉冲从 0.5 s 缩短到 0.05 s，比较脉冲前后状态差与理想冲激响应 h(t)。",
+        "axis": "状态"
+      },
+      "convArea": {
+        "title": "卷积面积与积分上限",
+        "instruction": "x 的高度为 A、宽度为 W，h 的高度为 1、宽度为 2 s。先改变 A 和 W，再固定为 2 和 1.5 s，比较积分上限为 2 s 和 4 s 时的面积。",
+        "axis": "幅度"
+      },
+      "factorDelays": {
+        "title": "独立移动两个卷积因子",
+        "instruction": "两个单位矩形均宽 1 s。记录原始起点，再将 x 延后 1.5 s、h 提前 0.5 s，观察卷积起点。正值表示延后。",
+        "axis": "幅度"
+      },
+      "projection": {
+        "title": "正交投影",
+        "instruction": "将 x=2cos(2πt)+sin(4πt) 分别投影到 φ=cos(2πkt)，取 k=1、3。用一秒内的内积核对系数和残差均方。",
+        "axis": "幅度"
+      },
+      "inverseLow": {
+        "title": "有限带宽重建",
+        "instruction": "对 X(f)=1/[π(1+f²)] 在 [−B,B] 内做傅里叶逆变换。记录 B=1、3 Hz 时的中心值，与原波形对照。",
+        "axis": "幅度"
+      },
+      "sidebands": {
+        "title": "余弦调制与频移",
+        "instruction": "用 cos(2πf₀t) 调制基带信号。改变载频，记录 6 Hz 时两侧三角谱的左边缘、中心和右边缘。",
+        "axis": "频谱"
+      },
+      "linearError": {
+        "title": "线性卷积与频域乘积",
+        "instruction": "x=[1,2,1,1]，h=[1,−1,2]，起始下标均为 0。取 4 点和 6 点做 DFT，相乘后逆变换。比较完整线性卷积，缺少的尾项按零对齐。",
+        "axis": "样本值"
+      },
+      "gateSpectrum": {
+        "title": "门宽与谱峰分辨",
+        "instruction": "10 Hz 与 12 Hz 的同相复指数相加，乘以居中矩形门。比较 0.25 s 和 1 s 时的双峰、单线主瓣宽度和 11 Hz 处的归一化幅度。",
+        "axis": "归一化幅度"
+      },
+      "poleShift": {
+        "title": "指数乘子与复频移",
+        "instruction": "将 e⁻ᵗu(t) 乘以 exp(at)。分别取 a=3、−2，观察极点和收敛域边界沿实轴的位移。空心端点不属于收敛域。",
+        "axis": "实部"
+      },
+      "rocStrip": {
+        "title": "双边信号的收敛域",
+        "instruction": "右边项 R 为 exp(rt)u(t)，左边项 L 为 exp(lt)u(−t)。分别调整 r、l，记录两区域相交、分离和边界重合时的公共收敛域。",
+        "axis": "实部"
+      }
+    },
     "taskComplete": "已完成",
     "submittedPending": "已交卷 · 待补 {checkpoints}",
     "notSubmitted": "未提交",

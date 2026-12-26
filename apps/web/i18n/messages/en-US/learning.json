@@ -1840,6 +1840,101 @@
     "independent": "Independent",
     "concepts": "Concepts",
     "operationTitle": "Operation checkpoints",
+    "operations": {
+      "record": "Record readings",
+      "practice": "Checkpoint practice (ungraded)",
+      "recorded": "Recorded",
+      "progress": "Recorded {count} / {total}",
+      "adjust": "Match a row below to record it.",
+      "finish": "Record each requested set of readings before checking your answers.",
+      "mirror": "Waveform",
+      "original": "Original",
+      "reversed": "Overlay reversal",
+      "connection": "Connection",
+      "series": "Cascade",
+      "parallel": "Parallel sum",
+      "limit": "Upper limit b / s",
+      "startX": "Input start / s",
+      "startH": "Response start / s",
+      "startY": "Output start / s",
+      "coefficient": "Coefficient",
+      "residual": "Mean squared residual",
+      "error": "Peak error",
+      "negative": "Negative band / Hz",
+      "positive": "Positive band / Hz",
+      "maxError": "Max absolute error",
+      "nulls": "Nulls around 10 Hz / Hz",
+      "width": "Main lobe width / Hz",
+      "pole": "Pole real part",
+      "roc": "ROC",
+      "right": "Right side",
+      "left": "Left side",
+      "reverseSpan": {
+        "title": "Reversal and even–odd decomposition",
+        "instruction": "Overlay the reversed signal. Move the paired markers to ±0.5 s. Use the half-sum and half-difference to recover the even and odd parts, then check their sum.",
+        "axis": "Amplitude"
+      },
+      "energyWindows": {
+        "title": "Windowed energy and power",
+        "instruction": "Compare a centered unit pulse of width 1 s (x₁) and cos(2πt) (x₂). Measure the area E under each squared curve and the mean power P for 2 s and 4 s centered windows.",
+        "axis": "Squared amplitude"
+      },
+      "cascade": {
+        "title": "Cascade and parallel connections",
+        "instruction": "Drive the combination of h₁=e⁻ᵗu(t) and h₂=2e⁻ᵗu(t) with a unit impulse. Switch connections and record the output at 1 s alongside both branch responses.",
+        "axis": "Impulse response"
+      },
+      "wideRise": {
+        "title": "Equal-area pulses and state change",
+        "instruction": "For y′+y=x starting at rest, shorten a unit-area pulse from 0.5 s to 0.05 s. Compare the change in state with the ideal impulse response h(t).",
+        "axis": "State"
+      },
+      "convArea": {
+        "title": "Convolution area and limits",
+        "instruction": "Use rectangular pulses x of height A and width W and h of height 1 and width 2 s. Vary A and W, then set them to 2 and 1.5 s. Compare integrals up to 2 s and 4 s.",
+        "axis": "Amplitude"
+      },
+      "factorDelays": {
+        "title": "Shift the two factors independently",
+        "instruction": "Use unit pulses of width 1 s. Record the initial onsets, then delay x by 1.5 s and advance h by 0.5 s. Positive shifts are delays.",
+        "axis": "Amplitude"
+      },
+      "projection": {
+        "title": "Orthogonal projection",
+        "instruction": "Project x=2cos(2πt)+sin(4πt) onto φ=cos(2πkt) with k=1 and 3. Use inner products over one second to check the coefficient and residual.",
+        "axis": "Amplitude"
+      },
+      "inverseLow": {
+        "title": "Band-limited reconstruction",
+        "instruction": "Invert X(f)=1/[π(1+f²)] on [−B,B]. Compare the center value for B=1 and 3 Hz with the original waveform.",
+        "axis": "Amplitude"
+      },
+      "sidebands": {
+        "title": "Cosine modulation",
+        "instruction": "Modulate the baseband signal with cos(2πf₀t). Vary the carrier and record each triangle’s left edge, center and right edge at 6 Hz.",
+        "axis": "Spectrum"
+      },
+      "linearError": {
+        "title": "Linear convolution and spectral multiplication",
+        "instruction": "Start x=[1,2,1,1] and h=[1,−1,2] at index 0. Invert their 4- and 6-point DFT products. Compare with full linear convolution, filling missing output samples with zeros.",
+        "axis": "Samples"
+      },
+      "gateSpectrum": {
+        "title": "Gate width and spectral resolution",
+        "instruction": "Gate two in-phase complex exponentials at 10 Hz and 12 Hz with a centered rectangle. Compare peaks, individual main lobes and normalized amplitude at 11 Hz for 0.25 s and 1 s.",
+        "axis": "Normalized magnitude"
+      },
+      "poleShift": {
+        "title": "Exponential weighting and pole shift",
+        "instruction": "Multiply e⁻ᵗu(t) by exp(at). Set a to 3 and −2 and compare the pole and convergence boundary on the real axis. Open endpoints are excluded.",
+        "axis": "Real part"
+      },
+      "rocStrip": {
+        "title": "Bilateral region of convergence",
+        "instruction": "Set R=exp(rt)u(t) and L=exp(lt)u(−t). Adjust r and l independently to compare overlapping regions, disjoint regions and coincident boundaries.",
+        "axis": "Real part"
+      }
+    },
     "taskComplete": "Completed",
     "submittedPending": "Submitted · {checkpoints} pending",
     "notSubmitted": "Not submitted",

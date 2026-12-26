@@ -7,7 +7,28 @@ import (
 	"testing"
 
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 )
+
+func TestGradedLabCoverage(t *testing.T) {
+	covered := map[string]bool{}
+	for _, q := range staffQuestionBanks["zh-CN"] {
+		if strings.HasPrefix(q.Category, "lab_") {
+			for _, part := range q.Parts {
+				covered[part.Alignment.PointID] = true
+			}
+		}
+	}
+	var counts [4]int
+	for _, point := range learning.MasteryCatalog() {
+		if covered[point.ID] {
+			counts[strings.TrimPrefix(point.ID, "point:")[0]-'1']++
+		}
+	}
+	if counts != [4]int{17, 15, 21, 15} {
+		t.Fatalf("assessed lab points by chapter: %v", counts)
+	}
+}
 
 func TestQuestionBankCoverageAndAnswers(t *testing.T) {
 	wantCounts := map[string]int{"quick": 240, "review": 480, "preview": 298, "in_class": 394, "after_class": 448, "preview_retest": 298, "in_class_retest": 394, "homework": 40, "lab_concept": 48, "lab_calculation": 768, "lab_checkpoint": 24}

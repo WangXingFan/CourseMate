@@ -13,7 +13,7 @@ func Checkpoints(task string) []Checkpoint {
 // Unversioned and v1 assignments use the original fields, even when missing.
 func CheckpointsFor(task, version string) []Checkpoint {
 	points := originalCheckpoints(task)
-	if version != Version && version != "lab-grade-2026-12-v2" {
+	if version != Version && version != "lab-grade-2026-12-v3" && version != "lab-grade-2026-12-v2" {
 		return points
 	}
 	add := func(index int, f Field) {
@@ -40,8 +40,11 @@ func CheckpointsFor(task, version string) []Checkpoint {
 		field.Tolerance = .01
 		add(0, field)
 	}
-	if version == Version {
+	if version != "lab-grade-2026-12-v2" {
 		addObjectiveChecks(task, add)
+	}
+	if version == Version {
+		addOperationChecks(task, add)
 	}
 	return points
 }

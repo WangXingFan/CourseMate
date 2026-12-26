@@ -87,7 +87,7 @@ func TestAdditionalObjectiveChecks(t *testing.T) {
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			old := CheckpointsFor(tc.task, "lab-grade-2026-12-v2")[tc.index]
-			cp := Checkpoints(tc.task)[tc.index]
+			cp := CheckpointsFor(tc.task, "lab-grade-2026-12-v3")[tc.index]
 			if cp.Maximum != old.Maximum || len(cp.Paper.Fields) != len(old.Paper.Fields)+1 {
 				t.Fatalf("old/new checkpoint: %+v / %+v", old, cp)
 			}

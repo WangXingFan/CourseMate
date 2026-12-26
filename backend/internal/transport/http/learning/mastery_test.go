@@ -285,10 +285,16 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	save(&models.LabAssessment{ID: "lab3", ClassroomID: "one", CourseID: "L3", Version: lab.Version, Deadline: &deadline, Open: true})
 	after := profile(3, "/learning/mastery")
 	var work int
-	var impulseCheckpointPoints, areaPoints, limitPoints float64
+	var impulseCheckpointPoints, areaPoints, limitPoints, stripPoints float64
 	for _, row := range after.GoalEvidence {
-		if row.QuestionID == "L1-4-O2-plateauMs" || row.QuestionID == "L1-4-O2-latestInput" {
+		if row.QuestionID == "L1-4-O2-plateauMs" || row.QuestionID == "L1-4-O2-latestInput" || row.QuestionID == "L1-4-O2-factorDelays" {
 			t.Fatal("unversioned lab gained a new denominator")
+		}
+		if row.QuestionID == "L3-3-O1-rocStrip" {
+			if row.PointID != "point:4.1.3" || row.Goal != domain.Skill || !row.Missing || row.Earned != 0 {
+				t.Fatalf("unexpected v4 evidence: %+v", row)
+			}
+			stripPoints += row.Possible
 		}
 		if row.QuestionID == "L3-2-O2-limitPair" {
 			if row.PointID != "point:4.2.8" || row.Goal != domain.Skill || !row.Missing || row.Earned != 0 {
@@ -318,8 +324,8 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 			}
 		}
 	}
-	if areaPoints != 0.4 || limitPoints != 3.0/7 {
-		t.Fatalf("unexpected O1 and O2 evidence: %g, %g", areaPoints, limitPoints)
+	if areaPoints != 0.4 || limitPoints != 3.0/7 || stripPoints != 2.0/7 {
+		t.Fatalf("unexpected O1 and O2 evidence: %g, %g, %g", areaPoints, limitPoints, stripPoints)
 	}
 	if work != 2 || impulseCheckpointPoints != 3 || after.Weights.Version != 2 || after.Attainment.Overall == nil {
 		t.Fatalf("homework %d, checkpoint points %g, weights %+v", work, impulseCheckpointPoints, after.Weights)
@@ -344,6 +350,43 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	var restored struct{ Data classhttp.GoalArchiveResponse }
 	if err := json.Unmarshal(call(1, archives+"/"+header.ID, 200), &restored); err != nil || !reflect.DeepEqual(restored.Data, archived) {
 		t.Fatalf("history changed after editing weights, grades and roster: %v", err)
+	}
+}
+
+func TestGradedOperationEvidence(t *testing.T) {
+	db, save := masteryTestDB(t)
+	deadline := time.Now().UTC().Add(-time.Hour)
+	save(&models.LabAssessment{ID: "operations", ClassroomID: "one", CourseID: "L3", Version: lab.Version, Deadline: &deadline, Open: true})
+	paper := lab.Checkpoints("L3-1")[0].Paper
+	answers := map[string]string{"c": "1", "b": "1", "d1": "0", "poleShift": "2", "rocShift": "-3"}
+	result, err := lab.Grade(paper, answers)
+	if err != nil || result.Score != 2 {
+		t.Fatalf("shift checkpoint: %+v %v", result, err)
+	}
+	state := lab.State{}
+	state.Task("L3-1").Checkpoints["O1"] = lab.CheckpointResult{Passed: true, At: deadline, Paper: &paper, Answers: answers, Result: result}
+	payload, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	save(&models.LabAssessmentState{AssignmentID: "operations", UserID: 3, Payload: string(payload)})
+	rows, err := labrepo.NewRepo(db).GoalEvidence(t.Context(), []uint{3}, 1, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var earned float64
+	for _, row := range rows {
+		if row.PointID != "point:4.2.3" {
+			continue
+		}
+		if row.Missing || row.Goal != domain.Skill || row.Earned != 0.4 || row.Possible != 0.4 || !strings.Contains(row.Label, "L3-1") ||
+			(row.QuestionID != "L3-1-O1-poleShift" && row.QuestionID != "L3-1-O1-rocShift") {
+			t.Fatalf("shift evidence: %+v", row)
+		}
+		earned += row.Earned
+	}
+	if earned != 0.8 {
+		t.Fatalf("expected two graded shift readings, earned %g", earned)
 	}
 }
 

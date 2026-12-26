@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -12,11 +12,13 @@ import { QuestionContent } from "@/shared/components/question-content";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { labPaperAnswers, LAPLACE_CHECKPOINT_TASKS } from "@/features/learning/model/lab-paper-answers";
 import { responseSetupFromPoints } from "@/features/learning/model/virtual-lab-response-diagnosis";
+import { operations } from "@/features/learning/model/lab-operations";
 import { ResponseComparisonPlot } from "./response-comparison-plot";
 import { EcgObservationPlot } from "./ecg-observation-plot";
 import { BlackBoxObservationPlot } from "./black-box-observation-plot";
 
 const FirstOrderAssessmentPlot = dynamic(() => import("./first-order-assessment-plot").then((module) => module.FirstOrderAssessmentPlot), { ssr: false, loading: () => <Spinner /> });
+const LabOperation = dynamic(() => import("./lab-operation").then((module) => module.LabOperation), { ssr: false, loading: () => <Spinner /> });
 const PulseAssessmentPlot = dynamic(() => import("./pulse-assessment-plot").then((module) => module.PulseAssessmentPlot), { ssr: false, loading: () => <Spinner /> });
 
 function firstOrderReading(paper: LabPaperResponse) {
@@ -99,6 +101,9 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
   });
   const [requestID, setRequestID] = useState(createSecureUUID);
   const [confirm, setConfirm] = useState(false);
+  const operationID = checkpoint ? paper.fields.find((field) => operations[field.id])?.id : undefined;
+  const [observed, setObserved] = useState(false);
+  const needsObservation = operationID && !observed;
   const blackBoxProbes = checkpoint ? paper.observations ?? [] : [];
   const [blackBoxSeen, setBlackBoxSeen] = useState([blackBoxProbes[0]?.id]);
   const blackBoxReady = blackBoxProbes.every((probe) => blackBoxSeen.includes(probe.id));
@@ -124,22 +129,28 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
     ? paper.fields.map((field) => field.id === "zero" && field.unit === "Hz" ? { ...field, label: t("laplace.L3-3.zeroFrequency") } : field)
     : paper.fields;
   return <>
-    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (confirmBlankSubmission && !checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
+    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (needsObservation) return; if (confirmBlankSubmission && !checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
       <LabAssessmentPaper paper={paper} onObservationView={(id) => setBlackBoxSeen((seen) => seen.includes(id) ? seen : [...seen, id])} />
       {!blackBoxReady && !disabled && <p className="text-base leading-7">{b("compareFirst")}</p>}
       {ecgMode && <div className="space-y-5" data-ecg-operation={ecgMode}><div className="flex flex-wrap gap-3">{ecgWidths.map((width) => <Button key={width} type="button" variant={width === ecgWidth ? "default" : "outline"} aria-pressed={width === ecgWidth} data-ecg-width={width} onClick={() => { setEcgWidth(width); setEcgSeen((seen) => seen.includes(width) ? seen : [...seen, width]); }}>{width} ms</Button>)}</div><EcgObservationPlot station={ecgMode} widthMs={ecgWidth} timeMs={ecgTime} onTime={setEcgTime} />{!ecgReady && !disabled && <p className="text-base leading-7">{e(ecgMode === "timing" ? "moveFirst" : "compareFirst")}</p>}</div>}
       {renderWorkbench?.(answers)}
       {!firstOrderReading(paper) && !pulseReading(paper) && fields.some((field) => field.kind !== "choice") && <p className={laplace ? "text-sm leading-6" : "text-sm text-muted-foreground"}>{t(numberHint)}</p>}
       <div className={laplace && checkpoint ? "grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3" : "space-y-5"}>
-        {fields.map((f) => <div key={f.id} className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
+        {fields.map((f) => <Fragment key={f.id}>
+          {operationID === f.id && !disabled && <div className="col-span-full min-w-0">
+            <LabOperation id={operationID} onReady={() => setObserved(true)} />
+          </div>}
+          <div className="min-w-0"><label htmlFor={`${draftKey}:${f.id}`} className="block text-sm leading-7">
           {f.alignment?.pointId && <span className="mb-1 block text-xs text-muted-foreground">{f.alignment.title} · {g(f.alignment.goal)}</span>}
           <span className="mb-2 block">{f.label}{f.unit ? ` (${f.unit})` : ""}{showScores && !checkpoint && f.points != null && <span className="ml-2 font-mono text-muted-foreground">{t("points", { value: f.points })}</span>}</span>
           {f.kind === "choice" ? <select id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady || ecgMode !== null && !ecgReady || operation && f.id === "observation" && !hasRun} className="min-h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
             <option value="">{t("choose")}</option>{f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select> : <Input id={`${draftKey}:${f.id}`} aria-label={f.label} value={answers[f.id] ?? ""} onChange={(e) => change(f.id, e.target.value)} disabled={disabled || pending || !blackBoxReady} autoComplete="off" />}
-        </label>{operation && f.id === "test" && <div className="mt-4 space-y-4"><Button type="button" variant="outline" data-response-test-run disabled={!answers.test || pending || disabled} onClick={() => setTested(answers.test)}>{d("runTest")}</Button>{hasRun && <div className="space-y-3" data-response-operation-result><p className="text-base leading-7">{paper.fields.find((field) => field.id === "test")?.options.find((option) => option.id === tested)?.label}</p><ResponseComparisonPlot setup={setup} test={tested} /></div>}</div>}</div>)}
+        </label>{operation && f.id === "test" && <div className="mt-4 space-y-4"><Button type="button" variant="outline" data-response-test-run disabled={!answers.test || pending || disabled} onClick={() => setTested(answers.test)}>{d("runTest")}</Button>{hasRun && <div className="space-y-3" data-response-operation-result><p className="text-base leading-7">{paper.fields.find((field) => field.id === "test")?.options.find((option) => option.id === tested)?.label}</p><ResponseComparisonPlot setup={setup} test={tested} /></div>}</div>}</div>
+        </Fragment>)}
       </div>
-      <Button type="submit" disabled={pending || disabled || !blackBoxReady || blackBoxProbes.length > 0 && paper.fields.some((field) => !answers[field.id]?.trim()) || ecgMode !== null && (!ecgReady || paper.fields.some((field) => !answers[field.id])) || operation && (!hasRun || !answers.observation)}>{pending ? t("saving") : submitLabel ?? t(checkpoint ? "check" : "submit")}</Button>
+      {needsObservation && !disabled && <p role="status" className="text-sm">{t("operations.finish")}</p>}
+      <Button type="submit" disabled={pending || disabled || !!needsObservation || !blackBoxReady || (blackBoxProbes.length > 0 || !!operationID || ecgMode !== null) && paper.fields.some((field) => !answers[field.id]?.trim()) || ecgMode !== null && !ecgReady || operation && (!hasRun || !answers.observation)}>{pending ? t("saving") : submitLabel ?? t(checkpoint ? "check" : "submit")}</Button>
     </form>
     <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("blankTitle")}</AlertDialogTitle><AlertDialogDescription>{t(practice ? "practiceBlankDescription" : "blankDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirm(false); void submit(true); }}>{t("confirmSubmit")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;
