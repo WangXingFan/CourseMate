@@ -211,4 +211,11 @@ func TestUsagePermissionsAndAggregation(t *testing.T) {
 	if got := get(1, ""); got.Labs[0].Expected != 1 || got.Labs[0].Completed != 1 {
 		t.Fatalf("empty read state incorrectly counted as participation: %+v", got.Labs)
 	}
+	for _, path := range []string{"/dashboard", "/learn/preview", "/learn/practice"} {
+		request(3, "POST", "/analytics/visits", UsageVisitRequest{EventID: uuid.NewString(), Path: path}, 200)
+	}
+	for _, path := range []string{"/question-bank", "/exports"} {
+		request(1, "POST", "/analytics/visits", UsageVisitRequest{EventID: uuid.NewString(), Path: path}, 200)
+	}
+	request(3, "POST", "/analytics/visits", UsageVisitRequest{EventID: uuid.NewString(), Path: "/learn/practice?concept=point:1.3.2"}, 400)
 }
