@@ -2,7 +2,7 @@
 
 信号与系统课程的最新进度见[课程后续实施计划](SIGNALS-COURSE-NEXT.zh-CN.md)（2026-12-26）。四章代表点已用同班师生账号核对页面与导出，192 道课后判断题与 474 组候选变式已完成技术初审。[实验 v4](SIGNALS-LAB-COVERAGE.zh-CN.md#v4-新增实验操作)（`b1612326`）为 14 个知识点补充了可评分的操作，实验评分覆盖从 54/96 提高到 68/96。定向补练与同批学生配对比较（`357b257e`）、按时段导出[知识点成绩对比 Excel](classroom-exports.md#知识点成绩对比)（`b09cd5a1`）已通过隔离验证。
 
-**[后续实施顺序](SIGNALS-COURSE-NEXT.zh-CN.md#后续实施顺序)**　[七类成绩图表和高清 PNG 导出](classroom-exports.md#在线查看与下载高清-png)（`bca9562a`）、[课程目标达成度与教学改进报告](classroom-exports.md#课程目标达成度与教学改进报告)（`1f3d91fc`）、[学期留档与对比](classroom-exports.md#学期留档与对比)（`306bd6cd`）和实验 v4 已通过本地隔离验证，尚未上线。下一步进入 [P4 部署准备、教师复核与教学试用](SIGNALS-COURSE-NEXT.zh-CN.md#p4-部署与教学验证)。发布和回退时均须兼容已发布试卷及其评分规则。教师可同步按[逐题清单](QUESTION-BANK-REVIEW-STATUS.zh-CN.md)复核题目和 v2 至 v4 新增的 40 个实验字段，试评三个素质场景。配套部署后，用[冲激函数试用表](signals-impulse-pilot.xlsx)记录一个完整教学单元的结果。
+**[后续实施顺序](SIGNALS-COURSE-NEXT.zh-CN.md#后续实施顺序)**　[七类成绩图表和高清 PNG 导出](classroom-exports.md#在线查看与下载高清-png)（`bca9562a`）、[课程目标达成度与教学改进报告](classroom-exports.md#课程目标达成度与教学改进报告)（`1f3d91fc`）、[学期留档与对比](classroom-exports.md#学期留档与对比)（`306bd6cd`）和[实验 v5 按空独立计分](SIGNALS-LAB-COVERAGE.zh-CN.md#v5-按空独立计分)（`eeb6bd77`）已通过本地隔离验证，尚未上线。下一步进入 [P4 部署准备、教师复核与教学试用](SIGNALS-COURSE-NEXT.zh-CN.md#p4-部署与教学验证)。发布和回退时均须兼容已发布试卷及其评分规则。教师可同步按[逐题清单](QUESTION-BANK-REVIEW-STATUS.zh-CN.md)复核题目和 v2 至 v4 新增的 40 个实验字段，试评三个素质场景。配套部署后，用[冲激函数试用表](signals-impulse-pilot.xlsx)记录一个完整教学单元的结果。
 
 > 当前状态（2026-11-26）：P0 已交付；阶段 4 的主要学习数据、阶段 6 的课程导航、阶段 8 的报告与教师分析已有实现，细分状态见下表。报告自动文字评语、本班教师修改与管理员统一选模已加入本次实现。
 > 编写日期：2026-10-18。
