@@ -99,6 +99,7 @@ func TestGradePointCalculations(t *testing.T) {
 		{impulse.forward(7), "6/7"},
 		{impulse.inverse(7), "7"},
 		{impulse.compare(2, 3), "-1"},
+		{chapter1Problems["1.3.2"].problems[3].forward(7), "-5"},
 		{chapter2Problems["2.5.2"].problems[1].forward(5), "30"},
 		{chapter3Problems["3.9.2"].problems[2].inverse(8), "8"},
 		{chapter4Problems["4.2.4"].problems[1].forward(3), "20"},
