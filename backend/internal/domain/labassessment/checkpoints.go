@@ -9,38 +9,94 @@ func Checkpoints(task string) []Checkpoint {
 	return CheckpointsFor(task, Version)
 }
 
-// Published v1 assignments (including records without a version) retain the
-// original fields and denominators, even when no checkpoint was submitted.
+// New fields are appended in version order so existing edits still line up.
+// Unversioned and v1 assignments use the original fields, even when missing.
 func CheckpointsFor(task, version string) []Checkpoint {
 	points := originalCheckpoints(task)
-	if version != Version {
+	if version != Version && version != "lab-grade-2026-12-v2" {
 		return points
 	}
-	var field Field
-	index := 0
+	add := func(index int, f Field) {
+		cp := &points[index]
+		cp.Paper.Fields = append(cp.Paper.Fields, f)
+		for i := range cp.Paper.Fields {
+			cp.Paper.Fields[i].Points = cp.Maximum / float64(len(cp.Paper.Fields))
+		}
+	}
 	switch task {
 	case "L1-4":
-		index = 1
-		field = number("plateauMs", "观察 80 ms 因果平均窗。若将心电输入换成宽 50 ms 的单位高度矩形脉冲，输出峰值平台持续多久？", "ms", 0, 30,
+		field := number("plateauMs", "观察 80 ms 因果平均窗。若将心电输入换成宽 50 ms 的单位高度矩形脉冲，输出峰值平台持续多久？", "ms", 0, 30,
 			"滑动窗口完全覆盖脉冲时重叠长度最大。若脉冲从 0 开始，平台从 50 ms 持续至 80 ms，宽度为 30 ms。")
 		field.Tolerance = .1
+		add(1, field)
 	case "L2-1":
-		field = number("negativeThird", "实方波第三次谐波的单边峰值为 4/(3π)。换成双边谱后，该谐波在负频率处的复系数模是多少？保留三位小数。", "", 0, 2/(3*math.Pi),
+		field := number("negativeThird", "实方波第三次谐波的单边峰值为 4/(3π)。换成双边谱后，该谐波在负频率处的复系数模是多少？保留三位小数。", "", 0, 2/(3*math.Pi),
 			"实方波的第三次谐波分到 ±30 Hz 两条共轭谱线，两侧系数模均为单边峰值的一半，即 2/(3π)≈0.212。")
 		field.Tolerance = .001
+		add(0, field)
 	case "L3-2":
-		field = number("impulseArea", "从零初值阶跃曲线读出 y(1 s) 和 y(t90)。求同一系统的单位冲激响应 h(t) 从 1 s 到 t90 的积分。", "", 0, 1/math.E-.1,
+		field := number("impulseArea", "从零初值阶跃曲线读出 y(1 s) 和 y(t90)。求同一系统的单位冲激响应 h(t) 从 1 s 到 t90 的积分。", "", 0, 1/math.E-.1,
 			"由 h(t)=y′(t)，积分等于两端阶跃响应之差，0.9−(1−e⁻¹)≈0.268。")
 		field.Tolerance = .01
-	default:
-		return points
+		add(0, field)
 	}
-	cp := &points[index]
-	cp.Paper.Fields = append(cp.Paper.Fields, field)
-	for i := range cp.Paper.Fields {
-		cp.Paper.Fields[i].Points = cp.Maximum / float64(len(cp.Paper.Fields))
+	if version == Version {
+		addObjectiveChecks(task, add)
 	}
 	return points
+}
+
+// Each added answer measures a single objective under the existing settings.
+func addObjectiveChecks(task string, add func(int, Field)) {
+	selectOne := func(index int, id, label, correct string, other []string, seed int, explanation string) {
+		f := choice(id, label, 0, correct, other, seed)
+		f.Explanation = explanation
+		add(index, f)
+	}
+	switch task {
+	case "L1-3":
+		f := number("initialFree", "读出调整后曲线的起点。若关闭输入、保留该初态，零输入响应在 t=0⁺ 的值是多少？", "", 0, .5,
+			"调整后的初值为 0.5。去掉有界阶跃输入不改变储能，零输入响应为 0.5e⁻ᵗ，起点仍为 0.5。")
+		f.Tolerance = .01
+		add(0, f)
+	case "L1-4":
+		add(0, number("historyDelta", "沿用 20 ms 平均窗。甲输入恒为 0，乙在窗的前 10 ms 为 2、后 10 ms 为 0。当前输入相同，乙的输出比甲大多少？", "", 0, 1,
+			"乙的平均值为 (2×10+0×10)/20=1，甲为 0。两者当前值相同、输出却不同，说明系统有记忆。"))
+		selectOne(1, "latestInput", "将 80 ms 窗的输出时刻设为 400 ms。最晚需要哪个时刻的数据，能否实时计算？",
+			"400 ms，可以", []string{"360 ms，可以", "440 ms，不可以"}, 121,
+			"因果窗覆盖 [320,400] ms，最晚用到当前时刻 400 ms，无需未来输入。360 ms 是窗口中心。")
+	case "L2-1":
+		selectOne(1, "sineSigns", "两次合成都含正弦基波 (4/π)sin(2πf₀t)。采用 exp(j2πkf₀t) 合成时，C₁、C₋₁ 的虚部依次是什么符号？",
+			"负、正", []string{"正、负", "正、正", "均为零"}, 122,
+			"由 sin θ=[exp(jθ)−exp(−jθ)]/(2j)，C₁=−2j/π，C₋₁=2j/π。实信号的正负频率系数互为共轭。")
+	case "L2-3":
+		f := number("output10", "沿用截止频率 2 Hz 的一阶低通。输入为峰值 2 的 10 Hz 正弦，稳态输出中 10 Hz 分量的峰值是多少？保留三位小数。", "", 0, 2/math.Sqrt(26),
+			"LTI 系统保持正弦频率。输入峰值乘以 R(10)，得到 2/√26≈0.392。只填幅度比 0.196 会漏掉输入幅度。")
+		f.Tolerance = .001
+		add(0, f)
+	case "L2-4":
+		selectOne(0, "uniqueInput", "若输入余弦的频带不受限，能否仅凭这组 15 Hz 采样值唯一确定原频率？",
+			"不能，不同频率可有相同样本", []string{"能，样本完全相同就代表原波形相同", "能，增加采样时长即可区分"}, 123,
+			"10 Hz 和 5 Hz 余弦在每个 n/15 秒处相等，延长记录也无法区分。采样映射在此输入集合上不可逆。")
+		selectOne(1, "betweenSamples", "从 t=0 开始以 4 kHz 采样。0.125 ms 与 0.25 ms 两个时刻，哪些有直接采集的样本？",
+			"只有 0.25 ms", []string{"只有 0.125 ms", "两个都有", "两个都没有"}, 124,
+			"采样间隔为 0.25 ms。0.125 ms 在相邻样本正中，连续曲线在该处的值需要模型或插值。")
+	case "L3-1":
+		selectOne(1, "gateValues", "把延迟矩形写成两个阶跃之差。t=2 s 和 3.5 s 时，信号值依次是多少？",
+			"3、0", []string{"0、3", "3、3", "1、0"}, 125,
+			"信号为 3[u(t−1)−u(t−3)]。2 s 时仅第一项接通，3.5 s 时两项相抵。")
+	case "L3-2":
+		selectOne(1, "limitPair", "对 y′+y=u(t)，取 y₀=2。用初值和终值定理核对曲线，sY(s) 的极点、y(0⁺)、y(∞) 依次为哪组？",
+			"−1，2，1", []string{"−1，1，2", "0，2，1", "−1，0，1"}, 126,
+			"sY(s)=(2s+1)/(s+1)，唯一极点 −1 在左半平面。s 趋于无穷和 0 时分别得 2 和 1。")
+	case "L3-3":
+		selectOne(0, "axisInROC", "上述三组因果系统中，哪些 α 的收敛域包含虚轴，可令 s=jω 求通常意义的频率响应？",
+			"仅 5 和 60", []string{"仅 −10", "三组都可以", "三组都不可以"}, 127,
+			"因果系统的收敛域为 Re(s)>−α。只有 α 为正时才包含整条虚轴，不能只检查极点是否恰好落在虚轴上。")
+		selectOne(1, "modePair", "观察 α=10 s⁻¹ 时的共轭极点。其因果振荡项的包络因子和周期分别是什么？",
+			"exp(−10t)，20 ms", []string{"exp(10t)，20 ms", "exp(−10t)，约 126 ms", "exp(−50t)，100 ms"}, 128,
+			"极点为 −10±j2π50。实部决定包络 exp(−10t)，虚部对应 50 Hz，周期为 1/50 s 即 20 ms。")
+	}
 }
 
 func originalCheckpoints(task string) []Checkpoint {

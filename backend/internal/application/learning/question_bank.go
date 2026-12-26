@@ -179,8 +179,14 @@ func buildStaffQuestionBank(locale string) []domain.BankQuestion {
 				item.Title += fmt.Sprintf(" · 参数版本 %d/64", variant+1)
 				result = append(result, item)
 			}
+			original := labassessment.CheckpointsFor(task, "")
 			for i, checkpoint := range labassessment.Checkpoints(task) {
-				result = append(result, labBankQuestion(checkpoint.Paper, "lab_checkpoint", fmt.Sprintf("%s-checkpoint-%d", task, i+1)))
+				q := labBankQuestion(checkpoint.Paper, "lab_checkpoint", fmt.Sprintf("%s-checkpoint-%d", task, i+1))
+				// The shared solution only covers fields from the original paper.
+				for j := len(original[i].Paper.Fields); j < len(q.Parts); j++ {
+					q.Parts[j].Explanation = checkpoint.Paper.Fields[j].Explanation
+				}
+				result = append(result, q)
 			}
 		}
 	}
@@ -222,8 +228,7 @@ func labBankQuestion(paper labassessment.Paper, category, id string) domain.Bank
 			continue
 		}
 		part := domain.BankPart{Alignment: domain.LabAlignment(paper.TaskID, field.ID), Kind: field.Kind, Unit: field.Unit, Expected: field.Expected, Label: field.Label, Explanation: field.Explanation, Answers: []string{}}
-		// Keep the added fields' solutions separate from the shared v1 explanation.
-		if paper.Explanation != "" && field.ID != "negativeThird" && field.ID != "impulseArea" {
+		if paper.Explanation != "" {
 			part.Explanation = ""
 		}
 		if field.Kind == "choice" {

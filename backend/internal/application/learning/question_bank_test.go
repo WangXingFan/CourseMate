@@ -88,6 +88,39 @@ func TestQuestionBankLabAnswersPassExistingGrader(t *testing.T) {
 	}
 }
 
+func TestCheckpointBankAnswersAndSolutions(t *testing.T) {
+	bank, err := (&Service{}).QuestionBank(t.Context(), "teacher", "zh-CN", "lab_checkpoint", "", 1, 100)
+	if err != nil || len(bank.Questions) != 24 {
+		t.Fatalf("checkpoint bank: %v", err)
+	}
+	for _, q := range bank.Questions {
+		task, index, _ := strings.Cut(q.ID, "-checkpoint-")
+		i, _ := strconv.Atoi(index)
+		paper := labassessment.Checkpoints(task)[i-1].Paper
+		original := labassessment.CheckpointsFor(task, "")[i-1].Paper
+		answers := map[string]string{}
+		for j, f := range paper.Fields {
+			part := q.Parts[j]
+			if j >= len(original.Fields) && part.Explanation != f.Explanation {
+				t.Fatalf("%s: missing solution for %s", q.ID, f.ID)
+			}
+			answers[f.ID] = part.Answers[0]
+			if f.Kind == "choice" {
+				answers[f.ID] = f.Options[part.Choice()].ID
+			}
+		}
+		result, err := labassessment.Grade(paper, answers)
+		if err != nil {
+			t.Fatalf("%s: %v", q.ID, err)
+		}
+		for _, f := range result.Fields {
+			if !f.Correct {
+				t.Fatalf("%s: answer rejected for %s: %q", q.ID, f.ID, answers[f.ID])
+			}
+		}
+	}
+}
+
 func TestQuestionBankSearchAndPagination(t *testing.T) {
 	service := &Service{}
 	first, err := service.QuestionBank(t.Context(), "teacher", "zh-CN", "", "", 1, 20)

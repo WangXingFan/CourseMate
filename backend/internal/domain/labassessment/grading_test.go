@@ -31,17 +31,17 @@ func TestCheckpointSkillFields(t *testing.T) {
 		{"L3-2", "impulseArea", "point:2.4.3", "0.268", "0.9", 0, 4, 2},
 	} {
 		t.Run(tc.task, func(t *testing.T) {
-			for _, version := range []string{"", "lab-grade-2026-11-v1", Version} {
+			for _, version := range []string{"", "lab-grade-2026-11-v1", "lab-grade-2026-12-v2"} {
 				cp := CheckpointsFor(tc.task, version)[tc.index]
 				want := tc.originalCount
-				if version == Version {
+				if version == "lab-grade-2026-12-v2" {
 					want++
 				}
 				if cp.Maximum != tc.maximum || len(cp.Paper.Fields) != want {
 					t.Fatalf("version %q: unexpected checkpoint %+v", version, cp)
 				}
 				for _, f := range cp.Paper.Fields {
-					if f.Points != tc.maximum/float64(want) || (version != Version && f.ID == tc.id) {
+					if f.Points != tc.maximum/float64(want) || (want == tc.originalCount && f.ID == tc.id) {
 						t.Fatalf("version %q: unexpected field %+v", version, f)
 					}
 				}
@@ -55,13 +55,62 @@ func TestCheckpointSkillFields(t *testing.T) {
 			answers := answerKey(cp.Paper)
 			answers[field.ID] = tc.correct
 			result, err := Grade(cp.Paper, answers)
-			if err != nil || result.Score != tc.maximum {
+			if err != nil || math.Abs(result.Score-tc.maximum) > 1e-9 {
 				t.Fatalf("correct reading rejected: %+v %v", result, err)
 			}
 			answers[field.ID] = tc.wrong
 			result, err = Grade(cp.Paper, answers)
 			if err != nil || result.Fields[tc.originalCount].Correct {
 				t.Fatalf("wrong reading accepted: %+v %v", result, err)
+			}
+		})
+	}
+}
+
+func TestAdditionalObjectiveChecks(t *testing.T) {
+	for _, tc := range []struct {
+		task                    string
+		index                   int
+		id, point, goal, answer string
+	}{
+		{"L1-3", 0, "initialFree", "point:2.2.1", learning.Skill, "0.5"},
+		{"L1-4", 0, "historyDelta", "point:1.4.6", learning.Skill, "1"},
+		{"L1-4", 1, "latestInput", "point:1.4.4", learning.Knowledge, "400 ms，可以"},
+		{"L2-1", 1, "sineSigns", "point:3.2.4", learning.Skill, "负、正"},
+		{"L2-3", 0, "output10", "point:3.7.1", learning.Skill, "0.392"},
+		{"L2-4", 0, "uniqueInput", "point:1.4.7", learning.Knowledge, "不能，不同频率可有相同样本"},
+		{"L2-4", 1, "betweenSamples", "point:1.1.1", learning.Knowledge, "只有 0.25 ms"},
+		{"L3-1", 1, "gateValues", "point:1.3.3", learning.Skill, "3、0"},
+		{"L3-2", 1, "limitPair", "point:4.2.8", learning.Skill, "−1，2，1"},
+		{"L3-3", 0, "axisInROC", "point:4.1.5", learning.Knowledge, "仅 5 和 60"},
+		{"L3-3", 1, "modePair", "point:4.3.4", learning.Skill, "exp(−10t)，20 ms"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			old := CheckpointsFor(tc.task, "lab-grade-2026-12-v2")[tc.index]
+			cp := Checkpoints(tc.task)[tc.index]
+			if cp.Maximum != old.Maximum || len(cp.Paper.Fields) != len(old.Paper.Fields)+1 {
+				t.Fatalf("old/new checkpoint: %+v / %+v", old, cp)
+			}
+			for i, f := range cp.Paper.Fields {
+				if i < len(old.Paper.Fields) && old.Paper.Fields[i].ID != f.ID || f.Points != cp.Maximum/float64(len(cp.Paper.Fields)) {
+					t.Fatalf("unexpected order or weight: %+v", f)
+				}
+			}
+			f := cp.Paper.Fields[len(old.Paper.Fields)]
+			a := learning.LabAlignment(tc.task, f.ID)
+			if f.ID != tc.id || a.PointID != tc.point || a.Goal != tc.goal || f.Explanation == "" {
+				t.Fatalf("wrong field or objective: %+v %+v", f, a)
+			}
+			answers := answerKey(old.Paper)
+			answers[f.ID] = tc.answer
+			for _, option := range f.Options {
+				if option.Label == tc.answer {
+					answers[f.ID] = option.ID
+				}
+			}
+			result, err := Grade(cp.Paper, answers)
+			if err != nil || math.Abs(result.Score-cp.Maximum) > 1e-9 {
+				t.Fatalf("expected full credit: %+v %v", result, err)
 			}
 		})
 	}

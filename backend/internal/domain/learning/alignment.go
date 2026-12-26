@@ -75,15 +75,15 @@ func QuestionAlignment(id string) QuestionMapping {
 var labFields = map[string]map[string]string{
 	"L1-1": {"S1.2.3": "peakTime width a peak", "S1.2.5": "height A", "K1.2.1": "C1", "S1.2.1": "shift", "K1.3.2": "C2", "S1.3.2": "pulseHeight width1 width2 height1 height2"},
 	"L1-2": {"S1.4.2": "model outputHeight scaling alpha beta", "S1.4.3": "outputShift timing delay", "K1.4.2": "C1", "Q1.4.3": "C2"},
-	"L1-3": {"S2.3.3": "source prediction observation total", "S2.3.1": "initial t zi", "S2.3.2": "A zs", "Q1.4.1": "test", "K2.3.1": "C1", "K2.3.2": "C2"},
-	"L1-4": {"S2.5.1": "windowCenter begin end area", "S2.5.2": "plateauMs", "S2.5.4": "ecgTiming ecgLag width1 width2 y1 y2", "S1.1.2": "noiseWindow", "Q3.8.2": "ecgPlan ecgNoise", "K1.1.2": "C1", "Q2.5.3": "C2"},
-	"L2-1": {"S3.2.3": "count highest", "S3.3.1": "amplitude", "S3.3.2": "negativeThird", "S1.1.2": "period", "K3.2.1": "C1", "K3.x.1": "C2 overshoot", "S3.x.1": "maximum7 maximum15"},
+	"L1-3": {"S2.2.1": "initialFree", "S2.3.3": "source prediction observation total", "S2.3.1": "initial t zi", "S2.3.2": "A zs", "Q1.4.1": "test", "K2.3.1": "C1", "K2.3.2": "C2"},
+	"L1-4": {"K1.4.4": "latestInput", "S1.4.6": "historyDelta", "S2.5.1": "windowCenter begin end area", "S2.5.2": "plateauMs", "S2.5.4": "ecgTiming ecgLag width1 width2 y1 y2", "S1.1.2": "noiseWindow", "Q3.8.2": "ecgPlan ecgNoise", "K1.1.2": "C1", "Q2.5.3": "C2"},
+	"L2-1": {"S3.2.4": "sineSigns", "S3.2.3": "count highest", "S3.3.1": "amplitude", "S3.3.2": "negativeThird", "S1.1.2": "period", "K3.2.1": "C1", "K3.x.1": "C2 overshoot", "S3.x.1": "maximum7 maximum15"},
 	"L2-2": {"S3.4.1": "dc", "S3.4.2": "zero mainWidth zero1 zero2", "S3.5.1": "phase", "K3.5.1": "C1", "K3.5.2": "C2"},
-	"L2-3": {"S4.5.2": "order center", "S3.8.2": "alpha", "S3.7.2": "keepRatio noiseRatio r2low r2high r40low r40high low high", "Q3.8.2": "feasible", "K4.5.2": "C1", "Q3.8.1": "C2"},
-	"L2-4": {"S3.9.1": "nyquist", "S3.9.2": "alias candidate difference", "S3.8.2": "amplitude attenuation order cutoff", "Q3.9.2": "position C2", "Q3.9.3": "C1"},
-	"L3-1": {"S4.1.4": "c b", "S4.2.2": "d1 d2", "K4.2.2": "C1", "K1.3.1": "C2"},
-	"L3-2": {"S4.2.4": "b0 b01 b02", "S4.3.1": "C D D1 D2", "S4.4.1": "y1 y2", "S2.4.5": "t90", "S2.4.3": "impulseArea", "K4.5.1": "C1", "K1.4.1": "C2"},
-	"L3-3": {"S4.5.2": "zeroImag poleReal poleImag zero real5 real60 realNegative center alpha", "S4.1.1": "roc", "S4.6.1": "stable stableNegative", "K4.6.1": "C1", "Q4.5.2": "C2", "S4.7.1": "low high"},
+	"L2-3": {"S3.7.1": "output10", "S4.5.2": "order center", "S3.8.2": "alpha", "S3.7.2": "keepRatio noiseRatio r2low r2high r40low r40high low high", "Q3.8.2": "feasible", "K4.5.2": "C1", "Q3.8.1": "C2"},
+	"L2-4": {"K1.1.1": "betweenSamples", "K1.4.7": "uniqueInput", "S3.9.1": "nyquist", "S3.9.2": "alias candidate difference", "S3.8.2": "amplitude attenuation order cutoff", "Q3.9.2": "position C2", "Q3.9.3": "C1"},
+	"L3-1": {"S1.3.3": "gateValues", "S4.1.4": "c b", "S4.2.2": "d1 d2", "K4.2.2": "C1", "K1.3.1": "C2"},
+	"L3-2": {"S4.2.8": "limitPair", "S4.2.4": "b0 b01 b02", "S4.3.1": "C D D1 D2", "S4.4.1": "y1 y2", "S2.4.5": "t90", "S2.4.3": "impulseArea", "K4.5.1": "C1", "K1.4.1": "C2"},
+	"L3-3": {"S4.3.4": "modePair", "K4.1.5": "axisInROC", "S4.5.2": "zeroImag poleReal poleImag zero real5 real60 realNegative center alpha", "S4.1.1": "roc", "S4.6.1": "stable stableNegative", "K4.6.1": "C1", "Q4.5.2": "C2", "S4.7.1": "low high"},
 	"L3-4": {"S2.3.2": "lower peak peak1 peak2", "Q2.4.2": "grid previous pass failed passed C2", "K2.4.2": "C1"},
 }
 

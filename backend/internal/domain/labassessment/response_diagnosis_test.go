@@ -56,7 +56,7 @@ func TestResponseDiagnosisVariantsAndIndependentCredit(t *testing.T) {
 
 func TestResponseOperationRequiresCorrectTestAndObservation(t *testing.T) {
 	for i, point := range Checkpoints("L1-3") {
-		if point.Maximum != float64(i+2) || len(point.Paper.Fields) != 2 || len(point.Paper.Reference) != 161 {
+		if point.Maximum != float64(i+2) || len(point.Paper.Fields) != []int{3, 2}[i] || len(point.Paper.Reference) != 161 {
 			t.Fatal("wrong operation points")
 		}
 		answers := answerKey(point.Paper)

@@ -9,7 +9,7 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 )
 
-const Version = "lab-grade-2026-12-v2"
+const Version = "lab-grade-2026-12-v3"
 
 const MaxFocusLeaves = 3
 

@@ -59,11 +59,11 @@ func key(p domain.Paper) map[string]string {
 	return a
 }
 func TestCheckpointUsesPublishedVersion(t *testing.T) {
-	for _, version := range []string{"lab-grade-2026-11-v1", domain.Version} {
+	for _, version := range []string{"lab-grade-2026-11-v1", "lab-grade-2026-12-v2", domain.Version} {
 		t.Run(version, func(t *testing.T) {
 			s, db := setup(t)
 			ctx := t.Context()
-			published, err := s.Publish(ctx, 1, "class", "L2", time.Time{}, nil)
+			published, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
 			if err != nil || published.Version != domain.Version {
 				t.Fatalf("publish: %+v %v", published, err)
 			}
@@ -80,19 +80,21 @@ func TestCheckpointUsesPublishedVersion(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			paper := points["L2-1"][0].Paper
+			paper := points["L1-4"][1].Paper
 			answers := key(paper)
-			if _, ok := answers["negativeThird"]; ok != (version == domain.Version) {
+			_, hasPlateau := answers["plateauMs"]
+			_, hasLatest := answers["latestInput"]
+			if hasPlateau != (version != "lab-grade-2026-11-v1") || hasLatest != (version == domain.Version) {
 				t.Fatalf("wrong fields: %v", answers)
 			}
-			delete(answers, "negativeThird")
-			state, err := s.Checkpoint(ctx, 2, a.ID, "L2-1", "O1", answers)
-			if err != nil || state.Task("L2-1").Checkpoints["O1"].Passed != (version != domain.Version) {
+			delete(answers, "latestInput")
+			state, err := s.Checkpoint(ctx, 2, a.ID, "L1-4", "O2", answers)
+			if err != nil || state.Task("L1-4").Checkpoints["O2"].Passed != (version != domain.Version) {
 				t.Fatalf("original answers: %+v %v", state, err)
 			}
 			if version == domain.Version {
-				state, err = s.Checkpoint(ctx, 2, a.ID, "L2-1", "O1", key(paper))
-				if err != nil || !state.Task("L2-1").Checkpoints["O1"].Passed {
+				state, err = s.Checkpoint(ctx, 2, a.ID, "L1-4", "O2", key(paper))
+				if err != nil || !state.Task("L1-4").Checkpoints["O2"].Passed {
 					t.Fatalf("retry with all answers: %+v %v", state, err)
 				}
 			}

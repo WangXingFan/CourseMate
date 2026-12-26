@@ -208,10 +208,16 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	save(&models.LabAssessment{ID: "lab3", ClassroomID: "one", CourseID: "L3", Version: lab.Version, Deadline: &deadline, Open: true})
 	after := profile(3, "/learning/mastery")
 	var work int
-	var impulseCheckpointPoints, areaPoints float64
+	var impulseCheckpointPoints, areaPoints, limitPoints float64
 	for _, row := range after.GoalEvidence {
-		if row.QuestionID == "L1-4-O2-plateauMs" {
+		if row.QuestionID == "L1-4-O2-plateauMs" || row.QuestionID == "L1-4-O2-latestInput" {
 			t.Fatal("unversioned lab gained a new denominator")
+		}
+		if row.QuestionID == "L3-2-O2-limitPair" {
+			if row.PointID != "point:4.2.8" || row.Goal != domain.Skill || !row.Missing || row.Earned != 0 {
+				t.Fatalf("unexpected v3 evidence: %+v", row)
+			}
+			limitPoints += row.Possible
 		}
 		if row.QuestionID == "L3-2-O1-impulseArea" {
 			if row.PointID != "point:2.4.3" || row.Goal != domain.Skill || !row.Missing || row.Earned != 0 {
@@ -235,8 +241,8 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 			}
 		}
 	}
-	if areaPoints != 0.4 {
-		t.Fatalf("expected a single new field worth 0.4, got %g", areaPoints)
+	if areaPoints != 0.4 || limitPoints != 3.0/7 {
+		t.Fatalf("unexpected O1 and O2 evidence: %g, %g", areaPoints, limitPoints)
 	}
 	if work != 2 || impulseCheckpointPoints != 3 || after.Weights.Version != 2 || after.Attainment.Overall == nil {
 		t.Fatalf("homework %d, checkpoint points %g, weights %+v", work, impulseCheckpointPoints, after.Weights)
