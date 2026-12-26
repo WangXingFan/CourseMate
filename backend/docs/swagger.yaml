@@ -2622,6 +2622,18 @@ definitions:
         maxLength: 255
         type: string
     type: object
+  CreateGoalArchiveRequest:
+    properties:
+      term:
+        maxLength: 64
+        type: string
+      title:
+        maxLength: 120
+        type: string
+    required:
+    - term
+    - title
+    type: object
   CreateModelDisplayGroupRequest:
     properties:
       icon:
@@ -3548,6 +3560,84 @@ definitions:
         type: array
     required:
     - fileIDs
+    type: object
+  GoalArchiveHeader:
+    properties:
+      classroomId:
+        type: string
+      classroomName:
+        type: string
+      createdAt:
+        type: string
+      endAt:
+        type: string
+      id:
+        type: string
+      roster:
+        type: integer
+      rules:
+        type: string
+      startAt:
+        type: string
+      term:
+        type: string
+      title:
+        type: string
+    required:
+    - classroomId
+    - classroomName
+    - createdAt
+    - id
+    - roster
+    - rules
+    - term
+    - title
+    type: object
+  GoalArchiveListResponse:
+    properties:
+      archives:
+        items:
+          $ref: '#/definitions/GoalArchiveHeader'
+        type: array
+    required:
+    - archives
+    type: object
+  GoalArchiveMember:
+    properties:
+      attainment:
+        $ref: '#/definitions/Attainment'
+      id:
+        type: string
+      name:
+        type: string
+      rates:
+        additionalProperties:
+          format: float64
+          type: number
+        type: object
+      username:
+        type: string
+    required:
+    - attainment
+    - id
+    - name
+    - rates
+    - username
+    type: object
+  GoalArchiveResponse:
+    properties:
+      header:
+        $ref: '#/definitions/GoalArchiveHeader'
+      report:
+        $ref: '#/definitions/TeachingReportResponse'
+      roster:
+        items:
+          $ref: '#/definitions/GoalArchiveMember'
+        type: array
+    required:
+    - header
+    - report
+    - roster
     type: object
   GoalComparison:
     properties:
@@ -19052,6 +19142,139 @@ paths:
       security:
       - BearerAuth: []
       summary: Read the classroom's knowledge gaps and student summaries
+      tags:
+      - classrooms
+  /classrooms/{id}/mastery/archives:
+    get:
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GoalArchiveListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: List saved term reports for a classroom
+      tags:
+      - classrooms
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Inclusive start time (RFC3339)
+        in: query
+        name: startAt
+        type: string
+      - description: Exclusive end time (RFC3339)
+        in: query
+        name: endAt
+        type: string
+      - description: Academic term and archive title
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/CreateGoalArchiveRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GoalArchiveResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Freeze classroom scores, roster and objective evidence for an academic
+        term
+      tags:
+      - classrooms
+  /classrooms/{id}/mastery/archives/{archive_id}:
+    get:
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Archive ID
+        in: path
+        name: archive_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GoalArchiveResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Read one original term report without recalculating live scores
       tags:
       - classrooms
   /classrooms/{id}/mastery/export:

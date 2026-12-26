@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -231,6 +232,41 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	if personal.Weights.Knowledge != 100 || personal.Weights.Version != 1 || personal.Attainment.Overall == nil || *personal.Attainment.Overall != 0 || profile(4, "/learning/mastery").Weights != defaults {
 		t.Fatal("weights should apply to the current class only")
 	}
+	const archives = "/classrooms/one/mastery/archives"
+	saveTerm := func(actor uint, suffix string, want int) classhttp.GoalArchiveResponse {
+		t.Helper()
+		r := request(t, router, actor, "POST", archives+suffix, `{"term":" 2026 秋 ", "title":"第一次评价"}`)
+		if r.Code != want {
+			t.Fatalf("archive status %d, want %d: %s", r.Code, want, r.Body)
+		}
+		if suffix == "?"+query && !strings.Contains(r.Body.String(), "classroom.archive_empty") {
+			t.Fatalf("missing empty-period explanation: %s", r.Body)
+		}
+		var env struct{ Data classhttp.GoalArchiveResponse }
+		if want == 200 {
+			if err := json.Unmarshal(r.Body.Bytes(), &env); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return env.Data
+	}
+	saveTerm(3, "", 403)
+	saveTerm(2, "", 404)
+	saveTerm(5, "", 403)
+	saveTerm(1, "?studentId=c", 400)
+	saveTerm(1, "?"+query, 400)
+	saveTerm(1, "?endAt=invalid", 400)
+	archived := saveTerm(1, "?startAt="+url.QueryEscape(now.Format(time.RFC3339)), 200)
+	header := archived.Header
+	if header.ID == "" || header.Term != "2026 秋" || header.Rules == "" || header.Roster != 1 || header.StartAt == nil || !header.StartAt.Equal(now) ||
+		header.EndAt != nil || len(archived.Roster) != 1 || archived.Roster[0].ID != "c" || len(archived.Roster[0].Rates) != 1 ||
+		archived.Report.Weights.Knowledge != 100 || archived.Report.Attainment.Overall == nil || *archived.Report.Attainment.Overall != 0 {
+		t.Fatal("term snapshot missing scope, student, or original zero score")
+	}
+	call(3, archives, 403)
+	call(2, archives+"/"+header.ID, 404)
+	call(2, "/classrooms/two/mastery/archives/"+header.ID, 404)
+	call(1, archives+"/"+domain.WeightKey(1), 404)
 	put(1, `{"knowledge":20,"skill":50,"quality":30,"version":1}`, 200)
 	deadline := time.Now().UTC().Add(-time.Hour)
 	future := time.Now().UTC().Add(time.Hour)
@@ -291,10 +327,24 @@ func TestMasterySourcesAndClassroomIsolation(t *testing.T) {
 	if err := json.Unmarshal(call(1, "/classrooms/one/mastery", 200), &report); err != nil || !report.Data.CanEditWeights || report.Data.Weights != after.Weights || *report.Data.Attainment.Overall != *after.Attainment.Overall {
 		t.Fatal("class and student weights or scores differ")
 	}
+	second := saveTerm(1, "", 200)
+	if second.Header.ID == header.ID || second.Report.Weights.Version != 2 || second.Report.Attainment.Overall == nil {
+		t.Fatal("second archive must capture new scores without overwriting the first")
+	}
 	if err := db.Where("student_id = ?", 3).Delete(&models.ClassroomStudent{}).Error; err != nil {
 		t.Fatal(err)
 	}
 	call(1, "/classrooms/one/students/c/mastery", 404)
+	var history struct {
+		Data classhttp.GoalArchiveListResponse
+	}
+	if err := json.Unmarshal(call(1, archives, 200), &history); err != nil || len(history.Data.Archives) != 2 {
+		t.Fatal("missing term archive list")
+	}
+	var restored struct{ Data classhttp.GoalArchiveResponse }
+	if err := json.Unmarshal(call(1, archives+"/"+header.ID, 200), &restored); err != nil || !reflect.DeepEqual(restored.Data, archived) {
+		t.Fatalf("history changed after editing weights, grades and roster: %v", err)
+	}
 }
 
 func TestImpulseQuizAttainment(t *testing.T) {

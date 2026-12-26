@@ -35,11 +35,7 @@ type StudentPointResult struct {
 func pointComparisons(points []exports.PointComparison) []PointComparison {
 	result := make([]PointComparison, len(points))
 	for i, p := range points {
-		result[i] = PointComparison{
-			Number: p.Number, Title: p.Title, Average: p.Average, Aggregate: p.Aggregate,
-			Knowledge: p.Knowledge, Skill: p.Skill, Quality: p.Quality,
-			Graded: p.Graded, Lost: p.Lost, Bands: p.Bands, Weekly: p.Weekly,
-		}
+		result[i] = PointComparison(p.PointStatistics)
 	}
 	return result
 }

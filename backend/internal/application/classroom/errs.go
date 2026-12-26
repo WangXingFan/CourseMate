@@ -11,6 +11,7 @@ var (
 	ErrForbidden         = apperr.New("classroom.forbidden", "teacher account required")
 	ErrNotFound          = apperr.New("classroom.not_found", "classroom not found")
 	ErrInvalid           = apperr.New("classroom.invalid", "invalid classroom details")
+	ErrArchiveEmpty      = apperr.New("classroom.archive_empty", "no grades to archive for the selected period")
 	ErrStudentNotFound   = apperr.New("classroom.student_not_found", "student account not found")
 	ErrAssigned          = apperr.New("classroom.student_assigned", "student already belongs to a classroom")
 	ErrStudentExists     = apperr.New("classroom.student_exists", "student username or email already exists")

@@ -29,6 +29,8 @@ func (p *pointScore) add(e learning.GoalEvidence) {
 	}
 }
 
+func (p pointScore) rate() float64 { return p.earned * 100 / p.possible }
+
 func scorePercent(earned, possible float64) *float64 {
 	if possible == 0 {
 		return nil
@@ -58,17 +60,7 @@ type PointScoreReport struct {
 }
 
 type PointComparison struct {
-	Number    string
-	Title     string
-	Average   *float64
-	Aggregate *float64
-	Knowledge *float64
-	Skill     *float64
-	Quality   *float64
-	Graded    int
-	Lost      int
-	Bands     [5]int             // Descending from 90+ to below 60, before rounding.
-	Weekly    map[string]float64 // Beijing Monday (YYYY-MM-DD), absent when ungraded.
+	classroom.PointStatistics
 
 	total                  pointScore
 	rows                   []learning.GoalEvidence
@@ -107,7 +99,7 @@ func MasteryScores(report *classroom.MasteryReport, studentID string) (*PointSco
 	points := make(map[string]*PointComparison)
 	for i, item := range report.Concepts {
 		c := item.Concept
-		result.Points[i] = PointComparison{Number: strings.TrimPrefix(c.ID, "point:"), Title: c.Title, Weekly: map[string]float64{}}
+		result.Points[i].PointStatistics = classroom.PointStatistics{Number: strings.TrimPrefix(c.ID, "point:"), Title: c.Title, Weekly: map[string]float64{}}
 		points[c.ID] = &result.Points[i]
 	}
 	weeks := map[time.Time]map[string]pointScore{}
@@ -142,7 +134,7 @@ func MasteryScores(report *classroom.MasteryReport, studentID string) (*PointSco
 			if score.lost > 0 {
 				p.lostStudents++
 			}
-			value := score.earned * 100 / score.possible
+			value := score.rate()
 			p.rates.add(value)
 			band := 0
 			for _, threshold := range []float64{90, 80, 70, 60} {

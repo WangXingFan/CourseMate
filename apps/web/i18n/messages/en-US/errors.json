@@ -31,6 +31,7 @@
   "classroom": {
     "forbidden": "Only teacher accounts can manage classes.",
     "invalid": "Enter a class name of at most 80 characters and a description of at most 255 characters.",
+    "archiveEmpty": "There are no grades to archive for this period. Adjust the dates and apply the filter again.",
     "invalidId": "Invalid class ID.",
     "invalidStudentId": "Invalid student ID.",
     "notFound": "Class not found.",

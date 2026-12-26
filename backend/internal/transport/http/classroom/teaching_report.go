@@ -3,6 +3,7 @@ package classroom
 import (
 	"time"
 
+	app "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/classroom"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/exports"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/learningview"
@@ -63,12 +64,16 @@ func (h *Handler) TeachingReport(c *gin.Context) {
 	for _, st := range report.Students {
 		students = append(students, TeachingReportStudent{Name: st.Name, Username: st.Username, Evidence: learningview.GoalEvidenceResponse(st.GoalEvidence)})
 	}
+	c.Header("Cache-Control", "no-store")
+	response.Success(c, TeachingReportResponse{ClassroomName: report.ClassroomName, Weights: learningview.GoalWeights(report.Weights),
+		Attainment: learningview.AttainmentResponse(report.Attainment), Points: pointComparisons(scores.Points),
+		Students: students, Practices: practiceResponses(practices)})
+}
+
+func practiceResponses(practices []app.TeachingPractice) []TeachingPractice {
 	comparisons := make([]TeachingPractice, len(practices))
 	for i, p := range practices {
 		comparisons[i] = TeachingPractice{QuizID: p.QuizID, Title: p.Title, ClosedAt: p.ClosedAt, Comparison: GoalComparison(p.Comparison)}
 	}
-	c.Header("Cache-Control", "no-store")
-	response.Success(c, TeachingReportResponse{ClassroomName: report.ClassroomName, Weights: learningview.GoalWeights(report.Weights),
-		Attainment: learningview.AttainmentResponse(report.Attainment), Points: pointComparisons(scores.Points),
-		Students: students, Practices: comparisons})
+	return comparisons
 }

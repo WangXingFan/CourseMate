@@ -9,7 +9,7 @@ import { downloadBlob } from "@/shared/lib/export-download";
 
 export type PointScoreScope = {
   accessToken: string;
-  classroom: Pick<ClassroomDTO, "id" | "name">;
+  classroom: Pick<ClassroomDTO, "id" | "name" | "academicTerm">;
   period: MasteryPeriod;
   studentID: string;
   username?: string;

@@ -1,4 +1,4 @@
-import type { ClassroomMasteryResponse, Learning, LearningMasteryResponse, PointScoreReport, TeachingReportResponse } from "@deeix/api-contract";
+import type { ClassroomMasteryResponse, CreateGoalArchiveRequest, GoalArchiveListResponse, GoalArchiveResponse, Learning, LearningMasteryResponse, PointScoreReport, TeachingReportResponse } from "@deeix/api-contract";
 import { authedFetch, authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
 
@@ -26,6 +26,22 @@ export function getPointScores(accessToken: string, classroomID: string, period:
 
 export function getTeachingReport(accessToken: string, classroomID: string, period: MasteryPeriod, studentID: string, signal: AbortSignal): Promise<TeachingReportResponse> {
   return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/mastery/teaching-report${periodQuery(period, studentID)}`, { accessToken, signal });
+}
+
+function archivesPath(classroomID: string) {
+  return `/api/v1/classrooms/${pathParam(classroomID)}/mastery/archives`;
+}
+
+export function listGoalArchives(accessToken: string, classroomID: string, signal: AbortSignal): Promise<GoalArchiveListResponse> {
+  return authedRequest(archivesPath(classroomID), { accessToken, signal });
+}
+
+export function getGoalArchive(accessToken: string, classroomID: string, id: string, signal: AbortSignal): Promise<GoalArchiveResponse> {
+  return authedRequest(`${archivesPath(classroomID)}/${pathParam(id)}`, { accessToken, signal });
+}
+
+export function createGoalArchive(accessToken: string, classroomID: string, period: MasteryPeriod, body: CreateGoalArchiveRequest): Promise<GoalArchiveResponse> {
+  return authedRequest(`${archivesPath(classroomID)}${periodQuery(period)}`, { accessToken, method: "POST", body });
 }
 
 export function getLearningMastery(accessToken: string, period: MasteryPeriod, signal?: AbortSignal): Promise<LearningMasteryData> {

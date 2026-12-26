@@ -79,7 +79,7 @@ function ReportReader({ scope, notes, setNotes }: { scope: PointScoreScope; note
   </>;
 }
 
-const ReportBody = memo(function ReportBody({ data }: { data: TeachingReportResponse }) {
+export const ReportBody = memo(function ReportBody({ data }: { data: TeachingReportResponse }) {
   const t = useTranslations("learning.teachingReport");
   const a = useTranslations("learning.attainment");
   const g = useTranslations("learning.goals");

@@ -1096,6 +1096,13 @@ export interface CreateConversationRequest {
   title?: string;
 }
 
+export interface CreateGoalArchiveRequest {
+  /** @maxLength 64 */
+  term: string;
+  /** @maxLength 120 */
+  title: string;
+}
+
 export interface CreateModelDisplayGroupRequest {
   /** @maxLength 2048 */
   icon?: string;
@@ -1567,6 +1574,37 @@ export interface GetKnowledgeBaseFileProcessingStatusesRequest {
    * @minItems 1
    */
   fileIDs: string[];
+}
+
+export interface GoalArchiveHeader {
+  classroomId: string;
+  classroomName: string;
+  createdAt: string;
+  endAt?: string;
+  id: string;
+  roster: number;
+  rules: string;
+  startAt?: string;
+  term: string;
+  title: string;
+}
+
+export interface GoalArchiveListResponse {
+  archives: GoalArchiveHeader[];
+}
+
+export interface GoalArchiveMember {
+  attainment: Attainment;
+  id: string;
+  name: string;
+  rates: Record<string, number>;
+  username: string;
+}
+
+export interface GoalArchiveResponse {
+  header: GoalArchiveHeader;
+  report: TeachingReportResponse;
+  roster: GoalArchiveMember[];
 }
 
 export interface GoalComparison {
@@ -9130,6 +9168,70 @@ export namespace Classrooms {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = ClassroomMasteryResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name MasteryArchivesList
+   * @summary List saved term reports for a classroom
+   * @request GET:/classrooms/{id}/mastery/archives
+   * @secure
+   */
+  export namespace MasteryArchivesList {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = GoalArchiveListResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name MasteryArchivesCreate
+   * @summary Freeze classroom scores, roster and objective evidence for an academic term
+   * @request POST:/classrooms/{id}/mastery/archives
+   * @secure
+   */
+  export namespace MasteryArchivesCreate {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {
+      /** Exclusive end time (RFC3339) */
+      endAt?: string;
+      /** Inclusive start time (RFC3339) */
+      startAt?: string;
+    };
+    export type RequestBody = CreateGoalArchiveRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = GoalArchiveResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name MasteryArchivesDetail
+   * @summary Read one original term report without recalculating live scores
+   * @request GET:/classrooms/{id}/mastery/archives/{archive_id}
+   * @secure
+   */
+  export namespace MasteryArchivesDetail {
+    export type RequestParams = {
+      /** Archive ID */
+      archiveId: string;
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = GoalArchiveResponse;
   }
 
   /**

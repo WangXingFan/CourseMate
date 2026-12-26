@@ -49,7 +49,12 @@ export const reportStyles = `
 .teaching-paper .notes { white-space:pre-wrap; min-height:3rem; }
 .teaching-paper .note-field { display:grid; gap:0.4rem; margin-top:1rem; }
 .teaching-paper .notes-preview { display:none; }
+.teaching-paper .archive-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1.25rem 0; }
+.teaching-paper .archive-pair section { border-left:2px solid var(--series); padding-left:0.8rem; }
+.teaching-paper .archive-pair section + section { border-color:var(--chart-2,CanvasText); }
+.teaching-paper .archive-pair section p { margin-top:0.25rem; }
 @media screen and (max-width: 760px) {
+  .teaching-paper .archive-pair { grid-template-columns:1fr; }
   .teaching-paper h1 { font-size:var(--text-xl,1.3rem); text-wrap:balance; }
   .teaching-paper dl { grid-template-columns:repeat(2,1fr); }
   .teaching-paper .chart-row { grid-template-columns:1fr; gap:0.35rem; }
@@ -60,6 +65,7 @@ export const reportStyles = `
 @media print {
   body:has([data-teaching-dialog]) > :not([data-teaching-dialog]), [data-report-toolbar], .teaching-paper textarea { display:none !important; }
   body:has([data-teaching-dialog]), [data-teaching-dialog], [data-report-scroll] {
+    transition:none !important; animation:none !important;
     position:static !important; transform:none !important; translate:none !important; display:block !important;
     width:auto !important; max-width:none !important; height:auto !important; max-height:none !important; overflow:visible !important;
     background:Canvas !important; border:none !important; box-shadow:none !important; margin:0 !important; padding:0 !important;

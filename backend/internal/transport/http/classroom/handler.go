@@ -248,7 +248,7 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 		response.ErrorFrom(c, http.StatusForbidden, err)
 	case errors.Is(err, appclassroom.ErrNotFound):
 		response.ErrorFrom(c, http.StatusNotFound, err)
-	case errors.Is(err, appclassroom.ErrInvalid):
+	case errors.Is(err, appclassroom.ErrInvalid), errors.Is(err, appclassroom.ErrArchiveEmpty):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
 	case errors.Is(err, appuser.ErrInvalidPassword):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
