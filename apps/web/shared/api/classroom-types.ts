@@ -11,6 +11,8 @@ import type {
   CreateStudentAccountRequest as ContractCreateStudentAccountRequest,
   ImportClassroomStudentsRequest,
   CreateQuizRequest,
+  GoalComparison,
+  QuestionMapping,
   QuizComparisonResponse,
   QuizFieldResponse,
   StudentQuizQuestionResponse,
@@ -42,6 +44,7 @@ export type ClassroomQuizPhase = "pre_class" | "in_class" | "after_class";
 export type ClassroomQuizStatus = "draft" | "open" | "closed";
 
 export type ClassroomQuizQuestionDTO = {
+  alignment?: QuestionMapping;
   formula: string;
   fields: QuizFieldResponse[];
   id: string;
@@ -55,8 +58,9 @@ export type ClassroomQuizQuestionDTO = {
 };
 
 export type ClassroomQuizDTO = {
- startsAt: string | null;
- deadline: string | null;
+  hasGoalBaseline?: boolean;
+  startsAt: string | null;
+  deadline: string | null;
   purpose: string;
   targetCount: number;
   id: string;
@@ -105,6 +109,7 @@ export type ClassroomQuizQuestionStatisticsDTO = {
 };
 
 export type ClassroomQuizReportDTO = {
+  goalComparison?: GoalComparison;
   comparison: QuizComparisonResponse | null;
   quiz: ClassroomQuizDTO;
   students: ClassroomStudentDTO[];

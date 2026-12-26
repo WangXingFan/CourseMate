@@ -53,6 +53,24 @@
     "grade3": "Good",
     "grade4": "Excellent",
     "heatmap": "Class mastery by point",
+    "followup": {
+      "title": "Follow up by objective",
+      "choose": "Select a knowledge point",
+      "objective": "Learning objective",
+      "status": "Filter by submission status",
+      "weak": "Submitted work below 60%",
+      "missing": "Missing work",
+      "unassessed": "Not assessed",
+      "submitted": "Submitted score",
+      "missingCount": "{count} missing",
+      "noEvidence": "No scores in this period",
+      "empty": "No students match this filter",
+      "action": {
+        "weak": "Plan targeted practice",
+        "missing": "Create a separate make-up task",
+        "unassessed": "Plan a new assessment"
+      }
+    },
     "name": "Name",
     "user": "Student ID",
     "score": "Earned",

@@ -1,6 +1,7 @@
-import type { LearningMasteryData, MasteryConcept } from "@/shared/api/learning-mastery";
+import type { ClassroomMasteryData, LearningMasteryData, MasteryConcept } from "@/shared/api/learning-mastery";
 
 export const goals = ["knowledge", "skill", "quality"] as const;
+export type Goal = typeof goals[number];
 type Evidence = LearningMasteryData["goalEvidence"][number];
 export type GoalWeights = LearningMasteryData["weights"];
 
@@ -14,6 +15,29 @@ export function percent(value?: number | null, missing = "—") {
 
 export function grade(value: number) {
   return value >= 90 ? "grade4" : value >= 80 ? "grade3" : value >= 70 ? "grade2" : value >= 60 ? "grade1" : "grade0";
+}
+
+export function studentsByGoal(students: ClassroomMasteryData["students"], pointID: string, goal: Goal) {
+  const rows = students.map((student) => {
+    const evidence = student.goalEvidence.filter((item) => item.pointId === pointID && item.goal === goal && item.possible > 0);
+    let earned = 0, possible = 0, missing = 0;
+    for (const item of evidence) {
+      if (item.missing) {
+        missing++;
+      } else {
+        earned += item.earned;
+        possible += item.possible;
+      }
+    }
+    return { student, evidence, missing, earned, possible, submittedRate: percentage({ earned, possible }) };
+  });
+  // A student can need both a make-up and practice. Missing work still counts
+  // toward formal attainment, but cannot make an otherwise strong answer weak.
+  return {
+    unassessed: rows.filter((row) => !row.evidence.length),
+    missing: rows.filter((row) => row.missing > 0),
+    weak: rows.filter((row) => row.submittedRate !== null && grade(row.submittedRate) === "grade0"),
+  };
 }
 
 export function groupGoals(group: string, concepts: MasteryConcept[], evidence: Evidence[], weights: GoalWeights) {

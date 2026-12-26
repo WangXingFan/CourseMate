@@ -31,6 +31,8 @@ import {
   useClassroomActivities,
 } from "@/features/classrooms/hooks/use-classroom-activities";
 import { QuizComparisonPanel } from "@/features/classrooms/components/sections/quiz-comparison-panel";
+import { GoalComparisonPanel } from "@/features/classrooms/components/shared/goal-comparison-panel";
+import { relatedGoalPractice } from "@/features/classrooms/model/remediation-questions";
 import { cn } from "@/lib/utils";
 import { QuestionContent } from "@/shared/components/question-content";
 import type { ClassroomQuizDTO, ClassroomQuizQuestionDTO, ClassroomStudentDTO } from "@/shared/api/classroom-types";
@@ -284,6 +286,7 @@ function QuizReportDialog({ model }: { model: ClassroomActivitiesModel }) {
   const t = useTranslations("classrooms.activities");
   const locale = useLocale();
   const { report, loading, picked, close, pick } = model.reportDialog;
+  const related = report ? relatedGoalPractice(report, model.list.quizzes) : [];
   const total = report?.quiz.questions.reduce((sum, q) => sum + Math.max(1, q.fields.length), 0) ?? 0;
 
   return (
@@ -310,6 +313,15 @@ function QuizReportDialog({ model }: { model: ClassroomActivitiesModel }) {
               </div>
 
               {report.comparison && <QuizComparisonPanel comparison={report.comparison} />}
+              {related.length > 0 && <section className="space-y-2">
+                <h3 className="font-display text-xl">{t("goalComparison.related")}</h3>
+                {related.map((quiz) => <button key={quiz.id} type="button" onClick={() => void model.actions.openReport(quiz)}
+                  className="flex min-h-9 w-full flex-wrap items-center justify-between gap-2 border-b border-border py-2 text-left text-sm hover:bg-muted">
+                  <span className="break-words text-primary underline-offset-4 hover:underline">{quiz.title}</span>
+                  <span>{formatDate(quiz.createdAt, locale)} · {t(`status.${quiz.status}`)} · {t("submissionCount", { count: quiz.submissionCount })}</span>
+                </button>)}
+              </section>}
+              {report.goalComparison && <GoalComparisonPanel comparison={report.goalComparison} closed={report.quiz.status === "closed"} />}
               <div className="rounded-lg border border-border/50 p-3">
                 <p className="text-sm font-medium text-foreground">{t("reportDialog.distribution")}</p>
                 <div className="mt-2 space-y-3">

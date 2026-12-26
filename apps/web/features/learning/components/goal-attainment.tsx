@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { LearningMasteryData, MasteryConcept } from "@/shared/api/learning-mastery";
-import { goals, grade, groupGoals, percent, percentage } from "../model/goal-scores";
+import { goals, grade, groupGoals, percent, percentage, type Goal } from "../model/goal-scores";
 
 type Props = Pick<LearningMasteryData, "attainment" | "weights" | "goalEvidence"> & {
   concepts: MasteryConcept[];
   classroom?: boolean;
+  onSelectGoal?: (pointID: string, goal: Goal) => void;
 };
 
-export function GoalAttainment({ attainment, weights, goalEvidence, concepts, classroom }: Props) {
+export function GoalAttainment({ attainment, weights, goalEvidence, concepts, classroom, onSelectGoal }: Props) {
   const t = useTranslations("learning.attainment");
   const g = useTranslations("learning.goals");
   const locale = useLocale();
@@ -63,7 +64,11 @@ export function GoalAttainment({ attainment, weights, goalEvidence, concepts, cl
           const href = links.get(row.key);
           return <tr key={row.key} className="border-b border-border">
             <th scope="row" className="p-2 text-left font-normal">{href ? <Link className="text-primary hover:underline" href={href}>{row.name}</Link> : group === "stage" ? t(row.name) : row.name}</th>
-            {row.scores.map((item) => <td key={item.goal} className="p-2" title={`${Number(item.earned.toFixed(2))} / ${Number(item.possible.toFixed(2))}`}>{percent(percentage(item))}</td>)}
+            {row.scores.map((item) => <td key={item.goal} className="p-2" title={`${Number(item.earned.toFixed(2))} / ${Number(item.possible.toFixed(2))}`}>
+              {group === "point" && onSelectGoal ? <button type="button" className="min-h-8 min-w-12 rounded-md text-right text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`${row.name} · ${g(item.goal)} · ${percent(percentage(item), t("pending"))} · ${t("followup.title")}`}
+                onClick={() => onSelectGoal(row.key, item.goal)}>{percent(percentage(item))}</button> : percent(percentage(item))}
+            </td>)}
             <td className="p-2 font-medium">{percent(row.overall, t("pending"))}</td>
           </tr>;
         })}</tbody>

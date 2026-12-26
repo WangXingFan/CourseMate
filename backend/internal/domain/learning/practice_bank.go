@@ -145,3 +145,27 @@ func FindPracticeBank(conceptID, locale string) *PracticeBank {
 func practiceQuestionID(conceptID, id string) string {
 	return "sp:" + strings.TrimPrefix(conceptID, "lesson:") + ":" + id
 }
+
+// Only the teacher's targeted quiz may draw on after-class items. Keep the
+// original question ID so a repeat follows the existing latest-score rule.
+func (edits BankEdits) RemediationBank(conceptID, goal string) *PracticeBank {
+	bank := edits.PracticeBank(conceptID, "zh-CN")
+	if bank == nil || goal == "" {
+		return bank
+	}
+	point, ok := pointsByID[conceptID]
+	if !ok || point.Kind == "extension" || (goal != Knowledge && goal != Skill && goal != Quality) {
+		return nil
+	}
+	bank.Questions = slices.DeleteFunc(bank.Questions, func(q PracticeQuestion) bool {
+		a := QuestionAlignment(q.ID)
+		return a.PointID != conceptID || a.Goal != goal
+	})
+	for _, item := range StageItems {
+		if item.Point.ID() == conceptID && item.Goal == goal && item.Question.Stage == "after_class" {
+			q := edits.CourseQuestion(item.Question, item.Question.ID, "zh-CN")
+			bank.Questions = append(bank.Questions, PracticeQuestion{CanonicalID: q.ID, CourseQuestion: q})
+		}
+	}
+	return bank
+}

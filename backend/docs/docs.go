@@ -9955,6 +9955,17 @@ const docTemplate = `{
                         "name": "conceptId",
                         "in": "query",
                         "required": true
+                    },
+                    {
+                        "enum": [
+                            "knowledge",
+                            "skill",
+                            "quality"
+                        ],
+                        "type": "string",
+                        "description": "仅保留该主目标的候选题",
+                        "name": "goal",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -24708,6 +24719,56 @@ const docTemplate = `{
                 }
             }
         },
+        "GoalComparison": {
+            "type": "object",
+            "required": [
+                "afterOnly",
+                "afterRate",
+                "beforeOnly",
+                "beforeRate",
+                "endAt",
+                "goal",
+                "neither",
+                "paired",
+                "pointId",
+                "title"
+            ],
+            "properties": {
+                "afterOnly": {
+                    "type": "integer"
+                },
+                "afterRate": {
+                    "type": "number"
+                },
+                "beforeOnly": {
+                    "type": "integer"
+                },
+                "beforeRate": {
+                    "type": "number"
+                },
+                "endAt": {
+                    "type": "string"
+                },
+                "goal": {
+                    "type": "string"
+                },
+                "neither": {
+                    "type": "integer"
+                },
+                "paired": {
+                    "type": "integer"
+                },
+                "pointId": {
+                    "type": "string"
+                },
+                "startAt": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "GoalEvidence": {
             "type": "object",
             "required": [
@@ -33682,6 +33743,7 @@ const docTemplate = `{
         "QuizQuestionResponse": {
             "type": "object",
             "required": [
+                "alignment",
                 "answer",
                 "conceptId",
                 "conceptTitle",
@@ -33694,6 +33756,9 @@ const docTemplate = `{
                 "prompt"
             ],
             "properties": {
+                "alignment": {
+                    "$ref": "#/definitions/QuestionMapping"
+                },
                 "answer": {
                     "type": "integer"
                 },
@@ -33830,6 +33895,9 @@ const docTemplate = `{
                     ],
                     "x-nullable": true
                 },
+                "goalComparison": {
+                    "$ref": "#/definitions/GoalComparison"
+                },
                 "missing": {
                     "type": "array",
                     "items": {
@@ -33884,6 +33952,9 @@ const docTemplate = `{
                 "deadline": {
                     "type": "string",
                     "x-nullable": true
+                },
+                "hasGoalBaseline": {
+                    "type": "boolean"
                 },
                 "id": {
                     "type": "string"
@@ -34149,6 +34220,17 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 64
                 },
+                "endAt": {
+                    "type": "string"
+                },
+                "goal": {
+                    "type": "string",
+                    "enum": [
+                        "knowledge",
+                        "skill",
+                        "quality"
+                    ]
+                },
                 "questionIds": {
                     "type": "array",
                     "maxItems": 10,
@@ -34156,6 +34238,9 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "startAt": {
+                    "type": "string"
                 },
                 "studentIds": {
                     "type": "array",

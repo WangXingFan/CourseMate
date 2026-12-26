@@ -12,6 +12,21 @@ import (
 	classrepo "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/postgres/classroom"
 )
 
+func TestGoalRemediationBank(t *testing.T) {
+	_, request := homeworkHTTPFixture(t)
+	const path = "/classrooms/class/remediation-bank?conceptId=point:1.3.2&goal="
+	request(1, "GET", path+"unknown", nil, 400)
+	var bank struct{ Data RemediationBankResponse }
+	if err := json.Unmarshal(request(1, "GET", path+"quality", nil, 200).Body.Bytes(), &bank); err != nil {
+		t.Fatal(err)
+	}
+	if len(bank.Data.Questions) != 1 || bank.Data.Questions[0].ID != "obj-1.3.2-after_class-1" || bank.Data.Questions[0].Alignment.Goal != "quality" {
+		t.Fatalf("unexpected quality questions: %+v", bank)
+	}
+	input := RemediationRequest{Title: "冲激函数 · 素质补测", ConceptID: "point:1.3.2", Goal: "skill", QuestionIDs: []string{bank.Data.Questions[0].ID}, StudentIDs: []string{"student"}}
+	request(1, "POST", "/classrooms/class/remediations", input, 400)
+}
+
 func TestRemediationRecipientsCopyAndGradeIsolation(t *testing.T) {
 	db, request := homeworkHTTPFixture(t)
 	if err := db.AutoMigrate(&models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {

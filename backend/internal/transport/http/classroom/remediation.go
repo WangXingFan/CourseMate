@@ -1,16 +1,22 @@
 package classroom
 
 import (
+	"time"
+
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/response"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/transport/http/middleware"
 	"github.com/gin-gonic/gin"
 )
 
 type RemediationRequest struct {
-	Title       string   `json:"title" binding:"required,max=120"`
-	ConceptID   string   `json:"conceptId" binding:"required,max=64"`
-	QuestionIDs []string `json:"questionIds" binding:"required,min=1,max=10,dive,required,max=96"`
-	StudentIDs  []string `json:"studentIds" binding:"required,min=1,max=500,dive,required,max=64"`
+	Title       string     `json:"title" binding:"required,max=120"`
+	ConceptID   string     `json:"conceptId" binding:"required,max=64"`
+	Goal        string     `json:"goal,omitempty" binding:"omitempty,oneof=knowledge skill quality" enums:"knowledge,skill,quality"`
+	StartAt     *time.Time `json:"startAt,omitempty"`
+	EndAt       *time.Time `json:"endAt,omitempty"`
+	QuestionIDs []string   `json:"questionIds" binding:"required,min=1,max=10,dive,required,max=96"`
+	StudentIDs  []string   `json:"studentIds" binding:"required,min=1,max=500,dive,required,max=64"`
 }
 type RemediationBankResponse struct {
 	Questions []QuizQuestionResponse `json:"questions"`
@@ -28,10 +34,11 @@ type CopyQuizRequest struct {
 // @Security BearerAuth
 // @Param id path string true "班级 ID"
 // @Param conceptId query string true "知识点 ID"
+// @Param goal query string false "仅保留该主目标的候选题" Enums(knowledge,skill,quality)
 // @Success 200 {object} RemediationBankResponse
 // @Router /classrooms/{id}/remediation-bank [get]
 func (h *Handler) RemediationBank(c *gin.Context) {
-	bank, err := h.service.RemediationBank(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Query("conceptId"))
+	bank, err := h.service.RemediationBank(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), c.Query("conceptId"), c.Query("goal"))
 	if err != nil {
 		h.writeError(c, err)
 		return
@@ -42,7 +49,11 @@ func (h *Handler) RemediationBank(c *gin.Context) {
 		for _, f := range q.Fields {
 			fields = append(fields, QuizFieldResponse{ID: f.ID, Label: f.Label, Unit: f.Unit, Expected: f.Expected})
 		}
-		questions = append(questions, QuizQuestionResponse{ID: q.ID, Prompt: q.Prompt, Options: q.Options, Answer: q.Answer, Formula: q.Formula, Fields: fields, Explanation: q.Explanation, ConceptID: bank.Concept.ID, ConceptTitle: bank.Concept.Title, LessonID: bank.Concept.LessonID})
+		questions = append(questions, QuizQuestionResponse{
+			ID: q.ID, Alignment: learning.QuestionAlignment(q.ID), Prompt: q.Prompt, Options: append([]string{}, q.Options...),
+			Answer: q.Answer, Formula: q.Formula, Fields: fields, Explanation: q.Explanation,
+			ConceptID: bank.Concept.ID, ConceptTitle: bank.Concept.Title, LessonID: bank.Concept.LessonID,
+		})
 	}
 	response.Success(c, RemediationBankResponse{Questions: questions})
 }
@@ -63,7 +74,14 @@ func (h *Handler) CreateRemediation(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	item, err := h.service.CreateRemediation(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), req.Title, req.ConceptID, req.QuestionIDs, req.StudentIDs)
+	period := learning.MasteryPeriod{}
+	if req.StartAt != nil {
+		period.StartAt = req.StartAt.UTC()
+	}
+	if req.EndAt != nil {
+		period.EndAt = req.EndAt.UTC()
+	}
+	item, err := h.service.CreateRemediation(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), req.Title, req.ConceptID, req.Goal, req.QuestionIDs, req.StudentIDs, period)
 	if err != nil {
 		h.writeError(c, err)
 		return

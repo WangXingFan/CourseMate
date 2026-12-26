@@ -248,6 +248,7 @@ func (s *Service) StudentQuizzes(ctx context.Context, actor uint) (*domain.Class
 		return nil, nil, err
 	}
 	for index := range items {
+		items[index].GoalBaseline = nil
 		items[index].Status = items[index].AnswerStatus(time.Now())
 		if items[index].Status == "scheduled" {
 			items[index].Questions = []domain.QuizQuestion{}

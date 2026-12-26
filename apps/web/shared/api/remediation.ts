@@ -11,8 +11,10 @@ export function updateClassroomQuizDraft(accessToken: string, id: string, body: 
   return authedRequest(`/api/v1/quizzes/${pathParam(id)}/draft`, { accessToken, method: "PATCH", body });
 }
 
-export function getRemediationBank(accessToken: string, classroomID: string, conceptID: string, signal?: AbortSignal): Promise<RemediationBankResponse> {
-  return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/remediation-bank?conceptId=${encodeURIComponent(conceptID)}`, { accessToken, signal });
+export function getRemediationBank(accessToken: string, classroomID: string, conceptID: string, goal: RemediationRequest["goal"], signal?: AbortSignal): Promise<RemediationBankResponse> {
+  const query = new URLSearchParams({ conceptId: conceptID });
+  if (goal) query.set("goal", goal);
+  return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/remediation-bank?${query}`, { accessToken, signal });
 }
 export function createRemediation(accessToken: string, classroomID: string, body: RemediationRequest): Promise<QuizDataResponse> {
   return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/remediations`, { accessToken, method: "POST", body });

@@ -16,7 +16,7 @@ export { useLearningMastery } from "./hooks/use-learning-mastery";
 export { useLearningReading } from "./hooks/use-learning-reading";
 export { LearningPractice } from "@/features/learning/components/learning-practice";
 export { GoalAttainment } from "./components/goal-attainment";
-export { goals, grade, groupGoals, percent, percentage, type GoalWeights } from "./model/goal-scores";
+export { goals, grade, groupGoals, percent, percentage, studentsByGoal, type Goal, type GoalWeights } from "./model/goal-scores";
 export { MasteryProfile } from "@/features/learning/components/mastery-profile";
 export { MasteryPeriodFilter } from "@/features/learning/components/shared/mastery-period-filter";
 export { SignalWorkbench } from "@/features/learning/components/workbench/signal-workbench";

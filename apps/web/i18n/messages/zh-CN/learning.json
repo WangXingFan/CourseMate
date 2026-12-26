@@ -53,6 +53,24 @@
     "grade3": "良好",
     "grade4": "优秀",
     "heatmap": "全班知识点掌握情况",
+    "followup": {
+      "title": "按目标安排补练",
+      "choose": "选择知识点",
+      "objective": "教学目标",
+      "status": "按作答情况筛选",
+      "weak": "已答薄弱（低于 60%）",
+      "missing": "有未交项",
+      "unassessed": "未检测",
+      "submitted": "已答得分",
+      "missingCount": "未交 {count} 项",
+      "noEvidence": "所选时段无评分记录",
+      "empty": "没有符合条件的学生",
+      "action": {
+        "weak": "安排针对练习",
+        "missing": "另设补交任务",
+        "unassessed": "安排补测"
+      }
+    },
     "name": "姓名",
     "user": "学号",
     "score": "实得分",

@@ -77,6 +77,7 @@ type QuizLesson struct {
 }
 
 type Quiz struct {
+	GoalBaseline     *GoalBaseline
 	StartsAt         *time.Time
 	Deadline         *time.Time
 	Purpose          string

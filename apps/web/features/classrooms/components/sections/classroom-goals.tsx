@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GoalAttainment, goals, type GoalWeights } from "@/features/learning";
+import { GoalAttainment, goals, type Goal, type GoalWeights } from "@/features/learning";
+import { GoalFollowup } from "./goal-followup";
 import type { ClassroomMasteryData } from "@/shared/api/learning-mastery";
 import type { useClassroomMastery } from "../../hooks/use-classroom-mastery";
 import { cn } from "@/lib/utils";
@@ -43,21 +44,45 @@ function WeightsEditor({ model, weights }: { model: Model; weights: GoalWeights 
   </form>;
 }
 
-export function ClassroomGoals({ model, report }: { model: Model; report: ClassroomMasteryData }) {
+export function ClassroomGoals({ accessToken, model, report }: { accessToken: string; model: Model; report: ClassroomMasteryData }) {
   const t = useTranslations("learning.attainment");
   const m = useTranslations("learning.mastery");
   const concepts = report.concepts.map((item) => item.concept);
   const [open, setOpen] = useState(false);
+  const [selection, setSelection] = useState<{ pointID: string; goal: Goal }>({ pointID: "", goal: "skill" });
+  const panel = useRef<HTMLDivElement>(null);
+  const selectGoal = (pointID: string, goal: Goal) => {
+    setSelection({ pointID, goal });
+    panel.current?.focus({ preventScroll: true });
+    panel.current?.scrollIntoView({ block: "start" });
+  };
+  const point = concepts.find((item) => item.id === selection.pointID);
   return <>
     {report.canEditWeights && <WeightsEditor key={report.weights.version} model={model} weights={report.weights} />}
-    <GoalAttainment classroom attainment={report.attainment} weights={report.weights} concepts={concepts} goalEvidence={report.students.flatMap((item) => item.goalEvidence)} />
+    <GoalAttainment classroom attainment={report.attainment} weights={report.weights} concepts={concepts} goalEvidence={report.students.flatMap((item) => item.goalEvidence)}
+      onSelectGoal={report.students.length ? selectGoal : undefined} />
+    {!!report.students.length && <div ref={panel} tabIndex={-1} className="min-w-0 scroll-mt-4 space-y-4 outline-none" data-goal-followup>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-display text-xl font-normal">{t("followup.title")}</h3>
+        <select className="h-9 min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-sm sm:max-w-md" aria-label={t("followup.choose")}
+          value={selection.pointID} onChange={(e) => setSelection({ ...selection, pointID: e.target.value })}>
+          <option value="">{t("followup.choose")}</option>
+          {concepts.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </select>
+      </div>
+      {point && <GoalFollowup key={`${point.id}:${selection.goal}`} report={report} period={model.period} accessToken={accessToken} point={point} goal={selection.goal}
+        onGoal={(goal) => setSelection({ pointID: point.id, goal })} />}
+    </div>}
     {!!report.students.length && <details onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer font-display text-xl">{t("heatmap")}</summary>
       {open && <div className="mt-4 max-h-96 overflow-auto">
         <table className="text-xs whitespace-nowrap">
           <thead className="sticky top-0 z-10 bg-background"><tr>
             <th className="sticky left-0 bg-background p-2 text-left">{t("name")}</th>
-            {concepts.map((point) => <th key={point.id} title={point.title} className="p-2 font-normal">{point.id.slice(6)}</th>)}
+            {concepts.map((point) => <th key={point.id} scope="col" title={point.title} className="px-2 font-normal">
+              <button type="button" className="min-h-9 min-w-9 text-primary hover:underline" aria-label={`${point.title} · ${t("followup.title")}`}
+                onClick={() => selectGoal(point.id, selection.goal)}>{point.id.slice(6)}</button>
+            </th>)}
           </tr></thead>
           <tbody>{report.students.map((student) => <tr key={student.id}>
             <th className="sticky left-0 bg-background p-2 text-left font-normal">

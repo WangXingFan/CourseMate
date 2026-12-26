@@ -297,6 +297,13 @@ func (r *Repo) CreateQuiz(ctx context.Context, input domain.Quiz) (*domain.Quiz,
 		return nil, err
 	}
 	record.TargetStudentIDs = string(targets)
+	if input.GoalBaseline != nil {
+		baseline, err := json.Marshal(input.GoalBaseline)
+		if err != nil {
+			return nil, err
+		}
+		record.GoalBaseline = string(baseline)
+	}
 	if err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if input.SourceQuizID != "" {
 			var parent models.ClassroomQuiz
@@ -607,6 +614,12 @@ func (r *Repo) ListQuizSubmissions(ctx context.Context, quizID uint) ([]domain.Q
 }
 
 func toDomainQuiz(record models.ClassroomQuiz, submissionCount int64) (*domain.Quiz, error) {
+	var baseline *domain.GoalBaseline
+	if record.GoalBaseline != "" {
+		if err := json.Unmarshal([]byte(record.GoalBaseline), &baseline); err != nil {
+			return nil, fmt.Errorf("quiz %s goal baseline: %w", record.PublicID, err)
+		}
+	}
 	targets := []uint{}
 	if err := json.Unmarshal([]byte(record.TargetStudentIDs), &targets); err != nil {
 		return nil, err
@@ -620,7 +633,8 @@ func toDomainQuiz(record models.ClassroomQuiz, submissionCount int64) (*domain.Q
 		sourceID = *record.SourceQuizID
 	}
 	return &domain.Quiz{
-		StartsAt: record.StartsAt, Deadline: record.Deadline,
+		GoalBaseline: baseline,
+		StartsAt:     record.StartsAt, Deadline: record.Deadline,
 		Purpose: record.Purpose, TargetStudentIDs: targets,
 		SourceQuizID:    sourceID,
 		ID:              record.ID,

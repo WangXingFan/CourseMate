@@ -1569,6 +1569,20 @@ export interface GetKnowledgeBaseFileProcessingStatusesRequest {
   fileIDs: string[];
 }
 
+export interface GoalComparison {
+  afterOnly: number;
+  afterRate: number;
+  beforeOnly: number;
+  beforeRate: number;
+  endAt: string;
+  goal: string;
+  neither: number;
+  paired: number;
+  pointId: string;
+  startAt?: string;
+  title: string;
+}
+
 export interface GoalEvidence {
   at: string;
   earned: number;
@@ -4216,6 +4230,7 @@ export interface QuizListResponse {
 }
 
 export interface QuizQuestionResponse {
+  alignment: QuestionMapping;
   answer: number;
   conceptId: string;
   conceptTitle: string;
@@ -4250,6 +4265,7 @@ export interface QuizRanking {
 
 export interface QuizReportResponse {
   comparison?: QuizComparisonResponse | null;
+  goalComparison?: GoalComparison;
   missing: StudentResponse[];
   quiz: QuizResponse;
   statistics: QuizStatisticsResponse;
@@ -4261,6 +4277,7 @@ export interface QuizResponse {
   closedAt: string;
   createdAt: string;
   deadline?: string | null;
+  hasGoalBaseline?: boolean;
   id: string;
   openedAt: string;
   phase: string;
@@ -4332,11 +4349,14 @@ export interface RemediationBankResponse {
 export interface RemediationRequest {
   /** @maxLength 64 */
   conceptId: string;
+  endAt?: string;
+  goal?: "knowledge" | "skill" | "quality";
   /**
    * @maxItems 10
    * @minItems 1
    */
   questionIds: string[];
+  startAt?: string;
   /**
    * @maxItems 500
    * @minItems 1
@@ -9292,6 +9312,8 @@ export namespace Classrooms {
     export type RequestQuery = {
       /** 知识点 ID */
       conceptId: string;
+      /** 仅保留该主目标的候选题 */
+      goal?: "knowledge" | "skill" | "quality";
     };
     export type RequestBody = never;
     export type RequestHeaders = {};

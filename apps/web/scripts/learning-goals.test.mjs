@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groupGoals, percent, percentage } from "../features/learning/model/goal-scores.ts";
+import { groupGoals, percent, percentage, studentsByGoal } from "../features/learning/model/goal-scores.ts";
+import { rankRemediationQuestions, relatedGoalPractice } from "../features/classrooms/model/remediation-questions.ts";
 import { goalCSV } from "../features/exports/model/goal-csv.ts";
 
 test("objective rollups use points earned and keep uncovered groups blank", () => {
@@ -41,4 +42,47 @@ test("impulse attainment distinguishes missing lab work, wrong answers and an un
 
 test("goal reports preserve multiline labels and escape spreadsheet formulas", () => {
   assert.equal(goalCSV([["=2+2", 'a,"b"\nc', 0.3]]), "\uFEFF\"'=2+2\",\"a,\"\"b\"\"\nc\",0.3");
+});
+
+test("follow-up separates missing items from low scores on submitted work within one objective", () => {
+  const pointId = "point:1.3.2";
+  const answer = { pointId, goal: "skill", earned: 3, possible: 5, missing: false };
+  const missing = { ...answer, earned: 0, missing: true };
+  const wrong = { ...answer, earned: 0 };
+  const students = [
+    { id: "no-score", goalEvidence: [{ ...wrong, goal: "quality" }, { ...answer, pointId: "point:1.3.1" }] },
+    { id: "absent", goalEvidence: [missing] },
+    { id: "mixed", goalEvidence: [missing, wrong] },
+    { id: "passing", goalEvidence: [missing, answer] },
+    { id: "low", goalEvidence: [answer, wrong] },
+  ];
+  const groups = studentsByGoal(students, pointId, "skill");
+  assert.deepEqual(groups.unassessed.map((row) => row.student.id), ["no-score"]);
+  assert.deepEqual(groups.missing.map((row) => row.student.id), ["absent", "mixed", "passing"]);
+  assert.deepEqual(groups.weak.map((row) => [row.student.id, row.submittedRate]), [["mixed", 0], ["low", 30]]);
+  assert.equal(groups.missing[2].submittedRate, 60);
+});
+
+test("targeted drafts prefer different question families and leave repeats for explicit selection", () => {
+  const questions = ["sp:point:1.3.2:scale", "scale-v1", "scale-v2", "kp-1.3.2-1", "kp-1.3.2-2", "drill-1.3.2-1"].map((id) => ({ id }));
+  const ranked = rankRemediationQuestions(questions, ["scale"]);
+  assert.deepEqual(ranked.selected, ["kp-1.3.2-1", "drill-1.3.2-1", "scale-v1"]);
+  assert.deepEqual(ranked.repeats, [questions[0].id]);
+  assert.deepEqual(rankRemediationQuestions(questions, questions.map((q) => q.id)).selected, []);
+});
+
+test("paired reports link only published targeted practice created after the retest for the same point and goal", () => {
+  const questions = (pointId, goal) => [{ alignment: { pointId, goal } }];
+  const quiz = { questions: questions("point:1.3.2", "skill") };
+  const report = { quiz, comparison: { afterId: "post", afterStatus: "closed" } };
+  const post = { id: "post", closedAt: "2026-09-02T14:00:00Z" };
+  const practice = { ...quiz, id: "practice", purpose: "remediation", hasGoalBaseline: true, status: "open", createdAt: "2026-09-03T00:00:00+08:00" };
+  const quizzes = [
+    post, practice, { ...practice, status: "draft" }, { ...practice, hasGoalBaseline: false },
+    { ...practice, createdAt: "2026-09-02T21:00:00+08:00" },
+    { ...practice, questions: questions("point:1.3.1", "skill") },
+    { ...practice, questions: questions("point:1.3.2", "quality") },
+  ];
+  assert.deepEqual(relatedGoalPractice(report, quizzes), [practice]);
+  assert.deepEqual(relatedGoalPractice({ ...report, comparison: { afterId: "post", afterStatus: "open" } }, quizzes), []);
 });

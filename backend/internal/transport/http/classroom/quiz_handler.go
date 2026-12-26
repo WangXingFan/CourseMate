@@ -267,16 +267,18 @@ func toQuizResponse(item domainclassroom.Quiz) QuizResponse {
 	questions := make([]QuizQuestionResponse, 0, len(item.Questions))
 	for _, question := range item.Questions {
 		questions = append(questions, QuizQuestionResponse{
-			Formula: question.Formula, Fields: quizFields(question.Fields),
+			Alignment: learning.QuestionAlignment(question.ID),
+			Formula:   question.Formula, Fields: quizFields(question.Fields),
 			ID:       question.ID,
 			LessonID: question.LessonID, ConceptID: question.ConceptID, ConceptTitle: question.ConceptTitle, Explanation: question.Explanation,
 			Prompt:  question.Prompt,
-			Options: question.Options,
+			Options: append([]string{}, question.Options...),
 			Answer:  question.Answer,
 		})
 	}
 	return QuizResponse{
-		StartsAt: item.StartsAt, Deadline: item.Deadline,
+		HasGoalBaseline: item.GoalBaseline != nil,
+		StartsAt:        item.StartsAt, Deadline: item.Deadline,
 		Purpose: item.Purpose, TargetCount: len(item.TargetStudentIDs),
 		ID:              item.PublicID,
 		SourceQuizID:    item.SourceQuizID,
@@ -303,7 +305,7 @@ func toStudentQuizResponse(item domainclassroom.Quiz) StudentQuizResponse {
 			Formula:   question.Formula, Fields: fields,
 			ID:      question.ID,
 			Prompt:  question.Prompt,
-			Options: question.Options,
+			Options: append([]string{}, question.Options...),
 		})
 	}
 	return StudentQuizResponse{
@@ -349,18 +351,19 @@ func toQuizReportResponse(report appclassroom.QuizReport) QuizReportResponse {
 			ID:           item.Question.ID,
 			ConceptTitle: item.Question.ConceptTitle, Explanation: item.Question.Explanation,
 			Prompt:       item.Question.Prompt,
-			Options:      item.Question.Options,
+			Options:      append([]string{}, item.Question.Options...),
 			Answer:       item.Question.Answer,
 			OptionCounts: item.OptionCounts,
 			CorrectCount: item.CorrectCount,
 		})
 	}
 	return QuizReportResponse{
-		Comparison:  toComparisonResponse(report.Comparison),
-		Quiz:        toQuizResponse(report.Quiz),
-		Students:    students,
-		Submissions: submissions,
-		Missing:     missing,
+		GoalComparison: report.Quiz.CompareGoal(report.Submissions),
+		Comparison:     toComparisonResponse(report.Comparison),
+		Quiz:           toQuizResponse(report.Quiz),
+		Students:       students,
+		Submissions:    submissions,
+		Missing:        missing,
 		Statistics: QuizStatisticsResponse{
 			StudentCount:    report.StudentCount,
 			SubmissionCount: report.SubmissionCount,
@@ -398,7 +401,7 @@ func toOptionalQuizQuestion(q *domainclassroom.QuizQuestion) *QuizQuestionRespon
 	if q == nil {
 		return nil
 	}
-	return &QuizQuestionResponse{Formula: q.Formula, Fields: quizFields(q.Fields), ID: q.ID, Prompt: q.Prompt, Options: q.Options, Answer: q.Answer, LessonID: q.LessonID, ConceptID: q.ConceptID, ConceptTitle: q.ConceptTitle, Explanation: q.Explanation}
+	return &QuizQuestionResponse{Alignment: learning.QuestionAlignment(q.ID), Formula: q.Formula, Fields: quizFields(q.Fields), ID: q.ID, Prompt: q.Prompt, Options: append([]string{}, q.Options...), Answer: q.Answer, LessonID: q.LessonID, ConceptID: q.ConceptID, ConceptTitle: q.ConceptTitle, Explanation: q.Explanation}
 }
 
 func quizFields(fields []domainclassroom.QuizField) []QuizFieldResponse {

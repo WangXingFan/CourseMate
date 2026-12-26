@@ -350,4 +350,41 @@ func TestImpulseQuizAttainment(t *testing.T) {
 	if *report.Attainment.Overall != 36 {
 		t.Fatalf("class scores %+v", report.Attainment)
 	}
+
+	// Freeze the selected period before repeating an already graded question.
+	router := gin.New()
+	group := router.Group("/api/v1", middleware.AuthMiddleware("learning-test", nil))
+	classhttp.NewModule(classhttp.NewHandler(class)).RegisterRoutes(group)
+	start := time.Now().UTC().Add(-time.Hour)
+	input := classhttp.RemediationRequest{
+		Title: "冲激函数 · 知识补练", ConceptID: "point:1.3.2", Goal: "knowledge", StartAt: &start,
+		QuestionIDs: []string{"obj-1.3.2-after_class-2"}, StudentIDs: []string{"c", "f"},
+	}
+	body, err := json.Marshal(input)
+	check(err)
+	r := request(t, router, 1, "POST", "/classrooms/one/remediations", string(body))
+	var created struct{ Data classhttp.QuizDataResponse }
+	check(json.Unmarshal(r.Body.Bytes(), &created))
+	q := created.Data.Quiz
+	if r.Code != 200 || q.Status != "draft" || !q.HasGoalBaseline || q.TargetCount != 2 || len(q.Questions) != 1 || q.Questions[0].ID != input.QuestionIDs[0] {
+		t.Fatalf("unexpected draft: %d %s", r.Code, r.Body)
+	}
+	draft, err := class.QuizReport(ctx, 1, q.ID)
+	check(err)
+	if b := draft.Quiz.GoalBaseline; b == nil || !b.StartAt.Equal(start) || len(b.Rates) != 1 || b.Rates[3] != 50 {
+		t.Fatalf("unexpected baseline: %+v", b)
+	}
+	check(class.OpenQuiz(ctx, 1, q.ID))
+	_, err = class.SubmitQuiz(ctx, 3, q.ID, []int{q.Questions[0].Answer}, nil)
+	check(err)
+	_, err = class.SubmitQuiz(ctx, 6, q.ID, []int{0}, nil)
+	check(err)
+	check(class.CloseQuiz(ctx, 1, q.ID))
+	r = request(t, router, 1, "GET", "/quizzes/"+q.ID+"/submissions", "")
+	var result struct{ Data classhttp.QuizReportResponse }
+	check(json.Unmarshal(r.Body.Bytes(), &result))
+	c := result.Data.GoalComparison
+	if r.Code != 200 || c == nil || c.Paired != 1 || c.AfterOnly != 1 || c.BeforeRate != 50 || c.AfterRate != 100 || c.Goal != "knowledge" {
+		t.Fatalf("unexpected comparison: %d %s", r.Code, r.Body)
+	}
 }

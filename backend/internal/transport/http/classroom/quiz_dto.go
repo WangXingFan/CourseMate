@@ -1,8 +1,10 @@
 package classroom
 
 import (
-	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	"time"
+
+	domainclassroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 )
 
 type QuizLessonResponse struct {
@@ -35,20 +37,22 @@ type CreateQuizRequest struct {
 
 // QuizQuestionResponse is the teacher view and includes the correct option.
 type QuizQuestionResponse struct {
-	Formula      string              `json:"formula"`
-	Fields       []QuizFieldResponse `json:"fields"`
-	ID           string              `json:"id"`
-	Prompt       string              `json:"prompt"`
-	Options      []string            `json:"options"`
-	Answer       int                 `json:"answer"`
-	LessonID     string              `json:"lessonId"`
-	ConceptID    string              `json:"conceptId"`
-	ConceptTitle string              `json:"conceptTitle"`
-	Explanation  string              `json:"explanation"`
+	Alignment    learning.QuestionMapping `json:"alignment"`
+	Formula      string                   `json:"formula"`
+	Fields       []QuizFieldResponse      `json:"fields"`
+	ID           string                   `json:"id"`
+	Prompt       string                   `json:"prompt"`
+	Options      []string                 `json:"options"`
+	Answer       int                      `json:"answer"`
+	LessonID     string                   `json:"lessonId"`
+	ConceptID    string                   `json:"conceptId"`
+	ConceptTitle string                   `json:"conceptTitle"`
+	Explanation  string                   `json:"explanation"`
 }
 
 // QuizResponse is the teacher-facing quiz summary.
 type QuizResponse struct {
+	HasGoalBaseline bool                   `json:"hasGoalBaseline,omitempty"`
 	StartsAt        *time.Time             `json:"startsAt" extensions:"x-nullable"`
 	Deadline        *time.Time             `json:"deadline" extensions:"x-nullable"`
 	Purpose         string                 `json:"purpose"`
@@ -110,12 +114,13 @@ type QuizStatisticsResponse struct {
 
 // QuizReportResponse is the teacher statistics view.
 type QuizReportResponse struct {
-	Quiz        QuizResponse             `json:"quiz"`
-	Students    []StudentResponse        `json:"students"`
-	Submissions []QuizSubmissionResponse `json:"submissions"`
-	Missing     []StudentResponse        `json:"missing"`
-	Statistics  QuizStatisticsResponse   `json:"statistics"`
-	Comparison  *QuizComparisonResponse  `json:"comparison" extensions:"x-nullable"`
+	GoalComparison *domainclassroom.GoalComparison `json:"goalComparison,omitempty"`
+	Quiz           QuizResponse                    `json:"quiz"`
+	Students       []StudentResponse               `json:"students"`
+	Submissions    []QuizSubmissionResponse        `json:"submissions"`
+	Missing        []StudentResponse               `json:"missing"`
+	Statistics     QuizStatisticsResponse          `json:"statistics"`
+	Comparison     *QuizComparisonResponse         `json:"comparison" extensions:"x-nullable"`
 }
 
 type QuizFieldResponse struct {
