@@ -82,39 +82,33 @@ func (p KnowledgePoint) stageItems(lesson string) []StageItem {
 		}
 		items = append(items, item)
 	}
-	choice := func(prompt, right, wrong, why string, i int) CourseQuestion {
-		options := []string{right, wrong}
+	choice := func(c decisionCase, i int) CourseQuestion {
+		options := []string{c.right, c.wrong}
 		a := p.parameter(i) % 2
 		if a == 1 {
 			options[0], options[1] = options[1], options[0]
 		}
-		return CourseQuestion{Prompt: prompt, Options: options, Answer: a, Explanation: why}
+		return CourseQuestion{Prompt: c.prompt, Options: options, Answer: a, Explanation: c.reason}
 	}
-	judge := func(i int) CourseQuestion {
-		if (p.parameter(0)+i)%2 == 0 {
-			return choice("判断说法是否成立。「"+p.Summary+"」", "成立", "不成立", n.Formula, i)
-		}
-		return choice("判断说法是否成立。「"+n.Mistake+"」", "不成立", "成立", p.Summary, i)
-	}
-	add("preview", 1, Knowledge, "easy", choice("关于「"+p.Title+"」，下列说法哪项正确？", p.Summary, n.Mistake, n.Formula, 0), judge(1))
+	add("preview", 1, Knowledge, "easy", choice(set.preview[0], 0), choice(set.preview[1], 1))
 	// Keep the preview calculation tied to the point's stable parameter. Reusing
 	// the literal 2 for every point made the pre-class bank repeat one worked
 	// example across the whole course.
 	previewValue := p.parameter(0)
 	add("preview", 2, Skill, "easy", n.calculate(previewValue), set.problems[0].forward(previewValue))
 	if p.Kind == "core" {
-		add("preview", 3, Knowledge, "easy", judge(2), choice("理解「"+p.Title+"」时应当依据哪一项？", n.Formula, n.Mistake, p.Summary, 4))
+		add("preview", 3, Knowledge, "easy", choice(set.corePreview[0], 2), choice(set.corePreview[1], 4))
 	}
 	for i, c := range set.problems[:during] {
 		add("in_class", i+1, Skill, "medium", c.forward(p.parameter(i+1)), c.inverse(p.parameter(i+5)))
 	}
-	d := set.decision
-	add("after_class", 1, Quality, "applied", choice(d.prompt, d.right, d.wrong, d.reason, 5), CourseQuestion{})
+	add("after_class", 1, Quality, "applied", choice(set.decision, 5), CourseQuestion{})
 	right, wrong := "成立", "不成立"
 	if !set.concept.correct {
 		right, wrong = wrong, right
 	}
-	add("after_class", 2, Knowledge, "medium", choice("判断下列说法是否成立。"+set.concept.statement, right, wrong, set.concept.reason, 6), CourseQuestion{})
+	judgment := decisionCase{"判断下列说法是否成立。" + set.concept.statement, right, wrong, set.concept.reason}
+	add("after_class", 2, Knowledge, "medium", choice(judgment, 6), CourseQuestion{})
 	add("after_class", 3, Skill, "applied", application.forward(p.parameter(1)), CourseQuestion{})
 	if p.Kind == "core" {
 		add("after_class", 4, Skill, "applied", set.problems[2].compare(p.parameter(2), p.parameter(4)), CourseQuestion{})

@@ -90,6 +90,30 @@ func TestPointQuestionVariants(t *testing.T) {
 	}
 }
 
+func TestPreviewKnowledgePairs(t *testing.T) {
+	seen := map[string]string{}
+	for _, item := range StageItems {
+		if item.Question.Stage != "preview" || item.Goal != Knowledge {
+			continue
+		}
+		p := item.Point
+		for _, q := range []CourseQuestion{item.Question, *item.Followup} {
+			if q.Prompt == "" || len(q.Options) != 2 || q.Options[0] == "" || q.Options[1] == "" || q.Options[0] == q.Options[1] {
+				t.Fatalf("%s: incomplete preview choice", q.ID)
+			}
+			if id := seen[q.Prompt]; id != "" {
+				t.Errorf("%s repeats the prompt of %s", q.ID, id)
+			}
+			seen[q.Prompt] = q.ID
+			for _, line := range []string{p.Summary, p.Note().Mistake} {
+				if strings.Contains(q.Prompt, line) || q.Options[0] == line || q.Options[1] == line {
+					t.Errorf("%s reuses a note verbatim: %s", q.ID, line)
+				}
+			}
+		}
+	}
+}
+
 func TestImpulseFirstMoment(t *testing.T) {
 	item := FindStageItem("obj-1.3.2-in_class-4")
 	// The moment supplies the second factor of t, so the first impulse
