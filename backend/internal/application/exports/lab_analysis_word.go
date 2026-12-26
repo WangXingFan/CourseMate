@@ -245,7 +245,7 @@ func (w *analysisDoc) skillsReport(r *analysisReport) {
 }
 func sampleDetail(e *taskRecord) string {
 	a := e.first
-	details := fmt.Sprintf("%s 于 %s 首次提交，O1 %s，O2 %s。", e.id, date(*a.SubmittedAt), checkpoint(e, "O1"), checkpoint(e, "O2"))
+	details := fmt.Sprintf("%s 于 %s 首次提交，O1 %s，O2 %s。", e.id, date(*a.SubmittedAt), checkpoint(e.task, "O1"), checkpoint(e.task, "O2"))
 	if params := parameters(a.Paper); params != "" {
 		details += "验收参数为 " + params + "。"
 	}

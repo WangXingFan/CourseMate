@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatLabTime, questionRows, type LabActivitySummary } from "@/features/learning/model/lab-activity";
+import { formatLabScore } from "@/features/learning/model/teacher-lab-report";
 
 export function TeacherLabActivity({ summary, onSelectStudent }: { summary: LabActivitySummary; onSelectStudent: (id: string) => void }) {
   const t = useTranslations("learning.teacherExperiments");
@@ -97,7 +98,7 @@ export function TeacherLabActivity({ summary, onSelectStudent }: { summary: LabA
         <TableCell className="font-mono">{formatLabTime(row.total)}
           {row.totalRank && <div className="font-sans text-xs text-muted-foreground">{a("speedRank", { rank: row.totalRank })}</div>}
         </TableCell>
-        <TableCell className="font-mono">{row.student.grade.total ?? "—"}
+        <TableCell className="font-mono">{formatLabScore(row.student.grade.total)}
           {row.student.grade.focusExceeded && <div className="font-sans text-xs text-destructive">{t("focusExceeded")}</div>}
         </TableCell>
         {row.times.map((ms, index) => <TableCell key={row.student.grade.tasks[index].id} className="font-mono">

@@ -32,6 +32,17 @@ func (h historyFixture) History(context.Context, uint, teaching.HistoryFilter) (
 	return []teaching.HistoricalCohort{{ID: 5, TeacherID: h.owner, Name: "往届班", Students: []teaching.HistoricalStudent{{Results: []teaching.HistoricalResult{{Kind: "lab", Title: "时域实验", Score: &val}}}}}}, nil
 }
 
+func TestLabAnalysisCheckpointCredit(t *testing.T) {
+	task := &lab.TaskState{Checkpoints: map[string]lab.CheckpointResult{
+		"O1": {Result: lab.Result{Score: 1}},
+		"O2": {PerField: true, Result: lab.Result{Score: 2.4}},
+	}}
+	rec := readTask("L1-4", task)
+	if rec.operations != 2.4 || rec.final != 2.4 || checkpoint(task, "O1") != "未通过" || checkpoint(task, "O2") != "2.4 分" {
+		t.Fatalf("wrong checkpoint credits: %+v", rec)
+	}
+}
+
 func TestLabAnalysisEvidenceAndScope(t *testing.T) {
 	ctx := context.Background()
 	now := time.Now()

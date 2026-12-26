@@ -14,6 +14,8 @@ import { TeacherLabActivity, LabAttemptActivity } from "./teacher-lab-activity";
 import { TeacherOralReview } from "./teacher-oral-review";
 import { attemptMs, formatLabTime, summarizeLabActivity } from "@/features/learning/model/lab-activity";
 import { useLearningTeacherAssessments } from "@/features/learning/hooks/use-learning-teacher-assessments";
+import { usesFieldScoring } from "@/features/learning/model/lab-paper-answers";
+import { formatLabScore } from "@/features/learning/model/teacher-lab-report";
 
 export function TeacherLabAssessments({ accessToken, classroomID }: { accessToken: string; classroomID: string }) {
   const t = useTranslations("learning.assessment");
@@ -30,12 +32,14 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
   const [deadline, setDeadline] = useState("");
   const exists = model.items.some((item) => item.courseId === course);
   const preview = model.preview;
+  const perField = usesFieldScoring(model.report?.assignment.version);
   return <section className="min-w-0 border-t border-border pt-8" data-lab-teacher>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{t("teacherTitle")}</h2><div className="flex flex-wrap gap-2"><Dialog><DialogTrigger asChild><Button variant="outline">{managementT("rules")}</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{managementT("rules")}</DialogTitle><DialogDescription>{t("teacherRules")}</DialogDescription></DialogHeader><p className="text-sm leading-relaxed">{managementT("averageRules")}</p></DialogContent></Dialog><Button variant="ghost" onClick={model.refresh} disabled={model.pending || model.loading}>{t("refresh")}</Button></div></div>
     {model.error && <p role="alert" className="mb-5 text-sm text-destructive">{model.error}</p>}
     {model.loading ? <Spinner /> : <>
       <form className="mb-8 space-y-4 border-y border-border py-5" onSubmit={(e) => { e.preventDefault(); void model.publish(course, start, deadline); }}>
         <h3 className="font-display text-xl font-normal">{t("publishTitle")}</h3>
+        <p className="text-sm leading-6 text-muted-foreground">{t("checkpointRules")}</p>
         <div className="grid gap-4 lg:grid-cols-3"><label className="space-y-2 text-sm"><span className="block">{t("course")}</span><select aria-label={t("course")} value={course} onChange={(e) => setCourse(e.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">{["L1", "L2", "L3"].map((id) => <option key={id} value={id}>{t(id)}</option>)}</select></label>
           <label className="space-y-2 text-sm"><span className="block">{t("startOptional")}</span><Input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} /></label>
           <label className="space-y-2 text-sm"><span className="block">{t("deadlineOptional")}</span><Input type="datetime-local" value={deadline} min={start || undefined} onChange={(e) => setDeadline(e.target.value)} /></label></div>
@@ -44,6 +48,7 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
       <div className="divide-y divide-border">{model.items.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="text-base">{t(item.courseId)} · {t(item.open ? "open" : "closed")}</p><p className="mt-2 text-sm text-muted-foreground">{t("deadline")} {item.deadline ? new Date(item.deadline).toLocaleString() : t("noDeadline")}</p></div><div className="flex gap-2"><Button variant="outline" disabled={model.pending} onClick={() => void model.setOpen(item.id, !item.open)}>{t(item.open ? "closeAction" : "openAction")}</Button><Button variant={model.selected === item.id ? "default" : "outline"} disabled={model.pending} onClick={() => { setStudentID(""); model.select(item.id); }}>{t("viewReport")}</Button></div></div>)}</div>
       {model.reportLoading && <div role="status" aria-label={managementT("loadingReport")} className="flex justify-center py-12"><Spinner /></div>}
       {model.report && <div className="mt-8 space-y-6">
+        <p className="text-sm leading-6 text-muted-foreground">{t(perField ? "perFieldRule" : "groupRule")}</p>
         <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-display text-2xl font-normal">{t(model.report.assignment.courseId)} · {t("report")}</h3><GradeAdjustmentDialog target="lab" count={model.report.students.length} pending={model.pending} error={model.error} onSave={model.adjustGrades} /></div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant={showActivity ? "ghost" : "default"} aria-pressed={!showActivity} onClick={() => setShowActivity(false)}>{activityT("scores")}</Button>
@@ -64,12 +69,24 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
         </section>}
         {model.report.students.length === 0 && <p className="text-sm">{t("noStudents")}</p>}
         <Dialog open={!!studentID} onOpenChange={(open) => { if (!open) { setStudentID(""); setResetAllOpen(false); } }}><DialogContent className="max-h-[90vh] grid-cols-1 overflow-y-auto lg:max-w-4xl"><DialogHeader><DialogTitle>{managementT("studentAnswerSheet")}</DialogTitle><DialogDescription>{model.report.students.find((student) => student.id === studentID)?.username}</DialogDescription></DialogHeader>
-        {model.report.students.filter((student) => student.id === studentID).map((student) => <details open key={student.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-base">{student.name || student.username} <span className="ml-3 font-mono">{student.grade.total}/100</span></summary>
+        {model.report.students.filter((student) => student.id === studentID).map((student) => <details open key={student.id} className="rounded-lg border border-border p-4 sm:p-5"><summary className="cursor-pointer text-base">{student.name || student.username} <span className="ml-3 font-mono">{formatLabScore(student.grade.total)}/100</span></summary>
           {student.grade.focusExceeded && <p className="mt-4 border-l-2 border-seal pl-4 text-sm leading-6">{t("focusExceededTeacher", { count: student.grade.focusLeaves })}</p>}
           <TeacherOralReview accessToken={accessToken} assignmentID={model.selected} student={student} onRecorded={model.appendReview} />
           <div className="mt-4 flex justify-end"><Button variant="outline" disabled={model.pending} onClick={() => setResetAllOpen(true)}>{t("resetAllAttempts")}</Button></div><div className="mt-5 divide-y divide-border">
           {student.grade.adjustments?.map((adjustment, index) => <p key={`${adjustment.at}:${index}`} className="py-3 text-sm">{t("adjustmentRecord", { delta: adjustment.factor ? `×${adjustment.factor}` : adjustment.delta > 0 ? `+${adjustment.delta}` : String(adjustment.delta), reason: adjustment.reason, at: new Date(adjustment.at).toLocaleString() })}</p>)}
-          {student.grade.tasks.map((task) => <div key={task.id} className="space-y-4 py-5"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-display text-xl font-normal">{task.id} · {task.title} <span className="font-mono text-base">{task.total}/25</span></h4><Button variant="outline" disabled={model.pending || student.grade.focusExceeded} onClick={() => setResetTaskID(task.id)}>{t("resetAttempts")}</Button></div><p className="text-sm text-muted-foreground">{t(`status.${task.status}`)}</p><p className="text-sm text-muted-foreground">{t("operations")} {task.operations}/5 · {t("independent")} {task.independent}/15 · {t("concepts")} {task.concepts}/5</p>
+          {student.grade.tasks.map((task) => <div key={task.id} className="space-y-4 py-5"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-display text-xl font-normal">{task.id} · {task.title} <span className="font-mono text-base">{formatLabScore(task.total)}/25</span></h4><Button variant="outline" disabled={model.pending || student.grade.focusExceeded} onClick={() => setResetTaskID(task.id)}>{t("resetAttempts")}</Button></div><p className="text-sm text-muted-foreground">{t(`status.${task.status}`)}</p><p className="text-sm text-muted-foreground">{t("operationScore")} {formatLabScore(task.operations)}/5 · {t("independent")} {task.independent}/15 · {t("concepts")} {task.concepts}/5</p>
+            {task.checkpoints.map((point) => {
+              if (!point.result) return null;
+              const score = point.passed ? point.maximum : perField ? point.result.score : 0;
+              const paper = point.resultPaper ?? point.paper;
+              return <details key={point.id} className="min-w-0">
+                <summary className="cursor-pointer text-sm leading-6">{point.id} · <span className="font-mono">{formatLabScore(score)}/{point.maximum}</span></summary>
+                <div className="mt-4 space-y-4">
+                  <LabAssessmentPaper paper={paper} />
+                  <LabAssessmentResult paper={paper} result={point.result} showScores={perField} />
+                </div>
+              </details>;
+            })}
             {task.attemptResets?.map((reset, resetIndex) => <p key={`${reset.at}:${resetIndex}`} className="text-sm text-muted-foreground">{t("attemptResetRecord", { cycle: reset.cycle + 1, at: new Date(reset.at).toLocaleString() })}</p>)}
             {task.attempts.map((attempt) => {
               const cycleAttempt = task.attempts.filter((item) => item.cycle === attempt.cycle).findIndex((item) => item.id === attempt.id) + 1;
@@ -97,6 +114,6 @@ export function TeacherLabAssessments({ accessToken, classroomID }: { accessToke
 }
 function CorrectionForm({ score, pending, onSave }: { score: number; pending: boolean; onSave: (score: number, reason: string) => Promise<void> }) {
   const t = useTranslations("learning.assessment");
-  const [value, setValue] = useState(String(score)); const [reason, setReason] = useState("");
-  return <form className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void onSave(Number(value), reason); }}><label className="space-y-2 text-sm"><span className="block">{t("correctedScore")}</span><Input required type="number" min="0" max="25" step="0.5" value={value} onChange={(e) => setValue(e.target.value)} /></label><label className="space-y-2 text-sm"><span className="block">{t("reason")}</span><Input required value={reason} maxLength={600} onChange={(e) => setReason(e.target.value)} /></label><Button type="submit" className="justify-self-start" disabled={pending || !reason.trim()}>{t("saveCorrection")}</Button></form>;
+  const [value, setValue] = useState(formatLabScore(score)); const [reason, setReason] = useState("");
+  return <form className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void onSave(Number(value), reason); }}><label className="space-y-2 text-sm"><span className="block">{t("correctedScore")}</span><Input required type="number" min="0" max="25" step="0.01" value={value} onChange={(e) => setValue(e.target.value)} /></label><label className="space-y-2 text-sm"><span className="block">{t("reason")}</span><Input required value={reason} maxLength={600} onChange={(e) => setReason(e.target.value)} /></label><Button type="submit" className="justify-self-start" disabled={pending || !reason.trim()}>{t("saveCorrection")}</Button></form>;
 }

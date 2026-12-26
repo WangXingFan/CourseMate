@@ -4,6 +4,8 @@ import { parseLabReading } from "./virtual-lab-reading.ts";
 
 export const LAPLACE_CHECKPOINT_TASKS = ["L3-1", "L3-2", "L3-3"];
 
+export const usesFieldScoring = (version?: string) => version === "lab-grade-2026-12-v5";
+
 // Convert only the plot preview. The server grades the original field strings.
 function plotValue(raw = "", time = false): string {
   const unit = time ? raw.trim().match(/(毫秒|ms|秒|s)$/)?.[0] ?? "" : "";

@@ -390,6 +390,47 @@ func TestGradedOperationEvidence(t *testing.T) {
 	}
 }
 
+func TestPartialCheckpointEvidenceByVersion(t *testing.T) {
+	for _, version := range []string{"lab-grade-2026-12-v4", lab.Version} {
+		t.Run(version, func(t *testing.T) {
+			db, save := masteryTestDB(t)
+			at := time.Now().UTC().Add(-time.Hour)
+			save(&models.LabAssessment{ID: "partial", ClassroomID: "one", CourseID: "L3", Version: version, Deadline: &at, Open: true})
+			state := lab.State{}
+			cp := lab.CheckpointsFor("L3-1", version)[0]
+			answers := map[string]string{"poleShift": "2", "rocShift": "3"}
+			task := state.Task("L3-1")
+			if err := task.RecordCheckpoint("O1", version, cp, answers, at); err != nil {
+				t.Fatal(err)
+			}
+			payload, err := json.Marshal(state)
+			if err != nil {
+				t.Fatal(err)
+			}
+			save(&models.LabAssessmentState{AssignmentID: "partial", UserID: 3, Payload: string(payload)})
+			rows, err := labrepo.NewRepo(db).GoalEvidence(t.Context(), []uint{3}, 1, time.Now())
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := map[string]float64{"L3-1-O1-poleShift": 0, "L3-1-O1-rocShift": 0}
+			if version == lab.Version {
+				want["L3-1-O1-poleShift"] = 0.4
+			}
+			for _, row := range rows {
+				if earned, ok := want[row.QuestionID]; ok {
+					if row.Missing || row.Earned != earned || row.Possible != 0.4 {
+						t.Fatalf("wrong credit: %+v", row)
+					}
+					delete(want, row.QuestionID)
+				}
+			}
+			if len(want) > 0 {
+				t.Fatalf("missing fields: %v", want)
+			}
+		})
+	}
+}
+
 func TestImpulseQuizAttainment(t *testing.T) {
 	db, save := masteryTestDB(t)
 	ctx := context.Background()

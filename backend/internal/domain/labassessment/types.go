@@ -9,7 +9,7 @@ import (
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 )
 
-const Version = "lab-grade-2026-12-v4"
+const Version = "lab-grade-2026-12-v5"
 
 const MaxFocusLeaves = 3
 
@@ -98,12 +98,29 @@ type Checkpoint struct {
 	Maximum float64
 }
 type CheckpointResult struct {
-	Passed  bool
-	At      time.Time
-	Paper   *Paper
-	Answers map[string]string
-	Result  Result
+	Passed bool
+	// Older snapshots also contain raw field scores, but only a pass earned credit.
+	PerField bool `json:",omitempty"`
+	At       time.Time
+	Paper    *Paper
+	Answers  map[string]string
+	Result   Result
 }
+
+func (c CheckpointResult) CountsFields() bool {
+	return c.Passed || c.PerField
+}
+
+func (c CheckpointResult) Score(maximum float64) float64 {
+	if c.Passed {
+		return maximum
+	}
+	if c.PerField {
+		return c.Result.Score
+	}
+	return 0
+}
+
 type TaskState struct {
 	TaskID        string
 	AttemptCycle  int
@@ -222,16 +239,7 @@ func (s *State) Task(id string) *TaskState {
 	return s.Tasks[id]
 }
 func (s TaskState) Scores() (operations, independent, concepts, total float64) {
-	for key, c := range s.Checkpoints {
-		if c.Passed {
-			if key == "O1" {
-				operations += 2
-			}
-			if key == "O2" {
-				operations += 3
-			}
-		}
-	}
+	operations = s.Checkpoints["O1"].Score(2) + s.Checkpoints["O2"].Score(3)
 	for _, a := range s.Attempts {
 		if a.Result != nil && a.Result.Score > independent+concepts {
 			independent = a.Result.Independent

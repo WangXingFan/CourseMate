@@ -59,7 +59,7 @@ func key(p domain.Paper) map[string]string {
 	return a
 }
 func TestCheckpointUsesPublishedVersion(t *testing.T) {
-	for _, version := range []string{"lab-grade-2026-11-v1", "lab-grade-2026-12-v2", "lab-grade-2026-12-v3", domain.Version} {
+	for _, version := range []string{"lab-grade-2026-11-v1", "lab-grade-2026-12-v2", "lab-grade-2026-12-v3", "lab-grade-2026-12-v4", domain.Version} {
 		t.Run(version, func(t *testing.T) {
 			s, db := setup(t)
 			ctx := t.Context()
@@ -85,21 +85,70 @@ func TestCheckpointUsesPublishedVersion(t *testing.T) {
 			_, hasPlateau := answers["plateauMs"]
 			_, hasLatest := answers["latestInput"]
 			_, hasShift := answers["factorDelays"]
-			if hasPlateau != (version != "lab-grade-2026-11-v1") || hasLatest != (version == domain.Version || version == "lab-grade-2026-12-v3") || hasShift != (version == domain.Version) {
+			withOperations := version == domain.Version || version == "lab-grade-2026-12-v4"
+			if hasPlateau != (version != "lab-grade-2026-11-v1") || hasLatest != (withOperations || version == "lab-grade-2026-12-v3") || hasShift != withOperations {
 				t.Fatalf("wrong fields: %v", answers)
 			}
 			delete(answers, "factorDelays")
 			state, err := s.Checkpoint(ctx, 2, a.ID, "L1-4", "O2", answers)
-			if err != nil || state.Task("L1-4").Checkpoints["O2"].Passed != (version != domain.Version) {
+			if err != nil || state.Task("L1-4").Checkpoints["O2"].Passed == withOperations {
 				t.Fatalf("original answers: %+v %v", state, err)
 			}
-			if version == domain.Version {
+			if withOperations {
+				want := 0.0
+				if version == domain.Version {
+					want = 2.4
+				}
+				if op, _, _, total := state.Task("L1-4").Scores(); op != want || total != want {
+					t.Fatalf("one blank: operations %g, total %g, want %g", op, total, want)
+				}
 				state, err = s.Checkpoint(ctx, 2, a.ID, "L1-4", "O2", key(paper))
 				if err != nil || !state.Task("L1-4").Checkpoints["O2"].Passed {
 					t.Fatalf("retry with all answers: %+v %v", state, err)
 				}
 			}
 		})
+	}
+}
+
+func TestCheckpointKeepsBestSubmission(t *testing.T) {
+	s, _ := setup(t)
+	ctx := t.Context()
+	a, err := s.Publish(ctx, 1, "class", "L1", time.Time{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	paper := domain.Checkpoints("L1-1")[1].Paper
+	if _, err := s.Checkpoint(ctx, 2, a.ID, "L1-1", "O2", map[string]string{"height1": " "}); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatalf("an empty checkpoint must not mark the task submitted: %v", err)
+	}
+	answers := key(paper)
+	answers["height1"] = "3"
+	delete(answers, "height2")
+	state, err := s.Checkpoint(ctx, 2, a.ID, "L1-1", "O2", answers)
+	if err != nil {
+		t.Fatal(err)
+	}
+	best := state.Task("L1-1").Checkpoints["O2"]
+	if op, _, _, total := state.Task("L1-1").Scores(); best.Passed || op != 2 || total != 2 {
+		t.Fatalf("four of six correct: %+v, total %g", best, total)
+	}
+	for _, retry := range []map[string]string{
+		{"height1": "5", "height2": "10"},
+		{"width1": "0.2", "height1": "5", "width2": "0.1", "height2": "10"},
+	} {
+		if _, err := s.Checkpoint(ctx, 2, a.ID, "L1-1", "O2", retry); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, state, err = s.Read(ctx, 2, a.ID)
+	saved := state.Task("L1-1").Checkpoints["O2"]
+	if err != nil || !saved.At.Equal(best.At) || !reflect.DeepEqual(saved.Answers, answers) || saved.Score(3) != 2 {
+		t.Fatalf("lower or tied retry replaced best submission: %+v %v", saved, err)
+	}
+	state, err = s.Checkpoint(ctx, 2, a.ID, "L1-1", "O2", key(paper))
+	if err != nil || !state.Task("L1-1").Checkpoints["O2"].Passed || state.Task("L1-1").Checkpoints["O2"].Score(3) != 3 {
+		t.Fatalf("full retry: %+v %v", state, err)
 	}
 }
 

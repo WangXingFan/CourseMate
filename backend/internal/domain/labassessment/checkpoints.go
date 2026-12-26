@@ -13,7 +13,8 @@ func Checkpoints(task string) []Checkpoint {
 // Unversioned and v1 assignments use the original fields, even when missing.
 func CheckpointsFor(task, version string) []Checkpoint {
 	points := originalCheckpoints(task)
-	if version != Version && version != "lab-grade-2026-12-v3" && version != "lab-grade-2026-12-v2" {
+	const v4 = "lab-grade-2026-12-v4"
+	if version != Version && version != v4 && version != "lab-grade-2026-12-v3" && version != "lab-grade-2026-12-v2" {
 		return points
 	}
 	add := func(index int, f Field) {
@@ -43,7 +44,7 @@ func CheckpointsFor(task, version string) []Checkpoint {
 	if version != "lab-grade-2026-12-v2" {
 		addObjectiveChecks(task, add)
 	}
-	if version == Version {
+	if version == Version || version == v4 {
 		addOperationChecks(task, add)
 	}
 	return points
@@ -118,7 +119,7 @@ func originalCheckpoints(task string) []Checkpoint {
 		result = append(result, Checkpoint{Maximum: maximum, Paper: Paper{TaskID: task, Title: Titles[task], Prompt: prompt, Explanation: explanation, Fields: fields, Parameters: map[string]float64{}, Reference: []Point{}}})
 	}
 	n := func(id, label, unit string, value float64) Field {
-		return number(id, label, unit, 0, value, "按指定参数重新计算或读取波形；全部条件通过才获得该检查点分数。")
+		return number(id, label, unit, 0, value, "按指定参数重新计算或读取波形。")
 	}
 	switch task {
 	case "L1-1":

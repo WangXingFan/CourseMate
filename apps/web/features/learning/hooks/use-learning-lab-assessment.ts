@@ -3,6 +3,8 @@
 import type { LabQuestionRequest } from "@deeix/api-contract";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { usesFieldScoring } from "@/features/learning/model/lab-paper-answers";
 import { listLabAssessments, readLabAssessment, mutateLabAssessment, readLabAssessmentQuestion, answerLabAssessmentQuestion, type LabAssessmentResponse, type LabFocusRequest } from "@/shared/api/lab-assessments";
 import { ApiError, pathParam } from "@/shared/api/http-client";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
@@ -33,7 +35,15 @@ export function useLearningLabAssessment(accessToken: string, course: string) {
     setPending(true); setError("");
     try {
       const next = await mutateLabAssessment(accessToken, data.assignment.id, task, action, answers ? { answers, requestId: requestID, confirmBlank } : undefined);
-      if (stamp === generation.current) setData(next);
+      if (stamp === generation.current) {
+        setData(next);
+        if (answers && action.startsWith("checkpoints/") && usesFieldScoring(next.assignment.version)) {
+          const saved = next.tasks.find((item) => item.id === task)?.checkpoints.find((point) => action === `checkpoints/${point.id}`);
+          if (saved?.result?.fields.some((field) => field.submitted !== (answers[field.id] ?? "").trim())) {
+            toast(t("previousBestKept"));
+          }
+        }
+      }
     } catch (cause) {
       if (stamp === generation.current) {
         setError(cause instanceof ApiError && cause.errorCode?.startsWith("lab.") ? t(`errors.${cause.errorCode.slice(4)}`) : resolveError(cause));

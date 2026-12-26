@@ -4,7 +4,35 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"time"
 )
+
+// Keep one complete answer sheet per checkpoint. Combining fields from
+// different runs would break the link between the recorded trial and its grade.
+func (s *TaskState) RecordCheckpoint(key, version string, point Checkpoint, answers map[string]string, at time.Time) error {
+	result, err := Grade(point.Paper, answers)
+	if err != nil {
+		return err
+	}
+	passed, answered := true, false
+	for _, field := range result.Fields {
+		passed = passed && field.Correct
+		answered = answered || field.Submitted != ""
+	}
+	perField := version == Version
+	if perField && !answered {
+		return ErrInvalid
+	}
+	previous, exists := s.Checkpoints[key]
+	if previous.Passed || perField && exists && result.Score <= previous.Result.Score {
+		return nil
+	}
+	s.Checkpoints[key] = CheckpointResult{
+		Passed: passed, PerField: perField, At: at,
+		Paper: &point.Paper, Answers: answers, Result: result,
+	}
+	return nil
+}
 
 func Grade(p Paper, answers map[string]string) (Result, error) {
 	result := Result{Fields: []FieldResult{}}

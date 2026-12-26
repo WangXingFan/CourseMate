@@ -185,7 +185,7 @@ func (r *Repo) GoalEvidence(ctx context.Context, users []uint, classID uint, now
 						best = attempt
 					}
 				}
-				emit := func(p lab.Paper, result *lab.Result, prefix string, at *time.Time, passed bool) {
+				emit := func(p lab.Paper, result *lab.Result, prefix string, at *time.Time, countFields bool) {
 					if at == nil || at.IsZero() {
 						return
 					}
@@ -195,7 +195,7 @@ func (r *Repo) GoalEvidence(ctx context.Context, users []uint, classID uint, now
 							continue
 						}
 						earned := 0.0
-						if result != nil && passed {
+						if result != nil && countFields {
 							for _, fr := range result.Fields {
 								if fr.ID == f.ID {
 									earned = fr.Points
@@ -224,7 +224,7 @@ func (r *Repo) GoalEvidence(ctx context.Context, users []uint, classID uint, now
 					if !ok {
 						emit(cp.Paper, nil, key, end, false)
 					} else {
-						emit(entry.GradedPaper(cp.Paper, i), &entry.Result, key, &entry.At, entry.Passed)
+						emit(entry.GradedPaper(cp.Paper, i), &entry.Result, key, &entry.At, entry.CountsFields())
 					}
 				}
 			}

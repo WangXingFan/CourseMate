@@ -148,7 +148,7 @@ func pendingTask(a domain.Assignment, state domain.State) (string, bool) {
 		if task != nil {
 			attempts = task.CurrentAttempts()
 		}
-		if task == nil || len(attempts) == 0 || attempts[len(attempts)-1].SubmittedAt == nil || !task.Checkpoints["O1"].Passed || !task.Checkpoints["O2"].Passed {
+		if task == nil || len(attempts) == 0 || attempts[len(attempts)-1].SubmittedAt == nil || !task.Checkpoints["O1"].CountsFields() || !task.Checkpoints["O2"].CountsFields() {
 			if pending == "" {
 				pending = taskID
 			}
@@ -502,18 +502,7 @@ func (s *Service) Checkpoint(ctx context.Context, actor uint, id, task, key stri
 			index = 1
 		}
 		point := domain.EditedCheckpoints(task, version, edits)[index]
-		result, err := domain.Grade(point.Paper, answers)
-		if err != nil {
-			return err
-		}
-		passed := true
-		for _, f := range result.Fields {
-			passed = passed && f.Correct
-		}
-		if !t.Checkpoints[key].Passed {
-			t.Checkpoints[key] = domain.CheckpointResult{Passed: passed, At: s.now().UTC(), Paper: &point.Paper, Answers: answers, Result: result}
-		}
-		return nil
+		return t.RecordCheckpoint(key, version, point, answers, s.now().UTC())
 	})
 }
 func (s *Service) Explain(ctx context.Context, actor uint, id, task string) (domain.State, error) {

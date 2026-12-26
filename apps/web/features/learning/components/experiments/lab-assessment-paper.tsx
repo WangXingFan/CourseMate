@@ -79,8 +79,8 @@ export function LabAssessmentResult({ paper, result, showScores = false, conditi
   </div>;
 }
 
-export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, showScores = false, checkpoint = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit, renderWorkbench }: {
-  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; legacyDraftKey?: string; pending: boolean; disabled: boolean; showScores?: boolean; checkpoint?: boolean; practice?: boolean; confirmBlankSubmission?: boolean; submitLabel?: string;
+export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pending, disabled, showScores = false, checkpoint = false, perField = false, practice = false, confirmBlankSubmission = true, submitLabel, onSubmit, renderWorkbench }: {
+  paper: LabPaperResponse; initial: Record<string, string>; draftKey: string; legacyDraftKey?: string; pending: boolean; disabled: boolean; showScores?: boolean; checkpoint?: boolean; perField?: boolean; practice?: boolean; confirmBlankSubmission?: boolean; submitLabel?: string;
   onSubmit: (answers: Record<string, string>, requestID: string, confirmBlank: boolean) => Promise<void>;
   renderWorkbench?: (answers: Record<string, string>) => ReactNode;
 }) {
@@ -116,6 +116,10 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
   const ecgReady = ecgWidths.every((width) => ecgSeen.includes(width)) && (ecgMode !== "timing" || ecgTime !== 400);
   const [tested, setTested] = useState(operation && disabled ? initial.test ?? "" : "");
   const hasRun = !!tested && tested === answers.test;
+  const missingAnswers = perField
+    ? !paper.fields.some((field) => answers[field.id]?.trim())
+    : (blackBoxProbes.length > 0 || !!operationID || ecgMode !== null) && paper.fields.some((field) => !answers[field.id]?.trim()) || operation && !answers.observation;
+  const canSubmit = !pending && !disabled && !needsObservation && blackBoxReady && !missingAnswers && (!ecgMode || ecgReady) && (!operation || hasRun);
   const change = (id: string, value: string) => {
     const next = { ...answers, [id]: value };
     if (operation && id === "test") { setTested(""); next.observation = ""; }
@@ -129,7 +133,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
     ? paper.fields.map((field) => field.id === "zero" && field.unit === "Hz" ? { ...field, label: t("laplace.L3-3.zeroFrequency") } : field)
     : paper.fields;
   return <>
-    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (needsObservation) return; if (confirmBlankSubmission && !checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
+    <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (!canSubmit) return; if (confirmBlankSubmission && !checkpoint && paper.fields.some((f) => !answers[f.id]?.trim())) setConfirm(true); else void submit(checkpoint); }}>
       <LabAssessmentPaper paper={paper} onObservationView={(id) => setBlackBoxSeen((seen) => seen.includes(id) ? seen : [...seen, id])} />
       {!blackBoxReady && !disabled && <p className="text-base leading-7">{b("compareFirst")}</p>}
       {ecgMode && <div className="space-y-5" data-ecg-operation={ecgMode}><div className="flex flex-wrap gap-3">{ecgWidths.map((width) => <Button key={width} type="button" variant={width === ecgWidth ? "default" : "outline"} aria-pressed={width === ecgWidth} data-ecg-width={width} onClick={() => { setEcgWidth(width); setEcgSeen((seen) => seen.includes(width) ? seen : [...seen, width]); }}>{width} ms</Button>)}</div><EcgObservationPlot station={ecgMode} widthMs={ecgWidth} timeMs={ecgTime} onTime={setEcgTime} />{!ecgReady && !disabled && <p className="text-base leading-7">{e(ecgMode === "timing" ? "moveFirst" : "compareFirst")}</p>}</div>}
@@ -150,7 +154,7 @@ export function LabAssessmentForm({ paper, initial, draftKey, legacyDraftKey, pe
         </Fragment>)}
       </div>
       {needsObservation && !disabled && <p role="status" className="text-sm">{t("operations.finish")}</p>}
-      <Button type="submit" disabled={pending || disabled || !!needsObservation || !blackBoxReady || (blackBoxProbes.length > 0 || !!operationID || ecgMode !== null) && paper.fields.some((field) => !answers[field.id]?.trim()) || ecgMode !== null && !ecgReady || operation && (!hasRun || !answers.observation)}>{pending ? t("saving") : submitLabel ?? t(checkpoint ? "check" : "submit")}</Button>
+      <Button type="submit" disabled={!canSubmit}>{pending ? t("saving") : submitLabel ?? t(checkpoint ? "check" : "submit")}</Button>
     </form>
     <AlertDialog open={confirm} onOpenChange={setConfirm}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{t("blankTitle")}</AlertDialogTitle><AlertDialogDescription>{t(practice ? "practiceBlankDescription" : "blankDescription")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("back")}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirm(false); void submit(true); }}>{t("confirmSubmit")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;

@@ -206,15 +206,7 @@ func reportBody(d dataset, st class.Student, course string) (*fpdf.Fpdf, string,
 		if task.Correction != nil {
 			line(fmt.Sprintf("教师更正后的任务总分：%.2f / 25；原因：%s", task.Correction.Score, task.Correction.Reason))
 		}
-		checkpoints := []string{}
-		for _, key := range []string{"O1", "O2"} {
-			status := "未通过"
-			if task.Checkpoints[key].Passed {
-				status = "已通过"
-			}
-			checkpoints = append(checkpoints, key+"："+status)
-		}
-		line("操作检查点 " + strings.Join(checkpoints, "；"))
+		line("操作检查点 O1 " + checkpoint(task, "O1") + "，O2 " + checkpoint(task, "O2"))
 		heading("任务要求与题目图形")
 		line(paper.Prompt)
 		if paper.Formula != "" {

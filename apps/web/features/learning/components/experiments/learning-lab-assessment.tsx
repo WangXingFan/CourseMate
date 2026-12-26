@@ -14,7 +14,7 @@ import { LabAssessmentSequence } from "@/features/learning/components/experiment
 import { useLearningLabAssessment } from "@/features/learning/hooks/use-learning-lab-assessment";
 import { useLearningLabAccess } from "@/features/learning/hooks/use-learning-lab-access";
 import { NativeLabClosed } from "./native-lab-closed";
-import { LAPLACE_CHECKPOINT_TASKS } from "@/features/learning/model/lab-paper-answers";
+import { LAPLACE_CHECKPOINT_TASKS, usesFieldScoring } from "@/features/learning/model/lab-paper-answers";
 import type { LabTaskResponse } from "@/shared/api/lab-assessments";
 import { useTeachingMessageRead } from "@/shared/hooks/use-teaching-message-read";
 import { createSecureUUID } from "@/shared/lib/secure-id";
@@ -22,12 +22,12 @@ import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 const LabAssessmentWorkbench = dynamic(() => import("./lab-assessment-workbench").then((module) => module.LabAssessmentWorkbench), { ssr: false, loading: () => <Spinner /> });
 
-function TaskCompletion({ task }: { task: LabTaskResponse }) {
+function TaskCompletion({ task, perField }: { task: LabTaskResponse; perField: boolean }) {
   const t = useTranslations("learning.assessment");
   const latest = task.attempts.at(-1);
   if (!latest?.submittedAt || latest.disqualified) return null;
 
-  const missing = ["O1", "O2"].filter((id) => !task.checkpoints.some((point) => point.id === id && point.passed));
+  const missing = ["O1", "O2"].filter((id) => !task.checkpoints.some((point) => point.id === id && (point.passed || perField && point.result)));
   if (missing.length) return <span className="max-w-1/2 shrink-0 text-right text-sm text-balance text-muted-foreground">{t("submittedPending", { checkpoints: missing.join(" / ") })}</span>;
   return <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-success">
     <CheckCircle2 aria-hidden className="size-4" strokeWidth={1.6} />{t("taskComplete")}
@@ -53,6 +53,7 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
   }, []);
   const course = taskID.slice(0, 2);
   const model = useLearningLabAssessment(accessToken, course);
+  const perField = usesFieldScoring(model.data?.assignment.version);
   const access = useLearningLabAccess();
   const canOperate = access.courses?.[course];
   const task = model.data?.tasks.find((item) => item.id === taskID);
@@ -129,12 +130,13 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
       <nav className="mb-7 grid gap-2 sm:grid-cols-2" aria-label={t("task")}>
         {model.data.tasks.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={taskID === item.id ? "page" : undefined} className={`flex items-center justify-between gap-3 border-b border-border px-3 py-4 text-sm ${taskID === item.id ? "bg-accent shadow-[inset_2px_0_0_var(--primary)]" : "hover:bg-accent/50"}`}>
           <span>{item.id} · {item.title}</span>
-          <TaskCompletion task={item} />
+          <TaskCompletion task={item} perField={perField} />
         </a>)}
       </nav>
       {task && <section key={`${model.data.assignment.id}:${taskID}`} className="space-y-7">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-normal">{task.title}</h2><span className="text-sm text-muted-foreground">{t(task.status === "missing" ? "notSubmitted" : `status.${task.status}`)}</span></div>
         <div className="space-y-3"><h3 className="font-display text-xl font-normal">{t("operationTitle")}</h3><p className="text-sm leading-7">{taskID === "L1-2" ? b("operationInstruction") : taskID === "L1-3" ? d("operationInstruction") : taskID === "L1-4" ? e("operationInstruction") : t(guided ? "laplace.instructions" : "operationHint")}</p>
+          <p className="text-sm leading-6 text-muted-foreground">{t(perField ? "perFieldRule" : "groupRule")}</p>
           {canAnswer && !canOperate && <NativeLabClosed loading={!access.courses && !access.error} error={access.error} refresh={access.refresh} />}
           {canAnswer && canOperate && !guided && !["L1-2", "L1-3", "L1-4"].includes(taskID) && <LabAssessmentWorkbench taskID={taskID} />}
           {task.checkpoints.map((point) => <details key={point.id} className="rounded-lg border border-border p-4 sm:p-5"
@@ -143,12 +145,17 @@ function AssessmentWorkspace({ accessToken, accountID }: { accessToken: string; 
               if (event.currentTarget.open) setExpandedCheckpoint(point.id);
               else setExpandedCheckpoint((current) => current === point.id ? "" : current);
             } : undefined}>
-            <summary className="cursor-pointer text-sm">{point.id} · {guided && <>{t(`laplace.${taskID}.${point.id}`)} · </>}{t(point.passed ? "passed" : "notPassed")}</summary><div className="mt-5 space-y-5">
-            <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint pending={model.pending} disabled={!canAnswer || !canOperate || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)}
+            <summary className="cursor-pointer text-sm leading-6">{point.id} · {guided && <>{t(`laplace.${taskID}.${point.id}`)} · </>}
+              {perField && !point.passed
+                ? point.result ? t("recordedFields", { correct: point.result.fields.filter((field) => field.correct).length, total: point.result.fields.length }) : t("notSubmitted")
+                : t(point.passed ? "passed" : "notPassed")}
+            </summary><div className="mt-5 space-y-5">
+            <LabAssessmentForm key={`${point.id}:${point.passed}`} paper={point.paper} initial={point.answers} draftKey={`lab:${accountID}:${model.data?.assignment.id}:${taskID}:${point.id}`} checkpoint perField={perField} pending={model.pending} disabled={!canAnswer || !canOperate || point.passed} onSubmit={(answers) => model.checkpoint(taskID, point.id, answers)}
               renderWorkbench={guided && canAnswer && canOperate && expandedCheckpoint === point.id
                 ? (answers) => <LabAssessmentWorkbench taskID={taskID} checkpoint={point.id} answers={answers} />
                 : undefined} />
             {point.result && <div className="space-y-3">
+              {perField && <p role="status" className="text-sm font-medium">{t("bestCheckpoint", { correct: point.result.fields.filter((field) => field.correct).length, total: point.result.fields.length })}</p>}
               {point.resultPaper && <><h4 className="text-base font-medium">{t("previousCheckpoint")}</h4><LabAssessmentPaper paper={point.resultPaper} /></>}
               <LabAssessmentResult paper={point.resultPaper ?? point.paper} result={point.result} conditionsOnly />
             </div>}

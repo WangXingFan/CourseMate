@@ -38,16 +38,19 @@ func parameters(p lab.Paper) string {
 	sort.Strings(a)
 	return strings.Join(a, "  ")
 }
-func checkpoint(rec *taskRecord, key string) string {
-	if rec.task == nil {
+func checkpoint(task *lab.TaskState, key string) string {
+	if task == nil {
 		return "未记录"
 	}
-	c, ok := rec.task.Checkpoints[key]
+	c, ok := task.Checkpoints[key]
 	if !ok {
 		return "未记录"
 	}
 	if c.Passed {
 		return "通过"
+	}
+	if c.PerField {
+		return num(c.Result.Score) + " 分"
 	}
 	return "未通过"
 }
@@ -118,7 +121,7 @@ func analysisWorkbook(r *analysisReport) (*File, error) {
 		}
 		learners = append(learners, row)
 		for _, rec := range p.records {
-			line := []any{p.code, rec.id, rec.status(), checkpoint(rec, "O1"), checkpoint(rec, "O2"), nil, nil, nil, nil, nil, nil, "", "", "", "", "", p.feedback[rec.id[:2]]}
+			line := []any{p.code, rec.id, rec.status(), checkpoint(rec.task, "O1"), checkpoint(rec.task, "O2"), nil, nil, nil, nil, nil, nil, "", "", "", "", "", p.feedback[rec.id[:2]]}
 			if rec.task != nil {
 				if len(rec.task.Checkpoints) > 0 || rec.first != nil {
 					line[5] = rec.operations

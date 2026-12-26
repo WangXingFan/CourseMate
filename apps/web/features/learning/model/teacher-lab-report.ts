@@ -1,5 +1,9 @@
 import type { LabAssessmentResponse, LabReportResponse } from "@deeix/api-contract";
 
+export function formatLabScore(score?: number) {
+  return score == null ? "—" : String(Number(score.toFixed(2)));
+}
+
 export function labReportGrade(grade: LabAssessmentResponse | undefined): number | null {
   if (!grade) return null;
   const graded = grade.tasks.some((task) =>
