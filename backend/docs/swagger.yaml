@@ -8927,6 +8927,85 @@ definitions:
     - data
     - errorMsg
     type: object
+  PointComparison:
+    properties:
+      aggregate:
+        type: number
+        x-nullable: true
+      average:
+        type: number
+        x-nullable: true
+      bands:
+        description: Descending from 90+ to below 60, before rounding.
+        items:
+          type: integer
+        type: array
+      graded:
+        type: integer
+      knowledge:
+        type: number
+        x-nullable: true
+      lost:
+        type: integer
+      number:
+        type: string
+      quality:
+        type: number
+        x-nullable: true
+      skill:
+        type: number
+        x-nullable: true
+      title:
+        type: string
+      weekly:
+        additionalProperties:
+          format: float64
+          type: number
+        description: Beijing Monday (YYYY-MM-DD), absent when ungraded.
+        type: object
+    required:
+    - aggregate
+    - average
+    - bands
+    - graded
+    - knowledge
+    - lost
+    - number
+    - quality
+    - skill
+    - title
+    - weekly
+    type: object
+  PointScoreReport:
+    properties:
+      points:
+        items:
+          $ref: '#/definitions/PointComparison'
+        type: array
+      students:
+        items:
+          $ref: '#/definitions/PointScoreStudent'
+        type: array
+    required:
+    - points
+    - students
+    type: object
+  PointScoreStudent:
+    properties:
+      name:
+        type: string
+      scores:
+        additionalProperties:
+          $ref: '#/definitions/StudentPointResult'
+        description: Keyed by point number.
+        type: object
+      username:
+        type: string
+    required:
+    - name
+    - scores
+    - username
+    type: object
   PortfoliosResponse:
     properties:
       portfolios:
@@ -10723,6 +10802,16 @@ definitions:
         type: array
     required:
     - students
+    type: object
+  StudentPointResult:
+    properties:
+      rate:
+        type: number
+      submitted:
+        type: integer
+    required:
+    - rate
+    - submitted
     type: object
   StudentProjectsResponse:
     properties:
@@ -18957,6 +19046,58 @@ paths:
       - BearerAuth: []
       summary: Export knowledge point scores and chart data for the class or one current
         student
+      tags:
+      - classrooms
+  /classrooms/{id}/mastery/point-scores:
+    get:
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Current student public ID. Omit to include the full class
+        in: query
+        name: studentId
+        type: string
+      - description: Inclusive start time (RFC3339)
+        in: query
+        name: startAt
+        type: string
+      - description: Exclusive end time (RFC3339)
+        in: query
+        name: endAt
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/PointScoreReport'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Read the knowledge point figures used in the classroom score workbook
       tags:
       - classrooms
   /classrooms/{id}/mastery/weights:

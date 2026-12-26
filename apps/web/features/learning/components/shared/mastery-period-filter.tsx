@@ -7,16 +7,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { MasteryPeriod } from "@/shared/api/learning-mastery";
 
-export function MasteryPeriodFilter({ period, onChange }: { period: MasteryPeriod; onChange: (period: MasteryPeriod) => void }) {
+export function useMasteryPeriodLabel(period: MasteryPeriod) {
   const t = useTranslations("learning.mastery.period");
   const locale = useLocale();
+  const start = period.startAt ? new Date(period.startAt).toLocaleDateString(locale) : "";
+  const end = period.endAt ? new Date(new Date(period.endAt).getTime() - 1).toLocaleDateString(locale) : "";
+  return start && end ? t("range", { start, end }) : start ? t("from", { start }) : end ? t("until", { end }) : t("all");
+}
+
+export function MasteryPeriodFilter({ period, onChange }: { period: MasteryPeriod; onChange: (period: MasteryPeriod) => void }) {
+  const t = useTranslations("learning.mastery.period");
+  const scope = useMasteryPeriodLabel(period);
   const id = useId();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const invalid = !!startDate && !!endDate && startDate > endDate;
-  const start = period.startAt ? new Date(period.startAt).toLocaleDateString(locale) : "";
-  const end = period.endAt ? new Date(new Date(period.endAt).getTime() - 1).toLocaleDateString(locale) : "";
-  const scope = start && end ? t("range", { start, end }) : start ? t("from", { start }) : end ? t("until", { end }) : t("all");
 
   return <form className="mb-6 space-y-3 border-b border-border pb-6" onSubmit={(event) => {
     event.preventDefault();

@@ -29,36 +29,70 @@ func (p *pointScore) add(e learning.GoalEvidence) {
 	}
 }
 
-func scorePercent(earned, possible float64) any {
+func scorePercent(earned, possible float64) *float64 {
 	if possible == 0 {
 		return nil
 	}
-	return rounded(100 * earned / possible)
+	v := rounded(100 * earned / possible)
+	return &v
 }
 
-func goalColumns(rows []learning.GoalEvidence, weights learning.GoalWeights) []any {
+func goalRates(rows []learning.GoalEvidence, weights learning.GoalWeights) [4]*float64 {
 	a := learning.SummarizeGoals(rows, weights, 1)
-	var columns []any
-	for _, s := range a.Scores {
-		columns = append(columns, scorePercent(s.Earned, s.Possible))
+	var rates [4]*float64
+	for i, s := range a.Scores {
+		rates[i] = scorePercent(s.Earned, s.Possible)
 	}
-	if a.Overall == nil {
-		return append(columns, nil)
+	if a.Overall != nil {
+		v := rounded(*a.Overall)
+		rates[3] = &v
 	}
-	return append(columns, rounded(*a.Overall))
+	return rates
 }
 
-type pointSummary struct {
-	pointScore
+type PointScoreReport struct {
+	Points   []PointComparison   `json:"points"`
+	Students []PointScoreStudent `json:"students"`
+	scope    string
+	dates    []time.Time
+}
+
+type PointComparison struct {
+	Number    string             `json:"number"`
+	Title     string             `json:"title"`
+	Average   *float64           `json:"average" extensions:"x-nullable"`
+	Aggregate *float64           `json:"aggregate" extensions:"x-nullable"`
+	Knowledge *float64           `json:"knowledge" extensions:"x-nullable"`
+	Skill     *float64           `json:"skill" extensions:"x-nullable"`
+	Quality   *float64           `json:"quality" extensions:"x-nullable"`
+	Graded    int                `json:"graded"`
+	Lost      int                `json:"lost"`
+	Bands     [5]int             `json:"bands"`  // Descending from 90+ to below 60, before rounding.
+	Weekly    map[string]float64 `json:"weekly"` // Beijing Monday (YYYY-MM-DD), absent when ungraded.
+
+	total                  pointScore
 	rows                   []learning.GoalEvidence
 	rates                  distribution
-	bands                  [5]int
+	overall                *float64
 	answered, lostStudents int
+}
+
+type PointScoreStudent struct {
+	Name     string                        `json:"name"`
+	Username string                        `json:"username"`
+	Scores   map[string]StudentPointResult `json:"scores"` // Keyed by point number.
+}
+
+type StudentPointResult struct {
+	Rate      float64 `json:"rate"`
+	Submitted int     `json:"submitted"`
+	score     pointScore
+	rows      []learning.GoalEvidence
 }
 
 // The authenticated mastery report already applies the period, exclusions,
 // current roster and most recent answer for each question and stage.
-func MasteryWorkbook(report *classroom.MasteryReport, period learning.MasteryPeriod, studentID string) (*File, error) {
+func MasteryScores(report *classroom.MasteryReport, studentID string) (*PointScoreReport, error) {
 	students := report.Students
 	scope := "全班"
 	if studentID != "" {
@@ -69,18 +103,14 @@ func MasteryWorkbook(report *classroom.MasteryReport, period learning.MasteryPer
 		students = students[i : i+1]
 		scope = students[0].Username
 	}
-	points := make(map[string]*pointSummary)
-	matrix := [][]any{{"学号", "姓名"}}
-	trend := [][]any{{"周一（北京时间）"}}
-	for _, item := range report.Concepts {
-		id := item.Concept.ID
-		points[id] = &pointSummary{}
-		number := strings.TrimPrefix(id, "point:")
-		matrix[0] = append(matrix[0], number)
-		trend[0] = append(trend[0], number)
+	result := &PointScoreReport{scope: scope, Points: make([]PointComparison, len(report.Concepts)), Students: make([]PointScoreStudent, 0, len(students))}
+	points := make(map[string]*PointComparison)
+	for i, item := range report.Concepts {
+		c := item.Concept
+		result.Points[i] = PointComparison{Number: strings.TrimPrefix(c.ID, "point:"), Title: c.Title, Weekly: map[string]float64{}}
+		points[c.ID] = &result.Points[i]
 	}
 	weeks := map[time.Time]map[string]pointScore{}
-	detail := [][]any{{"学号", "姓名", "知识点", "得分率（%）", "知识（%）", "技能（%）", "素质（%）", "综合达成度（%）", "实得分", "满分", "已交评分项数", "未交评分项数", "已交失分项数"}}
 	for _, student := range students {
 		byPoint := map[string][]learning.GoalEvidence{}
 		for _, e := range student.GoalEvidence {
@@ -97,20 +127,14 @@ func MasteryWorkbook(report *classroom.MasteryReport, period learning.MasteryPer
 			w.add(e)
 			weeks[week][e.PointID] = w
 		}
-		line := []any{student.Username, student.Name}
-		for _, item := range report.Concepts {
-			c := item.Concept
-			rows := byPoint[c.ID]
-			if len(rows) == 0 {
-				line = append(line, nil)
-				continue
-			}
-			p := points[c.ID]
+		person := PointScoreStudent{Username: student.Username, Name: student.Name, Scores: map[string]StudentPointResult{}}
+		for id, rows := range byPoint {
+			p := points[id]
 			p.rows = append(p.rows, rows...)
 			var score pointScore
 			for _, e := range rows {
 				score.add(e)
-				p.add(e)
+				p.total.add(e)
 			}
 			if score.submitted > 0 {
 				p.answered++
@@ -127,37 +151,73 @@ func MasteryWorkbook(report *classroom.MasteryReport, period learning.MasteryPer
 				}
 				band++
 			}
-			p.bands[band]++
-			line = append(line, rounded(value))
-			row := []any{student.Username, student.Name, c.Title, rounded(value)}
-			row = append(row, goalColumns(rows, report.Weights)...)
-			detail = append(detail, append(row, rounded(score.earned), rounded(score.possible), score.submitted, score.missing, score.lost))
+			p.Bands[band]++
+			person.Scores[p.Number] = StudentPointResult{Rate: rounded(value), Submitted: score.submitted, score: score, rows: rows}
+		}
+		result.Students = append(result.Students, person)
+	}
+	for _, p := range points {
+		p.Graded, p.Lost = len(p.rates.values), p.total.lost
+		p.Average, p.Aggregate = p.rates.avg(), scorePercent(p.total.earned, p.total.possible)
+		goals := goalRates(p.rows, report.Weights)
+		p.Knowledge, p.Skill, p.Quality, p.overall = goals[0], goals[1], goals[2], goals[3]
+	}
+	for week, byPoint := range weeks {
+		result.dates = append(result.dates, week)
+		for id, score := range byPoint {
+			points[id].Weekly[week.Format(time.DateOnly)] = rounded(100 * score.earned / score.possible)
+		}
+	}
+	slices.SortFunc(result.dates, time.Time.Compare)
+	return result, nil
+}
+
+func MasteryWorkbook(report *classroom.MasteryReport, period learning.MasteryPeriod, studentID string) (*File, error) {
+	data, err := MasteryScores(report, studentID)
+	if err != nil {
+		return nil, err
+	}
+	students, dates, scope := data.Students, data.dates, data.scope
+	matrix := [][]any{{"学号", "姓名"}}
+	trend := [][]any{{"周一（北京时间）"}}
+	detail := [][]any{{"学号", "姓名", "知识点", "得分率（%）", "知识（%）", "技能（%）", "素质（%）", "综合达成度（%）", "实得分", "满分", "已交评分项数", "未交评分项数", "已交失分项数"}}
+	for _, student := range students {
+		line := []any{student.Username, student.Name}
+		for _, p := range data.Points {
+			item, ok := student.Scores[p.Number]
+			if !ok {
+				line = append(line, nil)
+				continue
+			}
+			line = append(line, item.Rate)
+			row := []any{student.Username, student.Name, p.Title, item.Rate}
+			for _, v := range goalRates(item.rows, report.Weights) {
+				row = append(row, mark(v))
+			}
+			score := item.score
+			detail = append(detail, append(row, rounded(score.earned), rounded(score.possible), item.Submitted, score.missing, score.lost))
 		}
 		matrix = append(matrix, line)
 	}
 	summary := [][]any{{"知识点", "人均得分率（%）", "汇总得分率（%）", "知识（%）", "技能（%）", "素质（%）", "综合达成度（%）", "有成绩人数", "有提交人数", "全部未交人数", "无评分记录人数", "实得分合计", "满分合计", "已交失分人数", "已交失分项次", "章", "小节", "编号"}}
 	bands := [][]any{{"知识点", "90 分及以上", "80 至不足 90 分", "70 至不足 80 分", "60 至不足 70 分", "不足 60 分", "有成绩人数", "无评分记录人数"}}
-	for _, item := range report.Concepts {
-		c := item.Concept
-		p := points[c.ID]
-		n := len(p.rates.values)
-		number := strings.TrimPrefix(c.ID, "point:")
+	for i, p := range data.Points {
+		n, number := p.Graded, p.Number
+		matrix[0] = append(matrix[0], number)
+		trend[0] = append(trend[0], number)
 		section := strings.Join(strings.Split(number, ".")[:2], ".")
-		row := []any{c.Title, mark(p.rates.avg()), scorePercent(p.earned, p.possible)}
-		row = append(row, goalColumns(p.rows, report.Weights)...)
-		summary = append(summary, append(row, n, p.answered, n-p.answered, len(students)-n, rounded(p.earned), rounded(p.possible), p.lostStudents, p.lost, c.Chapter, section, number))
-		bands = append(bands, []any{c.Title, p.bands[0], p.bands[1], p.bands[2], p.bands[3], p.bands[4], n, len(students) - n})
+		row := []any{p.Title, mark(p.Average), mark(p.Aggregate), mark(p.Knowledge), mark(p.Skill), mark(p.Quality), mark(p.overall)}
+		summary = append(summary, append(row, n, p.answered, n-p.answered, len(students)-n, rounded(p.total.earned), rounded(p.total.possible), p.lostStudents, p.Lost, report.Concepts[i].Concept.Chapter, section, number))
+		bands = append(bands, []any{p.Title, p.Bands[0], p.Bands[1], p.Bands[2], p.Bands[3], p.Bands[4], n, len(students) - n})
 	}
-	var dates []time.Time
-	for week := range weeks {
-		dates = append(dates, week)
-	}
-	slices.SortFunc(dates, time.Time.Compare)
 	for _, week := range dates {
 		row := []any{week}
-		for _, item := range report.Concepts {
-			w := weeks[week][item.Concept.ID]
-			row = append(row, scorePercent(w.earned, w.possible))
+		for _, p := range data.Points {
+			var value any
+			if rate, ok := p.Weekly[week.Format(time.DateOnly)]; ok {
+				value = rate
+			}
+			row = append(row, value)
 		}
 		trend = append(trend, row)
 	}

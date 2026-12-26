@@ -9407,6 +9407,87 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/mastery/point-scores": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Read the knowledge point figures used in the classroom score workbook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Current student public ID. Omit to include the full class",
+                        "name": "studentId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Inclusive start time (RFC3339)",
+                        "name": "startAt",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Exclusive end time (RFC3339)",
+                        "name": "endAt",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/PointScoreReport"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/mastery/weights": {
             "put": {
                 "security": [
@@ -32490,6 +32571,115 @@ const docTemplate = `{
                 }
             }
         },
+        "PointComparison": {
+            "type": "object",
+            "required": [
+                "aggregate",
+                "average",
+                "bands",
+                "graded",
+                "knowledge",
+                "lost",
+                "number",
+                "quality",
+                "skill",
+                "title",
+                "weekly"
+            ],
+            "properties": {
+                "aggregate": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "average": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "bands": {
+                    "description": "Descending from 90+ to below 60, before rounding.",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "graded": {
+                    "type": "integer"
+                },
+                "knowledge": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "lost": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "string"
+                },
+                "quality": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "skill": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "title": {
+                    "type": "string"
+                },
+                "weekly": {
+                    "description": "Beijing Monday (YYYY-MM-DD), absent when ungraded.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number",
+                        "format": "float64"
+                    }
+                }
+            }
+        },
+        "PointScoreReport": {
+            "type": "object",
+            "required": [
+                "points",
+                "students"
+            ],
+            "properties": {
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PointComparison"
+                    }
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PointScoreStudent"
+                    }
+                }
+            }
+        },
+        "PointScoreStudent": {
+            "type": "object",
+            "required": [
+                "name",
+                "scores",
+                "username"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "scores": {
+                    "description": "Keyed by point number.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/StudentPointResult"
+                    }
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
         "PortfoliosResponse": {
             "type": "object",
             "required": [
@@ -35054,6 +35244,21 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/StudentResponse"
                     }
+                }
+            }
+        },
+        "StudentPointResult": {
+            "type": "object",
+            "required": [
+                "rate",
+                "submitted"
+            ],
+            "properties": {
+                "rate": {
+                    "type": "number"
+                },
+                "submitted": {
+                    "type": "integer"
                 }
             }
         },

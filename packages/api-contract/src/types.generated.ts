@@ -3830,6 +3830,34 @@ export interface PlatformFileDeleteResponseDoc {
   errorMsg: string;
 }
 
+export interface PointComparison {
+  aggregate?: number | null;
+  average?: number | null;
+  /** Descending from 90+ to below 60, before rounding. */
+  bands: number[];
+  graded: number;
+  knowledge?: number | null;
+  lost: number;
+  number: string;
+  quality?: number | null;
+  skill?: number | null;
+  title: string;
+  /** Beijing Monday (YYYY-MM-DD), absent when ungraded. */
+  weekly: Record<string, number>;
+}
+
+export interface PointScoreReport {
+  points: PointComparison[];
+  students: PointScoreStudent[];
+}
+
+export interface PointScoreStudent {
+  name: string;
+  /** Keyed by point number. */
+  scores: Record<string, StudentPointResult>;
+  username: string;
+}
+
 export interface PortfoliosResponse {
   portfolios: TeachingPortfolio[];
 }
@@ -4610,6 +4638,11 @@ export interface StudentHomeworksResponse {
 
 export interface StudentListResponse {
   students: StudentResponse[];
+}
+
+export interface StudentPointResult {
+  rate: number;
+  submitted: number;
 }
 
 export interface StudentProjectsResponse {
@@ -9101,6 +9134,32 @@ export namespace Classrooms {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name MasteryPointScoresList
+   * @summary Read the knowledge point figures used in the classroom score workbook
+   * @request GET:/classrooms/{id}/mastery/point-scores
+   * @secure
+   */
+  export namespace MasteryPointScoresList {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {
+      /** Exclusive end time (RFC3339) */
+      endAt?: string;
+      /** Inclusive start time (RFC3339) */
+      startAt?: string;
+      /** Current student public ID. Omit to include the full class */
+      studentId?: string;
+    };
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = PointScoreReport;
   }
 
   /**

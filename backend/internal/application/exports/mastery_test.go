@@ -62,4 +62,23 @@ func TestMasteryWorkbook(t *testing.T) {
 	one := open("c")
 	check(one, "知识点对比", map[string]string{"G2": "72", "H2": "1", "C2": "76.67"})
 	check(one, "学生热力图", map[string]string{"A2": "001", "A3": ""})
+
+	charts, err := MasteryScores(report, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, empty := charts.Points[0], charts.Points[1]
+	if p.Graded != 2 || *p.Average != 38.33 || *p.Aggregate != 57.5 || *p.Knowledge != 40 || *p.Skill != 60 || *p.Quality != 90 ||
+		p.Bands != [5]int{0, 0, 1, 0, 1} || p.Lost != 3 || p.Weekly["2026-12-14"] != 40 || p.Weekly["2026-12-21"] != 75 {
+		t.Fatalf("chart totals disagree with workbook: %+v", p)
+	}
+	zero, ok := charts.Students[1].Scores[p.Number]
+	if !ok || zero.Rate != 0 || zero.Submitted != 0 || len(charts.Students[2].Scores) != 0 || empty.Average != nil || empty.Knowledge != nil || len(empty.Weekly) != 0 {
+		t.Fatal("missing work and no evidence must stay distinct")
+	}
+	report.Students[0].GoalEvidence = []learning.GoalEvidence{{PointID: point, Goal: "knowledge", Earned: 59999, Possible: 100000, At: monday}}
+	single, err := MasteryScores(report, "c")
+	if err != nil || len(single.Students) != 1 || single.Points[0].Bands[4] != 1 || single.Students[0].Scores[p.Number].Rate != 60 || single.Points[0].Skill != nil {
+		t.Fatalf("individual scope or pre-rounding band incorrect: %+v, %v", single, err)
+	}
 }

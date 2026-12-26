@@ -1,4 +1,4 @@
-import type { ClassroomMasteryResponse, Learning, LearningMasteryResponse } from "@deeix/api-contract";
+import type { ClassroomMasteryResponse, Learning, LearningMasteryResponse, PointScoreReport } from "@deeix/api-contract";
 import { authedFetch, authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
 
@@ -18,6 +18,10 @@ function periodQuery(period: MasteryPeriod, studentID?: string): string {
 export async function downloadPointScores(accessToken: string, classroomID: string, period: MasteryPeriod, studentID: string, signal: AbortSignal) {
   const response = await authedFetch(`/api/v1/classrooms/${pathParam(classroomID)}/mastery/export${periodQuery(period, studentID)}`, { accessToken, signal });
   return response.blob();
+}
+
+export function getPointScores(accessToken: string, classroomID: string, period: MasteryPeriod, studentID: string, signal: AbortSignal): Promise<PointScoreReport> {
+  return authedRequest(`/api/v1/classrooms/${pathParam(classroomID)}/mastery/point-scores${periodQuery(period, studentID)}`, { accessToken, signal });
 }
 
 export function getLearningMastery(accessToken: string, period: MasteryPeriod, signal?: AbortSignal): Promise<LearningMasteryData> {

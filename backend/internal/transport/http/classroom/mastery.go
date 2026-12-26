@@ -98,6 +98,37 @@ func (h *Handler) MasteryReport(c *gin.Context) {
 	response.Success(c, masteryReportResponse(item))
 }
 
+// PointScores godoc
+// @Summary Read the knowledge point figures used in the classroom score workbook
+// @Tags classrooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Classroom ID"
+// @Param studentId query string false "Current student public ID. Omit to include the full class"
+// @Param startAt query string false "Inclusive start time (RFC3339)"
+// @Param endAt query string false "Exclusive end time (RFC3339)"
+// @Success 200 {object} exports.PointScoreReport
+// @Failure 400,401,403,404,500 {object} response.Envelope
+// @Router /classrooms/{id}/mastery/point-scores [get]
+func (h *Handler) PointScores(c *gin.Context) {
+	period, ok := learningview.ParseMasteryPeriod(c)
+	if !ok {
+		return
+	}
+	report, err := h.service.MasteryReport(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), period)
+	if err != nil {
+		h.writeError(c, err)
+		return
+	}
+	scores, err := exports.MasteryScores(report, c.Query("studentId"))
+	if err != nil {
+		h.writeError(c, err)
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	response.Success(c, scores)
+}
+
 // ExportMastery godoc
 // @Summary Export knowledge point scores and chart data for the class or one current student
 // @Tags classrooms
