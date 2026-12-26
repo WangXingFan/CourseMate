@@ -986,8 +986,8 @@ obj-1.3.2-in_class-3,in_class,point:1.3.2,skill,medium,[8],自动核验通过,�
 obj-1.3.2-in_class-3-r,in_class_retest,point:1.3.2,skill,medium,[12],自动核验通过,待教师复核,
 obj-1.3.2-in_class-4,in_class,point:1.3.2,skill,medium,[-1],自动核验通过,待教师复核,恢复原信号 tδ(4−2t) 项。一阶矩再乘 t，得 2²/2−3=−1。
 obj-1.3.2-in_class-4-r,in_class_retest,point:1.3.2,skill,medium,[4],自动核验通过,待教师复核,恢复原信号 tδ(4−2t) 项。由一阶矩 2−N=−2 得 N=4。
-obj-1.3.2-after_class-1,after_class,point:1.3.2,quality,applied,[A],自动核验通过,待教师复核,
-obj-1.3.2-after_class-2,after_class,point:1.3.2,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-1.3.2-after_class-1,after_class,point:1.3.2,quality,applied,[A],自动核验通过,待教师复核,技术初审：两种脉冲冲量相同，仅 300 N 方案满足峰值上限
+obj-1.3.2-after_class-2,after_class,point:1.3.2,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：连续函数在 t=2 取样，保留移位冲激
 obj-1.3.2-after_class-3,after_class,point:1.3.2,skill,applied,[10000],自动核验通过,待教师复核,
 obj-1.3.2-after_class-4,after_class,point:1.3.2,skill,applied,[-5],自动核验通过,待教师复核,
 obj-1.3.2-after_class-5,after_class,point:1.3.2,skill,applied,[6],自动核验通过,待教师复核,
@@ -1553,8 +1553,8 @@ obj-2.5.2-in_class-3,in_class,point:2.5.2,skill,medium,[10],自动核验通过,�
 obj-2.5.2-in_class-3-r,in_class_retest,point:2.5.2,skill,medium,[11],自动核验通过,待教师复核,
 obj-2.5.2-in_class-4,in_class,point:2.5.2,skill,medium,[1],自动核验通过,待教师复核,
 obj-2.5.2-in_class-4-r,in_class_retest,point:2.5.2,skill,medium,[3],自动核验通过,待教师复核,
-obj-2.5.2-after_class-1,after_class,point:2.5.2,quality,applied,[B],自动核验通过,待教师复核,
-obj-2.5.2-after_class-2,after_class,point:2.5.2,knowledge,medium,[A],自动核验通过,待教师复核,
+obj-2.5.2-after_class-1,after_class,point:2.5.2,quality,applied,[B],自动核验通过,待教师复核,技术初审：3 ms 和 7 ms 两窗完全重叠时平台长 4 ms
+obj-2.5.2-after_class-2,after_class,point:2.5.2,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：等宽正矩形只有完全对齐时达到峰值
 obj-2.5.2-after_class-3,after_class,point:2.5.2,skill,applied,[8],自动核验通过,待教师复核,
 obj-2.5.2-after_class-4,after_class,point:2.5.2,skill,applied,[5],自动核验通过,待教师复核,
 obj-2.5.2-after_class-5,after_class,point:2.5.2,skill,applied,[5],自动核验通过,待教师复核,
@@ -1910,8 +1910,8 @@ obj-3.3.2-in_class-3,in_class,point:3.3.2,skill,medium,[-2],自动核验通过,�
 obj-3.3.2-in_class-3-r,in_class_retest,point:3.3.2,skill,medium,[3],自动核验通过,待教师复核,
 obj-3.3.2-in_class-4,in_class,point:3.3.2,skill,medium,[-10],自动核验通过,待教师复核,
 obj-3.3.2-in_class-4-r,in_class_retest,point:3.3.2,skill,medium,[6],自动核验通过,待教师复核,
-obj-3.3.2-after_class-1,after_class,point:3.3.2,quality,applied,[A],自动核验通过,待教师复核,
-obj-3.3.2-after_class-2,after_class,point:3.3.2,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-3.3.2-after_class-1,after_class,point:3.3.2,quality,applied,[A],自动核验通过,待教师复核,技术初审：直流保留 3 V，±50 Hz 各 2 V
+obj-3.3.2-after_class-2,after_class,point:3.3.2,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：实信号非零频率成共轭对，直流只计一次
 obj-3.3.2-after_class-3,after_class,point:3.3.2,skill,applied,[98],自动核验通过,待教师复核,
 obj-3.3.2-after_class-4,after_class,point:3.3.2,skill,applied,[5],自动核验通过,待教师复核,
 obj-3.3.2-after_class-5,after_class,point:3.3.2,skill,applied,[8],自动核验通过,待教师复核,
@@ -2821,8 +2821,8 @@ obj-4.5.1-in_class-2,in_class,point:4.5.1,skill,medium,[2],自动核验通过,�
 obj-4.5.1-in_class-2-r,in_class_retest,point:4.5.1,skill,medium,[9],自动核验通过,待教师复核,
 obj-4.5.1-in_class-3,in_class,point:4.5.1,skill,medium,[1.8333333333333333],自动核验通过,待教师复核,
 obj-4.5.1-in_class-3-r,in_class_retest,point:4.5.1,skill,medium,[12],自动核验通过,待教师复核,
-obj-4.5.1-after_class-1,after_class,point:4.5.1,quality,applied,[A],自动核验通过,待教师复核,
-obj-4.5.1-after_class-2,after_class,point:4.5.1,knowledge,medium,[B],自动核验通过,待教师复核,
+obj-4.5.1-after_class-1,after_class,point:4.5.1,quality,applied,[A],自动核验通过,待教师复核,技术初审：两次辨识初态不同，需清零或扣除零输入响应
+obj-4.5.1-after_class-2,after_class,point:4.5.1,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：全响应包含初态贡献，不能直接用任意一次测量求比值
 obj-4.5.1-after_class-3,after_class,point:4.5.1,skill,applied,[1],自动核验通过,待教师复核,
 obj-4.5.2-preview-1,preview,point:4.5.2,knowledge,easy,[B],自动核验通过,待教师复核,
 obj-4.5.2-preview-1-r,preview_retest,point:4.5.2,knowledge,easy,[A],自动核验通过,待教师复核,
