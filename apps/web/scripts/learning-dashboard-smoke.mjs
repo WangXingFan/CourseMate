@@ -40,7 +40,23 @@ const assignment = { pendingTaskId: "L1-1", inProgress: false, id: "lab", course
 const tasks = [{ id: "L1-1", attempts: [], checkpoints: [] }];
 const targetClass = {...classroom,id:"class-target",name:"信号与系统 · 二班"};
 const roster = [{id:"student-a",username:"001",displayName:"示例学生",joinedAt:before}];
-const consolidation = {id:"consolidation",title:"信号分类 · 巩固练习",purpose:"remediation",targetCount:1,phase:"after_class",status:"draft",sourceQuizId:"",submissionCount:0,createdAt:now,openedAt:null,closedAt:null,questions:[{id:"concept-q",prompt:"选择正确的信号分类",options:["周期","非周期"],answer:0,fields:[],formula:"",explanation:"按是否重复分类",conceptId:"lesson:ss-1-1",conceptTitle:"信号分类",lessonId:"ss-1-1"}]};
+const concept = { id: "point:1.1.2", title: "信号分类", kind: "core", lessonId: "ss-1-1", topic: "", chapter: "1", evidence: [] };
+const attainment = {
+  overall: null, covered: 0, total: 1,
+  scores: ["knowledge", "skill", "quality"].map((goal) => ({ goal, earned: 0, possible: 0, covered: 0 })),
+};
+const classroomMastery = {
+  classroomId: classroom.id, canEditWeights: true,
+  weights: { knowledge: 30, skill: 50, quality: 20, version: 0 },
+  attainment,
+  concepts: [{ concept, assessed: 1, weak: 1, secure: 0, developing: 0 }],
+  students: [{
+    id: roster[0].id, name: roster[0].displayName, username: roster[0].username,
+    weakConceptIds: [concept.id], statuses: ["weak"], attainment, goalEvidence: [],
+    counts: { total: 1, assessed: 1, weak: 1, secure: 0, developing: 0 },
+  }],
+};
+const consolidation = {id:"consolidation",title:"信号分类 · 巩固练习",purpose:"remediation",targetCount:1,phase:"after_class",status:"draft",sourceQuizId:"",submissionCount:0,createdAt:now,openedAt:null,closedAt:null,questions:[{id:"concept-q",prompt:"选择正确的信号分类",options:["周期","非周期"],answer:0,fields:[],formula:"",explanation:"按是否重复分类",conceptId:concept.id,conceptTitle:concept.title,lessonId:concept.lessonId}]};
 let remediationCreated=false,copyCreated=false;
 let studentID = "student-a";
 let reviewFailure = false;
@@ -130,7 +146,7 @@ async function session(role, locale = "zh-CN") {
       return;
     }
     else if (path.endsWith("/classrooms/class-target/students")) data = {students:[{...roster[0],id:"target-student"}]};
-    else if (path.endsWith("/classrooms/class/mastery")) data = {classroomId:"class",concepts:[{concept:{id:"lesson:ss-1-1",title:"信号分类",kind:"core",topic:"",chapter:"",evidence:[],status:"weak"},assessed:1,weak:1,secure:0,developing:0}],students:[{id:"student-a",name:"示例学生",username:"001",weakConceptIds:["lesson:ss-1-1"],counts:{assessed:1,weak:1,secure:0,developing:0,unassessed:0}}]};
+    else if (path.endsWith("/classrooms/class/mastery")) data = classroomMastery;
     else if (path.endsWith("/classrooms/class/remediation-bank")) data = {questions:consolidation.questions};
     else if (path.endsWith("/classrooms/class/remediations")) {const body=request.postDataJSON();assert.deepEqual(body.studentIds,["student-a"]);assert.deepEqual(body.questionIds,["concept-q"]); remediationCreated=true;data={quiz:consolidation};}
     else if (path.endsWith("/quizzes/consolidation/open")) {consolidation.status="open";data={updated:true};}
