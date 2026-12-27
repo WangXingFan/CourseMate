@@ -18,7 +18,7 @@ export function LabAnalysis(props: AnalysisProps) {
   const t = useTranslations("classrooms.exports.analysis");
   const courseLabel = useTranslations("classrooms.exports.courses");
   const { courses, setCourses, ongoing, setOngoing, threshold, setThreshold, samples, setSamples, source, setSource, cohorts, cohort, setCohort, mapping, setMapping, setFile, name, setName, pending, preview, setPreview, error, setError, tests, selected, duplicate, invalidFile, invalidNumbers, invalid, run } = useExportLabAnalysis(props);
-  return <section aria-labelledby="lab-analysis-title" className="space-y-5 border-t border-border pt-7 text-sm">
+  return <section aria-labelledby="lab-analysis-title" className="space-y-5 text-sm">
     <h2 className="font-display text-2xl font-normal" id="lab-analysis-title">{t("title")}</h2>
     <fieldset className="min-w-0 space-y-4" disabled={disabled || !!pending} onChange={() => { setPreview(undefined); setError(""); }}>
       <legend className="sr-only">{t("range")}</legend>

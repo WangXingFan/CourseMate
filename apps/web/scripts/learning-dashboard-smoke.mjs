@@ -202,29 +202,43 @@ const draftKeys = (page) => page.evaluate(() => Object.keys(localStorage).filter
 
 async function checkExportProfile(teacher) {
   await teacher.goto(`${base}/exports`);
+  await teacher.getByRole("tablist", { name: "导出类型", exact: true }).waitFor();
+  await teacher.getByRole("combobox", { name: "选择班级", exact: true }).locator('option[value="class"]').waitFor({ state: "attached" });
+  assert.equal(await teacher.getByRole("tablist", { name: "导出类型", exact: true }).getByRole("tab").count(), 6);
+  assert.equal(await teacher.getByRole("tabpanel").count(), 1, "unrelated export forms are visible together");
+  await teacher.getByRole("tab", { name: "学生报告", exact: true }).click();
+  assert.equal(await teacher.getByRole("region", { name: "学生实验报告", exact: true }).getByRole("button", { name: "打包下载 PDF", exact: true }).isEnabled(), true);
+  assert.equal(await teacher.getByRole("region", { name: "学生作业答卷", exact: true }).count(), 0);
+  await teacher.getByRole("tab", { name: "分项成绩", exact: true }).click();
+  await teacher.getByRole("button", { name: "归档表头", exact: true }).click();
   const section = teacher.getByRole("region", { name: "归档表头", exact: true });
   const save = section.getByRole("button", { name: "保存表头信息", exact: true });
-  const excel = teacher.getByRole("region", { name: "分项成绩", exact: true }).getByRole("button", { name: "导出 Excel", exact: true }).first();
-  const preview = teacher.getByRole("button", { name: "预览并定稿", exact: true });
+  const excel = teacher.getByRole("region", { name: "分项成绩", exact: true, includeHidden: true }).getByRole("button", { name: "导出 Excel", exact: true, includeHidden: true }).first();
+  const preview = teacher.getByRole("button", { name: "预览并定稿", exact: true, includeHidden: true });
   await section.getByText("请补全并保存表头信息后导出。", { exact: true }).waitFor();
   assert.equal(await save.isDisabled(), true);
   assert.equal(await excel.isDisabled(), true);
   assert.equal(await preview.isDisabled(), true);
-  assert.equal(await teacher.getByRole("region", { name: "学生实验报告", exact: true }).getByRole("button", { name: "打包下载 PDF", exact: true }).isEnabled(), true);
   assert.equal(await section.getByLabel("课程名称", { exact: true }).inputValue(), archiveProfile.courseName);
   const labels = { academicTerm: "学年学期", courseCode: "课程代码", courseName: "课程名称", teacherName: "教师姓名", college: "所属学院", teachingLocation: "上课教室" };
   for (const [key, label] of Object.entries(labels)) await section.getByLabel(label, { exact: true }).fill(archiveProfile[key]);
+  await teacher.getByRole("tab", { name: "综合成绩", exact: true }).click();
+  assert.equal(await preview.isDisabled(), true);
+  await teacher.getByRole("tab", { name: "归档表头", exact: true }).click();
+  assert.equal(await section.getByLabel("上课教室", { exact: true }).inputValue(), archiveProfile.teachingLocation, "switching tabs discarded header edits");
   assert.equal(await excel.isDisabled(), true, "unsaved headers allowed export");
   await save.click();
   await section.getByText("本班表头信息已保存", { exact: true }).waitFor();
   assert.deepEqual(exportProfiles.get("class"), archiveProfile);
   assert.equal(await excel.isEnabled(), true);
   assert.equal(await preview.isEnabled(), true);
+  await teacher.getByRole("tab", { name: "分项成绩", exact: true }).click();
   const downloading = teacher.waitForEvent("download");
   await excel.click();
   assert.deepEqual(await readFile(await (await downloading).path()), workbook);
   assert.equal(excelExports, 1);
   await teacher.reload();
+  await teacher.getByRole("tab", { name: "归档表头", exact: true }).click();
   await section.getByText("本班表头信息已保存", { exact: true }).waitFor();
   for (const [key, label] of Object.entries(labels)) assert.equal(await section.getByLabel(label, { exact: true }).inputValue(), archiveProfile[key]);
 
@@ -261,13 +275,25 @@ async function checkExportProfile(teacher) {
     await teacher.emulateMedia({ colorScheme });
     await section.scrollIntoViewIfNeeded();
     await screenshot(teacher, `export-profile-${width}-${colorScheme}`);
+    for (const name of ["分项成绩", "综合成绩", "学生报告", "目标达成", "教学分析", "归档表头"]) {
+      await teacher.getByRole("tablist", { name: "导出类型", exact: true }).getByRole("tab", { name, exact: true }).click();
+      await screenshot(teacher, `export-category-${name}-${width}-${colorScheme}`);
+    }
   }
   const english = await session("teacher", "en-US");
   await english.goto(`${base}/exports`);
+  await english.getByRole("tab", { name: "Archive headers", exact: true }).click();
   await english.getByText("Header information saved for this class", { exact: true }).waitFor();
   assert.equal(await english.getByLabel("Teaching room", { exact: true }).inputValue(), "A203");
   await english.setViewportSize({ width: 390, height: 950 });
   await screenshot(english, "export-profile-english-mobile");
+  assert.ok(await english.getByRole("tab").evaluateAll((tabs) => tabs.every((tab) => tab.scrollWidth <= tab.clientWidth + 1)), "English category labels overlap");
+  await english.getByRole("tab", { name: "Student reports", exact: true }).click();
+  for (const colorScheme of ["light", "dark"]) {
+    await english.emulateMedia({ colorScheme });
+    await screenshot(english, `export-reports-english-mobile-${colorScheme}`);
+    assert.ok(await english.getByRole("tab").evaluateAll((tabs) => tabs.every((tab) => tab.scrollWidth <= tab.clientWidth + 1)), "English report tabs overflow");
+  }
 }
 
 try {
@@ -388,12 +414,17 @@ try {
   }
   if (!process.env.TEACHER_CONTINUITY_ONLY && !process.env.EXPORT_PROFILE_ONLY) {
     await teacher.goto(`${base}/exports`);
+    await teacher.getByRole("tab", { name: "学生报告", exact: true }).click();
+    await teacher.getByRole("tab", { name: "学生作业答卷", exact: true }).click();
     const section = teacher.getByRole("region", { name: "学生作业答卷", exact: true });
     const choice = section.getByRole("combobox");
     await section.getByText("已提交 1 份答卷", { exact: true }).waitFor();
     assert.equal(await choice.locator("option").count(), 2, "scheduled or withdrawn homework was offered");
     await choice.selectOption("paper-2");
     await section.getByText("已提交 2 份答卷", { exact: true }).waitFor();
+    await teacher.getByRole("tab", { name: "目标达成", exact: true }).click();
+    await teacher.getByRole("tab", { name: "学生报告", exact: true }).click();
+    assert.equal(await choice.inputValue(), "paper-2", "switching tabs discarded homework selection");
     for (const width of [1440, 390]) for (const colorScheme of ["light", "dark"]) {
       await teacher.setViewportSize({ width, height: 950 });
       await teacher.emulateMedia({ colorScheme });
@@ -434,6 +465,8 @@ try {
     assert.equal(new URL(teacher.url()).pathname, "/learn");
     await teacher.locator('a[href="/exports"]').first().click();
     await teacher.waitForURL(`${base}/exports`);
+    await teacher.getByRole("tab", { name: "学生报告", exact: true }).click();
+    await teacher.getByRole("tab", { name: "学生作业答卷", exact: true }).click();
     await teacher.getByRole("combobox", { name: "选择班级", exact: true }).selectOption("class-target");
     await choice.getByText("本班暂无已开始的作业", { exact: true }).waitFor({ state: "attached" });
     assert.equal(await downloadButton.isDisabled(), true);
@@ -448,10 +481,13 @@ try {
     assert.equal(await downloadButton.isEnabled(), true);
     const englishTeacher = await session("teacher", "en-US");
     await englishTeacher.goto(`${base}/exports`);
+    await englishTeacher.getByRole("tab", { name: "Student reports", exact: true }).click();
+    await englishTeacher.getByRole("tab", { name: "Student homework papers", exact: true }).click();
     await englishTeacher.getByRole("heading", { name: "Student homework papers", exact: true }).waitFor();
   }
   if (!process.env.TEACHER_CONTINUITY_ONLY && !process.env.HOMEWORK_EXPORT_ONLY && !process.env.EXPORT_PROFILE_ONLY) {
   await teacher.goto(`${base}/exports`);
+  await teacher.getByRole("tab", { name: "综合成绩", exact: true }).click();
   await teacher.getByRole("button", { name: "预览并定稿", exact: true }).click();
   const dialog = teacher.getByRole("dialog");
   await dialog.getByRole("cell", { name: "88", exact: true }).waitFor();
@@ -478,6 +514,7 @@ try {
   assert.deepEqual(await readFile(await download.path()), workbook);
   await dialog.getByRole("button", { name: "关闭", exact: true }).click();
   await teacher.reload();
+  await teacher.getByRole("tab", { name: "综合成绩", exact: true }).click();
   await teacher.getByRole("button", { name: "期末综合成绩", exact: true }).waitFor();
   const english = await session("student", "en-US");
   await english.goto(`${base}/dashboard`);

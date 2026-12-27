@@ -9,7 +9,7 @@ import { EXPORT_PROFILE_FIELDS, type useExportProfile } from "@/features/exports
 
 export function ExportProfile({ model: m, disabled }: { model: ReturnType<typeof useExportProfile>; disabled: boolean }) {
   const t = useTranslations("classrooms.exports.profile");
-  return <section aria-labelledby="export-profile" className="border-t border-border pt-6">
+  return <section aria-labelledby="export-profile">
     <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void m.save(); }}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="export-profile" className="font-display text-2xl font-normal">{t("title")}</h2>

@@ -10,7 +10,7 @@ import { reportKinds, useExportGoalReports } from "../../hooks/use-export-goal-r
 export function GoalReports({ accessToken, classroom, disabled }: { accessToken: string; classroom: ClassroomDTO; disabled: boolean }) {
   const model = useExportGoalReports(accessToken, classroom);
   const t = useTranslations("learning.attainment");
-  return <section className="space-y-4 border-t border-border pt-7 text-sm">
+  return <section className="space-y-4 text-sm">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-display text-2xl">{t("title")}</h2>
       <select className="h-9 min-w-0 max-w-full rounded-md border border-input bg-background px-3" aria-label={t("name")} value={model.studentID}

@@ -692,6 +692,16 @@
       "thresholdError": "达标线须大于 0 且不超过 100，样本人数须为 1 至 30 的整数。"
     },
     "title": "导出中心",
+    "sections": {
+      "label": "导出类型",
+      "scores": "分项成绩",
+      "summary": "综合成绩",
+      "reports": "学生报告",
+      "goals": "目标达成",
+      "analysis": "教学分析",
+      "profile": "归档表头",
+      "reportKind": "报告类型"
+    },
     "reportsGenerating": "正在生成学生实验报告",
     "homeworkGenerating": "正在生成学生作业答卷",
     "homeworkPacking": "正在打包作业答卷 PDF",

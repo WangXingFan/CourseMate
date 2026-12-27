@@ -228,6 +228,7 @@ try {
   assert.equal(await page.locator("[data-report-preview] [data-report-grade]").textContent(), "—");
   role = "teacher";
   await page.goto(`${base}/exports`);
+  await page.getByRole("tab", { name: "学生报告", exact: true }).click();
   const exportSection = page.locator('section[aria-labelledby="export-reports"]');
   const exportButton = exportSection.getByRole("button", { name: "打包下载 PDF", exact: true });
   await exportSection.getByRole("combobox").selectOption("L2");
@@ -241,6 +242,11 @@ try {
   assert.equal(await bar.getAttribute("aria-valuenow"), "2");
   assert.equal(await bar.getAttribute("aria-valuemax"), "5");
   await page.getByText(/已用时 00:0[1-9]/).waitFor();
+  await page.getByRole("tab", { name: "综合成绩", exact: true }).click();
+  await bar.waitFor();
+  await page.getByRole("tab", { name: "学生报告", exact: true }).click();
+  assert.equal(await exportSection.getByRole("combobox").inputValue(), "L2");
+  assert.equal(await exportSection.getByRole("textbox").inputValue(), "{学号}_{姓名}_{实验}");
   await page.locator('a[href="/learn"]').first().click();
   await page.waitForURL(`${base}/learn`);
   completedPDFs = 3;
@@ -286,6 +292,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('a[href="/exports"]').first().click();
   await page.waitForURL(`${base}/exports`);
+  await page.getByRole("tab", { name: "学生报告", exact: true }).click();
   await exportSection.getByRole("combobox").selectOption("L2");
   await exportSection.getByRole("textbox").fill("{学号}_{姓名}_{实验}");
   await exportButton.click();

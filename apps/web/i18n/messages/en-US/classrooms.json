@@ -692,6 +692,16 @@
       "thresholdError": "Choose a threshold above 0 and up to 100, and 1–30 samples (whole numbers)."
     },
     "title": "Export center",
+    "sections": {
+      "label": "Export category",
+      "scores": "Scores",
+      "summary": "Overall grades",
+      "reports": "Student reports",
+      "goals": "Attainment",
+      "analysis": "Teaching analysis",
+      "profile": "Archive headers",
+      "reportKind": "Report type"
+    },
     "reportsGenerating": "Generating student lab reports",
     "homeworkGenerating": "Generating student homework papers",
     "homeworkPacking": "Packaging homework PDFs",
