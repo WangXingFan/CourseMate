@@ -283,10 +283,12 @@ try {
   assert.equal(await student.getByRole("button", { name: "提交答案", exact: true }).count(), 0);
   assert.ok(await student.getByText("整节参考讲义", { exact: true }).isVisible());
   await student.screenshot({ path: join(artifacts, "student-notes-mobile.png") });
+  await student.getByRole("button", { name: "小节目录", exact: true }).click();
   await student.locator("#knowledge-chapter").selectOption("第4章 连续系统s域分析");
   assert.equal(await student.locator("aside nav").getByRole("link").count(), 8);
   await student.locator("aside nav").getByRole("link", { name: "4.1 拉普拉斯变换的定义与收敛域", exact: true }).click();
   await student.getByRole("heading", { name: "4.1.1 拉普拉斯变换的定义与收敛域", exact: true }).waitFor();
+  assert.equal(await student.getByRole("button", { name: "小节目录", exact: true }).getAttribute("aria-expanded"), "false");
   assert.equal(new URL(student.url()).searchParams.get("lesson"), "ss-5-1");
   await student.screenshot({ path: join(artifacts, "student-renumbered-s-domain-mobile.png") });
   await student.goto(`${base}/activities`);
