@@ -170,6 +170,11 @@ try {
   await page.getByText("整节参考讲义", { exact: true }).click();
   await page.locator("#lesson-reading").scrollIntoViewIfNeeded(); await screenshot("knowledge-reading-mobile");
   const catalogNavigation = page.getByRole("navigation", { name: "小节目录", exact: true });
+  const catalogToggle = page.getByRole("button", { name: "小节目录", exact: true });
+  assert.equal(await catalogToggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await page.locator("#knowledge-search").isVisible(), false);
+  await catalogToggle.click();
+  assert.equal(await catalogToggle.getAttribute("aria-expanded"), "true");
   await page.locator("#knowledge-search").fill(searchLesson.title);
   await catalogNavigation.getByRole("link", { name: `${searchLesson.number} ${searchLesson.title}`, exact: false }).waitFor();
   assert.equal(await catalogNavigation.getByRole("link").count(), 1);
