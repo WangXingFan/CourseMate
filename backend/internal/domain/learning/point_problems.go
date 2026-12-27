@@ -27,11 +27,12 @@ type conceptCase struct {
 
 type problemSet struct {
 	// Each pair has an initial question and a retest on the same concept.
-	preview     [2]decisionCase
-	corePreview [2]decisionCase
-	concept     conceptCase
-	problems    []numericCase
-	decision    decisionCase
+	preview       [2]decisionCase
+	corePreview   [2]decisionCase
+	previewRetest CourseQuestion
+	concept       conceptCase
+	problems      []numericCase
+	decision      decisionCase
 }
 
 var chapterProblems = map[byte]map[string]problemSet{

@@ -712,7 +712,7 @@
     "knowledge": "说明变换对偶中的反转与常数",
     "skill": "利用对偶关系求未知变换",
     "formula": "$x(t)\\leftrightarrow X(\\omega)$ 则 $X(t)\\leftrightarrow2\\pi x(-\\omega)$",
-    "problem": "已知 x(−2)=@，X(t) 在 ω=2 的变换值为 kπ，求 k。",
+    "problem": "按角频率约定，x↔X。x 在 t=−2 处连续且满足傅里叶反演条件，x(−2)=@。若 X(t) 在 ω=2 的变换值为 kπ，求 k。",
     "factor": 2,
     "offset": 0,
     "mistake": "对偶变换可以直接交换变量而无须反转",

@@ -68,6 +68,10 @@ func TestPointQuestionVariants(t *testing.T) {
 		for _, item := range p.stageItems(point.lessonID) {
 			if item.Question.Stage == "preview" && item.Question.ID == "obj-"+p.Number+"-preview-2" {
 				previewPrompts[p.Number] = item.Question.Prompt
+				original := problemNumber(item.Question.Fields[0].Expected)
+				if _, score, ok := GradeCourseQuestion(*item.Followup, map[string]string{"value": original}); !ok || score != 0 {
+					t.Errorf("%s: retest must require a different result from %s", item.Followup.ID, original)
+				}
 			}
 			check(item.Question)
 			if item.Followup != nil {
@@ -87,6 +91,26 @@ func TestPointQuestionVariants(t *testing.T) {
 			t.Fatalf("preview calculation is reused for %s and %s: %q", previous, point, prompt)
 		}
 		seen[prompt] = point
+	}
+}
+
+func TestFourierSeriesExpansionPeriod(t *testing.T) {
+	for _, tc := range []struct {
+		id, basis       string
+		direct, inverse float64
+	}{
+		{"obj-3.2.2-in_class-1", "cos(nt)", 8, 9},
+		{"obj-3.2.4-in_class-2", "exp(jnt)", -3, 3},
+	} {
+		item := FindStageItem(tc.id)
+		for _, q := range []CourseQuestion{item.Question, *item.Followup} {
+			if !strings.Contains(q.Prompt, "周期 2π") || !strings.Contains(q.Prompt, tc.basis) {
+				t.Errorf("%s: missing Fourier series convention", q.ID)
+			}
+		}
+		if item.Question.Fields[0].Expected != tc.direct || item.Followup.Fields[0].Expected != tc.inverse {
+			t.Errorf("%s: unexpected direct or inverse coefficient problem", tc.id)
+		}
 	}
 }
 

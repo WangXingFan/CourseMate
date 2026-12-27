@@ -30,7 +30,7 @@ var pointExercises = map[string]pointExercise{
 	"2.6.4": {"已知 (f*h)(1)=%d，(g*h)(1)=2。求 [h*(f+g)](1)。", "Given (f*h)(1)=%d and (g*h)(1)=2, evaluate [h*(f+g)](1).", "h*(f+g) = f*h + g*h", [3]int{1, 3, 8}, [3]int{3, 5, 10}},
 	"3.1.1": {"正交基向量 v 满足 ⟨x,v⟩=%d，⟨v,v⟩=2。求 x 在 v 上的展开系数。", "For an orthogonal basis vector v, ⟨x,v⟩=%d and ⟨v,v⟩=2. Find its coefficient in x.", "c = ⟨x,v⟩/⟨v,v⟩", [3]int{2, 8, 14}, [3]int{1, 4, 7}},
 	"3.4.3": {"已知 ∫X(jω)dω=%dπ（全频轴）。按角频率逆变换求 x(0)。", "The integral of X(jω) over all angular frequencies equals %dπ. Find x(0) using the inverse Fourier transform.", "x(0) = ∫X(jω)dω/(2π)", [3]int{4, 6, 10}, [3]int{2, 3, 5}},
-	"3.5.4": {"采用角频率正变换。已知 x(t) ↔ X(ω)，x(−1)=%d。若 X(t) 的变换在 ω=1 处为 kπ，求 k。", "Using angular frequency, x(t) ↔ X(ω) and x(−1)=%d. The transform of X(t) at ω=1 is kπ. Find k.", "X(t) ↔ 2πx(−ω)", [3]int{1, 3, 5}, [3]int{2, 6, 10}},
+	"3.5.4": {"采用角频率正变换。已知 x(t) ↔ X(ω)，x 在 t=−1 处连续且满足傅里叶反演条件，x(−1)=%d。若 X(t) 的变换在 ω=1 处为 kπ，求 k。", "Using angular frequency, x(t) ↔ X(ω). Assume x is continuous and Fourier inversion holds at t=−1, where x(−1)=%d. The transform of X(t) at ω=1 is kπ. Find k.", "X(t) ↔ 2πx(−ω)", [3]int{1, 3, 5}, [3]int{2, 6, 10}},
 	"3.5.5": {"某频率处 X(jω)=%d、H(jω)=3。求时域卷积 x*h 在该频率的变换值。", "At one frequency X(jω)=%d and H(jω)=3. Find the Fourier transform of x*h there.", "F{x*h} = XH", [3]int{2, 3, 5}, [3]int{6, 9, 15}},
 	"3.5.6": {"已知频谱卷积 (X*H)(0)=%dπ。按角频率约定求 x(t)h(t) 的零频变换值。", "Given (X*H)(0)=%dπ, find the angular-frequency Fourier transform of x(t)h(t) at zero.", "F{xh}(0) = (X*H)(0)/(2π)", [3]int{6, 8, 14}, [3]int{3, 4, 7}},
 	"3.5.8": {"若 X 对 ω 的导数在 ω=1 处为 %dj，求 tx(t) 的傅里叶变换在该点的值。", "At ω=1, dX/dω=%dj. Evaluate the Fourier transform of tx(t) there.", "j·dX/dω, j² = −1", [3]int{1, 2, 5}, [3]int{-1, -2, -5}},

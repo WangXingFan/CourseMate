@@ -779,7 +779,7 @@ obj-1.1.3-after_class-5,after_class,point:1.1.3,skill,applied,[9],自动核验�
 obj-1.1.4-preview-1,preview,point:1.1.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：因果信号的时间支撑
 obj-1.1.4-preview-1-r,preview_retest,point:1.1.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：因果信号的时间支撑
 obj-1.1.4-preview-2,preview,point:1.1.4,skill,easy,[6],自动核验通过,待教师复核,
-obj-1.1.4-preview-2-r,preview_retest,point:1.1.4,skill,easy,[6],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.1.4-preview-2-r,preview_retest,point:1.1.4,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，求截去正时间部分的长度。答案 6 → 3
 obj-1.1.4-preview-3,preview,point:1.1.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：截取与平移
 obj-1.1.4-preview-3-r,preview_retest,point:1.1.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：截取与平移
 obj-1.1.4-in_class-1,in_class,point:1.1.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-1.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -861,7 +861,7 @@ obj-1.2.2-after_class-5,after_class,point:1.2.2,skill,applied,[7],自动核验�
 obj-1.2.3-preview-1,preview,point:1.2.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：尺度与宽度
 obj-1.2.3-preview-1-r,preview_retest,point:1.2.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：尺度与宽度
 obj-1.2.3-preview-2,preview,point:1.2.3,skill,easy,[2],自动核验通过,待教师复核,
-obj-1.2.3-preview-2-r,preview_retest,point:1.2.3,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.2.3-preview-2-r,preview_retest,point:1.2.3,skill,easy,[4],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由脉宽反求展缩系数。答案 2 → 4
 obj-1.2.3-preview-3,preview,point:1.2.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：复合变换定位
 obj-1.2.3-preview-3-r,preview_retest,point:1.2.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：复合变换定位
 obj-1.2.3-in_class-1,in_class,point:1.2.3,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-1.2.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -912,7 +912,7 @@ obj-1.2.5-after_class-3,after_class,point:1.2.5,skill,applied,[18],自动核验�
 obj-1.2.6-preview-1,preview,point:1.2.6,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：奇偶分量
 obj-1.2.6-preview-1-r,preview_retest,point:1.2.6,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：奇偶分量
 obj-1.2.6-preview-2,preview,point:1.2.6,skill,easy,[4.5],自动核验通过,待教师复核,
-obj-1.2.6-preview-2-r,preview_retest,point:1.2.6,skill,easy,[4.5],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.2.6-preview-2-r,preview_retest,point:1.2.6,skill,easy,[6],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由成对读数求奇分量。答案 4.5 → 6
 obj-1.2.6-in_class-1,in_class,point:1.2.6,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-1.2.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.2.6-in_class-1-r,in_class_retest,point:1.2.6,skill,medium,[11],自动核验通过,待教师复核,
 obj-1.2.6-in_class-2,in_class,point:1.2.6,skill,medium,[1],自动核验通过,待教师复核,
@@ -986,26 +986,26 @@ obj-1.3.2-in_class-3,in_class,point:1.3.2,skill,medium,[8],自动核验通过,�
 obj-1.3.2-in_class-3-r,in_class_retest,point:1.3.2,skill,medium,[12],自动核验通过,待教师复核,
 obj-1.3.2-in_class-4,in_class,point:1.3.2,skill,medium,[-1],自动核验通过,待教师复核,恢复原信号 tδ(4−2t) 项。一阶矩再乘 t，得 2²/2−3=−1。
 obj-1.3.2-in_class-4-r,in_class_retest,point:1.3.2,skill,medium,[4],自动核验通过,待教师复核,恢复原信号 tδ(4−2t) 项。由一阶矩 2−N=−2 得 N=4。
-obj-1.3.2-after_class-1,after_class,point:1.3.2,quality,applied,[A],自动核验通过,待教师复核,技术初审：两种脉冲冲量相同，仅 300 N 方案满足峰值上限
+obj-1.3.2-after_class-1,after_class,point:1.3.2,quality,applied,[A],自动核验通过,待教师复核,技术初审：两种脉冲冲量相同，仅 300 N 方案满足峰值上限。12-27 修订，用 600 N 明确超限方案
 obj-1.3.2-after_class-2,after_class,point:1.3.2,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：连续函数在 t=2 取样，保留移位冲激
 obj-1.3.2-after_class-3,after_class,point:1.3.2,skill,applied,[10000],自动核验通过,待教师复核,
 obj-1.3.2-after_class-4,after_class,point:1.3.2,skill,applied,[-5],自动核验通过,待教师复核,
 obj-1.3.2-after_class-5,after_class,point:1.3.2,skill,applied,[6],自动核验通过,待教师复核,
-obj-1.3.3-preview-1,preview,point:1.3.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：门的开关边界
+obj-1.3.3-preview-1,preview,point:1.3.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：门的开关边界。12-27 修订，求最大开区间，排除同样成立的子区间选项
 obj-1.3.3-preview-1-r,preview_retest,point:1.3.3,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：门的开关边界
 obj-1.3.3-preview-2,preview,point:1.3.3,skill,easy,[4],自动核验通过,待教师复核,
-obj-1.3.3-preview-2-r,preview_retest,point:1.3.3,skill,easy,[4],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.3.3-preview-2-r,preview_retest,point:1.3.3,skill,easy,[7],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由面积求关断时刻。答案 4 → 7
 obj-1.3.3-in_class-1,in_class,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-1.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.3-in_class-1-r,in_class_retest,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,
 obj-1.3.3-in_class-2,in_class,point:1.3.3,skill,medium,[7],自动核验通过,待教师复核,
 obj-1.3.3-in_class-2-r,in_class_retest,point:1.3.3,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
 obj-1.3.3-in_class-3,in_class,point:1.3.3,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-1.3.3-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-1.3.3-in_class-3-r,in_class_retest,point:1.3.3,skill,medium,[2],自动核验通过,待教师复核,
-obj-1.3.3-after_class-1,after_class,point:1.3.3,quality,applied,[B],自动核验通过,待教师复核,技术初审：中心 10 ms、宽 4 ms 的曝光窗恰好覆盖目标区间
+obj-1.3.3-after_class-1,after_class,point:1.3.3,quality,applied,[B],自动核验通过,待教师复核,技术初审：中心 10 ms、宽 4 ms 的曝光窗恰好覆盖目标区间。12-27 修订，说明中心在 8 ms 时漏掉闪光后半段
 obj-1.3.3-after_class-2,after_class,point:1.3.3,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：全轴积分覆盖整个窗，平移不改变面积
 obj-1.3.3-after_class-3,after_class,point:1.3.3,skill,applied,[24],自动核验通过,待教师复核,
 obj-1.3.4-preview-1,preview,point:1.3.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：斜升起点
-obj-1.3.4-preview-1-r,preview_retest,point:1.3.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：斜升起点
+obj-1.3.4-preview-1-r,preview_retest,point:1.3.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：斜升起点。12-27 修订，按表达式说明接通处的左右极限
 obj-1.3.4-preview-2,preview,point:1.3.4,skill,easy,[9],自动核验通过,待教师复核,
 obj-1.3.4-preview-2-r,preview_retest,point:1.3.4,skill,easy,[33],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.3.4-in_class-1,in_class,point:1.3.4,skill,medium,[24],自动核验通过,待教师复核,同组首题 obj-1.3.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -1136,7 +1136,7 @@ obj-1.4.5-after_class-5,after_class,point:1.4.5,skill,applied,[8],自动核验�
 obj-1.4.6-preview-1,preview,point:1.4.6,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：记忆与历史输入
 obj-1.4.6-preview-1-r,preview_retest,point:1.4.6,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：记忆与历史输入
 obj-1.4.6-preview-2,preview,point:1.4.6,skill,easy,[5],自动核验通过,待教师复核,
-obj-1.4.6-preview-2-r,preview_retest,point:1.4.6,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-1.4.6-preview-2-r,preview_retest,point:1.4.6,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，求缓存缺口。答案 5 → 2
 obj-1.4.6-in_class-1,in_class,point:1.4.6,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-1.4.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-1.4.6-in_class-1-r,in_class_retest,point:1.4.6,skill,medium,[9],自动核验通过,待教师复核,
 obj-1.4.6-in_class-2,in_class,point:1.4.6,skill,medium,[12],自动核验通过,待教师复核,
@@ -1347,7 +1347,7 @@ obj-2.2.1-after_class-5,after_class,point:2.2.1,skill,applied,[7],自动核验�
 obj-2.2.2-preview-1,preview,point:2.2.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：零状态与冲激跃变
 obj-2.2.2-preview-1-r,preview_retest,point:2.2.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：零状态与冲激跃变
 obj-2.2.2-preview-2,preview,point:2.2.2,skill,easy,[2],自动核验通过,待教师复核,
-obj-2.2.2-preview-2-r,preview_retest,point:2.2.2,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-2.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-2.2.2-preview-2-r,preview_retest,point:2.2.2,skill,easy,[6],自动核验通过,待教师复核,同组首题 obj-2.2.2-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由状态跳变反求冲激权重。答案 2 → 6
 obj-2.2.2-preview-3,preview,point:2.2.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：跨越原点积分
 obj-2.2.2-preview-3-r,preview_retest,point:2.2.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：跨越原点积分
 obj-2.2.2-in_class-1,in_class,point:2.2.2,skill,medium,[3.5],自动核验通过,待教师复核,同组首题 obj-2.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -1402,10 +1402,10 @@ obj-2.3.2-in_class-3-r,in_class_retest,point:2.3.2,skill,medium,[2],自动核验
 obj-2.3.2-after_class-1,after_class,point:2.3.2,quality,applied,[B],自动核验通过,待教师复核,技术初审：初态未恢复时多次平均不能隔离零状态响应
 obj-2.3.2-after_class-2,after_class,point:2.3.2,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：脉冲结束后仍可能存在由输入积累的状态
 obj-2.3.2-after_class-3,after_class,point:2.3.2,skill,applied,[18],自动核验通过,待教师复核,
-obj-2.3.3-preview-1,preview,point:2.3.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：全响应分解
+obj-2.3.3-preview-1,preview,point:2.3.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：全响应分解。12-27 修订，说明何时重复计入初始储能
 obj-2.3.3-preview-1-r,preview_retest,point:2.3.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：全响应分解
 obj-2.3.3-preview-2,preview,point:2.3.3,skill,easy,[3],自动核验通过,待教师复核,
-obj-2.3.3-preview-2-r,preview_retest,point:2.3.3,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-2.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-2.3.3-preview-2-r,preview_retest,point:2.3.3,skill,easy,[4],自动核验通过,待教师复核,同组首题 obj-2.3.3-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由全响应和零输入项求零状态项。答案 3 → 4
 obj-2.3.3-in_class-1,in_class,point:2.3.3,skill,medium,[4.5],自动核验通过,待教师复核,同组首题 obj-2.3.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-2.3.3-in_class-1-r,in_class_retest,point:2.3.3,skill,medium,[8],自动核验通过,待教师复核,
 obj-2.3.3-in_class-2,in_class,point:2.3.3,skill,medium,[7.5],自动核验通过,待教师复核,
@@ -1461,7 +1461,7 @@ obj-2.4.2-after_class-5,after_class,point:2.4.2,skill,applied,[6],自动核验�
 obj-2.4.3-preview-1,preview,point:2.4.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：阶跃响应求导
 obj-2.4.3-preview-1-r,preview_retest,point:2.4.3,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：阶跃响应求导
 obj-2.4.3-preview-2,preview,point:2.4.3,skill,easy,[1.5],自动核验通过,待教师复核,
-obj-2.4.3-preview-2-r,preview_retest,point:2.4.3,skill,easy,[1.5],自动核验通过,待教师复核,同组首题 obj-2.4.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-2.4.3-preview-2-r,preview_retest,point:2.4.3,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-2.4.3-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，对冲激响应积分求阶跃响应。答案 1.5 → 3
 obj-2.4.3-preview-3,preview,point:2.4.3,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：冲激响应积分
 obj-2.4.3-preview-3-r,preview_retest,point:2.4.3,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：冲激响应积分
 obj-2.4.3-in_class-1,in_class,point:2.4.3,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-2.4.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -1561,7 +1561,7 @@ obj-2.5.2-after_class-5,after_class,point:2.5.2,skill,applied,[5],自动核验�
 obj-2.5.3-preview-1,preview,point:2.5.3,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：输入分解与叠加
 obj-2.5.3-preview-1-r,preview_retest,point:2.5.3,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：输入分解与叠加
 obj-2.5.3-preview-2,preview,point:2.5.3,skill,easy,[0.4],自动核验通过,待教师复核,
-obj-2.5.3-preview-2-r,preview_retest,point:2.5.3,skill,easy,[0.4],自动核验通过,待教师复核,同组首题 obj-2.5.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-2.5.3-preview-2-r,preview_retest,point:2.5.3,skill,easy,[0.3],自动核验通过,待教师复核,同组首题 obj-2.5.3-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，求细分后单片的冲激权重。答案 0.4 → 0.3
 obj-2.5.3-in_class-1,in_class,point:2.5.3,skill,medium,[1],自动核验通过,待教师复核,同组首题 obj-2.5.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-2.5.3-in_class-1-r,in_class_retest,point:2.5.3,skill,medium,[6],自动核验通过,待教师复核,
 obj-2.5.3-in_class-2,in_class,point:2.5.3,skill,medium,[21],自动核验通过,待教师复核,
@@ -1755,7 +1755,7 @@ ss-2-9-in-class-followup-v1,in_class_retest,point:2.3.3,skill,medium,[2],自动�
 obj-3.1.1-preview-1,preview,point:3.1.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：正交投影
 obj-3.1.1-preview-1-r,preview_retest,point:3.1.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：正交投影
 obj-3.1.1-preview-2,preview,point:3.1.1,skill,easy,[1.25],自动核验通过,待教师复核,
-obj-3.1.1-preview-2-r,preview_retest,point:3.1.1,skill,easy,[1.25],自动核验通过,待教师复核,同组首题 obj-3.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.1.1-preview-2-r,preview_retest,point:3.1.1,skill,easy,[1.5],自动核验通过,待教师复核,同组首题 obj-3.1.1-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，改变基向量尺度后求投影系数。答案 1.25 → 1.5
 obj-3.1.1-in_class-1,in_class,point:3.1.1,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-3.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-3.1.1-in_class-1-r,in_class_retest,point:3.1.1,skill,medium,[9],自动核验通过,待教师复核,
 obj-3.1.1-in_class-2,in_class,point:3.1.1,skill,medium,[130],自动核验通过,待教师复核,
@@ -1798,13 +1798,13 @@ obj-3.2.1-after_class-5,after_class,point:3.2.1,skill,applied,[8],自动核验�
 obj-3.2.2-preview-1,preview,point:3.2.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：偶函数的谐波类型
 obj-3.2.2-preview-1-r,preview_retest,point:3.2.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：偶函数的谐波类型
 obj-3.2.2-preview-2,preview,point:3.2.2,skill,easy,[5],自动核验通过,待教师复核,
-obj-3.2.2-preview-2-r,preview_retest,point:3.2.2,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-3.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.2.2-preview-2-r,preview_retest,point:3.2.2,skill,easy,[-4],自动核验通过,待教师复核,同组首题 obj-3.2.2-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，指定展开周期并辨别谐波次数和符号。答案 5 → -4
 obj-3.2.2-preview-3,preview,point:3.2.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：偶对称积分
 obj-3.2.2-preview-3-r,preview_retest,point:3.2.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：偶对称积分
-obj-3.2.2-in_class-1,in_class,point:3.2.2,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-3.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
-obj-3.2.2-in_class-1-r,in_class_retest,point:3.2.2,skill,medium,[9],自动核验通过,待教师复核,
-obj-3.2.2-in_class-2,in_class,point:3.2.2,skill,medium,[5.5],自动核验通过,待教师复核,
-obj-3.2.2-in_class-2-r,in_class_retest,point:3.2.2,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-3.2.2-in_class-1,in_class,point:3.2.2,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-3.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接。12-27 修订，指定周期 2π 与余弦基 cos(nt)
+obj-3.2.2-in_class-1-r,in_class_retest,point:3.2.2,skill,medium,[9],自动核验通过,待教师复核,12-27 修订，指定周期 2π 与余弦基 cos(nt)
+obj-3.2.2-in_class-2,in_class,point:3.2.2,skill,medium,[5.5],自动核验通过,待教师复核,12-27 修订，限定一个周期内的取值，再周期延拓
+obj-3.2.2-in_class-2-r,in_class_retest,point:3.2.2,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同。12-27 修订，限定一个周期内的取值，再周期延拓
 obj-3.2.2-in_class-3,in_class,point:3.2.2,skill,medium,[-12],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-3.2.2-in_class-3-r,in_class_retest,point:3.2.2,skill,medium,[4],自动核验通过,待教师复核,
 obj-3.2.2-in_class-4,in_class,point:3.2.2,skill,medium,[-12],自动核验通过,待教师复核,
@@ -1830,11 +1830,11 @@ obj-3.2.3-after_class-3,after_class,point:3.2.3,skill,applied,[9],自动核验�
 obj-3.2.4-preview-1,preview,point:3.2.4,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：复指数配对
 obj-3.2.4-preview-1-r,preview_retest,point:3.2.4,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：复指数配对
 obj-3.2.4-preview-2,preview,point:3.2.4,skill,easy,[3.5],自动核验通过,待教师复核,
-obj-3.2.4-preview-2-r,preview_retest,point:3.2.4,skill,easy,[3.5],自动核验通过,待教师复核,同组首题 obj-3.2.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.2.4-preview-2-r,preview_retest,point:3.2.4,skill,easy,[-3],自动核验通过,待教师复核,同组首题 obj-3.2.4-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，改求正弦波的正频率系数虚部。答案 3.5 → -3
 obj-3.2.4-in_class-1,in_class,point:3.2.4,skill,medium,[5],自动核验通过,待教师复核,同组首题 obj-3.2.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-3.2.4-in_class-1-r,in_class_retest,point:3.2.4,skill,medium,[11],自动核验通过,待教师复核,
-obj-3.2.4-in_class-2,in_class,point:3.2.4,skill,medium,[-3],自动核验通过,待教师复核,
-obj-3.2.4-in_class-2-r,in_class_retest,point:3.2.4,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-3.2.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+obj-3.2.4-in_class-2,in_class,point:3.2.4,skill,medium,[-3],自动核验通过,待教师复核,12-27 修订，指定周期 2π 与合成基 exp(jnt)
+obj-3.2.4-in_class-2-r,in_class_retest,point:3.2.4,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-3.2.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同。12-27 修订，指定周期 2π 与合成基 exp(jnt)
 obj-3.2.4-in_class-3,in_class,point:3.2.4,skill,medium,[-5],自动核验通过,待教师复核,同组首题 obj-3.2.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-3.2.4-in_class-3-r,in_class_retest,point:3.2.4,skill,medium,[6],自动核验通过,待教师复核,
 obj-3.2.4-after_class-1,after_class,point:3.2.4,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：由误填项反查负频率虚部应为 +2
@@ -1843,7 +1843,7 @@ obj-3.2.4-after_class-3,after_class,point:3.2.4,skill,applied,[-20],自动核验
 obj-3.2.5-preview-1,preview,point:3.2.5,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：级数系数投影
 obj-3.2.5-preview-1-r,preview_retest,point:3.2.5,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：级数系数投影
 obj-3.2.5-preview-2,preview,point:3.2.5,skill,easy,[2],自动核验通过,待教师复核,
-obj-3.2.5-preview-2-r,preview_retest,point:3.2.5,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-3.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.2.5-preview-2-r,preview_retest,point:3.2.5,skill,easy,[-10],自动核验通过,待教师复核,同组首题 obj-3.2.5-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由直流系数反求面积。答案 2 → -10
 obj-3.2.5-in_class-1,in_class,point:3.2.5,skill,medium,[2.75],自动核验通过,待教师复核,同组首题 obj-3.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-3.2.5-in_class-1-r,in_class_retest,point:3.2.5,skill,medium,[12],自动核验通过,待教师复核,
 obj-3.2.5-in_class-2,in_class,point:3.2.5,skill,medium,[-3],自动核验通过,待教师复核,
@@ -1857,15 +1857,15 @@ drill-3.2.1-1,practice,point:3.2.1,skill,medium,[-11],自动核验通过,待教�
 drill-3.2.1-2,practice,point:3.2.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-3.2.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
 drill-3.2.1-3,practice,point:3.2.1,skill,medium,[4],自动核验通过,待教师复核,同组首题 obj-3.2.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-3.2.1-4,practice,point:3.2.1,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.2.1-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
-drill-3.2.2-1,practice,point:3.2.2,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
-drill-3.2.2-2,practice,point:3.2.2,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-3.2.2-1,practice,point:3.2.2,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.2.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接。12-27 修订，指定周期 2π 与余弦基 cos(nt)
+drill-3.2.2-2,practice,point:3.2.2,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同。12-27 修订，限定一个周期内的取值，再周期延拓
 drill-3.2.2-3,practice,point:3.2.2,skill,medium,[-28],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-3.2.2-4,practice,point:3.2.2,skill,medium,[2],自动核验通过,待教师复核,同组首题 obj-3.2.2-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
 drill-3.2.3-1,practice,point:3.2.3,skill,medium,[1500],自动核验通过,待教师复核,同组首题 obj-3.2.3-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 drill-3.2.3-2,practice,point:3.2.3,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-3.2.3-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
 drill-3.2.3-3,practice,point:3.2.3,skill,medium,[40],自动核验通过,待教师复核,同组首题 obj-3.2.3-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-3.2.4-1,practice,point:3.2.4,skill,medium,[1.5],自动核验通过,待教师复核,同组首题 obj-3.2.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
-drill-3.2.4-2,practice,point:3.2.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-3.2.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
+drill-3.2.4-2,practice,point:3.2.4,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-3.2.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同。12-27 修订，指定周期 2π 与合成基 exp(jnt)
 drill-3.2.4-3,practice,point:3.2.4,skill,medium,[-9],自动核验通过,待教师复核,同组首题 obj-3.2.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-3.2.5-1,practice,point:3.2.5,skill,medium,[1],自动核验通过,待教师复核,同组首题 obj-3.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 drill-3.2.5-2,practice,point:3.2.5,skill,medium,[10],自动核验通过,待教师复核,同组首题 obj-3.2.5-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
@@ -1880,7 +1880,7 @@ ss-3-2-in-class-followup-v1,in_class_retest,point:3.2.4,skill,medium,[2.5],自�
 obj-3.3.1-preview-1,preview,point:3.3.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：单边谱的频率坐标
 obj-3.3.1-preview-1-r,preview_retest,point:3.3.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：单边谱的频率坐标
 obj-3.3.1-preview-2,preview,point:3.3.1,skill,easy,[3],自动核验通过,待教师复核,
-obj-3.3.1-preview-2-r,preview_retest,point:3.3.1,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-3.3.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.3.1-preview-2-r,preview_retest,point:3.3.1,skill,easy,[8],自动核验通过,待教师复核,同组首题 obj-3.3.1-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，区分交流谱线增益与直流分量。答案 3 → 8
 obj-3.3.1-preview-3,preview,point:3.3.1,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：幅度与相位
 obj-3.3.1-preview-3-r,preview_retest,point:3.3.1,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：幅度与相位
 obj-3.3.1-in_class-1,in_class,point:3.3.1,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-3.3.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2019,7 +2019,7 @@ obj-3.5.1-after_class-5,after_class,point:3.5.1,skill,applied,[5],自动核验�
 obj-3.5.2-preview-1,preview,point:3.5.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：时宽与带宽
 obj-3.5.2-preview-1-r,preview_retest,point:3.5.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：时宽与带宽
 obj-3.5.2-preview-2,preview,point:3.5.2,skill,easy,[6],自动核验通过,待教师复核,
-obj-3.5.2-preview-2-r,preview_retest,point:3.5.2,skill,easy,[6],自动核验通过,待教师复核,同组首题 obj-3.5.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.5.2-preview-2-r,preview_retest,point:3.5.2,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-3.5.2-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，将时间压缩改为时间拉伸。答案 6 → 3
 obj-3.5.2-preview-3,preview,point:3.5.2,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：展缩与谱幅度
 obj-3.5.2-preview-3-r,preview_retest,point:3.5.2,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：展缩与谱幅度
 obj-3.5.2-in_class-1,in_class,point:3.5.2,skill,medium,[15],自动核验通过,待教师复核,同组首题 obj-3.5.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2056,27 +2056,27 @@ obj-3.5.3-after_class-4,after_class,point:3.5.3,skill,applied,[-2.5],自动核�
 obj-3.5.3-after_class-5,after_class,point:3.5.3,skill,applied,[7],自动核验通过,待教师复核,
 obj-3.5.4-preview-1,preview,point:3.5.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：傅里叶对偶反转
 obj-3.5.4-preview-1-r,preview_retest,point:3.5.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：傅里叶对偶反转
-obj-3.5.4-preview-2,preview,point:3.5.4,skill,easy,[8],自动核验通过,待教师复核,
-obj-3.5.4-preview-2-r,preview_retest,point:3.5.4,skill,easy,[8],自动核验通过,待教师复核,同组首题 obj-3.5.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.5.4-preview-2,preview,point:3.5.4,skill,easy,[8],自动核验通过,待教师复核,12-27 修订，明确连续性和傅里叶反演条件
+obj-3.5.4-preview-2-r,preview_retest,point:3.5.4,skill,easy,[-4],自动核验通过,待教师复核,同组首题 obj-3.5.4-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，从两个不同读数选择反转后的取值。答案 8 → -4
 obj-3.5.4-preview-3,preview,point:3.5.4,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：对偶系数
 obj-3.5.4-preview-3-r,preview_retest,point:3.5.4,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：对偶系数
-obj-3.5.4-in_class-1,in_class,point:3.5.4,skill,medium,[14],自动核验通过,待教师复核,同组首题 obj-3.5.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
-obj-3.5.4-in_class-1-r,in_class_retest,point:3.5.4,skill,medium,[8],自动核验通过,待教师复核,
+obj-3.5.4-in_class-1,in_class,point:3.5.4,skill,medium,[14],自动核验通过,待教师复核,同组首题 obj-3.5.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接。12-27 修订，明确连续性和傅里叶反演条件
+obj-3.5.4-in_class-1-r,in_class_retest,point:3.5.4,skill,medium,[8],自动核验通过,待教师复核,12-27 修订，明确连续性和傅里叶反演条件
 obj-3.5.4-in_class-2,in_class,point:3.5.4,skill,medium,[100],自动核验通过,待教师复核,
 obj-3.5.4-in_class-2-r,in_class_retest,point:3.5.4,skill,medium,[11],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
-obj-3.5.4-in_class-3,in_class,point:3.5.4,skill,medium,[1],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
-obj-3.5.4-in_class-3-r,in_class_retest,point:3.5.4,skill,medium,[3],自动核验通过,待教师复核,
+obj-3.5.4-in_class-3,in_class,point:3.5.4,skill,medium,[1],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值。12-27 修订，明确连续性和傅里叶反演条件
+obj-3.5.4-in_class-3-r,in_class_retest,point:3.5.4,skill,medium,[3],自动核验通过,待教师复核,12-27 修订，明确连续性和傅里叶反演条件
 obj-3.5.4-in_class-4,in_class,point:3.5.4,skill,medium,[0.2],自动核验通过,待教师复核,
 obj-3.5.4-in_class-4-r,in_class_retest,point:3.5.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
 obj-3.5.4-after_class-1,after_class,point:3.5.4,quality,applied,[A],自动核验通过,待教师复核,技术初审：用非对称脉冲才能发现遗漏的反转
 obj-3.5.4-after_class-2,after_class,point:3.5.4,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：连续两次正变换会反转坐标
-obj-3.5.4-after_class-3,after_class,point:3.5.4,skill,applied,[-7],自动核验通过,待教师复核,同组首题 obj-3.5.4-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
-obj-3.5.4-after_class-4,after_class,point:3.5.4,skill,applied,[5],自动核验通过,待教师复核,
-obj-3.5.4-after_class-5,after_class,point:3.5.4,skill,applied,[8],自动核验通过,待教师复核,
+obj-3.5.4-after_class-3,after_class,point:3.5.4,skill,applied,[-7],自动核验通过,待教师复核,同组首题 obj-3.5.4-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值。12-27 修订，明确连续性和傅里叶反演条件
+obj-3.5.4-after_class-4,after_class,point:3.5.4,skill,applied,[5],自动核验通过,待教师复核,12-27 修订，明确连续性和傅里叶反演条件
+obj-3.5.4-after_class-5,after_class,point:3.5.4,skill,applied,[8],自动核验通过,待教师复核,12-27 修订，明确连续性和傅里叶反演条件
 obj-3.5.5-preview-1,preview,point:3.5.5,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：时域卷积的频域运算
 obj-3.5.5-preview-1-r,preview_retest,point:3.5.5,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：时域卷积的频域运算
 obj-3.5.5-preview-2,preview,point:3.5.5,skill,easy,[-10],自动核验通过,待教师复核,
-obj-3.5.5-preview-2-r,preview_retest,point:3.5.5,skill,easy,[-10],自动核验通过,待教师复核,同组首题 obj-3.5.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.5.5-preview-2-r,preview_retest,point:3.5.5,skill,easy,[-4],自动核验通过,待教师复核,同组首题 obj-3.5.5-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由输出谱反求系统频响。答案 -10 → -4
 obj-3.5.5-preview-3,preview,point:3.5.5,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：卷积与频带
 obj-3.5.5-preview-3-r,preview_retest,point:3.5.5,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：卷积与频带
 obj-3.5.5-in_class-1,in_class,point:3.5.5,skill,medium,[-16],自动核验通过,待教师复核,同组首题 obj-3.5.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2095,7 +2095,7 @@ obj-3.5.5-after_class-5,after_class,point:3.5.5,skill,applied,[9],自动核验�
 obj-3.5.6-preview-1,preview,point:3.5.6,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：时域乘积的频域运算
 obj-3.5.6-preview-1-r,preview_retest,point:3.5.6,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：时域乘积的频域运算
 obj-3.5.6-preview-2,preview,point:3.5.6,skill,easy,[3],自动核验通过,待教师复核,
-obj-3.5.6-preview-2-r,preview_retest,point:3.5.6,skill,easy,[3],自动核验通过,待教师复核,同组首题 obj-3.5.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.5.6-preview-2-r,preview_retest,point:3.5.6,skill,easy,[10],自动核验通过,待教师复核,同组首题 obj-3.5.6-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由乘积信号零频值反求谱卷积。答案 3 → 10
 obj-3.5.6-preview-3,preview,point:3.5.6,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：频域卷积的归一化
 obj-3.5.6-preview-3-r,preview_retest,point:3.5.6,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：频域卷积的归一化
 obj-3.5.6-in_class-1,in_class,point:3.5.6,skill,medium,[4.5],自动核验通过,待教师复核,同组首题 obj-3.5.6-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2114,7 +2114,7 @@ obj-3.5.6-after_class-5,after_class,point:3.5.6,skill,applied,[10],自动核验�
 obj-3.5.7-preview-1,preview,point:3.5.7,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：微分乘子
 obj-3.5.7-preview-1-r,preview_retest,point:3.5.7,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：微分乘子
 obj-3.5.7-preview-2,preview,point:3.5.7,skill,easy,[21],自动核验通过,待教师复核,
-obj-3.5.7-preview-2-r,preview_retest,point:3.5.7,skill,easy,[21],自动核验通过,待教师复核,同组首题 obj-3.5.7-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.5.7-preview-2-r,preview_retest,point:3.5.7,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-3.5.7-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，由导数谱模反求原谱模。答案 21 → 5
 obj-3.5.7-preview-3,preview,point:3.5.7,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：微分的频率效应
 obj-3.5.7-preview-3-r,preview_retest,point:3.5.7,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：微分的频率效应
 obj-3.5.7-in_class-1,in_class,point:3.5.7,skill,medium,[30],自动核验通过,待教师复核,同组首题 obj-3.5.7-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2170,15 +2170,15 @@ drill-3.5.3-4,practice,point:3.5.3,skill,medium,[11],自动核验通过,待教�
 drill-3.5.3-5,practice,point:3.5.3,skill,medium,[8],自动核验通过,待教师复核,同组首题 obj-3.5.3-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 drill-3.5.3-6,practice,point:3.5.3,skill,medium,[-4],自动核验通过,待教师复核,
 drill-3.5.3-7,practice,point:3.5.3,skill,medium,[7],自动核验通过,待教师复核,
-kp-3.5.4-1,practice,point:3.5.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 kp-3.5.4-1（专项参数练习），保留专项练习，对偶反转并保留 2π
-kp-3.5.4-2,practice,point:3.5.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-3.5.4-1（专项参数练习），保留专项练习，对偶反转并保留 2π
-kp-3.5.4-3,practice,point:3.5.4,skill,medium,[10],自动核验通过,待教师复核,同组首题 kp-3.5.4-1（专项参数练习），保留专项练习，对偶反转并保留 2π
-drill-3.5.4-1,practice,point:3.5.4,skill,medium,[22],自动核验通过,待教师复核,同组首题 obj-3.5.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+kp-3.5.4-1,practice,point:3.5.4,skill,medium,[2],自动核验通过,待教师复核,同组首题 kp-3.5.4-1（专项参数练习），保留专项练习，对偶反转并保留 2π。12-27 修订，明确连续性和傅里叶反演条件
+kp-3.5.4-2,practice,point:3.5.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-3.5.4-1（专项参数练习），保留专项练习，对偶反转并保留 2π。12-27 修订，明确连续性和傅里叶反演条件
+kp-3.5.4-3,practice,point:3.5.4,skill,medium,[10],自动核验通过,待教师复核,同组首题 kp-3.5.4-1（专项参数练习），保留专项练习，对偶反转并保留 2π。12-27 修订，明确连续性和傅里叶反演条件
+drill-3.5.4-1,practice,point:3.5.4,skill,medium,[22],自动核验通过,待教师复核,同组首题 obj-3.5.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接。12-27 修订，明确连续性和傅里叶反演条件
 drill-3.5.4-2,practice,point:3.5.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
-drill-3.5.4-3,practice,point:3.5.4,skill,medium,[-3],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
+drill-3.5.4-3,practice,point:3.5.4,skill,medium,[-3],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值。12-27 修订，明确连续性和傅里叶反演条件
 drill-3.5.4-4,practice,point:3.5.4,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.5.4-in_class-4-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
-drill-3.5.4-5,practice,point:3.5.4,skill,medium,[-12],自动核验通过,待教师复核,同组首题 obj-3.5.4-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
-drill-3.5.4-6,practice,point:3.5.4,skill,medium,[8],自动核验通过,待教师复核,
+drill-3.5.4-5,practice,point:3.5.4,skill,medium,[-12],自动核验通过,待教师复核,同组首题 obj-3.5.4-after_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值。12-27 修订，明确连续性和傅里叶反演条件
+drill-3.5.4-6,practice,point:3.5.4,skill,medium,[8],自动核验通过,待教师复核,12-27 修订，明确连续性和傅里叶反演条件
 drill-3.5.4-7,practice,point:3.5.4,skill,medium,[105],自动核验通过,待教师复核,
 kp-3.5.5-1,practice,point:3.5.5,skill,medium,[6],自动核验通过,待教师复核,同组首题 kp-3.5.5-1（专项参数练习），保留专项练习，时域卷积对应频域乘积
 kp-3.5.5-2,practice,point:3.5.5,skill,medium,[9],自动核验通过,待教师复核,同组首题 kp-3.5.5-1（专项参数练习），保留专项练习，时域卷积对应频域乘积
@@ -2329,7 +2329,7 @@ ss-3-8-in-class-followup-v1,in_class_retest,point:3.8.1,skill,medium,[5 s],自�
 obj-3.9.1-preview-1,preview,point:3.9.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：基带取样
 obj-3.9.1-preview-1-r,preview_retest,point:3.9.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：基带取样
 obj-3.9.1-preview-2,preview,point:3.9.1,skill,easy,[16],自动核验通过,待教师复核,
-obj-3.9.1-preview-2-r,preview_retest,point:3.9.1,skill,easy,[16],自动核验通过,待教师复核,同组首题 obj-3.9.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.9.1-preview-2-r,preview_retest,point:3.9.1,skill,easy,[18],自动核验通过,待教师复核,同组首题 obj-3.9.1-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，考虑抗混叠滤波器过渡带选择采样率。答案 16 → 18
 obj-3.9.1-in_class-1,in_class,point:3.9.1,skill,medium,[22],自动核验通过,待教师复核,同组首题 obj-3.9.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-3.9.1-in_class-1-r,in_class_retest,point:3.9.1,skill,medium,[12],自动核验通过,待教师复核,
 obj-3.9.1-in_class-2,in_class,point:3.9.1,skill,medium,[166.66666666666666],自动核验通过,待教师复核,
@@ -2342,7 +2342,7 @@ obj-3.9.1-after_class-3,after_class,point:3.9.1,skill,applied,[110],自动核验
 obj-3.9.2-preview-1,preview,point:3.9.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：频谱混叠
 obj-3.9.2-preview-1-r,preview_retest,point:3.9.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：频谱混叠
 obj-3.9.2-preview-2,preview,point:3.9.2,skill,easy,[9],自动核验通过,待教师复核,
-obj-3.9.2-preview-2-r,preview_retest,point:3.9.2,skill,easy,[9],自动核验通过,待教师复核,同组首题 obj-3.9.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-3.9.2-preview-2-r,preview_retest,point:3.9.2,skill,easy,[7],自动核验通过,待教师复核,同组首题 obj-3.9.2-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，计算跨越多个采样频带的混叠。答案 9 → 7
 obj-3.9.2-in_class-1,in_class,point:3.9.2,skill,medium,[12],自动核验通过,待教师复核,同组首题 obj-3.9.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-3.9.2-in_class-1-r,in_class_retest,point:3.9.2,skill,medium,[2],自动核验通过,待教师复核,
 obj-3.9.2-in_class-2,in_class,point:3.9.2,skill,medium,[8],自动核验通过,待教师复核,
@@ -2391,7 +2391,7 @@ ss-3-10-in-class-followup-v1,in_class_retest,point:3.x.4,skill,medium,[6],自动
 obj-4.1.1-preview-1,preview,point:4.1.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：右边信号收敛方向
 obj-4.1.1-preview-1-r,preview_retest,point:4.1.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：右边信号收敛方向
 obj-4.1.1-preview-2,preview,point:4.1.1,skill,easy,[-6],自动核验通过,待教师复核,
-obj-4.1.1-preview-2-r,preview_retest,point:4.1.1,skill,easy,[-6],自动核验通过,待教师复核,同组首题 obj-4.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-4.1.1-preview-2-r,preview_retest,point:4.1.1,skill,easy,[-2],自动核验通过,待教师复核,同组首题 obj-4.1.1-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，求两个右边分量的公共收敛域。答案 -6 → -2
 obj-4.1.1-preview-3,preview,point:4.1.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：右边信号多极点边界
 obj-4.1.1-preview-3-r,preview_retest,point:4.1.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：右边信号多极点边界
 obj-4.1.1-in_class-1,in_class,point:4.1.1,skill,medium,[-9],自动核验通过,待教师复核,同组首题 obj-4.1.1-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2448,7 +2448,7 @@ obj-4.1.3-after_class-5,after_class,point:4.1.3,skill,applied,[12],自动核验�
 obj-4.1.4-preview-1,preview,point:4.1.4,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：单边与双边积分范围
 obj-4.1.4-preview-1-r,preview_retest,point:4.1.4,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：单边与双边积分范围
 obj-4.1.4-preview-2,preview,point:4.1.4,skill,easy,[4.5],自动核验通过,待教师复核,
-obj-4.1.4-preview-2-r,preview_retest,point:4.1.4,skill,easy,[4.5],自动核验通过,待教师复核,同组首题 obj-4.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-4.1.4-preview-2-r,preview_retest,point:4.1.4,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-4.1.4-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，计入阶跃接通时刻。答案 4.5 → 2
 obj-4.1.4-in_class-1,in_class,point:4.1.4,skill,medium,[6],自动核验通过,待教师复核,同组首题 obj-4.1.4-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
 obj-4.1.4-in_class-1-r,in_class_retest,point:4.1.4,skill,medium,[2],自动核验通过,待教师复核,
 obj-4.1.4-in_class-2,in_class,point:4.1.4,skill,medium,[8],自动核验通过,待教师复核,
@@ -2585,7 +2585,7 @@ obj-4.2.4-after_class-5,after_class,point:4.2.4,skill,applied,[12],自动核验�
 obj-4.2.5-preview-1,preview,point:4.2.5,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：零初值积分器
 obj-4.2.5-preview-1-r,preview_retest,point:4.2.5,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：零初值积分器
 obj-4.2.5-preview-2,preview,point:4.2.5,skill,easy,[2.25],自动核验通过,待教师复核,
-obj-4.2.5-preview-2-r,preview_retest,point:4.2.5,skill,easy,[2.25],自动核验通过,待教师复核,同组首题 obj-4.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-4.2.5-preview-2-r,preview_retest,point:4.2.5,skill,easy,[5],自动核验通过,待教师复核,同组首题 obj-4.2.5-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，计入积分器非零初态。答案 2.25 → 5
 obj-4.2.5-preview-3,preview,point:4.2.5,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：积分器的初始输出
 obj-4.2.5-preview-3-r,preview_retest,point:4.2.5,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：积分器的初始输出
 obj-4.2.5-in_class-1,in_class,point:4.2.5,skill,medium,[3],自动核验通过,待教师复核,同组首题 obj-4.2.5-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2705,7 +2705,7 @@ ss-5-2-in-class-followup-v1,in_class_retest,point:4.2.8,skill,medium,[0],自动�
 obj-4.3.1-preview-1,preview,point:4.3.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：单极点系数
 obj-4.3.1-preview-1-r,preview_retest,point:4.3.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：单极点系数
 obj-4.3.1-preview-2,preview,point:4.3.1,skill,easy,[2],自动核验通过,待教师复核,
-obj-4.3.1-preview-2-r,preview_retest,point:4.3.1,skill,easy,[2],自动核验通过,待教师复核,同组首题 obj-4.3.1-preview-2-r（阶段与专项练习），保留变式，课中两题分别改变分子系数和待求留数的极点位置
+obj-4.3.1-preview-2-r,preview_retest,point:4.3.1,skill,easy,[-2],自动核验通过,待教师复核,同组首题 obj-4.3.1-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，改变极点并求另一项留数。答案 2 → -2
 obj-4.3.1-preview-3,preview,point:4.3.1,knowledge,easy,[A],自动核验通过,待教师复核,改写预习题：单极点的因果逆变换
 obj-4.3.1-preview-3-r,preview_retest,point:4.3.1,knowledge,easy,[B],自动核验通过,待教师复核,复测变式：单极点的因果逆变换
 obj-4.3.1-in_class-1,in_class,point:4.3.1,skill,medium,[3.5],自动核验通过,待教师复核,同组首题 obj-4.3.1-preview-2-r（阶段与专项练习），保留变式，课中两题分别改变分子系数和待求留数的极点位置
@@ -2724,7 +2724,7 @@ obj-4.3.1-after_class-5,after_class,point:4.3.1,skill,applied,[8],自动核验�
 obj-4.3.2-preview-1,preview,point:4.3.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：二重极点展开
 obj-4.3.2-preview-1-r,preview_retest,point:4.3.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：二重极点展开
 obj-4.3.2-preview-2,preview,point:4.3.2,skill,easy,[4],自动核验通过,待教师复核,
-obj-4.3.2-preview-2-r,preview_retest,point:4.3.2,skill,easy,[4],自动核验通过,待教师复核,同组首题 obj-4.3.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
+obj-4.3.2-preview-2-r,preview_retest,point:4.3.2,skill,easy,[-3],自动核验通过,待教师复核,同组首题 obj-4.3.2-preview-2-r（阶段与专项练习），12-27 修订，预习计算复测，保留二重极点并改变分子符号关系。答案 4 → -3
 obj-4.3.2-preview-3,preview,point:4.3.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：二重极点的时间因子
 obj-4.3.2-preview-3-r,preview_retest,point:4.3.2,knowledge,easy,[A],自动核验通过,待教师复核,复测变式：二重极点的时间因子
 obj-4.3.2-in_class-1,in_class,point:4.3.2,skill,medium,[7],自动核验通过,待教师复核,同组首题 obj-4.3.2-preview-2-r（阶段与专项练习），保留预习复测与课中换参衔接
@@ -2821,7 +2821,7 @@ obj-4.5.1-in_class-2,in_class,point:4.5.1,skill,medium,[2],自动核验通过,�
 obj-4.5.1-in_class-2-r,in_class_retest,point:4.5.1,skill,medium,[9],自动核验通过,待教师复核,同组首题 obj-4.5.1-in_class-2-r（阶段与专项练习），保留反推复测与自主练习，给定结果不同
 obj-4.5.1-in_class-3,in_class,point:4.5.1,skill,medium,[1.8333333333333333],自动核验通过,待教师复核,同组首题 obj-4.5.1-in_class-3（阶段与专项练习），保留分阶段练习，换参后需重新求值
 obj-4.5.1-in_class-3-r,in_class_retest,point:4.5.1,skill,medium,[12],自动核验通过,待教师复核,
-obj-4.5.1-after_class-1,after_class,point:4.5.1,quality,applied,[A],自动核验通过,待教师复核,技术初审：两次辨识初态不同，需清零或扣除零输入响应
+obj-4.5.1-after_class-1,after_class,point:4.5.1,quality,applied,[A],自动核验通过,待教师复核,技术初审：两次辨识初态不同，需清零或扣除零输入响应。12-27 修订，明确扣除相同初态下的零输入响应
 obj-4.5.1-after_class-2,after_class,point:4.5.1,knowledge,medium,[B],自动核验通过,待教师复核,技术初审：全响应包含初态贡献，不能直接用任意一次测量求比值
 obj-4.5.1-after_class-3,after_class,point:4.5.1,skill,applied,[1],自动核验通过,待教师复核,
 obj-4.5.2-preview-1,preview,point:4.5.2,knowledge,easy,[B],自动核验通过,待教师复核,改写预习题：约分后的零极点
@@ -2862,7 +2862,7 @@ obj-4.6.1-in_class-2,in_class,point:4.6.1,skill,medium,[0.2857142857142857],自�
 obj-4.6.1-in_class-2-r,in_class_retest,point:4.6.1,skill,medium,[8],自动核验通过,待教师复核,
 obj-4.6.1-in_class-3,in_class,point:4.6.1,skill,medium,[101],自动核验通过,待教师复核,
 obj-4.6.1-in_class-3-r,in_class_retest,point:4.6.1,skill,medium,[11],自动核验通过,待教师复核,
-obj-4.6.1-after_class-1,after_class,point:4.6.1,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：给出固定右移误差，两个最右实部分别变为 0.01 和 −1.98
+obj-4.6.1-after_class-1,after_class,point:4.6.1,quality,applied,[B],自动核验通过,待教师复核,技术初审并修订：给出固定右移误差，两个最右实部分别变为 0.01 和 −1.98。12-27 修订，按极点初始实部区分两模型
 obj-4.6.1-after_class-2,after_class,point:4.6.1,knowledge,medium,[A],自动核验通过,待教师复核,技术初审：虚轴单极点可被有界同频激励驱动至无界
 obj-4.6.1-after_class-3,after_class,point:4.6.1,skill,applied,[11],自动核验通过,待教师复核,
 ss-5-6-preview-v1,preview,point:4.6.1,knowledge,easy,[C],自动核验通过,待教师复核,
@@ -3319,8 +3319,8 @@ L1-1-checkpoint-1,lab_checkpoint,point:1.2.3,skill,applied,2,结构与评分键�
 L1-1-checkpoint-1,lab_checkpoint,point:1.2.1,skill,applied,1,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-1,lab_checkpoint,point:1.2.3,skill,applied,1.5,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-1,lab_checkpoint,point:1.2.2,skill,applied,[B] −4，−1，1,结构与评分键已核验,待教师复核,"实验 v4 新增 reverseSpan。三个横坐标分别取反，原右端变为左端。反转后的支撑区间为 [−4,1]，峰值在 −1 s。"
-L1-1-checkpoint-1,lab_checkpoint,point:1.2.6,skill,applied,2,结构与评分键已核验,待教师复核,实验 v4 新增 evenPart。成对游标得 x(0.5)=3，x(−0.5)=1。两者半和为 2。容差 0.001。
-L1-1-checkpoint-1,lab_checkpoint,point:1.2.6,skill,applied,1,结构与评分键已核验,待教师复核,实验 v4 新增 oddPart。两者半差为 (3−1)/2=1，偶分量加奇分量得 3，与 x(0.5) 一致。容差 0.001。
+L1-1-checkpoint-1,lab_checkpoint,point:1.2.6,skill,applied,2,结构与评分键已核验,待教师复核,实验 v4 新增 evenPart。成对游标得 x(0.5)=3，x(−0.5)=1。两者半和为 2。容差 0.001。12-27 修订，按原三角波 x(t) 求奇偶分量
+L1-1-checkpoint-1,lab_checkpoint,point:1.2.6,skill,applied,1,结构与评分键已核验,待教师复核,实验 v4 新增 oddPart。两者半差为 (3−1)/2=1，偶分量加奇分量得 3，与 x(0.5) 一致。容差 0.001。12-27 修订，按原三角波 x(t) 求奇偶分量
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,0.2,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,5,结构与评分键已核验,待教师复核,
 L1-1-checkpoint-2,lab_checkpoint,point:1.3.2,skill,applied,0.1,结构与评分键已核验,待教师复核,
@@ -5139,7 +5139,7 @@ L2-4-version-64,lab_calculation,point:3.8.2,skill,applied,[B] 采样前衰减它
 L2-4-checkpoint-1,lab_checkpoint,point:3.9.2,skill,applied,5,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-1,lab_checkpoint,point:3.9.2,skill,applied,0,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-1,lab_checkpoint,point:1.4.7,knowledge,applied,[A] 不能，不同频率可有相同样本,结构与评分键已核验,待教师复核,实验 v3 新增 uniqueInput。10 Hz 与 5 Hz 余弦在 15 Hz 采样下无法区分
-L2-4-checkpoint-1,lab_checkpoint,point:3.5.6,skill,applied,[D] 8→2 Hz，由合并到分开,结构与评分键已核验,待教师复核,实验 v4 新增 gateSpectrum。时域相乘对应频域卷积。每条谱线展成 T sinc(fT) 的平移，第一零点在中心两边各 1/T，主瓣全宽为 2/T。
+L2-4-checkpoint-1,lab_checkpoint,point:3.5.6,skill,applied,[D] 8→2 Hz，由合并到分开,结构与评分键已核验,待教师复核,实验 v4 新增 gateSpectrum。时域相乘对应频域卷积。每条谱线展成 T sinc(fT) 的平移，第一零点在中心两边各 1/T，主瓣全宽为 2/T。12-27 修订，两复指数在门中心同相
 L2-4-checkpoint-1,lab_checkpoint,point:3.5.6,skill,applied,[A] 原谱与门的 sinc 谱卷积,结构与评分键已核验,待教师复核,实验 v4 新增 gateReason。门越宽，其 sinc 谱越窄，卷积后相邻谱线越容易分辨。
 L2-4-checkpoint-2,lab_checkpoint,point:3.9.2,skill,applied,1000,结构与评分键已核验,待教师复核,
 L2-4-checkpoint-2,lab_checkpoint,point:3.8.2,skill,applied,2,结构与评分键已核验,待教师复核,

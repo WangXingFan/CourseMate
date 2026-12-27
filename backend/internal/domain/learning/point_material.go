@@ -95,7 +95,13 @@ func (p KnowledgePoint) stageItems(lesson string) []StageItem {
 	// the literal 2 for every point made the pre-class bank repeat one worked
 	// example across the whole course.
 	previewValue := p.parameter(0)
-	add("preview", 2, Skill, "easy", n.calculate(previewValue), set.problems[0].forward(previewValue))
+	// Use a separately authored retest when the first calculation would
+	// repeat the preview's answer or the same worked example.
+	retest := set.previewRetest
+	if retest.Prompt == "" {
+		retest = set.problems[0].forward(previewValue)
+	}
+	add("preview", 2, Skill, "easy", n.calculate(previewValue), retest)
 	if p.Kind == "core" {
 		add("preview", 3, Knowledge, "easy", choice(set.corePreview[0], 2), choice(set.corePreview[1], 4))
 	}
