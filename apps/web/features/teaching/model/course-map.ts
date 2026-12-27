@@ -31,6 +31,26 @@ export function pointGraph(graph: CourseGraph, lessons: LearningCourseData["less
   return { ...graph, nodes, edges };
 }
 
+// The full-course atlas includes every catalog point even when an older
+// teacher graph has not yet included its parent lesson.
+export function fullCourseGraph(graph: CourseGraph, lessons: LearningCourseData["lessons"], review: string, practice: string) {
+  const ids = new Set(graph.nodes.map((node) => node.id));
+  const missing = lessons.filter((lesson) => lesson.points.length && !ids.has(lesson.id)).map((lesson) => ({
+    id: lesson.id, kind: "knowledge", title: `${lesson.number} ${lesson.title}`, chapter: lesson.chapter,
+    lessonId: lesson.id, description: "", resources: [],
+  }));
+  const result = pointGraph({ ...graph, nodes: [...graph.nodes, ...missing] }, lessons, review, practice);
+  const available = new Set(result.nodes.map((node) => node.id));
+  const related = new Set(result.edges.filter((edge) => edge.kind === "related").map((edge) => [edge.from, edge.to].sort().join("|")));
+  for (const lesson of lessons) for (const point of lesson.points) for (const other of point.relatedIds) {
+    const key = [point.id, other].sort().join("|");
+    if (point.id === other || !available.has(other) || related.has(key)) continue;
+    related.add(key);
+    result.edges.push({ from: point.id, to: other, kind: "related" });
+  }
+  return result;
+}
+
 export function nodeStatus(concepts: Map<string, MasteryConcept>, node: GraphNode) {
   return node.id.startsWith("point:") ? concepts.get(node.id)?.status : lessonStatus(concepts, node.lessonId);
 }

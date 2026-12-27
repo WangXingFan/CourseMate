@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CircleAlert, List, Map as MapIcon, MapPin, Plus, Save, Search, Settings2, X } from "lucide-react";
+import { ArrowLeft, CircleAlert, Grid2X2, List, Map as MapIcon, MapPin, Plus, Save, Search, Settings2, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -17,7 +17,8 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { createSecureUUID } from "@/shared/lib/secure-id";
 import { useTeachingGraphFiles } from "../hooks/use-teaching-graph-files";
 import { useTeachingGraph, useTeachingMutations } from "../hooks/use-teaching-workflows";
-import { chapterProgress, graphKinds, groupChapters, nodeStatus, pointGraph } from "../model/course-map";
+import { chapterProgress, fullCourseGraph, graphKinds, groupChapters, nodeStatus, pointGraph } from "../model/course-map";
+import { CourseFullMap } from "./course-full-map";
 import { CourseGraphDetails, CourseGraphList, nodeIcons } from "./course-graph-nodes";
 import { CourseMap } from "./course-map";
 import { CourseOverview } from "./course-overview";
@@ -37,8 +38,9 @@ export function CourseGraphPage() {
   const graph = model.data?.graph;
   const teacher = user && ["teacher", "admin", "superadmin"].includes(user.role);
   const mobile = useIsMobile();
-  const [mapMode, setMapMode] = useState<boolean>();
-  const showMap = mapMode ?? !mobile;
+  const [mode, setMode] = useState<"map" | "list" | "full">();
+  const fullMap = mode === "full";
+  const showMap = mode === "map" || (mode === undefined && !mobile);
   const [layers, setLayers] = useState<string[]>([]);
   const [chapter, setChapter] = useState("");
   const [search, setSearch] = useState("");
@@ -51,14 +53,14 @@ export function CourseGraphPage() {
   const [managing, setManaging] = useState(false);
 
   const [openSections, setOpenSections] = useState<string[]>([]);
-  const course = useMemo(() => graph && pointGraph(graph, catalog.data?.lessons ?? [], m("review"), m("practice")), [graph, catalog.data, m]);
+  const course = useMemo(() => graph && (fullMap ? fullCourseGraph : pointGraph)(graph, catalog.data?.lessons ?? [], m("review"), m("practice")), [graph, catalog.data, m, fullMap]);
   const chapters = useMemo(() => groupChapters(course?.nodes ?? []), [course]);
   const sections = catalog.data?.lessons.filter((item) => item.points.length).map((item) => item.id) ?? [];
   const allOpen = !!sections.length && sections.every((id) => openSections.includes(id));
   const concepts = useMemo(() => new Map(mastery.data?.concepts.map((item) => [item.id, item])), [mastery.data]);
   const last = reading.data.last && graph?.nodes.find((n) => n.kind === "knowledge" && n.lessonId === reading.data.last);
   // Locate the last lesson without opening a details sheet over the map on arrival.
-  const focused = selected ?? (last ? last.id : "");
+  const focused = selected ?? (!fullMap && last ? last.id : "");
   const overview = !expanded && !openSections.length && !focused && !chapter && !search.trim() && !weakOnly && !layers.length;
   const { weak } = chapterProgress(graph?.nodes ?? [], concepts);
   const visible = useMemo(() => {
@@ -94,7 +96,11 @@ export function CourseGraphPage() {
     selectNode("");
   }
   function selectNode(id: string) {
-    if (id && !visible.some((group) => group.nodes.some((item) => item.id === id))) resetFilters();
+    if (fullMap && id && !id.startsWith("point:") && !sections.includes(id)) {
+      setMode("map");
+      resetFilters();
+    }
+    if (!fullMap && id && !visible.some((group) => group.nodes.some((item) => item.id === id))) resetFilters();
     if (id) {
       setExpanded(true);
       const item = course?.nodes.find((entry) => entry.id === id);
@@ -169,7 +175,7 @@ export function CourseGraphPage() {
             <MapPin aria-hidden /><span className="hidden md:block">{t("graphLast")}</span><span className="hidden max-w-44 truncate xl:block">{last.title}</span>
           </Button>}
           {weak > 0 && <Button variant={weakOnly ? "secondary" : "outline"} aria-pressed={weakOnly} aria-label={t("graphWeak", { count: weak })}
-            onClick={() => { resetFilters(); setWeakOnly(!weakOnly); selectNode(""); }}>
+            onClick={() => { if (fullMap) setMode("map"); resetFilters(); setWeakOnly(!weakOnly); selectNode(""); }}>
             <CircleAlert className="text-warning" aria-hidden />{mobile ? weak : t("graphWeak", { count: weak })}
           </Button>}
           {teacher && <>
@@ -179,18 +185,19 @@ export function CourseGraphPage() {
             <Button variant="outline" size="icon" title={t("graphManage")} aria-label={t("graphManage")} aria-expanded={managing} onClick={() => setManaging(!managing)}><Settings2 aria-hidden /></Button>
           </>}
           <div className="flex gap-1 rounded-lg border border-border bg-card p-1">
-            <Button size={mobile ? "icon-sm" : "sm"} variant={showMap ? "default" : "ghost"} aria-label={t("graphMap")} aria-pressed={showMap} onClick={() => setMapMode(true)}><MapIcon aria-hidden />{!mobile && t("graphMap")}</Button>
-            <Button size={mobile ? "icon-sm" : "sm"} variant={!showMap ? "default" : "ghost"} aria-label={t("graphList")} aria-pressed={!showMap} onClick={() => setMapMode(false)}><List aria-hidden />{!mobile && t("graphList")}</Button>
+            <Button size={mobile ? "icon-sm" : "sm"} variant={fullMap ? "default" : "ghost"} aria-label={t("graphFull")} aria-pressed={fullMap} onClick={() => { setMode("full"); resetFilters(); setSelected(""); }}><Grid2X2 aria-hidden />{!mobile && t("graphFull")}</Button>
+            <Button size={mobile ? "icon-sm" : "sm"} variant={showMap ? "default" : "ghost"} aria-label={t("graphMap")} aria-pressed={showMap} onClick={() => setMode("map")}><MapIcon aria-hidden />{!mobile && t("graphMap")}</Button>
+            <Button size={mobile ? "icon-sm" : "sm"} variant={!showMap && !fullMap ? "default" : "ghost"} aria-label={t("graphList")} aria-pressed={!showMap && !fullMap} onClick={() => setMode("list")}><List aria-hidden />{!mobile && t("graphList")}</Button>
           </div>
         </div>
       </header>
-      <TeachingStatus loading={model.loading} error={model.error || catalog.error || action.error || files.error} />
+      <TeachingStatus loading={model.loading || (!catalog.data && !catalog.error)} error={model.error || catalog.error || action.error || files.error} />
       {graph && <>
         {teacher && managing && <div className="flex flex-wrap items-end gap-4 border-b border-border py-4"><Button variant="outline" onClick={() => files.download(graph)}>{t("graphExport")}</Button><label className="grid min-w-0 gap-2 text-sm">{t("graphImport")}<Input type="file" accept=".json,application/json" disabled={files.busy || action.busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void files.preview(file); e.target.value = ""; }} /></label></div>}
         {teacher && files.pending && <section className="space-y-4 border-y border-border py-5"><p className="text-sm">{t("graphReplaceNote")}</p><TeachingReadouts values={graphKinds.map((value) => ({ label: t(value), value: files.pending?.nodes.filter((n) => n.kind === value).length ?? 0 }))} /><div className="flex gap-3"><Button disabled={action.busy} onClick={() => { if (files.pending) void action.saveGraph({ ...files.pending, version: graph.version }, () => { files.clear(); resetFilters(); selectNode(""); model.refresh(); }); }}>{t("graphReplace")}</Button><Button variant="outline" onClick={() => files.clear()}>{t("cancel")}</Button></div></section>}
 
         <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-          <div role="group" aria-label={t("graphLayers")} className="flex max-w-full gap-1 overflow-x-auto">
+          {!fullMap && <div role="group" aria-label={t("graphLayers")} className="flex max-w-full gap-1 overflow-x-auto">
             <Button variant={!layers.length ? "secondary" : "ghost"} size="sm" aria-pressed={!layers.length} className={cn(!layers.length && "bg-accent text-primary")} onClick={() => { setLayers([]); setWeakOnly(false); selectNode(""); }}>{t("all")}</Button>
             {graphKinds.map((kind) => {
               const Icon = nodeIcons[kind];
@@ -200,28 +207,37 @@ export function CourseGraphPage() {
                 <span className="font-mono text-xs text-muted-foreground">{graph.nodes.filter((n) => n.kind === kind).length}</span>
               </Button>;
             })}
-          </div>
-          {!!sections.length && !search.trim() && !weakOnly && <Button size="sm" variant="outline" aria-pressed={allOpen}
+          </div>}
+          {!fullMap && !!sections.length && !search.trim() && !weakOnly && <Button size="sm" variant="outline" aria-pressed={allOpen}
             onClick={() => { setOpenSections(allOpen ? [] : sections); setExpanded(true); setLayers([]); selectNode(""); }}>
             {g(allOpen ? "collapse" : "expand")} · {course?.nodes.filter((item) => item.id.startsWith("point:")).length}
           </Button>}
           <div className="flex w-full min-w-0 flex-1 basis-72 gap-3 md:max-w-md">
-            <select className="h-9 min-w-0 flex-1 truncate rounded-md border border-input/70 bg-card px-2 text-sm" aria-label={m("filterChapter")} value={chapter}
+            {!fullMap && <select className="h-9 min-w-0 flex-1 truncate rounded-md border border-input/70 bg-card px-2 text-sm" aria-label={m("filterChapter")} value={chapter}
               onChange={(e) => { setChapter(e.target.value); setExpanded(false); selectNode(""); }}>
               <option value="">{m("allChapters")}</option>
               {chapters.map((group) => <option key={group.title}>{group.title || t("otherChapter")}</option>)}
-            </select>
+            </select>}
             <label className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" strokeWidth={1.6} aria-hidden />
               <Input type="search" className="bg-card pl-9" aria-label={t("nodeSearch")} placeholder={t("nodeSearch")} value={search}
                 onChange={(e) => { setSearch(e.target.value); selectNode(""); }}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && visible[0]) selectNode(visible[0].nodes[0].id); }} />
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                  const query = search.trim().toLocaleLowerCase();
+                  const points = course?.nodes.filter((n) => n.id.startsWith("point:"));
+                  const match = fullMap ? points?.find((n) => `${n.id} ${n.title}`.toLocaleLowerCase().includes(query)) ??
+                    points?.find((n) => n.description.toLocaleLowerCase().includes(query)) : visible[0]?.nodes[0];
+                  if (match) selectNode(match.id);
+                }} />
             </label>
           </div>
         </div>
         {mastery.error && <div role="alert" className="mb-3 flex items-center gap-3 text-sm text-destructive">{mastery.error}<Button variant="outline" size="sm" onClick={mastery.refresh}>{m("retry")}</Button></div>}
         <div className="flex min-h-[26rem] flex-1 overflow-hidden rounded-lg border border-border bg-card">
-          {!visible.length ? <div className="m-auto space-y-4 text-center">
+          {fullMap ? !catalog.data ? <p role="status" className="m-auto text-sm">{t(catalog.error ? "graphEmpty" : "loading")}</p> :
+            <CourseFullMap chapters={chapters} selected={focused} onSelect={selectNode} concepts={concepts} last={last ? last.id : ""} search={search} edges={course?.edges ?? graph.edges} />
+            : !visible.length ? <div className="m-auto space-y-4 text-center">
             <p role="status" className="text-sm">{t("graphEmpty")}</p>
             <Button variant="outline" onClick={resetFilters}>{t("graphReset")}</Button>
           </div> : !showMap ? <CourseGraphList {...view} />
