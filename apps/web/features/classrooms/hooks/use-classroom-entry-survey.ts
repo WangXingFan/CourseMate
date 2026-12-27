@@ -11,7 +11,8 @@ import { useClassroomAnswerDrafts } from "./use-classroom-answer-drafts";
 
 export function useClassroomEntrySurveyReport(accessToken: string, classroomID: string) {
   const resolveError = useLocalizedErrorMessage();
-  const [report, setReport] = useState<EntrySurveyReportResponse>();
+  const [loaded, setLoaded] = useState<{ classroomID: string; report: EntrySurveyReportResponse }>();
+  const report = loaded?.classroomID === classroomID ? loaded.report : undefined;
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
@@ -23,7 +24,7 @@ export function useClassroomEntrySurveyReport(accessToken: string, classroomID: 
     setBusy(true);
     setError("");
     void getEntrySurveyReport(accessToken, classroomID, signal)
-      .then((data) => { if (!signal.aborted) setReport(data); })
+      .then((data) => { if (!signal.aborted) setLoaded({ classroomID, report: data }); })
       .catch((cause: unknown) => { if (!signal.aborted) setError(resolveError(cause)); })
       .finally(() => { if (!signal.aborted) setBusy(false); });
     return () => controller.abort();
@@ -35,7 +36,7 @@ export function useClassroomEntrySurveyReport(accessToken: string, classroomID: 
     const status = report.status === "open" ? "closed" : "open";
     try {
       await setEntrySurveyStatus(accessToken, classroomID, { surveyId: report.form.id, status });
-      setReport({ ...report, status });
+      setLoaded({ classroomID, report: { ...report, status } });
       refresh();
     } catch (cause) {
       setError(resolveError(cause));

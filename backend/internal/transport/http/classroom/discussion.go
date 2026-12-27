@@ -74,7 +74,8 @@ func (h *Handler) PublishDiscussion(c *gin.Context) {
 		response.InvalidRequestBody(c, err)
 		return
 	}
-	d := domain.Discussion{Title: req.Title, Topic: req.Topic, Phase: req.Phase, Mode: req.Mode, Blind: req.Blind, Share: req.Share, Graded: req.Graded, Deadline: req.Deadline}
+	d := domain.Discussion{Title: req.Title, Topic: req.Topic, Phase: req.Phase, Mode: req.Mode, Blind: req.Blind, Share: req.Share, Graded: req.Graded, Deadline: req.Deadline,
+		PeerGrading: req.PeerGrading, GroupGrading: req.GroupGrading, TeacherWeight: req.TeacherWeight}
 	id, err := h.service.PublishDiscussion(c.Request.Context(), middleware.MustUserID(c), c.Param("id"), d, req.Groups)
 	if err != nil {
 		h.writeError(c, err)
@@ -137,6 +138,9 @@ func (h *Handler) DiscussionRoom(c *gin.Context) {
 		row := DiscussionGroup{Number: i + 1}
 		if r.Student != "" {
 			row.Number = r.Group
+		}
+		if grade := r.Grades[row.Number]; grade != nil {
+			row.Grade = &DiscussionGrade{PeerCount: grade.PeerCount, PeerAverage: grade.PeerAverage, TeacherScore: grade.TeacherScore, Total: grade.Total}
 		}
 		for _, member := range group {
 			row.Members = append(row.Members, DiscussionMember(member))

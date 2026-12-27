@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClassroomEntrySurveyReport } from "@/features/classrooms/hooks/use-classroom-entry-survey";
 import { surveyCounts, surveyOutcome } from "@/features/classrooms/model/entry-survey";
 import { SurveyPrompt, SurveyReply, SurveyText } from "../shared/survey-question";
+import { SurveyOutcomes } from "./survey-outcomes";
 
 export function ClassroomEntrySurvey({ accessToken, classroomID }: { accessToken: string; classroomID: string }) {
   const t = useTranslations("classrooms.survey");
@@ -54,6 +55,7 @@ export function ClassroomEntrySurvey({ accessToken, classroomID }: { accessToken
               <TabsList>
                 <TabsTrigger value="statistics">{t("statistics")}</TabsTrigger>
                 <TabsTrigger value="students">{t("individual")}</TabsTrigger>
+                <TabsTrigger value="outcomes">{t("outcomes")}</TabsTrigger>
               </TabsList>
               <TabsContent value="statistics">
                 <Diagnostics report={report} submissions={submitted} />
@@ -61,6 +63,7 @@ export function ClassroomEntrySurvey({ accessToken, classroomID }: { accessToken
                 <SurveyQuestions form={report.form} submissions={submitted} />
               </TabsContent>
               <TabsContent value="students"><SurveyRoster report={report} /></TabsContent>
+              <TabsContent value="outcomes"><SurveyOutcomes key={classroomID} token={accessToken} classID={classroomID} survey={report} /></TabsContent>
             </Tabs>
           </>
         ))}

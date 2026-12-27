@@ -11,15 +11,17 @@ type ClassroomGroupPlan struct {
 func (ClassroomGroupPlan) TableName() string { return "classroom_group_plans" }
 
 type ClassroomDiscussion struct {
-	ID                   string `gorm:"primaryKey;size:32"`
-	ClassroomID          uint   `gorm:"not null;index"`
-	Title                string `gorm:"size:160;not null"`
-	Topic                string `gorm:"type:text"`
-	Phase, Mode          string `gorm:"size:20;not null"`
-	Blind, Share, Graded bool
-	Deadline             time.Time
-	Groups               string `gorm:"type:text;not null"`
-	CreatedAt            time.Time
+	ID                        string `gorm:"primaryKey;size:32"`
+	ClassroomID               uint   `gorm:"not null;index"`
+	Title                     string `gorm:"size:160;not null"`
+	Topic                     string `gorm:"type:text"`
+	Phase, Mode               string `gorm:"size:20;not null"`
+	Blind, Share, Graded      bool
+	PeerGrading, GroupGrading bool
+	TeacherWeight             int
+	Deadline                  time.Time
+	Groups                    string `gorm:"type:text;not null"`
+	CreatedAt                 time.Time
 }
 
 func (ClassroomDiscussion) TableName() string { return "classroom_discussions" }

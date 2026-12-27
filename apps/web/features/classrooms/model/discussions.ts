@@ -51,7 +51,7 @@ export function roomStats(room: DiscussionRoomResponse) {
   const { discussion, posts } = room;
   const needsConclusion = discussion.mode === "both" || discussion.mode === "group";
   const groups = room.groups.map((group) => {
-    const messages = posts.filter((p) => p.group === group.number && p.kind !== "review");
+    const messages = posts.filter((p) => p.group === group.number && ["opinion", "reply", "conclusion", "comment"].includes(p.kind));
     const conclusion = messages.find((p) => p.kind === "conclusion");
     const members = group.members.map((member) => {
       const personal = messages.filter((p) => p.author === member.id);

@@ -25160,10 +25160,13 @@ const docTemplate = `{
                 "blind",
                 "deadline",
                 "graded",
+                "groupGrading",
                 "groups",
                 "mode",
+                "peerGrading",
                 "phase",
                 "share",
+                "teacherWeight",
                 "title",
                 "topic"
             ],
@@ -25175,6 +25178,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "graded": {
+                    "type": "boolean"
+                },
+                "groupGrading": {
                     "type": "boolean"
                 },
                 "groups": {
@@ -25195,6 +25201,9 @@ const docTemplate = `{
                         "members"
                     ]
                 },
+                "peerGrading": {
+                    "type": "boolean"
+                },
                 "phase": {
                     "type": "string",
                     "enum": [
@@ -25204,6 +25213,9 @@ const docTemplate = `{
                 },
                 "share": {
                     "type": "boolean"
+                },
+                "teacherWeight": {
+                    "type": "integer"
                 },
                 "title": {
                     "type": "string",
@@ -25226,6 +25238,32 @@ const docTemplate = `{
                 }
             }
         },
+        "DiscussionGrade": {
+            "type": "object",
+            "required": [
+                "peerAverage",
+                "peerCount",
+                "teacherScore",
+                "total"
+            ],
+            "properties": {
+                "peerAverage": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "peerCount": {
+                    "type": "integer"
+                },
+                "teacherScore": {
+                    "type": "integer",
+                    "x-nullable": true
+                },
+                "total": {
+                    "type": "number",
+                    "x-nullable": true
+                }
+            }
+        },
         "DiscussionGroup": {
             "type": "object",
             "required": [
@@ -25233,6 +25271,9 @@ const docTemplate = `{
                 "number"
             ],
             "properties": {
+                "grade": {
+                    "$ref": "#/definitions/DiscussionGrade"
+                },
                 "members": {
                     "type": "array",
                     "items": {
@@ -25295,7 +25336,9 @@ const docTemplate = `{
                         "reply",
                         "conclusion",
                         "comment",
-                        "review"
+                        "review",
+                        "peer_review",
+                        "group_review"
                     ]
                 },
                 "score": {
@@ -25340,7 +25383,9 @@ const docTemplate = `{
                         "reply",
                         "conclusion",
                         "comment",
-                        "review"
+                        "review",
+                        "peer_review",
+                        "group_review"
                     ]
                 },
                 "score": {
@@ -25394,11 +25439,14 @@ const docTemplate = `{
                 "complete",
                 "deadline",
                 "graded",
+                "groupGrading",
                 "id",
                 "mode",
                 "open",
+                "peerGrading",
                 "phase",
                 "share",
+                "teacherWeight",
                 "title",
                 "topic"
             ],
@@ -25413,6 +25461,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "graded": {
+                    "type": "boolean"
+                },
+                "groupGrading": {
                     "type": "boolean"
                 },
                 "id": {
@@ -25430,6 +25481,9 @@ const docTemplate = `{
                 "open": {
                     "type": "boolean"
                 },
+                "peerGrading": {
+                    "type": "boolean"
+                },
                 "phase": {
                     "type": "string",
                     "enum": [
@@ -25439,6 +25493,9 @@ const docTemplate = `{
                 },
                 "share": {
                     "type": "boolean"
+                },
+                "teacherWeight": {
+                    "type": "integer"
                 },
                 "title": {
                     "type": "string"

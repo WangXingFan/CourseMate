@@ -18,6 +18,7 @@ export function DiscussionReport({ stats, graded }: { stats: DiscussionStats; gr
   const silent = stats.members.filter((m) => !m.count);
   const waiting = stats.groups.filter((g) => !g.conclusion);
   const scores = stats.members.filter((m) => m.review?.score !== undefined);
+  const groupGraded = stats.groups.some((g) => g.grade);
   return <details className="border-b pb-4 text-sm">
     <summary className="cursor-pointer font-medium">{t("summary")} · {t("silent", { n: silent.length })}</summary>
     <div className="mt-4 space-y-3">
@@ -33,6 +34,7 @@ export function DiscussionReport({ stats, graded }: { stats: DiscussionStats; gr
               <th className="p-3 font-medium">{t("posts")}</th>
               <th className="p-3 font-medium">{t("progress")}</th>
               {graded && <th className="p-3 font-medium">{t("points")}</th>}
+              {groupGraded && <th className="p-3 font-medium">{t("groupTotal")}</th>}
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -42,6 +44,7 @@ export function DiscussionReport({ stats, graded }: { stats: DiscussionStats; gr
               <td className="px-3 py-2 font-mono">{m.count}</td>
               <td className="px-3 py-2">{t(m.complete ? "complete" : "incomplete")}</td>
               {graded && <td className="px-3 py-2 font-mono">{m.review?.score ?? "—"}</td>}
+              {groupGraded && <td className="px-3 py-2 font-mono">{g.grade?.total?.toFixed(1) ?? "—"}</td>}
             </tr>))}
           </tbody>
         </table>

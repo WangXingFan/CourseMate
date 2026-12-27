@@ -26,16 +26,23 @@ export function DiscussionComposer({ token, classID, model, close }: Props) {
   const [blind, setBlind] = useState(true);
   const [share, setShare] = useState(false);
   const [graded, setGraded] = useState(false);
+  const [peerGrading, setPeerGrading] = useState(false);
+  const [groupGrading, setGroupGrading] = useState(false);
+  const [teacherWeight, setTeacherWeight] = useState(60);
   const team = mode !== "individual";
   const conclusion = mode === "both" || mode === "group";
   const validTime = phase === "in_class" ? Number.isInteger(minutes) && minutes >= 1 && minutes <= 240 : Date.parse(date) > Date.now();
-  const valid = !!title.trim() && validTime && (!team || (editor.valid && !editor.busy));
+  const valid = !!title.trim() && validTime && (!team || (editor.valid && !editor.busy)) &&
+    (!conclusion || !peerGrading || editor.groups.length > 1) &&
+    (!conclusion || !peerGrading || !groupGrading || Number.isInteger(teacherWeight) && teacherWeight > 0 && teacherWeight < 100);
 
   async function publish() {
     const end = phase === "in_class" ? Date.now() + minutes * 60000 : Date.parse(date);
     if (await model.publish({
       title: title.trim(), topic: topic.trim(), phase, mode, deadline: new Date(end).toISOString(),
-      blind: mode !== "group" && blind, share: conclusion && share, graded, groups: team ? editor.groups : [],
+      blind: mode !== "group" && blind, share: conclusion && (share || peerGrading), graded, groups: team ? editor.groups : [],
+      peerGrading: conclusion && peerGrading, groupGrading: conclusion && groupGrading,
+      teacherWeight: groupGrading ? peerGrading ? teacherWeight : 100 : 0,
     })) close();
   }
 
@@ -66,7 +73,16 @@ export function DiscussionComposer({ token, classID, model, close }: Props) {
         </fieldset>
         <div className="grid gap-3 text-sm">
           {mode !== "group" && <label className="flex items-center gap-2"><input className="size-4 shrink-0 accent-primary" type="checkbox" checked={blind} onChange={(e) => setBlind(e.target.checked)} />{t("blind")}</label>}
-          {conclusion && <label className="flex items-center gap-2"><input className="size-4 shrink-0 accent-primary" type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />{t("share")}</label>}
+          {conclusion && <label className="flex items-center gap-2"><input className="size-4 shrink-0 accent-primary" type="checkbox" checked={share || peerGrading} disabled={peerGrading} onChange={(e) => setShare(e.target.checked)} />{t("share")}</label>}
+          {conclusion && <>
+            <label className="flex items-center gap-2"><input className="size-4 shrink-0 accent-primary" type="checkbox" checked={peerGrading} onChange={(e) => setPeerGrading(e.target.checked)} />{t("peerGrading")}</label>
+            <label className="flex items-center gap-2"><input className="size-4 shrink-0 accent-primary" type="checkbox" checked={groupGrading} onChange={(e) => setGroupGrading(e.target.checked)} />{t("groupGrading")}</label>
+            {peerGrading && editor.groups.length < 2 && <p className="text-destructive">{t("needGroups")}</p>}
+            {peerGrading && groupGrading && <label className="flex flex-wrap items-center gap-3">{t("teacherWeight")}
+              <Input className="w-24" type="number" min={1} max={99} value={teacherWeight || ""} onChange={(e) => setTeacherWeight(Number(e.target.value))} />
+              <span>{t("peerWeight", { n: 100 - teacherWeight })}</span>
+            </label>}
+          </>}
           <label className="flex items-center gap-2"><input className="size-4 shrink-0 accent-primary" type="checkbox" checked={graded} onChange={(e) => setGraded(e.target.checked)} />{t("grading")}</label>
         </div>
         {team && <div className="space-y-3 border-t pt-4">

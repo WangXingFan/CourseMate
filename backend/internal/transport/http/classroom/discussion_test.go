@@ -149,6 +149,57 @@ func TestDiscussionLifecycle(t *testing.T) {
 	if !strings.Contains(call(6, "GET", room, "", 200), "private-view") {
 		t.Fatal("missing class-wide opinion")
 	}
+	// Peer reviews require both conclusions, prohibit self-grading and upsert
+	// one score per author and target group. Teachers retain the authors.
+	peerRequest := strings.Replace(req, `"graded":true`, `"graded":true,"peerGrading":true,"groupGrading":true,"teacherWeight":60`, 1)
+	call(1, "POST", discussions, strings.Replace(peerRequest, `"teacherWeight":60`, `"teacherWeight":101`, 1), 400)
+	if err := json.Unmarshal([]byte(call(1, "POST", discussions, peerRequest, 200)), &result); err != nil {
+		t.Fatal(err)
+	}
+	room = discussions + "/" + result.Data.ID
+	const peer = `{"kind":"peer_review","group":2,"score":0,"text":"peer-feedback"}`
+	post(4, peer, 400)
+	post(4, opinion, 200)
+	post(4, conclusion, 200)
+	post(4, peer, 400)
+	post(6, `{"kind":"opinion","group":2,"text":"view"}`, 200)
+	post(6, `{"kind":"conclusion","group":2,"text":"second-group"}`, 200)
+	post(4, strings.Replace(peer, `"group":2`, `"group":1`, 1), 400)
+	post(4, peer, 200)
+	post(4, strings.Replace(peer, `"score":0`, `"score":101`, 1), 400)
+	post(4, `{"kind":"group_review","group":1,"score":90}`, 400)
+	post(1, peer, 400)
+	post(5, peer, 400) // Has not submitted a personal view in blind mode.
+	post(5, opinion, 200)
+	post(5, strings.Replace(peer, `"score":0`, `"score":100`, 1), 200)
+	post(1, `{"kind":"group_review","group":2,"score":90,"text":"group-note"}`, 200)
+	shared = call(6, "GET", room, "", 200)
+	if !strings.Contains(shared, `"total":74`) || !strings.Contains(shared, `"peerCount":2`) || strings.Contains(shared, "student3") || !strings.Contains(shared, "peer-feedback") {
+		t.Fatalf("peer totals or anonymity: %s", shared)
+	}
+	if !strings.Contains(call(1, "GET", room, "", 200), `"author":"student3"`) || strings.Contains(call(5, "GET", room, "", 200), "group-note") {
+		t.Fatal("teacher traceability or group privacy")
+	}
+	post(4, strings.Replace(peer, `"score":0`, `"score":80`, 1), 200)
+	if !strings.Contains(call(6, "GET", room, "", 200), `"total":90`) {
+		t.Fatal("updating a review duplicated its weight")
+	}
+	call(1, "PATCH", room, `{"action":"close"}`, 200)
+	post(4, peer, 409)
+	post(1, `{"kind":"group_review","group":2,"score":0}`, 200)
+	if !strings.Contains(call(6, "GET", room, "", 200), `"total":36`) {
+		t.Fatal("zero teacher grade was lost")
+	}
+	if err := db.Model(&models.ClassroomDiscussionPost{}).Where("discussion_id = ? AND kind = ? AND author = ?", result.Data.ID, "opinion", "student4").Delete(&models.ClassroomDiscussionPost{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	// Blind members retain the shared grade but cannot use review text to
+	// bypass the requirement to submit a personal view.
+	post(1, `{"kind":"group_review","group":1,"score":80,"text":"answer-in-group-review"}`, 200)
+	shared = call(5, "GET", room, "", 200)
+	if strings.Contains(shared, "answer-in-group-review") || !strings.Contains(shared, `"teacherScore":80`) {
+		t.Fatal("blind review visibility or shared grade")
+	}
 	if err := repo.RemoveClassroomStudent(t.Context(), class.ID, 1, "student3"); err != nil {
 		t.Fatal(err)
 	}

@@ -25153,10 +25153,13 @@
                 "blind",
                 "deadline",
                 "graded",
+                "groupGrading",
                 "groups",
                 "mode",
+                "peerGrading",
                 "phase",
                 "share",
+                "teacherWeight",
                 "title",
                 "topic"
             ],
@@ -25168,6 +25171,9 @@
                     "type": "string"
                 },
                 "graded": {
+                    "type": "boolean"
+                },
+                "groupGrading": {
                     "type": "boolean"
                 },
                 "groups": {
@@ -25188,6 +25194,9 @@
                         "members"
                     ]
                 },
+                "peerGrading": {
+                    "type": "boolean"
+                },
                 "phase": {
                     "type": "string",
                     "enum": [
@@ -25197,6 +25206,9 @@
                 },
                 "share": {
                     "type": "boolean"
+                },
+                "teacherWeight": {
+                    "type": "integer"
                 },
                 "title": {
                     "type": "string",
@@ -25219,6 +25231,32 @@
                 }
             }
         },
+        "DiscussionGrade": {
+            "type": "object",
+            "required": [
+                "peerAverage",
+                "peerCount",
+                "teacherScore",
+                "total"
+            ],
+            "properties": {
+                "peerAverage": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "peerCount": {
+                    "type": "integer"
+                },
+                "teacherScore": {
+                    "type": "integer",
+                    "x-nullable": true
+                },
+                "total": {
+                    "type": "number",
+                    "x-nullable": true
+                }
+            }
+        },
         "DiscussionGroup": {
             "type": "object",
             "required": [
@@ -25226,6 +25264,9 @@
                 "number"
             ],
             "properties": {
+                "grade": {
+                    "$ref": "#/definitions/DiscussionGrade"
+                },
                 "members": {
                     "type": "array",
                     "items": {
@@ -25288,7 +25329,9 @@
                         "reply",
                         "conclusion",
                         "comment",
-                        "review"
+                        "review",
+                        "peer_review",
+                        "group_review"
                     ]
                 },
                 "score": {
@@ -25333,7 +25376,9 @@
                         "reply",
                         "conclusion",
                         "comment",
-                        "review"
+                        "review",
+                        "peer_review",
+                        "group_review"
                     ]
                 },
                 "score": {
@@ -25387,11 +25432,14 @@
                 "complete",
                 "deadline",
                 "graded",
+                "groupGrading",
                 "id",
                 "mode",
                 "open",
+                "peerGrading",
                 "phase",
                 "share",
+                "teacherWeight",
                 "title",
                 "topic"
             ],
@@ -25406,6 +25454,9 @@
                     "type": "string"
                 },
                 "graded": {
+                    "type": "boolean"
+                },
+                "groupGrading": {
                     "type": "boolean"
                 },
                 "id": {
@@ -25423,6 +25474,9 @@
                 "open": {
                     "type": "boolean"
                 },
+                "peerGrading": {
+                    "type": "boolean"
+                },
                 "phase": {
                     "type": "string",
                     "enum": [
@@ -25432,6 +25486,9 @@
                 },
                 "share": {
                     "type": "boolean"
+                },
+                "teacherWeight": {
+                    "type": "integer"
                 },
                 "title": {
                     "type": "string"

@@ -17,7 +17,7 @@ export function ClassroomDiscussions({ token, classID, taskID, grades }: Props) 
   const model = useClassroomDiscussions(token, classID, taskID);
   const [composer, setComposer] = useState(false);
   const [filter, setFilter] = useState(grades ? "graded" : "all");
-  const items = model.list?.items.filter((d) => filter === "all" || d.phase === filter || (filter === "graded" && d.graded));
+  const items = model.list?.items.filter((d) => filter === "all" || d.phase === filter || (filter === "graded" && (d.graded || d.peerGrading || d.groupGrading)));
   return <section className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-8">
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -35,7 +35,7 @@ export function ClassroomDiscussions({ token, classID, taskID, grades }: Props) 
         <div className="flex flex-wrap gap-1">
           {["all", "in_class", "after_class", "graded"].map((key) => <Button type="button" key={key} size="sm" variant={filter === key ? "secondary" : "ghost"} aria-pressed={filter === key} onClick={() => setFilter(key)}>{t(key)}</Button>)}
         </div>
-        {filter === "graded" && <p className="text-sm text-muted-foreground">{t("grading")}</p>}
+        {filter === "graded" && <p className="text-sm text-muted-foreground">{t("separateScores")}</p>}
         {items?.length === 0 && <p className="border-t py-10 text-center text-muted-foreground">{t("empty")}</p>}
         {items && [true, false].map((open) => {
           const rows = items.filter((d) => d.open === open);
@@ -48,7 +48,7 @@ export function ClassroomDiscussions({ token, classID, taskID, grades }: Props) 
                     <p className="font-display text-xl font-normal wrap-anywhere">{d.title}</p>
                     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm text-muted-foreground">
                       <span>{t(d.phase)} · {t(d.mode)}</span>
-                      {d.graded && <span>{t("graded")}</span>}
+                      {(d.graded || d.peerGrading || d.groupGrading) && <span>{t("graded")}</span>}
                       <time dateTime={d.deadline}>{t("end")} {new Date(d.deadline).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</time>
                       {!classID && <span className="text-primary">{t(d.complete ? "complete" : "incomplete")}</span>}
                     </div>

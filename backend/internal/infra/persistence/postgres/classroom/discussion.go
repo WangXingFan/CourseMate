@@ -48,6 +48,7 @@ func (r *Repo) CreateDiscussion(ctx context.Context, d domain.Discussion) error 
 	return r.db.WithContext(ctx).Create(&models.ClassroomDiscussion{
 		ID: d.ID, ClassroomID: d.ClassroomID, Title: d.Title, Topic: d.Topic, Phase: d.Phase, Mode: d.Mode,
 		Blind: d.Blind, Share: d.Share, Graded: d.Graded, Deadline: d.Deadline, Groups: string(groups),
+		PeerGrading: d.PeerGrading, GroupGrading: d.GroupGrading, TeacherWeight: d.TeacherWeight,
 	}).Error
 }
 
@@ -62,7 +63,11 @@ func (r *Repo) Discussions(ctx context.Context, class uint, id string) ([]domain
 	}
 	items := make([]domain.Discussion, len(rows))
 	for i, row := range rows {
-		items[i] = domain.Discussion{ID: row.ID, ClassroomID: row.ClassroomID, Title: row.Title, Topic: row.Topic, Phase: row.Phase, Mode: row.Mode, Blind: row.Blind, Share: row.Share, Graded: row.Graded, Deadline: row.Deadline}
+		items[i] = domain.Discussion{
+			ID: row.ID, ClassroomID: row.ClassroomID, Title: row.Title, Topic: row.Topic, Phase: row.Phase, Mode: row.Mode,
+			Blind: row.Blind, Share: row.Share, Graded: row.Graded, Deadline: row.Deadline,
+			PeerGrading: row.PeerGrading, GroupGrading: row.GroupGrading, TeacherWeight: row.TeacherWeight,
+		}
 		if err := json.Unmarshal([]byte(row.Groups), &items[i].Groups); err != nil {
 			return nil, err
 		}
@@ -99,16 +104,17 @@ func (r *Repo) SaveDiscussionPost(ctx context.Context, p domain.DiscussionPost) 
 		row.Slot = "conclusion:" + strconv.Itoa(p.Group)
 	case "review":
 		row.Slot = "review:" + p.Target
+	case "peer_review":
+		row.Slot = "peer:" + strconv.Itoa(p.Group) + ":" + p.Author
+	case "group_review":
+		row.Slot = "group:" + strconv.Itoa(p.Group)
 	}
 	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var d models.ClassroomDiscussion
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id, deadline, classroom_id").Where("id = ?", p.DiscussionID).First(&d).Error; err != nil {
 			return err
 		}
-		if p.Kind == "review" {
-			return tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "discussion_id"}, {Name: "slot"}}, DoUpdates: clause.AssignmentColumns([]string{"body", "score", "created_at"})}).Create(&row).Error
-		}
-		if p.Kind != "comment" {
+		if p.Author != "" {
 			if !time.Now().Before(d.Deadline) {
 				return repository.ErrConflict
 			}
@@ -116,6 +122,9 @@ func (r *Repo) SaveDiscussionPost(ctx context.Context, p domain.DiscussionPost) 
 			if err := tx.Table("classroom_students AS m").Select("m.*").Joins("JOIN identity_users u ON u.id=m.student_id").Where("m.classroom_id = ? AND u.public_id = ?", d.ClassroomID, p.Author).Take(&member).Error; err != nil {
 				return err
 			}
+		}
+		if p.Kind == "review" || p.Kind == "group_review" || p.Kind == "peer_review" {
+			return tx.Clauses(clause.OnConflict{Columns: []clause.Column{{Name: "discussion_id"}, {Name: "slot"}}, DoUpdates: clause.AssignmentColumns([]string{"body", "score", "created_at"})}).Create(&row).Error
 		}
 		return tx.Create(&row).Error
 	}))

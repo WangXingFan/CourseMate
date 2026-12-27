@@ -1324,10 +1324,13 @@ export interface DiscussionCreateRequest {
   blind: boolean;
   deadline: string;
   graded: boolean;
+  groupGrading: boolean;
   groups: string[][];
   mode: "individual" | "group" | "both" | "members";
+  peerGrading: boolean;
   phase: "in_class" | "after_class";
   share: boolean;
+  teacherWeight: number;
   /** @maxLength 160 */
   title: string;
   /** @maxLength 1200 */
@@ -1338,7 +1341,15 @@ export interface DiscussionCreated {
   id: string;
 }
 
+export interface DiscussionGrade {
+  peerAverage?: number | null;
+  peerCount: number;
+  teacherScore?: number | null;
+  total?: number | null;
+}
+
 export interface DiscussionGroup {
+  grade?: DiscussionGrade;
   members: DiscussionMember[];
   number: number;
 }
@@ -1355,7 +1366,14 @@ export interface DiscussionMember {
 
 export interface DiscussionPostRequest {
   group: number;
-  kind: "opinion" | "reply" | "conclusion" | "comment" | "review";
+  kind:
+    | "opinion"
+    | "reply"
+    | "conclusion"
+    | "comment"
+    | "review"
+    | "peer_review"
+    | "group_review";
   score?: number;
   target?: string;
   /** @maxLength 2000 */
@@ -1367,7 +1385,14 @@ export interface DiscussionPostResponse {
   createdAt: string;
   group: number;
   id: string;
-  kind: "opinion" | "reply" | "conclusion" | "comment" | "review";
+  kind:
+    | "opinion"
+    | "reply"
+    | "conclusion"
+    | "comment"
+    | "review"
+    | "peer_review"
+    | "group_review";
   score?: number;
   target?: string;
   text: string;
@@ -1386,11 +1411,14 @@ export interface DiscussionSummary {
   complete: boolean;
   deadline: string;
   graded: boolean;
+  groupGrading: boolean;
   id: string;
   mode: "individual" | "group" | "both" | "members";
   open: boolean;
+  peerGrading: boolean;
   phase: "in_class" | "after_class";
   share: boolean;
+  teacherWeight: number;
   title: string;
   topic: string;
 }

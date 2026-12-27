@@ -11,6 +11,7 @@ import type { DiscussionModel } from "../../hooks/use-classroom-discussions";
 import { type DiscussionStats, localDeadline, roomStats } from "../../model/discussions";
 import { DiscussionMetrics, DiscussionProjection } from "./discussion-projection";
 import { DiscussionReport, DiscussionReview } from "./discussion-review";
+import { DiscussionGroupGrade, GradeEditor } from "./discussion-grading";
 
 type RoomProps = { room: DiscussionRoomResponse; model: DiscussionModel };
 type Group = DiscussionStats["groups"][number];
@@ -42,7 +43,7 @@ export function DiscussionRoom({ room, model }: RoomProps) {
     <header className="space-y-4 border-b pb-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
         <span>{t(d.phase)} · {t(d.mode)}</span>
-        {d.graded && <span>{t("graded")}</span>}
+        {(d.graded || d.peerGrading || d.groupGrading) && <span>{t("graded")}</span>}
         {studentId && <span className="text-primary">{t(d.complete ? "complete" : "incomplete")}</span>}
         <span className="ml-auto font-mono text-lg font-medium text-foreground">{open && t(d.phase === "in_class" ? "remaining" : "end")} {time}</span>
       </div>
@@ -70,6 +71,7 @@ export function DiscussionRoom({ room, model }: RoomProps) {
       <h3 className="font-display text-lg font-normal">{t("review")} {own.review.score !== undefined && <span className="ml-3 font-mono">{own.review.score}/100</span>}</h3>
       <p className="whitespace-pre-wrap wrap-anywhere">{own.review.text}</p>
     </section>}
+    {studentId && <DiscussionGroupGrade room={room} group={group} model={model} open={open} />}
     <div className={studentId ? "space-y-5" : "grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]"}>
       <div className="min-w-0 space-y-4">
         {studentId && d.blind && !own?.opinion && <p className="text-sm text-muted-foreground">{t(open ? "blind" : "locked")}</p>}
@@ -93,12 +95,17 @@ export function DiscussionRoom({ room, model }: RoomProps) {
         </ol>
         {!group.messages.length && <p className="text-sm text-muted-foreground">{t("quiet")}</p>}
       </div>
-      {!studentId && <DiscussionReview key={group.number} group={group} model={model} graded={d.graded} />}
+      {!studentId && <div className="space-y-5">
+        <DiscussionGroupGrade room={room} group={group} model={model} open={open} />
+        <DiscussionReview key={group.number} group={group} model={model} graded={d.graded} />
+      </div>}
       {studentId && shared.length > 0 && <section className="space-y-4">
         <h3 className="font-display text-xl font-normal">{t("others")}</h3>
-        {shared.map((p) => <p key={p.id} className="leading-relaxed whitespace-pre-wrap wrap-anywhere">
-          <span className="mr-3 text-primary">{t("team", { n: p.group })}</span>{p.text}
-        </p>)}
+        {shared.map((p) => <article key={p.id} className="space-y-3 border-t pt-4">
+          <h4 className="font-display text-lg font-normal">{t("team", { n: p.group })}</h4>
+          <p className="leading-relaxed whitespace-pre-wrap wrap-anywhere">{p.text}</p>
+          {d.peerGrading && <GradeEditor room={room} number={p.group} model={model} disabled={model.busy || !open} />}
+        </article>)}
       </section>}
     </div>
   </article>;

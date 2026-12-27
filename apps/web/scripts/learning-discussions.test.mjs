@@ -33,6 +33,8 @@ test("participation excludes teacher feedback and distinguishes individual and g
     { group: 2, kind: "opinion", author: "a" }, { group: 2, kind: "conclusion", author: "a" },
     { group: 2, kind: "comment", author: "" }, { group: 2, kind: "review", author: "", target: "b", score: 0 },
     { group: 1, kind: "conclusion", author: "" },
+    { group: 2, kind: "peer_review", author: "a", score: 80 },
+    { group: 2, kind: "group_review", author: "", score: 90 },
   ] };
   const stats = roomStats(room);
   assert.equal(stats.active, 1);

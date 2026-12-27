@@ -57,6 +57,11 @@ func (s *Service) PublishDiscussion(ctx context.Context, actor uint, id string, 
 	d.Groups, ok = domain.DiscussionGroups(groups, roster, false)
 	d.Title = strings.TrimSpace(d.Title)
 	d.Topic = strings.TrimSpace(d.Topic)
+	if !d.GroupGrading {
+		d.TeacherWeight = 0
+	} else if !d.PeerGrading {
+		d.TeacherWeight = 100
+	}
 	if !ok || !d.Valid(time.Now()) {
 		return "", ErrDiscussionInvalid
 	}
@@ -134,6 +139,7 @@ type DiscussionRoom struct {
 	Student    string
 	Group      int
 	Posts      []domain.DiscussionPost
+	Grades     map[int]*domain.DiscussionGrade
 }
 
 func (s *Service) findDiscussion(ctx context.Context, classID uint, id string) (domain.Discussion, error) {
@@ -164,7 +170,12 @@ func (s *Service) DiscussionRoom(ctx context.Context, actor uint, classID, id st
 	if err != nil {
 		return nil, err
 	}
-	room := &DiscussionRoom{Discussion: d, Student: student, Group: group, Posts: posts[id]}
+	room := &DiscussionRoom{Discussion: d, Student: student, Group: group, Posts: posts[id], Grades: make(map[int]*domain.DiscussionGrade)}
+	for i := range d.Groups {
+		if student == "" || group == i+1 {
+			room.Grades[i+1] = d.Grade(i+1, room.Posts)
+		}
+	}
 	if student != "" {
 		room.Discussion, room.Posts = d.StudentView(student, group, room.Posts)
 	}
@@ -185,18 +196,24 @@ func (s *Service) PostDiscussion(ctx context.Context, actor uint, classID, id st
 	p.Text = strings.TrimSpace(p.Text)
 	p.CreatedAt = time.Now().UTC()
 	var progress domain.DiscussionProgress
+	group := d.GroupOf(student)
 	if student != "" {
-		if d.GroupOf(student) != p.Group || p.Group == 0 {
+		if group == 0 || (p.Kind != "peer_review" && group != p.Group) {
 			return ErrForbidden
 		}
 		if !p.CreatedAt.Before(d.Deadline) {
 			return ErrDiscussionConflict
 		}
+	}
+	if student != "" || p.Kind == "group_review" {
 		posts, err := s.repo.DiscussionPosts(ctx, []string{id}, true)
 		if err != nil {
 			return err
 		}
-		progress = d.Progress(student, p.Group, posts[id])
+		progress = d.Progress(student, group, posts[id])
+		if p.Kind == "peer_review" || p.Kind == "group_review" {
+			progress.TargetConclusion = d.Progress("", p.Group, posts[id]).Conclusion
+		}
 		if p.Kind == "opinion" && progress.Opinion || p.Kind == "conclusion" && progress.Conclusion {
 			return ErrDiscussionConflict
 		}

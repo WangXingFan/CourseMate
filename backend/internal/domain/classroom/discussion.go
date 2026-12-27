@@ -21,6 +21,8 @@ type Discussion struct {
 	ClassroomID               uint
 	Title, Topic, Phase, Mode string
 	Blind, Share, Graded      bool
+	PeerGrading, GroupGrading bool
+	TeacherWeight             int
 	Deadline                  time.Time
 	Groups                    [][]DiscussionMember
 }
@@ -64,6 +66,9 @@ func (d Discussion) Valid(now time.Time) bool {
 		(d.Phase == "in_class" || d.Phase == "after_class") &&
 		(d.Mode == "individual" || d.Mode == "group" || d.Mode == "both" || d.Mode == "members") &&
 		(d.Mode != "individual" || len(d.Groups) == 1) && (!d.Share || d.NeedsConclusion()) &&
+		(!d.PeerGrading || d.Share && len(d.Groups) > 1) &&
+		(!d.GroupGrading || d.NeedsConclusion()) &&
+		(!d.PeerGrading || !d.GroupGrading || d.TeacherWeight > 0 && d.TeacherWeight < 100) &&
 		(!d.Blind || d.Mode != "group")
 }
 
@@ -81,7 +86,7 @@ func (d Discussion) GroupOf(id string) int {
 }
 
 type DiscussionProgress struct {
-	Opinion, Conclusion bool
+	Opinion, Conclusion, TargetConclusion bool
 }
 
 func (d Discussion) Progress(id string, group int, posts []DiscussionPost) DiscussionProgress {
@@ -117,6 +122,21 @@ func (d Discussion) StudentView(id string, group int, posts []DiscussionPost) (D
 		if d.Blind && !state.Opinion {
 			continue
 		}
+		if p.Kind == "peer_review" {
+			if p.Author == id {
+				visible = append(visible, p)
+			} else if p.Group == group {
+				p.Author = ""
+				visible = append(visible, p)
+			}
+			continue
+		}
+		if p.Kind == "group_review" {
+			if p.Group == group {
+				visible = append(visible, p)
+			}
+			continue
+		}
 		if p.Group == group {
 			visible = append(visible, p)
 		} else if p.Kind == "conclusion" && d.Share && state.Conclusion {
@@ -136,6 +156,17 @@ func (d Discussion) Accepts(p DiscussionPost, teacher bool, state DiscussionProg
 		return d.GroupOf(p.Target) == p.Group && (p.Text != "" || p.Score != nil) &&
 			(p.Score == nil || (d.Graded && *p.Score >= 0 && *p.Score <= 100))
 	}
+	if p.Kind == "peer_review" || p.Kind == "group_review" {
+		if p.Target != "" || p.Score == nil || *p.Score < 0 || *p.Score > 100 || !state.TargetConclusion {
+			return false
+		}
+		if p.Kind == "group_review" {
+			return teacher && d.GroupGrading
+		}
+		group := d.GroupOf(p.Author)
+		return !teacher && d.PeerGrading && d.Share && group > 0 && group != p.Group &&
+			state.Conclusion && (!d.Blind || state.Opinion)
+	}
 	if p.Text == "" || p.Score != nil || p.Target != "" {
 		return false
 	}
@@ -152,4 +183,49 @@ func (d Discussion) Accepts(p DiscussionPost, teacher bool, state DiscussionProg
 		return false
 	}
 	return p.Kind == "reply" || (p.Kind == "conclusion" && d.NeedsConclusion() && !state.Conclusion)
+}
+
+type DiscussionGrade struct {
+	PeerCount    int
+	PeerAverage  *float64
+	TeacherScore *int
+	Total        *float64
+}
+
+// A missing source leaves the combined grade pending. Zero is a valid mark.
+func (d Discussion) Grade(group int, posts []DiscussionPost) *DiscussionGrade {
+	if !d.PeerGrading && !d.GroupGrading {
+		return nil
+	}
+	g := &DiscussionGrade{}
+	sum := 0
+	for _, p := range posts {
+		if p.Group != group || p.Score == nil {
+			continue
+		}
+		switch p.Kind {
+		case "peer_review":
+			g.PeerCount++
+			sum += *p.Score
+		case "group_review":
+			g.TeacherScore = p.Score
+		}
+	}
+	if g.PeerCount > 0 {
+		avg := float64(sum) / float64(g.PeerCount)
+		g.PeerAverage = &avg
+	}
+	if d.PeerGrading && g.PeerAverage == nil || d.GroupGrading && g.TeacherScore == nil {
+		return g
+	}
+	total := 0.0
+	if d.PeerGrading {
+		total += *g.PeerAverage * float64(100-d.TeacherWeight)
+	}
+	if d.GroupGrading {
+		total += float64(*g.TeacherScore * d.TeacherWeight)
+	}
+	total /= 100
+	g.Total = &total
+	return g
 }
