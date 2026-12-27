@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { listStudentAttendance } from "@/shared/api/attendance";
 import { listStudentQuizzes } from "@/shared/api/classrooms";
+import { listDiscussions } from "@/shared/api/discussions";
 import { getStudentEntrySurvey } from "@/shared/api/entry-survey";
 import { listStudentHomeworks } from "@/shared/api/homeworks";
 import { listAssignedPractice } from "@/shared/api/practice-assignments";
@@ -17,14 +18,14 @@ import { useClassroomAnswerDrafts } from "./use-classroom-answer-drafts";
 export type DashboardTask = {
   state?: "open" | "scheduled" | "overdue" | "inProgress";
   id: string;
-  kind: "attendance" | "survey" | "quiz" | "homework" | "practice" | "lab" | "review";
+  kind: "attendance" | "survey" | "discussion" | "quiz" | "homework" | "practice" | "lab" | "review";
   title: string;
   href: string;
   deadline?: string;
   startsAt?: string;
 };
 type Section = { kind: DashboardTask["kind"]; items: DashboardTask[]; error: string; loading: boolean; notJoined?: boolean; assigned?: number; errorCode?: string };
-const KINDS = ["attendance", "survey", "quiz", "homework", "practice", "lab", "review"] as const;
+const KINDS = ["attendance", "survey", "discussion", "quiz", "homework", "practice", "lab", "review"] as const;
 
 export function useClassroomDashboard(accessToken: string, owner: string) {
   const t = useTranslations("classrooms.dashboard");
@@ -50,6 +51,11 @@ export function useClassroomDashboard(accessToken: string, owner: string) {
       attendance: async () => (await listStudentAttendance(accessToken, signal)).items
         .filter((item) => item.session.open && !item.record.checkedAt && !item.record.corrections.length)
         .map(({ session }) => ({ id: session.id, kind: "attendance", title: session.title, deadline: session.endsAt, href: `/activities#attendance-${session.id}` })),
+      discussion: async () => {
+        const { items } = await listDiscussions(accessToken, undefined, signal);
+        assigned("discussion", items.length);
+        return items.filter((d) => d.open && !d.complete).map((d) => ({ id: d.id, kind: "discussion", state: "open", title: d.title, deadline: d.deadline, href: `/discussions#${d.id}` }));
+      },
       survey: async () => {
         const { survey } = await getStudentEntrySurvey(accessToken, signal);
         if (!survey) return [];

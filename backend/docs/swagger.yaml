@@ -1429,6 +1429,20 @@ definitions:
     - performanceRecordId
     - weights
     type: object
+  ClassroomGroupPlan:
+    properties:
+      groups:
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      name:
+        type: string
+    required:
+    - groups
+    - name
+    type: object
   ClassroomListResponse:
     properties:
       classrooms:
@@ -2999,6 +3013,228 @@ definitions:
     - data
     - errorMsg
     type: object
+  DiscussionCreateRequest:
+    properties:
+      blind:
+        type: boolean
+      deadline:
+        type: string
+      graded:
+        type: boolean
+      groups:
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      mode:
+        enum:
+        - individual
+        - group
+        - both
+        - members
+        type: string
+      phase:
+        enum:
+        - in_class
+        - after_class
+        type: string
+      share:
+        type: boolean
+      title:
+        maxLength: 160
+        type: string
+      topic:
+        maxLength: 1200
+        type: string
+    required:
+    - blind
+    - deadline
+    - graded
+    - groups
+    - mode
+    - phase
+    - share
+    - title
+    - topic
+    type: object
+  DiscussionCreated:
+    properties:
+      id:
+        type: string
+    required:
+    - id
+    type: object
+  DiscussionGroup:
+    properties:
+      members:
+        items:
+          $ref: '#/definitions/DiscussionMember'
+        type: array
+      number:
+        type: integer
+    required:
+    - members
+    - number
+    type: object
+  DiscussionListResponse:
+    properties:
+      classroomId:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/DiscussionSummary'
+        type: array
+    required:
+    - classroomId
+    - items
+    type: object
+  DiscussionMember:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    required:
+    - id
+    - name
+    type: object
+  DiscussionPostRequest:
+    properties:
+      group:
+        type: integer
+      kind:
+        enum:
+        - opinion
+        - reply
+        - conclusion
+        - comment
+        - review
+        type: string
+      score:
+        type: integer
+      target:
+        type: string
+      text:
+        maxLength: 2000
+        type: string
+    required:
+    - group
+    - kind
+    - text
+    type: object
+  DiscussionPostResponse:
+    properties:
+      author:
+        type: string
+      createdAt:
+        type: string
+      group:
+        type: integer
+      id:
+        type: string
+      kind:
+        enum:
+        - opinion
+        - reply
+        - conclusion
+        - comment
+        - review
+        type: string
+      score:
+        type: integer
+      target:
+        type: string
+      text:
+        type: string
+    required:
+    - author
+    - createdAt
+    - group
+    - id
+    - kind
+    - text
+    type: object
+  DiscussionRoomResponse:
+    properties:
+      discussion:
+        $ref: '#/definitions/DiscussionSummary'
+      groups:
+        items:
+          $ref: '#/definitions/DiscussionGroup'
+        type: array
+      posts:
+        items:
+          $ref: '#/definitions/DiscussionPostResponse'
+        type: array
+      serverTime:
+        type: string
+      studentId:
+        type: string
+    required:
+    - discussion
+    - groups
+    - posts
+    - serverTime
+    - studentId
+    type: object
+  DiscussionSummary:
+    properties:
+      blind:
+        type: boolean
+      complete:
+        type: boolean
+      deadline:
+        type: string
+      graded:
+        type: boolean
+      id:
+        type: string
+      mode:
+        enum:
+        - individual
+        - group
+        - both
+        - members
+        type: string
+      open:
+        type: boolean
+      phase:
+        enum:
+        - in_class
+        - after_class
+        type: string
+      share:
+        type: boolean
+      title:
+        type: string
+      topic:
+        type: string
+    required:
+    - blind
+    - complete
+    - deadline
+    - graded
+    - id
+    - mode
+    - open
+    - phase
+    - share
+    - title
+    - topic
+    type: object
+  DiscussionUpdateRequest:
+    properties:
+      action:
+        enum:
+        - close
+        - extend
+        type: string
+      deadline:
+        type: string
+    required:
+    - action
+    type: object
   EmailBootstrapCompleteRequest:
     properties:
       code:
@@ -4139,6 +4375,15 @@ definitions:
     required:
     - data
     - errorMsg
+    type: object
+  GroupPlansResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/ClassroomGroupPlan'
+        type: array
+    required:
+    - items
     type: object
   GroupUsersResponse:
     properties:
@@ -18562,6 +18807,223 @@ paths:
       summary: Start attendance and snapshot the expected student roster
       tags:
       - attendance
+  /classrooms/{id}/discussions:
+    get:
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/DiscussionListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 查看本班讨论列表
+      tags:
+      - classrooms
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 操作内容
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/DiscussionCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/DiscussionCreated'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 发布班级讨论并固定本次分组
+      tags:
+      - classrooms
+  /classrooms/{id}/discussions/{discussion_id}:
+    get:
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 讨论 ID
+        in: path
+        name: discussion_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/DiscussionRoomResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 查看授权组别的发言和讨论评价
+      tags:
+      - classrooms
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 讨论 ID
+        in: path
+        name: discussion_id
+        required: true
+        type: string
+      - description: 操作内容
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/DiscussionUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 结束讨论或延续到课后
+      tags:
+      - classrooms
+  /classrooms/{id}/discussions/{discussion_id}/posts:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 讨论 ID
+        in: path
+        name: discussion_id
+        required: true
+        type: string
+      - description: 操作内容
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/DiscussionPostRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 提交讨论观点、小组结论、发言或教师评价
+      tags:
+      - classrooms
   /classrooms/{id}/entry-survey:
     get:
       parameters:
@@ -19101,6 +19563,85 @@ paths:
       summary: Download the original finalized grade workbook
       tags:
       - exports
+  /classrooms/{id}/group-plans:
+    get:
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/GroupPlansResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 查看本班分组方案
+      tags:
+      - classrooms
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 班级 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 操作内容
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/ClassroomGroupPlan'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 按方案名保存本班分组
+      tags:
+      - classrooms
   /classrooms/{id}/homework-bank:
     get:
       parameters:
@@ -25239,6 +25780,24 @@ paths:
       summary: Check in as the authenticated student using the current classroom code
       tags:
       - attendance
+  /student/discussions:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/DiscussionListResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 当前学生的课程讨论
+      tags:
+      - classrooms
   /student/entry-survey:
     get:
       produces:

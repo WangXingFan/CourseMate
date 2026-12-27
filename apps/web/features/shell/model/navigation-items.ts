@@ -5,7 +5,7 @@ import { Search } from "@/components/animate-ui/icons/search";
 import { Sparkles } from "@/components/animate-ui/icons/sparkles";
 import { PlusIcon } from "@/components/ui/plus";
 import type { NavigationItem } from "@/features/shell/types/navigation";
-import { House, BarChart3, ClipboardList, Download, FlaskConical, LibraryBig, Shuffle, Video } from "lucide-react";
+import { House, BarChart3, ClipboardList, Download, FlaskConical, LibraryBig, MessagesSquare, Shuffle, Video } from "lucide-react";
 
 export const NAVIGATION_ITEMS = [
   { id: "dashboard", kind: "link", href: "/dashboard", icon: House, group: "secondary" },
@@ -87,6 +87,7 @@ export const NAVIGATION_ITEMS = [
     icon: BarChart3,
     group: "secondary",
   },
+  { id: "discussions", kind: "link", href: "/discussions", icon: MessagesSquare, group: "secondary" },
   { id: "homeworks", kind: "link", href: "/homeworks", icon: ClipboardList, group: "secondary" },
   { id: "questionBank", kind: "link", href: "/question-bank", icon: LibraryBig, group: "secondary" },
   { id: "analytics", kind: "link", href: "/analytics", icon: BarChart3, group: "secondary" },

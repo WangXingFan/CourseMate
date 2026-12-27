@@ -238,7 +238,9 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 		return
 	}
 	switch {
-	case errors.Is(err, appclassroom.ErrPracticeInvalid), errors.Is(err, appclassroom.ErrSurveyInvalid):
+	case errors.Is(err, appclassroom.ErrDiscussionConflict):
+		response.ErrorFrom(c, http.StatusConflict, err)
+	case errors.Is(err, appclassroom.ErrDiscussionInvalid), errors.Is(err, appclassroom.ErrPracticeInvalid), errors.Is(err, appclassroom.ErrSurveyInvalid):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
 	case errors.Is(err, appclassroom.ErrPracticeNotFound):
 		response.ErrorFrom(c, http.StatusNotFound, err)

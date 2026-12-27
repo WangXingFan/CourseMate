@@ -600,6 +600,11 @@ export interface ClassroomExportRequest {
   weights: Record<string, number>;
 }
 
+export interface ClassroomGroupPlan {
+  groups: string[][];
+  name: string;
+}
+
 export interface ClassroomListResponse {
   classrooms: ClassroomResponse[];
 }
@@ -1315,6 +1320,86 @@ export interface DeleteUserResponseDoc {
   errorMsg: string;
 }
 
+export interface DiscussionCreateRequest {
+  blind: boolean;
+  deadline: string;
+  graded: boolean;
+  groups: string[][];
+  mode: "individual" | "group" | "both" | "members";
+  phase: "in_class" | "after_class";
+  share: boolean;
+  /** @maxLength 160 */
+  title: string;
+  /** @maxLength 1200 */
+  topic: string;
+}
+
+export interface DiscussionCreated {
+  id: string;
+}
+
+export interface DiscussionGroup {
+  members: DiscussionMember[];
+  number: number;
+}
+
+export interface DiscussionListResponse {
+  classroomId: string;
+  items: DiscussionSummary[];
+}
+
+export interface DiscussionMember {
+  id: string;
+  name: string;
+}
+
+export interface DiscussionPostRequest {
+  group: number;
+  kind: "opinion" | "reply" | "conclusion" | "comment" | "review";
+  score?: number;
+  target?: string;
+  /** @maxLength 2000 */
+  text: string;
+}
+
+export interface DiscussionPostResponse {
+  author: string;
+  createdAt: string;
+  group: number;
+  id: string;
+  kind: "opinion" | "reply" | "conclusion" | "comment" | "review";
+  score?: number;
+  target?: string;
+  text: string;
+}
+
+export interface DiscussionRoomResponse {
+  discussion: DiscussionSummary;
+  groups: DiscussionGroup[];
+  posts: DiscussionPostResponse[];
+  serverTime: string;
+  studentId: string;
+}
+
+export interface DiscussionSummary {
+  blind: boolean;
+  complete: boolean;
+  deadline: string;
+  graded: boolean;
+  id: string;
+  mode: "individual" | "group" | "both" | "members";
+  open: boolean;
+  phase: "in_class" | "after_class";
+  share: boolean;
+  title: string;
+  topic: string;
+}
+
+export interface DiscussionUpdateRequest {
+  action: "close" | "extend";
+  deadline?: string;
+}
+
 export interface EmailBootstrapCompleteRequest {
   code?: string;
   /** @maxLength 128 */
@@ -1808,6 +1893,10 @@ export interface GroupModelsResponse {
 export interface GroupModelsResponseDoc {
   data: GroupModelsResponse;
   errorMsg: string;
+}
+
+export interface GroupPlansResponse {
+  items: ClassroomGroupPlan[];
 }
 
 export interface GroupUsersResponse {
@@ -8806,6 +8895,107 @@ export namespace Classrooms {
   /**
    * No description
    * @tags classrooms
+   * @name DiscussionsList
+   * @summary 查看本班讨论列表
+   * @request GET:/classrooms/{id}/discussions
+   * @secure
+   */
+  export namespace DiscussionsList {
+    export type RequestParams = {
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = DiscussionListResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name DiscussionsCreate
+   * @summary 发布班级讨论并固定本次分组
+   * @request POST:/classrooms/{id}/discussions
+   * @secure
+   */
+  export namespace DiscussionsCreate {
+    export type RequestParams = {
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = DiscussionCreateRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = DiscussionCreated;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name DiscussionsDetail
+   * @summary 查看授权组别的发言和讨论评价
+   * @request GET:/classrooms/{id}/discussions/{discussion_id}
+   * @secure
+   */
+  export namespace DiscussionsDetail {
+    export type RequestParams = {
+      /** 讨论 ID */
+      discussionId: string;
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = DiscussionRoomResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name DiscussionsPartialUpdate
+   * @summary 结束讨论或延续到课后
+   * @request PATCH:/classrooms/{id}/discussions/{discussion_id}
+   * @secure
+   */
+  export namespace DiscussionsPartialUpdate {
+    export type RequestParams = {
+      /** 讨论 ID */
+      discussionId: string;
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = DiscussionUpdateRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name DiscussionsPostsCreate
+   * @summary 提交讨论观点、小组结论、发言或教师评价
+   * @request POST:/classrooms/{id}/discussions/{discussion_id}/posts
+   * @secure
+   */
+  export namespace DiscussionsPostsCreate {
+    export type RequestParams = {
+      /** 讨论 ID */
+      discussionId: string;
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = DiscussionPostRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
    * @name EntrySurveyList
    * @summary 任课教师预览开课问卷并查看本班当前名册答卷
    * @request GET:/classrooms/{id}/entry-survey
@@ -9072,6 +9262,44 @@ export namespace Classrooms {
     export type RequestBody = never;
     export type RequestHeaders = {};
     export type ResponseBody = Blob;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name GroupPlansList
+   * @summary 查看本班分组方案
+   * @request GET:/classrooms/{id}/group-plans
+   * @secure
+   */
+  export namespace GroupPlansList {
+    export type RequestParams = {
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = GroupPlansResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name GroupPlansUpdate
+   * @summary 按方案名保存本班分组
+   * @request PUT:/classrooms/{id}/group-plans
+   * @secure
+   */
+  export namespace GroupPlansUpdate {
+    export type RequestParams = {
+      /** 班级 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = ClassroomGroupPlan;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
   }
 
   /**
@@ -12711,6 +12939,22 @@ export namespace Student {
     export type RequestBody = AttendanceCheckInRequest;
     export type RequestHeaders = {};
     export type ResponseBody = AttendanceRecordResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name DiscussionsList
+   * @summary 当前学生的课程讨论
+   * @request GET:/student/discussions
+   * @secure
+   */
+  export namespace DiscussionsList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = DiscussionListResponse;
   }
 
   /**

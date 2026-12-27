@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { getAttendanceReport, listAttendance } from "@/shared/api/attendance";
 import { getClassroomQuizReport, listClassroomQuizzes } from "@/shared/api/classrooms";
+import { listDiscussions } from "@/shared/api/discussions";
 import { listHomeworks } from "@/shared/api/homeworks";
 import { listAssignedPractice } from "@/shared/api/practice-assignments";
 import { getLabReport, listLabAssessments } from "@/shared/api/lab-assessments";
@@ -51,6 +52,7 @@ export function useClassroomOverview(accessToken: string, classroomID: string, v
         const report = await getClassroomQuizReport(accessToken, i.id, signal);
         return { id: i.id, title: i.title, tab: "activities", submitted: report.submissions.length, expected: report.students.length, state: i.status === "draft" ? "draft" : "active" };
       })),
+      discussions: async () => (await listDiscussions(accessToken, classroomID, signal)).items.filter((d) => d.open).map((d) => ({ id: d.id, title: d.title, tab: "discussions", deadline: d.deadline, state: "active" })),
       homeworks: async () => (await listHomeworks(accessToken, classroomID, signal)).items.filter((i) => i.status !== "withdrawn" && Date.parse(i.endsAt) > Date.now()).map((i) => ({ id: i.id, title: i.title, tab: "homeworks", deadline: i.endsAt, submitted: i.submissionCount, expected: i.expectedCount, state: i.status === "scheduled" ? "scheduled" : "active" })),
       practice: async () => (await listAssignedPractice(accessToken, classroomID, signal)).items.filter((i) => i.open).map((i) => ({ id: i.id, title: i.title, tab: "practice", deadline: i.deadline, submitted: i.students.filter((s) => s.submission).length, expected: i.students.length, state: "active" })),
       labs: async () => Promise.all((await listLabAssessments(accessToken, classroomID, signal)).items.filter((i) => i.active).map(async (i): Promise<OverviewItem> => {

@@ -54,6 +54,8 @@
     "practiceInvalid": "Enter a name and future deadline, then select 3–5 questions and at least one student.",
     "practiceNotFound": "Practice not found, or you are not an assigned student.",
     "practiceClosed": "This practice assignment has closed.",
+    "discussionInvalid": "Check the discussion settings, groups and submission.",
+    "discussionConflict": "The discussion ended or the submission was already recorded. Refresh to see the latest posts.",
     "surveyInvalid": "Check your class, survey version and answers.",
     "surveyClosed": "This survey is not open for your class.",
     "surveySubmitted": "You already submitted this survey. Refresh to view your responses.",

@@ -54,6 +54,8 @@
     "practiceInvalid": "请填写名称、未来的截止时间，并选择 3–5 道题及至少一名学生。",
     "practiceNotFound": "找不到该巩固练习，或你不在指定学生名单中。",
     "practiceClosed": "该练习已截止。",
+    "discussionInvalid": "请检查讨论设置、分组名单和提交内容。",
+    "discussionConflict": "讨论已结束或内容已提交，请刷新查看。",
     "surveyInvalid": "请检查班级、问卷版本和答案是否正确。",
     "surveyClosed": "本班问卷暂未开放或已收卷。",
     "surveySubmitted": "你已提交过这份问卷，请刷新查看答卷。",

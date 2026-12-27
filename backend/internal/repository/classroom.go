@@ -8,6 +8,13 @@ import (
 )
 
 type ClassroomRepository interface {
+	GroupPlans(context.Context, uint) ([]domain.GroupPlan, error)
+	SaveGroupPlan(context.Context, uint, domain.GroupPlan) error
+	CreateDiscussion(context.Context, domain.Discussion) error
+	Discussions(ctx context.Context, classroomID uint, id string) ([]domain.Discussion, error)
+	DiscussionPosts(ctx context.Context, ids []string, summary bool) (map[string][]domain.DiscussionPost, error)
+	SaveDiscussionPost(context.Context, domain.DiscussionPost) error
+	SetDiscussionDeadline(ctx context.Context, id, phase string, deadline time.Time) error
 	SetSurveyOpen(ctx context.Context, classroomID uint, surveyID string, open bool) error
 	SurveyStatus(ctx context.Context, classroomID uint, surveyID string) (string, error)
 	SurveySubmissions(ctx context.Context, classroomID uint, surveyID string, studentID uint) (map[uint]domain.SurveySubmission, error)

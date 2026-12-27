@@ -94,6 +94,7 @@ export function NavMain({
               (item.id !== "exports" || sessionUser?.role === "teacher") &&
               (item.id !== "dashboard" || canSeeActivities) &&
               (item.id !== "activities" || canSeeActivities) &&
+              (item.id !== "discussions" || canSeeActivities) &&
               (item.id !== "homeworks" || canSeeActivities),
           ).map((item) => (
             <NavMainItem

@@ -13,7 +13,7 @@ import type { PerformanceStudent } from "@/shared/api/classroom-performance";
 
 const score = (value?: number | null) => value == null ? "—" : value.toFixed(1);
 
-export function ClassroomPerformance({ accessToken, classroomID }: { accessToken: string; classroomID: string }) {
+export function ClassroomPerformance({ accessToken, classroomID, onDiscussions }: { accessToken: string; classroomID: string; onDiscussions: () => void }) {
   const t = useTranslations("classrooms.performance");
   const phases = useTranslations("classrooms.activities.phase");
   const m = useClassroomPerformance(accessToken, classroomID);
@@ -48,6 +48,7 @@ export function ClassroomPerformance({ accessToken, classroomID }: { accessToken
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
       <h2 className="font-display text-2xl font-normal">{t("title")}</h2>
       <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={onDiscussions}>{t("discussions")}</Button>
         <Dialog><DialogTrigger asChild><Button variant="ghost"><Info aria-hidden className="size-4" />{t("rules")}</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{t("rules")}</DialogTitle><DialogDescription>{t("formula")}</DialogDescription></DialogHeader><div className="space-y-4 text-sm leading-relaxed">{["stages", "growth", "conversion", "missing"].map((key) => <p key={key}>{t(`rulesText.${key}`)}</p>)}</div></DialogContent></Dialog>
         <Button variant="outline" disabled={m.pending} onClick={m.refresh} aria-label={t("refresh")}><RefreshCw aria-hidden className="size-4" /></Button>
       </div>
