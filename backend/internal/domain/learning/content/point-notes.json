@@ -2,7 +2,7 @@
   "1.1.1": {
     "knowledge": "区分时间离散与幅度量化",
     "skill": "根据取样间隔列出序列下标",
-    "formula": "x[n] = x(nT)，n 为整数",
+    "formula": "$x[n]=x(nT)$，$n$ 为整数",
     "problem": "每隔 2 ms 记录一个样本，从 0 开始，第 n=@ 个下标对应多少毫秒？",
     "factor": 2,
     "offset": 0,
@@ -26,7 +26,7 @@
   "1.1.3": {
     "knowledge": "区分有限能量与有限平均功率",
     "skill": "计算矩形脉冲能量和周期平均功率",
-    "formula": "E=∫abs(x(t))²dt，P=lim E[−T,T]/(2T)",
+    "formula": "$E=\\int_{-\\infty}^{\\infty}|x(t)|^2\\,dt$，$P=\\lim_{T\\to\\infty}\\frac{E[-T,T]}{2T}$",
     "problem": "幅度 2、持续 @ 秒的单个矩形脉冲在单位电阻上的能量是多少焦耳？",
     "factor": 4,
     "offset": 0,
@@ -38,7 +38,7 @@
   "1.1.4": {
     "knowledge": "辨别信号的单边与双边支撑",
     "skill": "根据支撑区间判断因果性",
-    "formula": "x(t)u(t) 仅保留非负时间部分",
+    "formula": "$x(t)u(t)$ 仅保留非负时间部分",
     "problem": "x(t)=@u(t)−3u(−t)，求 x(2)。",
     "factor": 1,
     "offset": 0,
@@ -50,7 +50,7 @@
   "1.2.1": {
     "knowledge": "说明延迟与超前的符号",
     "skill": "由特征点求平移后的时刻",
-    "formula": "x(t−a) 的特征点从 τ 移到 τ+a",
+    "formula": "$x(t-a)$ 的特征点从 $\\tau$ 移到 $\\tau+a$",
     "problem": "原脉冲在 t=3 达峰，x(t−@) 在何时达峰？",
     "factor": 1,
     "offset": 3,
@@ -62,7 +62,7 @@
   "1.2.2": {
     "knowledge": "解释时间反转的对称轴",
     "skill": "反转支撑区间和特征时刻",
-    "formula": "τ → −τ，区间端点交换次序",
+    "formula": "$\\tau\\to-\\tau$，区间端点交换次序",
     "problem": "x(t) 在 t=@ 处跳变，x(−t) 的跳变时刻是多少？",
     "factor": -1,
     "offset": 0,
@@ -74,7 +74,7 @@
   "1.2.3": {
     "knowledge": "解释时间尺度与宽度的关系",
     "skill": "求复合变换后的支撑和峰值位置",
-    "formula": "原时刻 τ 对应新时刻 (τ−b)/a",
+    "formula": "原时刻 $\\tau$ 对应新时刻 $\\frac{\\tau-b}{a}$",
     "problem": "原信号宽度 @ 秒，x(−2t+3) 的宽度是多少秒？",
     "factor": 0.5,
     "offset": 0,
@@ -86,7 +86,7 @@
   "1.2.4": {
     "knowledge": "说明跳变与冲激的关系",
     "skill": "求分段波形的导数及冲激权重",
-    "formula": "跳变产生的冲激系数等于 x(t₀⁺)−x(t₀⁻)",
+    "formula": "跳变产生的冲激系数等于 $x(t_0^+)-x(t_0^-)$",
     "problem": "波形从 −2 跳到 @，其导数中的冲激权重是多少？",
     "factor": 1,
     "offset": 2,
@@ -98,7 +98,7 @@
   "1.2.5": {
     "knowledge": "说明逐点运算与卷积的区别",
     "skill": "对齐时间坐标后进行加减乘",
-    "formula": "y(t)=x(t)w(t)，w 为零的区间输出为零",
+    "formula": "$y(t)=x(t)w(t)$，$w$ 为零的区间输出为零",
     "problem": "某时刻 x=@，w=3，求 (x−1)w。",
     "factor": 3,
     "offset": -3,
@@ -110,7 +110,7 @@
   "1.2.6": {
     "knowledge": "说明奇偶分解的唯一性",
     "skill": "从一对对称样本求奇偶分量",
-    "formula": "xₑ=[x(t)+x(−t)]/2，xₒ=[x(t)−x(−t)]/2",
+    "formula": "$x_{\\mathrm{e}}(t)=\\frac{x(t)+x(-t)}{2}$，$x_{\\mathrm{o}}(t)=\\frac{x(t)-x(-t)}{2}$",
     "problem": "已知 x(2)=@，x(−2)=2，求偶分量在 t=2 的值。",
     "factor": 0.5,
     "offset": 1,
@@ -122,7 +122,7 @@
   "1.3.1": {
     "knowledge": "说明阶跃的接通时刻及积分意义",
     "skill": "用阶跃差表示有限时长信号",
-    "formula": "∫₋∞ᵗ u(τ−a)dτ=(t−a)u(t−a)",
+    "formula": "$\\int_{-\\infty}^{t}u(\\tau-a)\\,d\\tau=(t-a)u(t-a)$",
     "problem": "从 t=1 接通单位阶跃，积分到 t=@，累积面积是多少？",
     "factor": 1,
     "offset": -1,
@@ -134,7 +134,7 @@
   "1.3.2": {
     "knowledge": "解释单位冲激的定义、面积和取样性质",
     "skill": "计算含时移与尺度变换的冲激积分",
-    "formula": "∫ f(t)δ(at−b)dt=f(b/a)/abs(a)，a≠0，积分覆盖全轴",
+    "formula": "$\\int_{-\\infty}^{\\infty}f(t)\\delta(at-b)\\,dt=\\frac{f(b/a)}{|a|}$，$a\\ne0$，积分覆盖全轴",
     "problem": "计算全轴积分 ∫(t+@)δ(2t−4)dt。",
     "example": "计算全轴积分 ∫(t+6)δ(2t−4)dt。\n先解 2t−4=0，得到取样时刻 t=2。再用尺度性质 δ(2t−4)=δ(t−2)/2。代入被取样函数，积分等于 (2+6)/2=4。",
     "factor": 0.5,
@@ -147,7 +147,7 @@
   "1.3.3": {
     "knowledge": "说明门函数的开、关边界",
     "skill": "由阶跃差求窗宽和面积",
-    "formula": "w(t)=u(t−a)−u(t−b)，面积 b−a",
+    "formula": "$w(t)=u(t-a)-u(t-b)$，面积 $b-a$",
     "problem": "门信号 2[u(t−1)−u(t−@)] 的面积是多少？",
     "factor": 2,
     "offset": -2,
@@ -159,7 +159,7 @@
   "1.3.4": {
     "knowledge": "说明斜升函数与阶跃的关系",
     "skill": "表示延迟启动的线性爬升",
-    "formula": "r(t−a)=(t−a)u(t−a)",
+    "formula": "$r(t-a)=(t-a)u(t-a)$",
     "problem": "输入为 3r(t−1)，在 t=@ 时的值是多少？",
     "factor": 3,
     "offset": -3,
@@ -171,7 +171,7 @@
   "1.4.1": {
     "knowledge": "区分外部激励与初始储能",
     "skill": "将全响应按来源分解",
-    "formula": "y=yzi+yzs，线性系统叠加成立",
+    "formula": "$y=y_{\\mathrm{zi}}+y_{\\mathrm{zs}}$，线性系统叠加成立",
     "problem": "全响应为 @，零状态响应为 1，零输入响应是多少？",
     "factor": 1,
     "offset": -1,
@@ -183,7 +183,7 @@
   "1.4.2": {
     "knowledge": "说明齐次性与可加性",
     "skill": "用反例检查叠加原理",
-    "formula": "T[ax+by]=aT[x]+bT[y]",
+    "formula": "$T[ax+by]=aT[x]+bT[y]$",
     "problem": "若线性系统对 x 的输出在某时刻为 3，对 @x 的输出是多少？",
     "factor": 3,
     "offset": 0,
@@ -195,7 +195,7 @@
   "1.4.3": {
     "knowledge": "说明时不变系统的判别条件",
     "skill": "比较输入延迟和输出延迟的结果",
-    "formula": "T[x(t−a)]=y(t−a)",
+    "formula": "$T[x(t-a)]=y(t-a)$",
     "problem": "时不变系统原输出峰值在 t=1，输入延迟 @ 秒后峰值时刻是多少？",
     "factor": 1,
     "offset": 1,
@@ -207,7 +207,7 @@
   "1.4.4": {
     "knowledge": "说明未来输入与因果性的关系",
     "skill": "判断给定关系能否实时实现",
-    "formula": "因果 LTI 系统在 t<0 时 h(t)=0",
+    "formula": "因果 LTI 系统在 $t<0$ 时 $h(t)=0$",
     "problem": "实时系统在 t=@ 计算 x(t−1)，要读取哪个时刻的输入？",
     "factor": 1,
     "offset": -1,
@@ -219,7 +219,7 @@
   "1.4.5": {
     "knowledge": "说明有界输入有界输出稳定性",
     "skill": "推导输出界或构造发散反例",
-    "formula": "若 abs(x)≤M，则 abs(kx)≤abs(k)M",
+    "formula": "若 $|x|\\le M$，则 $|kx|\\le|k|M$",
     "problem": "输入绝对值最大为 @，输出 y=−3x 的绝对值上界最小是多少？",
     "factor": 3,
     "offset": 0,
@@ -231,7 +231,7 @@
   "1.4.6": {
     "knowledge": "说明无记忆系统的判据",
     "skill": "从输入下标确定所需历史样本",
-    "formula": "y[n]=x[n−k] 在 k>0 时需要保存历史",
+    "formula": "$y[n]=x[n-k]$ 在 $k>0$ 时需要保存历史",
     "problem": "y[n]=x[n−@]+x[n−1]，最远要读取多少个间隔以前的样本？",
     "factor": 1,
     "offset": 0,
@@ -243,7 +243,7 @@
   "1.4.7": {
     "knowledge": "说明可逆映射的唯一性要求",
     "skill": "从输出解出原始输入",
-    "formula": "y=ax+b 且 a≠0 时，x=(y−b)/a",
+    "formula": "$y=ax+b$ 且 $a\\ne0$ 时，$x=\\frac{y-b}{a}$",
     "problem": "仪器输出 y=2x+2，若 y=@，反求 x。",
     "factor": 0.5,
     "offset": -1,
@@ -255,7 +255,7 @@
   "1.5.1": {
     "knowledge": "说明微分方程中各阶项的含义",
     "skill": "根据输入输出关系计算变化率",
-    "formula": "τy′+y=x，τ 的单位为时间",
+    "formula": "$\\tau y'+y=x$，$\\tau$ 的单位为时间",
     "problem": "2y′+y=x，当前 x=@，y=1，求 y′。",
     "factor": 0.5,
     "offset": -0.5,
@@ -279,7 +279,7 @@
   "1.6.1": {
     "knowledge": "比较时域、频域和复频域分析条件",
     "skill": "根据输入和初始状态选择响应算法",
-    "formula": "零状态时 Y(s)=H(s)X(s)",
+    "formula": "零状态时 $Y(s)=H(s)X(s)$",
     "problem": "零状态下 H(2)=3，X(2)=@，求 Y(2)。",
     "factor": 3,
     "offset": 0,
@@ -291,7 +291,7 @@
   "2.1.1": {
     "knowledge": "说明经典解法的步骤及初值作用",
     "skill": "利用特征根和初值确定常数",
-    "formula": "y′+ay=b 的解为 b/a+Ce^(−at)，a≠0",
+    "formula": "$y'+ay=b$ 的解为 $\\frac{b}{a}+Ce^{-at}$，$a\\ne0$",
     "problem": "y′+2y=4，y(0⁺)=@，求指数项的系数 C。",
     "factor": 1,
     "offset": -2,
@@ -303,7 +303,7 @@
   "2.1.2": {
     "knowledge": "区分自然模态与受迫特解",
     "skill": "求齐次特征根与常数特解",
-    "formula": "齐次方程 y′+ay=0 的特征根为 −a",
+    "formula": "齐次方程 $y'+ay=0$ 的特征根为 $-a$",
     "problem": "y′+@y=6 的齐次解写为 Ce^(λt)，求 λ。",
     "factor": -1,
     "offset": 0,
@@ -315,7 +315,7 @@
   "2.2.1": {
     "knowledge": "说明零输入初值与已有储能的关系",
     "skill": "由接入前状态确定齐次解初值",
-    "formula": "无冲激且状态连续时 yzi(0⁺)=y(0⁻)",
+    "formula": "无冲激且状态连续时 $y_{\\mathrm{zi}}(0^+)=y(0^-)$",
     "problem": "y′+2y=0，y(0⁻)=@，若解为 Ae^(−2t)，求 A。",
     "factor": 1,
     "offset": 0,
@@ -327,7 +327,7 @@
   "2.2.2": {
     "knowledge": "区分零状态的 0⁻ 与 0⁺",
     "skill": "跨零点积分求冲激引起的跳变量",
-    "formula": "a[y(0⁺)−y(0⁻)]=冲激权重",
+    "formula": "$a[y(0^+)-y(0^-)]=$ 冲激权重",
     "problem": "初始静止，2y′+y=@δ(t)，求 y(0⁺)。",
     "factor": 0.5,
     "offset": 0,
@@ -339,7 +339,7 @@
   "2.3.1": {
     "knowledge": "说明零输入响应的能量来源",
     "skill": "求自由衰减项在指定时刻的值",
-    "formula": "yzi(t)=y₀e^(−at)，t≥0",
+    "formula": "$y_{\\mathrm{zi}}(t)=y_0e^{-at}$，$t\\ge0$",
     "problem": "自由响应为 @e^(−t)，求 t=ln2 时的值。",
     "factor": 0.5,
     "offset": 0,
@@ -351,7 +351,7 @@
   "2.3.2": {
     "knowledge": "解释零状态响应中瞬态项的来源",
     "skill": "由输入和冲激响应计算输出",
-    "formula": "yzs=x*h",
+    "formula": "$y_{\\mathrm{zs}}=x*h$",
     "problem": "初始静止且 h(t)=3δ(t)，输入为 @u(t)，求 y(1)。",
     "factor": 3,
     "offset": 0,
@@ -363,7 +363,7 @@
   "2.3.3": {
     "knowledge": "说明线性系统全响应的组成",
     "skill": "合并零输入与零状态响应",
-    "formula": "y(t)=yzi(t)+yzs(t)",
+    "formula": "$y(t)=y_{\\mathrm{zi}}(t)+y_{\\mathrm{zs}}(t)$",
     "problem": "某时刻零输入响应为 −1，零状态响应为 @，求全响应。",
     "factor": 1,
     "offset": -1,
@@ -375,7 +375,7 @@
   "2.4.1": {
     "knowledge": "说明冲激响应的输入和初态",
     "skill": "用移位冲激预测 LTI 输出",
-    "formula": "T[Aδ(t−a)]=Ah(t−a)",
+    "formula": "$T[A\\delta(t-a)]=Ah(t-a)$",
     "problem": "h(1)=2，输入 @δ(t−3)，求零状态输出 y(4)。",
     "factor": 2,
     "offset": 0,
@@ -387,7 +387,7 @@
   "2.4.2": {
     "knowledge": "说明阶跃响应的定义",
     "skill": "按阶跃幅值换算线性系统输出",
-    "formula": "g(t)=T[u(t)]，T[Au(t)]=Ag(t)",
+    "formula": "$g(t)=T[u(t)]$，$T[Au(t)]=Ag(t)$",
     "problem": "单位阶跃响应 g(2)=0.5，输入 @u(t)，求 y(2)。",
     "factor": 0.5,
     "offset": 0,
@@ -399,7 +399,7 @@
   "2.4.3": {
     "knowledge": "解释冲激与阶跃响应的微积分关系",
     "skill": "在两类响应之间转换",
-    "formula": "h=g′，g(t)=∫₋∞ᵗh(τ)dτ",
+    "formula": "$h=g'$，$g(t)=\\int_{-\\infty}^{t}h(\\tau)\\,d\\tau$",
     "problem": "g(t)=@(1−e^(−t))u(t)，求 h(ln2)。",
     "factor": 0.5,
     "offset": 0,
@@ -411,7 +411,7 @@
   "2.4.4": {
     "knowledge": "辨认冲激响应的直接通路",
     "skill": "由系统函数分离冲激与指数项",
-    "formula": "H(s)=D+K/(s+a) 对应 h(t)=Dδ(t)+Ke^(−at)u(t)",
+    "formula": "$H(s)=D+\\frac{K}{s+a}$ 对应 $h(t)=D\\delta(t)+Ke^{-at}u(t)$",
     "problem": "因果系统 H(s)=@+2/(s+3)，求冲激项的系数。",
     "factor": 1,
     "offset": 0,
@@ -423,7 +423,7 @@
   "2.4.5": {
     "knowledge": "说明一阶时间常数的物理意义",
     "skill": "从指数衰减率求特征时间",
-    "formula": "响应衰减到初值的 1/e 所需时间为 τ",
+    "formula": "响应衰减到初值的 $1/e$ 所需时间为 $\\tau$",
     "problem": "自由响应 5e^(−t/@) 的时间常数是多少秒？",
     "factor": 1,
     "offset": 0,
@@ -435,7 +435,7 @@
   "2.5.1": {
     "knowledge": "区分卷积积分中的参数和积分变量",
     "skill": "构造被积函数并计算卷积值",
-    "formula": "(x*h)(t)=∫x(τ)h(t−τ)dτ",
+    "formula": "$(x*h)(t)=\\int_{-\\infty}^{\\infty}x(\\tau)h(t-\\tau)\\,d\\tau$",
     "problem": "在计算 t=@ 的卷积时，τ=1 对应 h 的自变量是多少？",
     "factor": 1,
     "offset": -1,
@@ -459,7 +459,7 @@
   "2.5.3": {
     "knowledge": "说明输入的冲激分解与叠加原理",
     "skill": "计算单个时间片的响应贡献",
-    "formula": "Δy≈x(τ)h(t−τ)Δτ",
+    "formula": "$\\Delta y\\approx x(\\tau)h(t-\\tau)\\Delta\\tau$",
     "problem": "某时间片 x=@，h(t−τ)=2，Δτ=0.1，求近似贡献。",
     "factor": 0.2,
     "offset": 0,
@@ -471,7 +471,7 @@
   "2.5.4": {
     "knowledge": "说明两个因果信号卷积的有效范围",
     "skill": "确定积分上下限并求响应",
-    "formula": "t≥0 时积分范围可缩至 [0,t]",
+    "formula": "$t\\ge0$ 时积分范围可缩至 $[0,t]$",
     "problem": "x(t)=2u(t)，h(t)=u(t)，求卷积在 t=@ 处的值。",
     "factor": 2,
     "offset": 0,
@@ -483,7 +483,7 @@
   "2.6.1": {
     "knowledge": "解释单位冲激和阶跃的卷积作用",
     "skill": "化简含冲激的卷积表达式",
-    "formula": "x*δ(t−a)=x(t−a)",
+    "formula": "$x*\\delta(t-a)=x(t-a)$",
     "problem": "x(1)=@，求 x(t)*[3δ(t−2)] 在 t=3 的值。",
     "factor": 3,
     "offset": 0,
@@ -495,7 +495,7 @@
   "2.6.2": {
     "knowledge": "说明微分和积分在卷积中的传递",
     "skill": "利用卷积面积或导数性质简化运算",
-    "formula": "(x*h)′=x′*h=x*h′，∫(x*h)=(∫x)(∫h)",
+    "formula": "$(x*h)'=x'*h=x*h'$，$\\int(x*h)=(\\int x)(\\int h)$",
     "problem": "两可积信号面积分别为 @ 与 2，其卷积的有符号总面积是多少？",
     "factor": 2,
     "offset": 0,
@@ -507,7 +507,7 @@
   "2.6.3": {
     "knowledge": "解释卷积中两个延迟的叠加",
     "skill": "求移位后卷积的总延迟",
-    "formula": "x(t−a)*h(t−b)=y(t−a−b)",
+    "formula": "$x(t-a)*h(t-b)=y(t-a-b)$",
     "problem": "两因子分别延迟 @ 秒和 3 秒，卷积延迟多少秒？",
     "factor": 1,
     "offset": 3,
@@ -519,7 +519,7 @@
   "2.6.4": {
     "knowledge": "说明卷积交换、结合与分配律",
     "skill": "重排卷积顺序并合并同类项",
-    "formula": "h*(x₁+x₂)=h*x₁+h*x₂",
+    "formula": "$h*(x_1+x_2)=h*x_1+h*x_2$",
     "problem": "同一时刻 (x₁*h)=@，(x₂*h)=3，求 h*(2x₁+x₂)。",
     "factor": 2,
     "offset": 3,
@@ -531,7 +531,7 @@
   "2.6.5": {
     "knowledge": "区分级联与并联的冲激响应",
     "skill": "求等效系统增益",
-    "formula": "级联 h=h₁*h₂，并联相加 h=h₁+h₂",
+    "formula": "级联 $h=h_1*h_2$，并联相加 $h=h_1+h_2$",
     "problem": "两个稳定系统的直流增益为 @ 和 4，串联后直流增益是多少？",
     "factor": 4,
     "offset": 0,
@@ -543,7 +543,7 @@
   "3.1.1": {
     "knowledge": "说明内积与正交投影的关系",
     "skill": "计算正交基上的投影系数",
-    "formula": "c=⟨x,v⟩/⟨v,v⟩",
+    "formula": "$c=\\frac{\\langle x,v\\rangle}{\\langle v,v\\rangle}$",
     "problem": "已知 ⟨x,v⟩=@，⟨v,v⟩=4，求基向量 v 的展开系数。",
     "factor": 0.25,
     "offset": 0,
@@ -567,7 +567,7 @@
   "3.2.2": {
     "knowledge": "说明实偶函数的级数结构",
     "skill": "利用偶对称计算余弦系数",
-    "formula": "偶函数的正弦项为零，aₙ=(4/T)∫₀ᵀᐟ²x(t)cos(nΩt)dt",
+    "formula": "偶函数的正弦项为零，$a_n=\\frac{4}{T}\\int_0^{T/2}x(t)\\cos(n\\Omega t)\\,dt$",
     "problem": "实偶信号为 1+@cos(t)，求基波余弦系数。",
     "factor": 1,
     "offset": 0,
@@ -579,7 +579,7 @@
   "3.2.3": {
     "knowledge": "区分基波、谐波与直流项",
     "skill": "由周期确定三角展开的谐波频率",
-    "formula": "第 n 次谐波频率为 n/T",
+    "formula": "第 $n$ 次谐波频率为 $n/T$",
     "problem": "基频为 @ Hz，第 3 次谐波的频率是多少 Hz？",
     "factor": 3,
     "offset": 0,
@@ -591,7 +591,7 @@
   "3.2.4": {
     "knowledge": "解释复指数正负频率的配对关系",
     "skill": "将正弦和余弦写成复指数对",
-    "formula": "cos(Ωt)=[exp(jΩt)+exp(−jΩt)]/2",
+    "formula": "$\\cos(\\Omega t)=\\frac{e^{j\\Omega t}+e^{-j\\Omega t}}{2}$",
     "problem": "x(t)=@cos(2t)，正频率复指数系数是多少？",
     "factor": 0.5,
     "offset": 0,
@@ -603,7 +603,7 @@
   "3.2.5": {
     "knowledge": "说明傅里叶系数的投影含义",
     "skill": "由周期积分计算直流与谐波系数",
-    "formula": "cₙ=(1/T)∫周期 x(t)exp(−jnΩt)dt",
+    "formula": "$c_n=\\frac{1}{T}\\int_{\\text{周期}}x(t)e^{-jn\\Omega t}\\,dt$",
     "problem": "周期 4 秒，单周期有符号面积 @，求直流系数。",
     "factor": 0.25,
     "offset": 0,
@@ -615,7 +615,7 @@
   "3.3.1": {
     "knowledge": "解释单边幅度谱的频率范围",
     "skill": "从实正弦分量读出幅度和频率",
-    "formula": "Acos(Ωt+φ) 在单边谱上对应幅度 A",
+    "formula": "$A\\cos(\\Omega t+\\varphi)$ 在单边谱上对应幅度 $A$",
     "problem": "x(t)=2+@cos(4t)，正频率谱线的单边幅度是多少？",
     "factor": 1,
     "offset": 0,
@@ -627,7 +627,7 @@
   "3.3.2": {
     "knowledge": "说明双边谱的共轭对称性",
     "skill": "在单边谱与双边谱之间换算",
-    "formula": "实信号非零频率的单边幅度为 2abs(cₙ)",
+    "formula": "实信号非零频率的单边幅度为 $2|c_n|$",
     "problem": "实信号某正频率复系数的模为 @，求对应单边幅度。",
     "factor": 2,
     "offset": 0,
@@ -639,7 +639,7 @@
   "3.4.1": {
     "knowledge": "说明傅里叶正变换的核与零频意义",
     "skill": "用定义式计算零频值",
-    "formula": "X(ω)=∫x(t)exp(−jωt)dt",
+    "formula": "$X(\\omega)=\\int_{-\\infty}^{\\infty}x(t)e^{-j\\omega t}\\,dt$",
     "problem": "宽 3 秒、幅度 @ 的单个矩形脉冲，求 X(0)。",
     "factor": 3,
     "offset": 0,
@@ -651,7 +651,7 @@
   "3.4.2": {
     "knowledge": "识别矩形、指数及冲激的变换对",
     "skill": "求常用信号频谱的特征值",
-    "formula": "e^(−at)u(t) ↔ 1/(a+jω)，a>0",
+    "formula": "$e^{-at}u(t)\\leftrightarrow\\frac{1}{a+j\\omega}$，$a>0$",
     "problem": "x(t)=@e^(−2t)u(t)，求频谱零频值。",
     "factor": 0.5,
     "offset": 0,
@@ -663,7 +663,7 @@
   "3.4.3": {
     "knowledge": "说明角频率逆变换的归一化因子",
     "skill": "由频谱积分恢复时域信号",
-    "formula": "x(t)=∫X(ω)exp(jωt)dω/(2π)",
+    "formula": "$x(t)=\\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty}X(\\omega)e^{j\\omega t}\\,d\\omega$",
     "problem": "全频轴上频谱积分等于 @π，按角频率约定求 x(0)。",
     "factor": 0.5,
     "offset": 0,
@@ -675,7 +675,7 @@
   "3.5.1": {
     "knowledge": "说明时移对幅频与相频的影响",
     "skill": "由延迟计算附加相位",
-    "formula": "x(t−a) ↔ exp(−jωa)X(ω)",
+    "formula": "$x(t-a)\\leftrightarrow e^{-j\\omega a}X(\\omega)$",
     "problem": "信号延迟 @ 秒，在 ω=2 rad/s 处附加的未折叠相位是多少弧度？",
     "factor": -2,
     "offset": 0,
@@ -687,7 +687,7 @@
   "3.5.2": {
     "knowledge": "说明时域展缩与带宽的反向关系",
     "skill": "计算尺度变换后的带宽和谱幅",
-    "formula": "x(at) ↔ X(ω/a)/abs(a)",
+    "formula": "$x(at)\\leftrightarrow\\frac{X(\\omega/a)}{|a|}$",
     "problem": "原信号带宽为 @ Hz，求 x(3t) 的带宽，单位 Hz。",
     "factor": 3,
     "offset": 0,
@@ -699,7 +699,7 @@
   "3.5.3": {
     "knowledge": "解释频谱搬移和调制的联系",
     "skill": "求调制后的频带位置",
-    "formula": "x(t)exp(jω₀t) ↔ X(ω−ω₀)",
+    "formula": "$x(t)e^{j\\omega_0t}\\leftrightarrow X(\\omega-\\omega_0)$",
     "problem": "频谱中心在 @ Hz，乘以 exp(j2π·20t) 后中心在哪里，单位 Hz？",
     "factor": 1,
     "offset": 20,
@@ -711,7 +711,7 @@
   "3.5.4": {
     "knowledge": "说明变换对偶中的反转与常数",
     "skill": "利用对偶关系求未知变换",
-    "formula": "x(t) ↔ X(ω) 则 X(t) ↔ 2πx(−ω)",
+    "formula": "$x(t)\\leftrightarrow X(\\omega)$ 则 $X(t)\\leftrightarrow2\\pi x(-\\omega)$",
     "problem": "已知 x(−2)=@，X(t) 在 ω=2 的变换值为 kπ，求 k。",
     "factor": 2,
     "offset": 0,
@@ -723,7 +723,7 @@
   "3.5.5": {
     "knowledge": "说明时域卷积的频域对应关系",
     "skill": "用频谱乘积求卷积的变换",
-    "formula": "F{x*h}=XH",
+    "formula": "$\\mathcal{F}\\{x*h\\}=XH$",
     "problem": "某频率处 X=@，H=−2，求卷积的变换值。",
     "factor": -2,
     "offset": 0,
@@ -735,7 +735,7 @@
   "3.5.6": {
     "knowledge": "说明时域乘积与频域卷积的比例",
     "skill": "按角频率约定换算乘积频谱",
-    "formula": "F{xh}=(X*H)/(2π)",
+    "formula": "$\\mathcal{F}\\{xh\\}=\\frac{X*H}{2\\pi}$",
     "problem": "若 (X*H)(1)=@π，求时域乘积的变换在 ω=1 处的值。",
     "factor": 0.5,
     "offset": 0,
@@ -747,7 +747,7 @@
   "3.5.7": {
     "knowledge": "说明时域微分的频域乘子",
     "skill": "计算微分前后谱幅的变化",
-    "formula": "F{x′}=jωX(ω)",
+    "formula": "$\\mathcal{F}\\{x'\\}=j\\omega X(\\omega)$",
     "problem": "ω=3 处原谱幅为 @，求导后该处的谱幅是多少？",
     "factor": 3,
     "offset": 0,
@@ -759,7 +759,7 @@
   "3.5.8": {
     "knowledge": "说明频谱微分和时间加权的关系",
     "skill": "利用频谱导数计算时间加权信号的变换",
-    "formula": "F{tx}=j dX/dω",
+    "formula": "$\\mathcal{F}\\{tx\\}=j\\frac{dX}{d\\omega}$",
     "problem": "在某频率处 dX/dω=@j，求 tx(t) 的变换在该处的值。",
     "factor": -1,
     "offset": 0,
@@ -771,7 +771,7 @@
   "3.5.9": {
     "knowledge": "说明傅里叶变换的线性条件",
     "skill": "求信号线性组合的频谱",
-    "formula": "F{ax+by}=aX+bY",
+    "formula": "$\\mathcal{F}\\{ax+by\\}=aX+bY$",
     "problem": "X(1)=@，Y(1)=1，求 3x−y 的频谱在 ω=1 的值。",
     "factor": 3,
     "offset": -1,
@@ -783,7 +783,7 @@
   "3.6.1": {
     "knowledge": "解释周期信号的冲激谱",
     "skill": "由级数系数计算频域冲激权重",
-    "formula": "X(ω)=2πΣcₙδ(ω−nΩ)",
+    "formula": "$X(\\omega)=2\\pi\\sum_n c_n\\delta(\\omega-n\\Omega)$",
     "problem": "若 c₁=@，正基频冲激的权重为 kπ，求 k。",
     "factor": 2,
     "offset": 0,
@@ -795,7 +795,7 @@
   "3.7.1": {
     "knowledge": "说明正弦稳态输出的频率特征",
     "skill": "根据频率响应求输出幅度",
-    "formula": "Acos(ωt) → Aabs(H)cos(ωt+arg H)",
+    "formula": "$A\\cos(\\omega t)\\to A|H|\\cos(\\omega t+\\arg H)$",
     "problem": "输入余弦幅度为 @，系统在该频率的增益为 0.5，输出稳态幅度是多少？",
     "factor": 0.5,
     "offset": 0,
@@ -807,7 +807,7 @@
   "3.7.2": {
     "knowledge": "区分幅度增益和相位变化",
     "skill": "由线性相位斜率求群时延",
-    "formula": "τg=−dφ/dω",
+    "formula": "$\\tau_{\\mathrm{g}}=-\\frac{d\\varphi}{d\\omega}$",
     "problem": "相位 φ(ω)=−@ω，求群时延，单位秒。",
     "factor": 1,
     "offset": 0,
@@ -819,7 +819,7 @@
   "3.8.1": {
     "knowledge": "说明无失真传输的带内条件",
     "skill": "识别常数增益和纯时延",
-    "formula": "H(jω)=K exp(−jωτ)，限于信号频带",
+    "formula": "$H(j\\omega)=Ke^{-j\\omega\\tau}$，限于信号频带",
     "problem": "无失真系统增益为 2，输入峰值 @，求输出峰值。",
     "factor": 2,
     "offset": 0,
@@ -831,7 +831,7 @@
   "3.8.2": {
     "knowledge": "区分通带、阻带及过渡带",
     "skill": "按频率响应估计残余干扰",
-    "formula": "输出谱幅=输入谱幅×对应幅度增益",
+    "formula": "输出谱幅等于输入谱幅乘以对应幅度增益",
     "problem": "干扰幅度为 @，阻带幅度增益为 0.1，求残余幅度。",
     "factor": 0.1,
     "offset": 0,
@@ -843,7 +843,7 @@
   "3.9.1": {
     "knowledge": "说明基带带限条件与奈奎斯特速率",
     "skill": "计算理论最低速率阈值",
-    "formula": "奈奎斯特速率为 2fₘ，工程设计留过渡带",
+    "formula": "奈奎斯特速率为 $2f_{\\mathrm{m}}$，工程设计留过渡带",
     "problem": "基带信号最高频率为 @ kHz，奈奎斯特速率为多少 kHz？",
     "factor": 2,
     "offset": 0,
@@ -855,7 +855,7 @@
   "3.9.2": {
     "knowledge": "解释采样频谱副本重叠的原因",
     "skill": "计算折叠到基带的频率",
-    "formula": "实正弦折叠频率为 minₖ abs(f−kfₛ)",
+    "formula": "实正弦折叠频率为 $\\min_k|f-kf_{\\mathrm{s}}|$",
     "problem": "取样率 100 Hz，输入频率为 (100−@) Hz，折叠到基带后是多少 Hz？",
     "factor": 1,
     "offset": 0,
@@ -867,7 +867,7 @@
   "3.9.3": {
     "knowledge": "说明理想低通重建的前提",
     "skill": "根据取样周期计算重建增益",
-    "formula": "单位冲激串取样后，理想重建滤波器通带增益为 Tₛ",
+    "formula": "单位冲激串取样后，理想重建滤波器通带增益为 $T_{\\mathrm{s}}$",
     "problem": "冲激串间隔 @ ms，无混叠时所需重建增益为 k×10⁻³，求 k。",
     "factor": 1,
     "offset": 0,
@@ -879,7 +879,7 @@
   "4.1.1": {
     "knowledge": "说明右边信号收敛域的方向",
     "skill": "确定因果有理变换的收敛边界",
-    "formula": "右边信号的 ROC 满足 Re(s)>最右极点实部",
+    "formula": "右边信号的 ROC 满足 $\\operatorname{Re}(s)>$ 最右极点实部",
     "problem": "因果信号 e^(−@t)u(t) 的收敛域为 Re(s)>a，求 a。",
     "factor": -1,
     "offset": 0,
@@ -891,7 +891,7 @@
   "4.1.2": {
     "knowledge": "说明左边信号与反因果支撑的关系",
     "skill": "确定左边信号收敛域",
-    "formula": "左边信号的 ROC 满足 Re(s)<最左极点实部",
+    "formula": "左边信号的 ROC 满足 $\\operatorname{Re}(s)<$ 最左极点实部",
     "problem": "左边信号像函数 1/(s+@) 的收敛域为 Re(s)<a，求 a。",
     "factor": -1,
     "offset": 0,
@@ -903,7 +903,7 @@
   "4.1.3": {
     "knowledge": "解释双边信号收敛带的形成",
     "skill": "求左右分量收敛半平面的交集",
-    "formula": "若 a<Re(s)<b，则带宽为 b−a",
+    "formula": "若 $a<\\operatorname{Re}(s)<b$，则带宽为 $b-a$",
     "problem": "两分量分别要求 Re(s)>−@ 和 Re(s)<3，公共收敛带的宽度是多少？",
     "factor": 1,
     "offset": 3,
@@ -915,7 +915,7 @@
   "4.1.4": {
     "knowledge": "区分单边和双边变换的积分范围",
     "skill": "求常用因果信号的单边变换值",
-    "formula": "X₊(s)=∫₀₋^∞ x(t)e^(−st)dt",
+    "formula": "$X_+(s)=\\int_{0^-}^{\\infty}x(t)e^{-st}\\,dt$",
     "problem": "x(t)=@u(t)，求单边像函数 X(2)。",
     "factor": 0.5,
     "offset": 0,
@@ -927,7 +927,7 @@
   "4.1.5": {
     "knowledge": "说明虚轴与傅里叶变换的关系",
     "skill": "由像函数求虚轴上的谱值",
-    "formula": "虚轴在双边收敛域内时 X(ω)=X(s)在 s=jω 的值",
+    "formula": "虚轴在双边收敛域内时 $X(\\omega)=X(s)$ 在 $s=j\\omega$ 的值",
     "problem": "收敛域含虚轴，X(s)=@/(s+4)，求傅里叶变换零频值。",
     "factor": 0.25,
     "offset": 0,
@@ -939,7 +939,7 @@
   "4.2.1": {
     "knowledge": "说明正尺度变换中的比例因子",
     "skill": "换算时间压缩后的像函数",
-    "formula": "a>0 时，L{x(at)}=X(s/a)/a",
+    "formula": "$a>0$ 时，$\\mathcal{L}\\{x(at)\\}=\\frac{X(s/a)}{a}$",
     "problem": "x(t)=e^(−3t)u(t)，x(@t) 的像函数为 1/(s+b)，求 b。",
     "factor": 3,
     "offset": 0,
@@ -951,7 +951,7 @@
   "4.2.2": {
     "knowledge": "解释因果延迟的指数因子",
     "skill": "由延迟像函数确定接通与关断时间",
-    "formula": "L{x(t−a)u(t−a)}=e^(−as)X₊(s)，a>0",
+    "formula": "$\\mathcal{L}\\{x(t-a)u(t-a)\\}=e^{-as}X_+(s)$，$a>0$",
     "problem": "矩形在 t=@ 接通、持续 3 秒，关断项写为 e^(−bs)/s，求 b。",
     "factor": 1,
     "offset": 3,
@@ -963,7 +963,7 @@
   "4.2.3": {
     "knowledge": "说明复频移的方向及收敛域变化",
     "skill": "计算指数加权后的极点",
-    "formula": "L{e^(at)x(t)}=X(s−a)",
+    "formula": "$\\mathcal{L}\\{e^{at}x(t)\\}=X(s-a)$",
     "problem": "原极点在 −1，乘以 e^(@t) 后新极点在哪里？",
     "factor": 1,
     "offset": -1,
@@ -975,7 +975,7 @@
   "4.2.4": {
     "knowledge": "说明单边微分性质的初值项",
     "skill": "求导数的单边变换",
-    "formula": "L{x′}=sX(s)−x(0⁻)",
+    "formula": "$\\mathcal{L}\\{x'\\}=sX(s)-x(0^-)$",
     "problem": "X(2)=@，x(0⁻)=3，求导数的单边变换在 s=2 的值。",
     "factor": 2,
     "offset": -3,
@@ -987,7 +987,7 @@
   "4.2.5": {
     "knowledge": "说明时域积分的像函数关系",
     "skill": "计算零初态积分器输出",
-    "formula": "Y(s)=X(s)/s，积分初值为零",
+    "formula": "$Y(s)=\\frac{X(s)}{s}$，积分初值为零",
     "problem": "积分器初值为零，X(4)=@，求 Y(4)。",
     "factor": 0.25,
     "offset": 0,
@@ -999,7 +999,7 @@
   "4.2.6": {
     "knowledge": "区分 s 域微分与积分的时域对应",
     "skill": "求乘 t 信号的变换值",
-    "formula": "L{tx(t)}=−X′(s)，L{x(t)/t}=∫ₛ^∞X(v)dv，需收敛",
+    "formula": "$\\mathcal{L}\\{tx(t)\\}=-X'(s)$，$\\mathcal{L}\\{x(t)/t\\}=\\int_s^{\\infty}X(v)\\,dv$，需收敛",
     "problem": "已知 X′(2)=−@，求 tx(t) 的像函数在 s=2 的值。",
     "factor": 1,
     "offset": 0,
@@ -1011,7 +1011,7 @@
   "4.2.7": {
     "knowledge": "说明因果卷积定理",
     "skill": "求卷积后像函数的指定值",
-    "formula": "L{x*h}=X(s)H(s)",
+    "formula": "$\\mathcal{L}\\{x*h\\}=X(s)H(s)$",
     "problem": "在公共收敛域内 X(3)=@，H(3)=2，求卷积的像函数在 s=3 的值。",
     "factor": 2,
     "offset": 0,
@@ -1023,7 +1023,7 @@
   "4.2.8": {
     "knowledge": "说明初值与终值定理的适用条件",
     "skill": "检查极点后计算稳态极限",
-    "formula": "x(∞)=limₛ→₀ sX(s)，适用于 sX(s) 的极点均在左半平面的有理情形",
+    "formula": "$x(\\infty)=\\lim_{s\\to0}sX(s)$，适用于 $sX(s)$ 的极点均在左半平面的有理情形",
     "problem": "因果 X(s)=@/[s(s+2)]，求终值。",
     "factor": 0.5,
     "offset": 0,
@@ -1035,7 +1035,7 @@
   "4.3.1": {
     "knowledge": "说明单极点与指数模态的对应",
     "skill": "求简单极点的留数",
-    "formula": "A=limₛ→ₚ(s−p)X(s)",
+    "formula": "$A=\\lim_{s\\to p}(s-p)X(s)$",
     "problem": "X(s)=@/[(s+1)(s+3)]，求 1/(s+1) 项系数。",
     "factor": 0.5,
     "offset": 0,
@@ -1047,7 +1047,7 @@
   "4.3.2": {
     "knowledge": "说明二重极点对应的两类分式",
     "skill": "计算二阶分式系数并恢复时域项",
-    "formula": "1/(s+a)² ↔ te^(−at)u(t)，因果约定",
+    "formula": "$\\frac{1}{(s+a)^2}\\leftrightarrow te^{-at}u(t)$，因果约定",
     "problem": "X(s)=(s+@)/(s+1)²，求 te^(−t)u(t) 项的系数。",
     "factor": 1,
     "offset": -1,
@@ -1059,7 +1059,7 @@
   "4.3.3": {
     "knowledge": "说明假分式长除的必要性",
     "skill": "分离直通项和真分式",
-    "formula": "X(s)=Q(s)+R(s)/D(s)，余式次数低于分母",
+    "formula": "$X(s)=Q(s)+\\frac{R(s)}{D(s)}$，余式次数低于分母",
     "problem": "对 (2s+@)/(s+1) 长除，求常数余数。",
     "factor": 1,
     "offset": -2,
@@ -1071,7 +1071,7 @@
   "4.3.4": {
     "knowledge": "说明共轭极点与阻尼振荡的对应",
     "skill": "从配方后的分母确定衰减与角频率",
-    "formula": "ω₀/[(s+a)²+ω₀²] ↔ e^(−at)sin(ω₀t)u(t)",
+    "formula": "$\\frac{\\omega_0}{(s+a)^2+\\omega_0^2}\\leftrightarrow e^{-at}\\sin(\\omega_0t)u(t)$",
     "problem": "极点为 −2±@j，求正振荡角频率，单位 rad/s。",
     "factor": 1,
     "offset": 0,
@@ -1083,7 +1083,7 @@
   "4.4.1": {
     "knowledge": "说明单边变换求解微分方程的步骤",
     "skill": "代入初值解出输出像函数",
-    "formula": "(s+a)Y=X+y(0⁻)",
+    "formula": "$(s+a)Y=X+y(0^-)$",
     "problem": "y′+2y=x，y(0⁻)=@，X(2)=4，求 Y(2)。",
     "factor": 0.25,
     "offset": 1,
@@ -1095,7 +1095,7 @@
   "4.5.1": {
     "knowledge": "说明系统函数的零状态定义",
     "skill": "由输入输出变换计算传递函数",
-    "formula": "H(s)=Yzs(s)/X(s)=L{h(t)}",
+    "formula": "$H(s)=\\frac{Y_{\\mathrm{zs}}(s)}{X(s)}=\\mathcal{L}\\{h(t)\\}$",
     "problem": "零状态下 X(3)=2，Y(3)=@，求 H(3)。",
     "factor": 0.5,
     "offset": 0,
@@ -1107,7 +1107,7 @@
   "4.5.2": {
     "knowledge": "区分约分后分子和分母的根",
     "skill": "确定零极点的位置",
-    "formula": "H(s)=K∏(s−zᵢ)/∏(s−pᵢ)",
+    "formula": "$H(s)=K\\frac{\\prod_i(s-z_i)}{\\prod_i(s-p_i)}$",
     "problem": "已约分 H(s)=(s+1)/(s+@)，极点在哪里？",
     "factor": -1,
     "offset": 0,
@@ -1119,7 +1119,7 @@
   "4.6.1": {
     "knowledge": "说明稳定性与收敛域的联系",
     "skill": "用极点或绝对积分判断稳定性",
-    "formula": "因果适当有理系统约分后稳定要求 max Re(p)<0",
+    "formula": "因果适当有理系统约分后稳定要求 $\\max\\operatorname{Re}(p)<0$",
     "problem": "系统极点为 −@ 与 −30，求最右极点的实部。",
     "factor": -1,
     "offset": 0,
@@ -1131,7 +1131,7 @@
   "4.7.1": {
     "knowledge": "说明由系统函数获取频率响应的条件",
     "skill": "计算直流增益和截止频率",
-    "formula": "H(s)=K/(s+a) 时 H(0)=K/a，a>0",
+    "formula": "$H(s)=\\frac{K}{s+a}$ 时 $H(0)=\\frac{K}{a}$，$a>0$",
     "problem": "因果低通 H(s)=@/(s+2)，求直流增益。",
     "factor": 0.5,
     "offset": 0,
@@ -1143,7 +1143,7 @@
   "4.8.1": {
     "knowledge": "说明串联、并联和反馈的等效关系",
     "skill": "按反馈符号求闭环增益",
-    "formula": "单环负反馈 H闭=G/(1+GB)",
+    "formula": "单环负反馈 $H_{\\text{闭}}=\\frac{G}{1+GB}$",
     "problem": "前向增益 G=@，负反馈支路 B=2，闭环增益的分母 1+GB 等于多少？",
     "factor": 2,
     "offset": 1,
@@ -1153,92 +1153,92 @@
     "trap": "只看单个模块的增益大小"
   },
   "1.x.1": {
-    "formula": "E[X²]=Var(X)+E[X]²",
+    "formula": "$\\mathrm{E}[X^2]=\\operatorname{Var}(X)+\\mathrm{E}[X]^2$",
     "example": "传感器均值为 2、方差为 3，均方值为 3+4=7。",
     "mistake": "一次观测不能代表总体分布。"
   },
   "1.x.2": {
-    "formula": "y[n]=x[Mn]",
+    "formula": "$y[n]=x[Mn]$",
     "example": "M=2 时，输出第 3 个下标取原下标 6。",
     "mistake": "抽取前要考虑抗混叠。"
   },
   "1.x.3": {
-    "formula": "∫f(t)δ′(t−a)dt=−f′(a)",
+    "formula": "$\\int_{-\\infty}^{\\infty}f(t)\\delta'(t-a)\\,dt=-f'(a)$",
     "example": "f(t)=t²，a=2 时积分为 −4。",
     "mistake": "冲激偶取样带有负号。"
   },
   "1.x.4": {
-    "formula": "mx″+cx′+kx=F",
+    "formula": "$mx''+cx'+kx=F$",
     "example": "质量加倍而刚度不变时，无阻尼固有频率降至原来的 1/√2。",
     "mistake": "方程相似不代表物理量单位相同。"
   },
   "1.x.5": {
-    "formula": "误差=数值解−解析解",
+    "formula": "误差等于数值解减去解析解",
     "example": "步长减半后若误差也约减半，提示方法可能是一阶收敛。",
     "mistake": "只比较图形容易漏掉量纲错误。"
   },
   "2.x.1": {
-    "formula": "y=(A+Bt)e^(pt)",
+    "formula": "$y=(A+Bt)e^{pt}$",
     "example": "二重特征根 −1 对应 e^(−t) 和 te^(−t) 两个模态。",
     "mistake": "重根不能重复写相同的指数项。"
   },
   "2.x.2": {
-    "formula": "y[n]≈ΔtΣx[k]h[n−k]",
+    "formula": "$y[n]\\approx\\Delta t\\sum_k x[k]h[n-k]$",
     "example": "离散和为 40、步长为 0.05 秒，近似连续积分为 2。",
     "mistake": "区分离散卷积与连续积分近似。"
   },
   "2.x.3": {
-    "formula": "x*δ′(t−a)=x′(t−a)",
+    "formula": "$x*\\delta'(t-a)=x'(t-a)$",
     "example": "单位阶跃与延迟一秒的冲激偶卷积，得到 δ(t−1)。",
     "mistake": "先检查跳变再对分段函数求导。"
   },
   "2.x.4": {
-    "formula": "Rxx(0)=∫abs(x(t))²dt",
+    "formula": "$R_{xx}(0)=\\int_{-\\infty}^{\\infty}|x(t)|^2\\,dt$",
     "example": "幅度 2、持续 3 秒的矩形，零延时自相关为 12。",
     "mistake": "复信号相关需要共轭。"
   },
   "2.x.5": {
-    "formula": "p=d/dt",
+    "formula": "$p=\\frac{d}{dt}$",
     "example": "对 e^(−2t) 应用 p+3，结果为 e^(−2t)。",
     "mistake": "非零初值不能在算子代换时丢弃。"
   },
   "3.x.1": {
-    "formula": "S(t₀)=[x(t₀⁻)+x(t₀⁺)]/2",
+    "formula": "$S(t_0)=\\frac{x(t_0^-)+x(t_0^+)}{2}$",
     "example": "波形从 −1 跳至 3，级数在跳变点收敛到 1。",
     "mistake": "过冲范围缩小不等于相对过冲消失。"
   },
   "3.x.2": {
-    "formula": "2cos A cos B=cos(A+B)+cos(A−B)",
+    "formula": "$2\\cos A\\cos B=\\cos(A+B)+\\cos(A-B)$",
     "example": "100 Hz 与 95 Hz 混频得到 195 Hz 和 5 Hz。",
     "mistake": "解调时要考虑相位同步。"
   },
   "3.x.3": {
-    "formula": "Δf=fₛ/N",
+    "formula": "$\\Delta f=\\frac{f_{\\mathrm{s}}}{N}$",
     "example": "800 Hz 下采集 400 点，原始频点间隔为 2 Hz。",
     "mistake": "补零不能延长实际观测时间。"
   },
   "3.x.4": {
-    "formula": "E=∫abs(X(ω))²dω/(2π)",
+    "formula": "$E=\\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty}|X(\\omega)|^2\\,d\\omega$",
     "example": "频谱模方积分为 8π，时域能量为 4。",
     "mistake": "周期信号应区分总能量和平均功率。"
   },
   "4.x.1": {
-    "formula": "L⁻¹{1/(s+a)³}=t²e^(−at)u(t)/2",
+    "formula": "$\\mathcal{L}^{-1}\\left\\{\\frac{1}{(s+a)^3}\\right\\}=\\frac{t^2e^{-at}u(t)}{2}$",
     "example": "取 a=2，分子为 6 时得到 3t²e^(−2t)u(t)。",
     "mistake": "别漏掉阶乘。"
   },
   "4.x.2": {
-    "formula": "H=ΣPₖΔₖ/Δ",
+    "formula": "$H=\\frac{\\sum_k P_k\\Delta_k}{\\Delta}$",
     "example": "单通路增益 6、回路增益 −2，等效增益为 6/(1+2)=2。",
     "mistake": "接触回路不能作为互不接触项相乘。"
   },
   "4.x.3": {
-    "formula": "H=C(sI−A)⁻¹B+D",
+    "formula": "$H=C(sI-A)^{-1}B+D$",
     "example": "状态方程 z′=−2z+x，y=3z，零状态下 H=3/(s+2)。",
     "mistake": "只看外部响应可能忽略内部不稳定模态。"
   },
   "4.x.4": {
-    "formula": "一阶低通极点 p=−1/(RC)",
+    "formula": "一阶低通极点 $p=-\\frac{1}{RC}$",
     "example": "R=1 kΩ、C=10 μF，极点在 −100 s⁻¹。",
     "mistake": "不要混淆角频率与赫兹。"
   }

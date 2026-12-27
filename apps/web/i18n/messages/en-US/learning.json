@@ -565,6 +565,8 @@
     "activities": "View assigned pre-class quizzes"
   },
   "knowledge": {
+    "takeaway": "Key takeaway",
+    "objectives": "Learning objectives",
     "related": "Related topics",
     "extensions": "Extension topics",
     "resources": "Reference materials",

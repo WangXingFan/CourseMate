@@ -565,6 +565,8 @@
     "activities": "查看老师布置的预习题"
   },
   "knowledge": {
+    "takeaway": "核心要点",
+    "objectives": "学习目标",
     "related": "关联知识点",
     "extensions": "拓展知识点",
     "resources": "辅助资料",
