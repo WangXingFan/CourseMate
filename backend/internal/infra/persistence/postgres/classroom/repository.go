@@ -195,6 +195,12 @@ func (r *Repo) DeleteClassroom(ctx context.Context, publicID string, teacherID u
 		if err := tx.Where("classroom_id = ?", item.ID).Delete(&models.ClassroomStudent{}).Error; err != nil {
 			return err
 		}
+		if err := tx.Where("classroom_id = ?", item.ID).Delete(&models.ClassroomSurveySubmission{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Where("classroom_id = ?", item.ID).Delete(&models.ClassroomSurvey{}).Error; err != nil {
+			return err
+		}
 		if err := tx.Where("classroom_id = ?", item.ID).Delete(&models.ClassroomPerformanceRecord{}).Error; err != nil {
 			return err
 		}

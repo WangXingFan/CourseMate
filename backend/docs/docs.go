@@ -8029,6 +8029,112 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/entry-survey": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "任课教师预览开课问卷并查看本班当前名册答卷",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "班级公开 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/EntrySurveyReportResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "发布、收卷或重新开放本班开课问卷",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "班级公开 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "问卷版本及目标状态",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/EntrySurveyStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ClassroomMutationResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/experiments/{course_id}": {
             "put": {
                 "security": [
@@ -18470,6 +18576,90 @@ const docTemplate = `{
                 }
             }
         },
+        "/student/entry-survey": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "获取本班已发布的开课问卷和本人答卷",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/StudentEntrySurveyResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "提交本人的开课问卷，每班每版一次，不计分",
+                "parameters": [
+                    {
+                        "description": "按题目 ID 提交，选项序号从 0 开始",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/SubmitEntrySurveyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/EntrySurveySubmission"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/student/homeworks": {
             "get": {
                 "security": [
@@ -24706,6 +24896,259 @@ const docTemplate = `{
                     "$ref": "#/definitions/EmbeddingReindexResponse"
                 },
                 "errorMsg": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyAnswer": {
+            "type": "object",
+            "properties": {
+                "choices": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyDiagnostic": {
+            "type": "object",
+            "required": [
+                "correctIndex",
+                "explanation",
+                "questionId",
+                "selfAssessmentId",
+                "teachingTip",
+                "topic",
+                "unsureIndex"
+            ],
+            "properties": {
+                "correctIndex": {
+                    "type": "integer"
+                },
+                "explanation": {
+                    "type": "string"
+                },
+                "questionId": {
+                    "type": "string"
+                },
+                "selfAssessmentId": {
+                    "type": "string"
+                },
+                "teachingTip": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                },
+                "unsureIndex": {
+                    "type": "integer"
+                }
+            }
+        },
+        "EntrySurveyDimension": {
+            "type": "object",
+            "required": [
+                "questionIds",
+                "title"
+            ],
+            "properties": {
+                "questionIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyForm": {
+            "type": "object",
+            "required": [
+                "id",
+                "intro",
+                "sections",
+                "title"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "intro": {
+                    "type": "string"
+                },
+                "sections": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EntrySurveySection"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyQuestion": {
+            "type": "object",
+            "required": [
+                "id",
+                "kind",
+                "maxChoices",
+                "maxLength",
+                "optional",
+                "options",
+                "prompt"
+            ],
+            "properties": {
+                "exclusiveIndex": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "single",
+                        "multiple",
+                        "text"
+                    ]
+                },
+                "maxChoices": {
+                    "type": "integer"
+                },
+                "maxLength": {
+                    "type": "integer"
+                },
+                "optional": {
+                    "type": "boolean"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "prompt": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyReportResponse": {
+            "type": "object",
+            "required": [
+                "diagnostics",
+                "dimensions",
+                "form",
+                "status",
+                "students"
+            ],
+            "properties": {
+                "diagnostics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EntrySurveyDiagnostic"
+                    }
+                },
+                "dimensions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EntrySurveyDimension"
+                    }
+                },
+                "form": {
+                    "$ref": "#/definitions/EntrySurveyForm"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "open",
+                        "closed"
+                    ]
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EntrySurveyStudent"
+                    }
+                }
+            }
+        },
+        "EntrySurveySection": {
+            "type": "object",
+            "required": [
+                "intro",
+                "questions",
+                "title"
+            ],
+            "properties": {
+                "intro": {
+                    "type": "string"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/EntrySurveyQuestion"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyStatusRequest": {
+            "type": "object",
+            "required": [
+                "status",
+                "surveyId"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "closed"
+                    ]
+                },
+                "surveyId": {
+                    "type": "string"
+                }
+            }
+        },
+        "EntrySurveyStudent": {
+            "type": "object",
+            "required": [
+                "student"
+            ],
+            "properties": {
+                "student": {
+                    "$ref": "#/definitions/StudentResponse"
+                },
+                "submission": {
+                    "$ref": "#/definitions/EntrySurveySubmission"
+                }
+            }
+        },
+        "EntrySurveySubmission": {
+            "type": "object",
+            "required": [
+                "answers",
+                "submittedAt"
+            ],
+            "properties": {
+                "answers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/EntrySurveyAnswer"
+                    }
+                },
+                "submittedAt": {
                     "type": "string"
                 }
             }
@@ -35708,6 +36151,14 @@ const docTemplate = `{
                 }
             }
         },
+        "StudentEntrySurveyResponse": {
+            "type": "object",
+            "properties": {
+                "survey": {
+                    "$ref": "#/definitions/StudentSurveyView"
+                }
+            }
+        },
         "StudentHomeworksResponse": {
             "type": "object",
             "required": [
@@ -35954,6 +36405,32 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/StudyStudentView"
                     }
+                }
+            }
+        },
+        "StudentSurveyView": {
+            "type": "object",
+            "required": [
+                "classroomId",
+                "form",
+                "status"
+            ],
+            "properties": {
+                "classroomId": {
+                    "type": "string"
+                },
+                "form": {
+                    "$ref": "#/definitions/EntrySurveyForm"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "open",
+                        "closed"
+                    ]
+                },
+                "submission": {
+                    "$ref": "#/definitions/EntrySurveySubmission"
                 }
             }
         },
@@ -36464,6 +36941,28 @@ const docTemplate = `{
                 },
                 "study": {
                     "$ref": "#/definitions/Study"
+                }
+            }
+        },
+        "SubmitEntrySurveyRequest": {
+            "type": "object",
+            "required": [
+                "answers",
+                "classroomId",
+                "surveyId"
+            ],
+            "properties": {
+                "answers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/EntrySurveyAnswer"
+                    }
+                },
+                "classroomId": {
+                    "type": "string"
+                },
+                "surveyId": {
+                    "type": "string"
                 }
             }
         },

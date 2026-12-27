@@ -3,6 +3,9 @@ package classroom
 import "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 
 var (
+	ErrSurveyInvalid     = apperr.New("classroom.survey_invalid", "invalid survey or answers")
+	ErrSurveyClosed      = apperr.New("classroom.survey_closed", "survey is not open for this classroom")
+	ErrSurveySubmitted   = apperr.New("classroom.survey_submitted", "survey already submitted")
 	ErrDraftConflict     = apperr.New("classroom.draft_conflict", "homework draft changed on another device")
 	ErrPracticeInvalid   = apperr.New("classroom.practice_invalid", "select 3 to 5 questions, current students and a future deadline")
 	ErrPracticeNotFound  = apperr.New("classroom.practice_not_found", "practice assignment not found")

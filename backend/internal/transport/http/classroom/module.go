@@ -13,6 +13,10 @@ func NewModule(handler *Handler) *Module {
 
 // RegisterRoutes 注册教师班级管理路由。
 func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
+	group.GET("/classrooms/:id/entry-survey", m.Handler.EntrySurveyReport)
+	group.PUT("/classrooms/:id/entry-survey", m.Handler.SetEntrySurveyStatus)
+	group.GET("/student/entry-survey", m.Handler.StudentEntrySurvey)
+	group.POST("/student/entry-survey", m.Handler.SubmitEntrySurvey)
 	group.POST("/student-credentials/export", m.Handler.ExportStudentCredentials)
 	group.GET("/teacher/homework-library", m.Handler.TeacherHomeworkLibrary)
 	group.POST("/teacher/homework-questions", m.Handler.SaveTeacherQuestion)

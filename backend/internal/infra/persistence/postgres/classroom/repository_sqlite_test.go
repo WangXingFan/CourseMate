@@ -28,6 +28,8 @@ func TestClassroomRepositoryLifecycleAndGlobalStudentMembership(t *testing.T) {
 		&models.User{},
 		&models.Classroom{},
 		&models.ClassroomStudent{},
+		&models.ClassroomSurvey{},
+		&models.ClassroomSurveySubmission{},
 		&models.ClassroomQuiz{},
 		&models.ClassroomQuizSubmission{},
 		&models.ClassroomPerformanceRecord{},

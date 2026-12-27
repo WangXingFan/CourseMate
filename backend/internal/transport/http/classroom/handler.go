@@ -238,11 +238,12 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 		return
 	}
 	switch {
-	case errors.Is(err, appclassroom.ErrPracticeInvalid):
+	case errors.Is(err, appclassroom.ErrPracticeInvalid), errors.Is(err, appclassroom.ErrSurveyInvalid):
 		response.ErrorFrom(c, http.StatusBadRequest, err)
 	case errors.Is(err, appclassroom.ErrPracticeNotFound):
 		response.ErrorFrom(c, http.StatusNotFound, err)
-	case errors.Is(err, appclassroom.ErrPracticeClosed), errors.Is(err, appclassroom.ErrPracticeSubmitted):
+	case errors.Is(err, appclassroom.ErrPracticeClosed), errors.Is(err, appclassroom.ErrPracticeSubmitted),
+		errors.Is(err, appclassroom.ErrSurveyClosed), errors.Is(err, appclassroom.ErrSurveySubmitted):
 		response.ErrorFrom(c, http.StatusConflict, err)
 	case errors.Is(err, appclassroom.ErrForbidden):
 		response.ErrorFrom(c, http.StatusForbidden, err)

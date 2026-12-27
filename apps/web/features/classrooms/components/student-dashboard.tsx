@@ -22,6 +22,7 @@ const taskKinds = {
   homework: { icon: NotebookPen, color: "bg-primary/10 text-primary" },
   lab: { icon: FlaskConical, color: "bg-success/10 text-success" },
   quiz: { icon: ClipboardList, color: "bg-primary/10 text-primary" },
+  survey: { icon: ListChecks, color: "bg-primary/10 text-primary" },
   practice: { icon: Target, color: "bg-success/10 text-success" },
   review: { icon: RotateCcw, color: "bg-primary/10 text-primary" },
 };

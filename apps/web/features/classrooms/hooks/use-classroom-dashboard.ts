@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import { listStudentAttendance } from "@/shared/api/attendance";
 import { listStudentQuizzes } from "@/shared/api/classrooms";
+import { getStudentEntrySurvey } from "@/shared/api/entry-survey";
 import { listStudentHomeworks } from "@/shared/api/homeworks";
 import { listAssignedPractice } from "@/shared/api/practice-assignments";
 import { ApiError } from "@/shared/api/http-client";
@@ -16,14 +17,14 @@ import { useClassroomAnswerDrafts } from "./use-classroom-answer-drafts";
 export type DashboardTask = {
   state?: "open" | "scheduled" | "overdue" | "inProgress";
   id: string;
-  kind: "attendance" | "quiz" | "homework" | "practice" | "lab" | "review";
+  kind: "attendance" | "survey" | "quiz" | "homework" | "practice" | "lab" | "review";
   title: string;
   href: string;
   deadline?: string;
   startsAt?: string;
 };
 type Section = { kind: DashboardTask["kind"]; items: DashboardTask[]; error: string; loading: boolean; notJoined?: boolean; assigned?: number; errorCode?: string };
-const KINDS = ["attendance", "quiz", "homework", "practice", "lab", "review"] as const;
+const KINDS = ["attendance", "survey", "quiz", "homework", "practice", "lab", "review"] as const;
 
 export function useClassroomDashboard(accessToken: string, owner: string) {
   const t = useTranslations("classrooms.dashboard");
@@ -49,6 +50,14 @@ export function useClassroomDashboard(accessToken: string, owner: string) {
       attendance: async () => (await listStudentAttendance(accessToken, signal)).items
         .filter((item) => item.session.open && !item.record.checkedAt && !item.record.corrections.length)
         .map(({ session }) => ({ id: session.id, kind: "attendance", title: session.title, deadline: session.endsAt, href: `/activities#attendance-${session.id}` })),
+      survey: async () => {
+        const { survey } = await getStudentEntrySurvey(accessToken, signal);
+        if (!survey) return [];
+        assigned("survey", 1);
+        return survey.status === "open" && !survey.submission
+          ? [{ id: survey.form.id, kind: "survey", state: "open", title: survey.form.title, href: "/activities#entry-survey" }]
+          : [];
+      },
       quiz: async () => {
         const { quizzes } = await listStudentQuizzes(accessToken, signal);
         assigned("quiz", quizzes.length);

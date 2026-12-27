@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { CenteredEmptyState } from "@/components/ui/empty-state";
 import { Spinner, SpinnerLabel } from "@/components/ui/spinner";
 import { StudentAssignedPractice } from "./sections/student-assigned-practice";
+import { StudentEntrySurvey } from "./sections/student-entry-survey";
+import { useClassroomStudentEntrySurvey } from "@/features/classrooms/hooks/use-classroom-entry-survey";
 import { useClassroomStudentActivities } from "@/features/classrooms/hooks/use-classroom-student-activities";
 import { cn } from "@/lib/utils";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
@@ -60,6 +62,7 @@ function StudentActivities({ accessToken, owner }: { accessToken: string; owner:
   const t = useTranslations("classrooms.activities.student");
   const locale = useLocale();
   const model = useClassroomStudentActivities(accessToken, owner);
+  const survey = useClassroomStudentEntrySurvey(accessToken, owner, model.data?.classroom.id);
   const drafts = useTranslations("classrooms.drafts");
   useEffect(() => {
     if (model.data) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
@@ -113,6 +116,7 @@ function StudentActivities({ accessToken, owner }: { accessToken: string; owner:
         <div className="mx-auto w-full max-w-4xl">
           {model.draftStatus && <p role="status" className="mb-4 text-sm">{drafts(model.draftStatus)}</p>}
           <StudentAttendance accessToken={accessToken} />
+          <StudentEntrySurvey model={survey} />
           <StudentAssignedPractice accessToken={accessToken} owner={owner} />
           <StudentAIActivity accessToken={accessToken} />
           {quizzes.length > 0 ? (
@@ -131,7 +135,7 @@ function StudentActivities({ accessToken, owner }: { accessToken: string; owner:
                 />
               ))}
             </div>
-          ) : (
+          ) : survey.survey ? null : (
             <div className="flex flex-col items-center justify-center gap-2 py-20 text-center">
               <div className="flex size-11 items-center justify-center rounded-md bg-muted/60">
                 <ClipboardList className="size-5 text-muted-foreground" strokeWidth={1.5} />

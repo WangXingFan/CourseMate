@@ -3177,6 +3177,181 @@ definitions:
     - data
     - errorMsg
     type: object
+  EntrySurveyAnswer:
+    properties:
+      choices:
+        items:
+          type: integer
+        type: array
+      text:
+        type: string
+    type: object
+  EntrySurveyDiagnostic:
+    properties:
+      correctIndex:
+        type: integer
+      explanation:
+        type: string
+      questionId:
+        type: string
+      selfAssessmentId:
+        type: string
+      teachingTip:
+        type: string
+      topic:
+        type: string
+      unsureIndex:
+        type: integer
+    required:
+    - correctIndex
+    - explanation
+    - questionId
+    - selfAssessmentId
+    - teachingTip
+    - topic
+    - unsureIndex
+    type: object
+  EntrySurveyDimension:
+    properties:
+      questionIds:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+    required:
+    - questionIds
+    - title
+    type: object
+  EntrySurveyForm:
+    properties:
+      id:
+        type: string
+      intro:
+        type: string
+      sections:
+        items:
+          $ref: '#/definitions/EntrySurveySection'
+        type: array
+      title:
+        type: string
+    required:
+    - id
+    - intro
+    - sections
+    - title
+    type: object
+  EntrySurveyQuestion:
+    properties:
+      exclusiveIndex:
+        type: integer
+      id:
+        type: string
+      kind:
+        enum:
+        - single
+        - multiple
+        - text
+        type: string
+      maxChoices:
+        type: integer
+      maxLength:
+        type: integer
+      optional:
+        type: boolean
+      options:
+        items:
+          type: string
+        type: array
+      prompt:
+        type: string
+    required:
+    - id
+    - kind
+    - maxChoices
+    - maxLength
+    - optional
+    - options
+    - prompt
+    type: object
+  EntrySurveyReportResponse:
+    properties:
+      diagnostics:
+        items:
+          $ref: '#/definitions/EntrySurveyDiagnostic'
+        type: array
+      dimensions:
+        items:
+          $ref: '#/definitions/EntrySurveyDimension'
+        type: array
+      form:
+        $ref: '#/definitions/EntrySurveyForm'
+      status:
+        enum:
+        - draft
+        - open
+        - closed
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/EntrySurveyStudent'
+        type: array
+    required:
+    - diagnostics
+    - dimensions
+    - form
+    - status
+    - students
+    type: object
+  EntrySurveySection:
+    properties:
+      intro:
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/EntrySurveyQuestion'
+        type: array
+      title:
+        type: string
+    required:
+    - intro
+    - questions
+    - title
+    type: object
+  EntrySurveyStatusRequest:
+    properties:
+      status:
+        enum:
+        - open
+        - closed
+        type: string
+      surveyId:
+        type: string
+    required:
+    - status
+    - surveyId
+    type: object
+  EntrySurveyStudent:
+    properties:
+      student:
+        $ref: '#/definitions/StudentResponse'
+      submission:
+        $ref: '#/definitions/EntrySurveySubmission'
+    required:
+    - student
+    type: object
+  EntrySurveySubmission:
+    properties:
+      answers:
+        additionalProperties:
+          $ref: '#/definitions/EntrySurveyAnswer'
+        type: object
+      submittedAt:
+        type: string
+    required:
+    - answers
+    - submittedAt
+    type: object
   Envelope:
     properties:
       data: {}
@@ -10880,6 +11055,11 @@ definitions:
     - initialPassword
     - username
     type: object
+  StudentEntrySurveyResponse:
+    properties:
+      survey:
+        $ref: '#/definitions/StudentSurveyView'
+    type: object
   StudentHomeworksResponse:
     properties:
       classroom:
@@ -11051,6 +11231,24 @@ definitions:
         type: array
     required:
     - studies
+    type: object
+  StudentSurveyView:
+    properties:
+      classroomId:
+        type: string
+      form:
+        $ref: '#/definitions/EntrySurveyForm'
+      status:
+        enum:
+        - open
+        - closed
+        type: string
+      submission:
+        $ref: '#/definitions/EntrySurveySubmission'
+    required:
+    - classroomId
+    - form
+    - status
     type: object
   StudiesResponse:
     properties:
@@ -11414,6 +11612,21 @@ definitions:
     - answer
     - form
     - study
+    type: object
+  SubmitEntrySurveyRequest:
+    properties:
+      answers:
+        additionalProperties:
+          $ref: '#/definitions/EntrySurveyAnswer'
+        type: object
+      classroomId:
+        type: string
+      surveyId:
+        type: string
+    required:
+    - answers
+    - classroomId
+    - surveyId
     type: object
   SubmitFileEmbeddingsRequest:
     properties:
@@ -18349,6 +18562,73 @@ paths:
       summary: Start attendance and snapshot the expected student roster
       tags:
       - attendance
+  /classrooms/{id}/entry-survey:
+    get:
+      parameters:
+      - description: 班级公开 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/EntrySurveyReportResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 任课教师预览开课问卷并查看本班当前名册答卷
+      tags:
+      - classrooms
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 班级公开 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 问卷版本及目标状态
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/EntrySurveyStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 发布、收卷或重新开放本班开课问卷
+      tags:
+      - classrooms
   /classrooms/{id}/experiments/{course_id}:
     put:
       consumes:
@@ -24959,6 +25239,58 @@ paths:
       summary: Check in as the authenticated student using the current classroom code
       tags:
       - attendance
+  /student/entry-survey:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/StudentEntrySurveyResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 获取本班已发布的开课问卷和本人答卷
+      tags:
+      - classrooms
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 按题目 ID 提交，选项序号从 0 开始
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/SubmitEntrySurveyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/EntrySurveySubmission'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: 提交本人的开课问卷，每班每版一次，不计分
+      tags:
+      - classrooms
   /student/homeworks:
     get:
       produces:

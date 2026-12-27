@@ -1410,6 +1410,73 @@ export interface EmbeddingReindexResponseDoc {
   errorMsg: string;
 }
 
+export interface EntrySurveyAnswer {
+  choices?: number[];
+  text?: string;
+}
+
+export interface EntrySurveyDiagnostic {
+  correctIndex: number;
+  explanation: string;
+  questionId: string;
+  selfAssessmentId: string;
+  teachingTip: string;
+  topic: string;
+  unsureIndex: number;
+}
+
+export interface EntrySurveyDimension {
+  questionIds: string[];
+  title: string;
+}
+
+export interface EntrySurveyForm {
+  id: string;
+  intro: string;
+  sections: EntrySurveySection[];
+  title: string;
+}
+
+export interface EntrySurveyQuestion {
+  exclusiveIndex?: number;
+  id: string;
+  kind: "single" | "multiple" | "text";
+  maxChoices: number;
+  maxLength: number;
+  optional: boolean;
+  options: string[];
+  prompt: string;
+}
+
+export interface EntrySurveyReportResponse {
+  diagnostics: EntrySurveyDiagnostic[];
+  dimensions: EntrySurveyDimension[];
+  form: EntrySurveyForm;
+  status: "draft" | "open" | "closed";
+  students: EntrySurveyStudent[];
+}
+
+export interface EntrySurveySection {
+  intro: string;
+  questions: EntrySurveyQuestion[];
+  title: string;
+}
+
+export interface EntrySurveyStatusRequest {
+  status: "open" | "closed";
+  surveyId: string;
+}
+
+export interface EntrySurveyStudent {
+  student: StudentResponse;
+  submission?: EntrySurveySubmission;
+}
+
+export interface EntrySurveySubmission {
+  answers: Record<string, EntrySurveyAnswer>;
+  submittedAt: string;
+}
+
 export interface Envelope {
   data: any;
   details?: any;
@@ -4671,6 +4738,10 @@ export interface StudentCredentialExportRow {
   username: string;
 }
 
+export interface StudentEntrySurveyResponse {
+  survey?: StudentSurveyView;
+}
+
 export interface StudentHomeworksResponse {
   classroom: ClassroomResponse;
   items: HomeworkResponse[];
@@ -4735,6 +4806,13 @@ export interface StudentResponse {
 
 export interface StudentStudiesResponse {
   studies: StudyStudentView[];
+}
+
+export interface StudentSurveyView {
+  classroomId: string;
+  form: EntrySurveyForm;
+  status: "open" | "closed";
+  submission?: EntrySurveySubmission;
 }
 
 export interface StudiesResponse {
@@ -4864,6 +4942,12 @@ export interface StudyStudentView {
   answer?: StudyAnswer | null;
   form?: StudyForm | null;
   study: Study;
+}
+
+export interface SubmitEntrySurveyRequest {
+  answers: Record<string, EntrySurveyAnswer>;
+  classroomId: string;
+  surveyId: string;
 }
 
 export interface SubmitFileEmbeddingsRequest {
@@ -8717,6 +8801,44 @@ export namespace Classrooms {
     export type RequestBody = AttendanceCreateRequest;
     export type RequestHeaders = {};
     export type ResponseBody = AttendanceSessionResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name EntrySurveyList
+   * @summary 任课教师预览开课问卷并查看本班当前名册答卷
+   * @request GET:/classrooms/{id}/entry-survey
+   * @secure
+   */
+  export namespace EntrySurveyList {
+    export type RequestParams = {
+      /** 班级公开 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = EntrySurveyReportResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name EntrySurveyUpdate
+   * @summary 发布、收卷或重新开放本班开课问卷
+   * @request PUT:/classrooms/{id}/entry-survey
+   * @secure
+   */
+  export namespace EntrySurveyUpdate {
+    export type RequestParams = {
+      /** 班级公开 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = EntrySurveyStatusRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
   }
 
   /**
@@ -12589,6 +12711,38 @@ export namespace Student {
     export type RequestBody = AttendanceCheckInRequest;
     export type RequestHeaders = {};
     export type ResponseBody = AttendanceRecordResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name EntrySurveyList
+   * @summary 获取本班已发布的开课问卷和本人答卷
+   * @request GET:/student/entry-survey
+   * @secure
+   */
+  export namespace EntrySurveyList {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = StudentEntrySurveyResponse;
+  }
+
+  /**
+   * No description
+   * @tags classrooms
+   * @name EntrySurveyCreate
+   * @summary 提交本人的开课问卷，每班每版一次，不计分
+   * @request POST:/student/entry-survey
+   * @secure
+   */
+  export namespace EntrySurveyCreate {
+    export type RequestParams = {};
+    export type RequestQuery = {};
+    export type RequestBody = SubmitEntrySurveyRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = EntrySurveySubmission;
   }
 
   /**

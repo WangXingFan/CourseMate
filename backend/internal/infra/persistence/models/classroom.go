@@ -25,6 +25,24 @@ type ClassroomStudent struct {
 
 func (ClassroomStudent) TableName() string { return "classroom_students" }
 
+type ClassroomSurvey struct {
+	ClassroomID uint   `gorm:"primaryKey;autoIncrement:false"`
+	SurveyID    string `gorm:"primaryKey;size:64"`
+	Open        bool   `gorm:"not null"`
+}
+
+func (ClassroomSurvey) TableName() string { return "classroom_surveys" }
+
+type ClassroomSurveySubmission struct {
+	ClassroomID uint      `gorm:"primaryKey;autoIncrement:false"`
+	SurveyID    string    `gorm:"primaryKey;size:64"`
+	StudentID   uint      `gorm:"primaryKey;autoIncrement:false"`
+	Answers     string    `gorm:"type:text;not null"`
+	SubmittedAt time.Time `gorm:"not null"`
+}
+
+func (ClassroomSurveySubmission) TableName() string { return "classroom_survey_submissions" }
+
 // ClassroomQuiz stores the question set as JSON so a quiz is immutable once
 // published. Answers remain server-side; student responses store option indices.
 type ClassroomQuiz struct {

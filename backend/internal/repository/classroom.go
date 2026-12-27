@@ -8,6 +8,10 @@ import (
 )
 
 type ClassroomRepository interface {
+	SetSurveyOpen(ctx context.Context, classroomID uint, surveyID string, open bool) error
+	SurveyStatus(ctx context.Context, classroomID uint, surveyID string) (string, error)
+	SurveySubmissions(ctx context.Context, classroomID uint, surveyID string, studentID uint) (map[uint]domain.SurveySubmission, error)
+	CreateSurveySubmission(ctx context.Context, classroomID uint, surveyID string, submission domain.SurveySubmission) error
 	TeacherQuestions(context.Context, uint) ([]domain.HomeworkQuestion, error)
 	SaveTeacherQuestion(context.Context, uint, domain.HomeworkQuestion, bool) error
 	TeacherPapers(context.Context, uint) ([]domain.HomeworkPaper, error)

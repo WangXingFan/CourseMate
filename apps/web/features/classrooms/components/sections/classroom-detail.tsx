@@ -17,6 +17,7 @@ import { ClassroomMastery } from "@/features/classrooms/components/sections/clas
 import { ClassroomAttendance } from "@/features/classrooms/components/sections/classroom-attendance";
 import { ClassroomHomeworks } from "@/features/classrooms/components/sections/classroom-homeworks";
 import { ClassroomOverview } from "./classroom-overview";
+import { ClassroomEntrySurvey } from "./classroom-entry-survey";
 import { ClassroomPracticeAssignments } from "./classroom-practice-assignments";
 import { ClassroomStudentPasswordDialog } from "./classroom-student-password-dialog";
 import type { ClassroomDetailTab } from "@/features/classrooms/types/classrooms";
@@ -66,7 +67,7 @@ export function ClassroomDetail({
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const next = params.get("tab");
-    if (params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "attendance" || next === "practice" || next === "mastery")) {
+    if (params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "survey" || next === "attendance" || next === "practice" || next === "mastery")) {
       setTab(next); setTaskID(params.get("task") ?? "");
     }
   }, [selected?.id]);
@@ -155,6 +156,7 @@ export function ClassroomDetail({
                   <BarChart3 className="size-4" strokeWidth={1.6} />
                   {activitiesT("tabActivities")}
                 </TabButton>
+                <TabButton active={tab === "survey"} onClick={() => navigate("survey")}>{t("survey.title")}</TabButton>
                 <TabButton active={tab === "performance"} onClick={() => navigate("performance")}>{t("performance.title")}</TabButton>
                 <TabButton active={tab === "ai_activity"} onClick={() => navigate("ai_activity")}>{t("aiActivity.title")}</TabButton>
                 <TabButton active={tab === "mastery"} onClick={() => navigate("mastery")}>{t("masteryTab")}</TabButton>
@@ -208,6 +210,8 @@ export function ClassroomDetail({
             <ClassroomHomeworks taskID={taskID} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "mastery" ? (
             <ClassroomMastery key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroom={selected} />
+          ) : canManage && tab === "survey" ? (
+            <ClassroomEntrySurvey key={selected.id} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "activities" ? (
             <ClassroomActivitiesSection taskID={taskID} accessToken={accessToken} classroomID={selected.id} />
           ) : studentsLoading && students.length === 0 ? (

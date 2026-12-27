@@ -1,0 +1,41 @@
+{
+  "surveyId": "signals-entry-v1",
+  "profileDimensions": [
+    { "title": "专业与学习经历", "questionIds": ["major", "year", "prior-courses"] },
+    { "title": "数学与电路基础自评", "questionIds": ["experience", "period", "complex", "integral", "ode", "circuit"] },
+    { "title": "实验经验与设备条件", "questionIds": ["tools", "simulation-experience", "device"] },
+    { "title": "课外时间与学习习惯", "questionIds": ["time", "help", "review"] },
+    { "title": "目标与兴趣", "questionIds": ["goals", "applications"] },
+    { "title": "学习困难与支持需求", "questionIds": ["difficulty", "support", "ai"] },
+    { "title": "基础题试做记录", "questionIds": ["check-period", "check-complex", "check-integral"] }
+  ],
+  "diagnostics": [
+    {
+      "questionId": "check-period",
+      "selfAssessmentId": "period",
+      "topic": "正弦信号的周期",
+      "correctIndex": 1,
+      "unsureIndex": 4,
+      "explanation": "相位增加 $2\\pi$ 时波形重复一次。由 $4\\pi T=2\\pi$ 得最小正周期 $T=0.5$ 秒。系数 3 只改变幅度。",
+      "teachingTip": "画出一秒内的两个完整周期，让学生在图上标出一个周期，再区分频率、角频率和周期。"
+    },
+    {
+      "questionId": "check-complex",
+      "selfAssessmentId": "complex",
+      "topic": "欧拉公式",
+      "correctIndex": 3,
+      "unsureIndex": 4,
+      "explanation": "由欧拉公式，$e^{j\\pi/2}=\\cos(\\pi/2)+j\\sin(\\pi/2)=j$。",
+      "teachingTip": "在复平面上从 1 开始逆时针旋转四分之一圈，再用顺时针旋转对比正负号。"
+    },
+    {
+      "questionId": "check-integral",
+      "selfAssessmentId": "integral",
+      "topic": "定积分",
+      "correctIndex": 2,
+      "unsureIndex": 4,
+      "explanation": "被积函数的一个原函数是 $t^2+t$。代入上下限得到 $(2^2+2)-(0^2+0)=6$。",
+      "teachingTip": "画出直线下方的梯形，用面积核对积分结果，再联系后续卷积中重叠区间的计算。"
+    }
+  ]
+}
