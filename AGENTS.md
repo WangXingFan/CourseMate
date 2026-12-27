@@ -43,6 +43,12 @@ Target `main` and follow `.github/pull_request_template.md`: explain the problem
 
 Use the example configurations documented in `README.md`; never commit secrets or local data. After API changes, run `pnpm api:generate` and `pnpm api:check`; commit generated Swagger and TypeScript artifacts together.
 
+## Local Development Data
+
+- Local startup in this workspace must use the existing `.cache/.cache/coursemate/deeix.db` database and `.cache/.cache/coursemate/storage` files. The repeated `.cache` in these paths is intentional; preserve this directory when cleaning caches.
+- The gitignored repository-root `config.yaml` selects this database for normal backend startup. Any `CONFIG_FILE` or database environment overrides must resolve to the same data unless the user explicitly requests otherwise.
+- Reuse existing accounts and data. Do not switch to an empty/demo database or reset existing account passwords unless explicitly requested.
+
 ## Agent Working Principles
 
 Develop and commit on `main` by default. Create or switch to another branch only when the user explicitly requests it.
