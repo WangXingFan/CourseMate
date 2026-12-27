@@ -13,7 +13,6 @@ import { GradeRecords } from "./sections/grade-records";
 import { ExportProfile } from "./sections/export-profile";
 import { GoalReports } from "./sections/goal-reports";
 import { LabAnalysis } from "./sections/lab-analysis";
-import { ReportExportProgress } from "./sections/report-export-progress";
 import { useAuthSession } from "@/shared/auth/auth-session-context";
 
 export function ExportCenter() {
@@ -91,6 +90,5 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
         {!m.validTemplate && <p role="status" className="text-sm text-destructive">{t("invalidTemplate")}</p>}
       </section>
     </div></div>
-    {(m.pending === "reports" || m.pending === "homework_reports") && <ReportExportProgress homework={m.pending === "homework_reports"} report={m.reportProgress} />}
   </main>;
 }

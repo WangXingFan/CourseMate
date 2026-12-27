@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import type { ClassroomDTO } from "@/shared/api/classroom-types";
 import { listClassrooms } from "@/shared/api/classrooms";
-import { exportClassroom, type ClassroomExportRequest, type ReportExportProgress } from "@/shared/api/exports";
+import { exportClassroom, type ClassroomExportRequest } from "@/shared/api/exports";
 import { listPerformanceRecords, type PerformanceRecordItem } from "@/shared/api/classroom-performance";
 import { downloadBlob } from "@/shared/lib/export-download";
-import { createSecureUUID } from "@/shared/lib/secure-id";
 import { listHomeworks, type HomeworkResponse } from "@/shared/api/homeworks";
 import { useExportProfile } from "./use-export-profile";
+import { useExportReport } from "../context/export-report-context";
 
 export const EXPORT_ITEMS = ["homeworks", "labs", "attendance", "performance", "ai_activity"] as const;
 export const REPORT_COURSES = [{ id: "L1", fileLabel: "实验一" }, { id: "L2", fileLabel: "实验二" }, { id: "L3", fileLabel: "实验三" }] as const;
@@ -21,14 +20,15 @@ export type ExportKind = ScoreItem | "summary" | "reports" | "homework_reports";
 export function useExportCenter(accessToken: string) {
   const t = useTranslations("classrooms.exports");
   const resolveError = useLocalizedErrorMessage();
+  const reportExport = useExportReport();
   const [classrooms, setClassrooms] = useState<ClassroomDTO[]>([]);
   const [adjustments, setAdjustments] = useState<NonNullable<ClassroomExportRequest["adjustments"]>>([]);
-  const [classroomID, setClassroomID] = useState("");
+  const [classroomID, setClassroomID] = useState(reportExport.task?.classroomID ?? "");
   const profile = useExportProfile(accessToken, classroomID);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [pending, setPending] = useState<ExportKind | null>(null);
-  const [reportProgress, setReportProgress] = useState<ReportExportProgress>();
+  const [localPending, setPending] = useState<ExportKind | null>(null);
+  const pending = reportExport.task?.options.kind ?? localPending;
   const [done, setDone] = useState("");
   const [revision, setRevision] = useState(0);
   const [includeOngoing, setIncludeOngoing] = useState(false);
@@ -53,14 +53,14 @@ export function useExportCenter(accessToken: string) {
       .finally(() => { if (!controller.signal.aborted) setRecordsLoading(false); });
     return () => controller.abort();
   }, [accessToken, classroomID, revision, resolveError]);
-  const [template, setTemplate] = useState("{班级}_{学号}_{姓名}_{实验}");
-  const [courseID, setCourseID] = useState("L1");
+  const [template, setTemplate] = useState(reportExport.task?.options.kind === "reports" ? reportExport.task.options.filenameTemplate : "{班级}_{学号}_{姓名}_{实验}");
+  const [courseID, setCourseID] = useState<string>(reportExport.task?.options.courseID ?? "L1");
   const course = REPORT_COURSES.find((item) => item.id === courseID) ?? REPORT_COURSES[0];
   const [homeworkList, setHomeworkList] = useState<{ classroomID: string; items: HomeworkResponse[] }>({ classroomID: "", items: [] });
-  const [homeworkID, setHomeworkID] = useState("");
+  const [homeworkID, setHomeworkID] = useState(reportExport.task?.options.homeworkId ?? "");
   const [homeworkLoading, setHomeworkLoading] = useState(false);
   const [homeworkError, setHomeworkError] = useState("");
-  const [homeworkTemplate, setHomeworkTemplate] = useState("{班级}_{学号}_{姓名}_{作业}");
+  const [homeworkTemplate, setHomeworkTemplate] = useState(reportExport.task?.options.kind === "homework_reports" ? reportExport.task.options.filenameTemplate : "{班级}_{学号}_{姓名}_{作业}");
   const homeworks = homeworkList.classroomID === classroomID ? homeworkList.items : [];
   const homework = homeworks.find((item) => item.id === homeworkID);
   useEffect(() => {
@@ -102,33 +102,30 @@ export function useExportCenter(accessToken: string) {
 
   const download = async (kind: ExportKind) => {
     if (kind !== "reports" && kind !== "homework_reports" && !profile.ready) return;
-    if (!classroom || active.current || kind === "summary" && !validWeights || kind === "reports" && !validTemplate) return;
+    if (!classroom || active.current || reportExport.task || kind === "summary" && !validWeights || kind === "reports" && !validTemplate) return;
     if (kind === "homework_reports" && (!homework || homeworkLoading || homeworkError || !validHomeworkTemplate)) return;
     if ((kind === "ai_activity" || kind === "summary" && selected.ai_activity) && !validAIDates) return;
-    const controller = new AbortController(); active.current = controller;
-    setPending(kind); setError(""); setDone("");
+    setError(""); setDone("");
     const options: ClassroomExportRequest = { kind, adjustments: kind === "summary" ? adjustments : undefined, performanceRecordId: performanceRecordID, aiActivityStartDate, aiActivityEndDate, includeOngoing, filenameTemplate: kind === "homework_reports" ? homeworkTemplate : template, homeworkId: kind === "homework_reports" ? homework?.id : undefined, courseID: course.id, weights: Object.fromEntries(EXPORT_ITEMS.filter((key) => selected[key]).map((key) => [key, Number(weights[key])])) };
+    const assignment = kind === "homework_reports" && homework ? `${homework.title}_${new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(homework.startsAt))}_` : kind === "reports" ? `${course.fileLabel}_` : "";
+    const name = `${classroom.name}_${assignment}${t(`items.${kind}`)}`.replace(/[<>:"/\\|?*]/g, "_");
+    if (kind === "reports" || kind === "homework_reports") {
+      await reportExport.start({ classroomID: classroom.id, label: `${classroom.name} · ${kind === "reports" ? t(`courses.${course.id}`) : homework?.title}`, fileName: `${name}.zip`, options: { ...options, kind } });
+      return;
+    }
+    const controller = new AbortController(); active.current = controller;
+    setPending(kind);
     try {
-      if (kind === "reports" || kind === "homework_reports") {
-        setReportProgress(undefined);
-        options.async = true;
-        options.progressId = createSecureUUID();
-      }
-      const blob = await exportClassroom(accessToken, classroom.id, options, controller.signal, setReportProgress);
+      const blob = await exportClassroom(accessToken, classroom.id, options, controller.signal);
       if (controller.signal.aborted) return;
-      const assignment = kind === "homework_reports" && homework ? `${homework.title}_${new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(homework.startsAt))}_` : kind === "reports" ? `${course.fileLabel}_` : "";
-      const name = `${classroom.name}_${assignment}${t(`items.${kind}`)}`.replace(/[<>:"/\\|?*]/g, "_");
-      downloadBlob(blob, `${name}.${kind === "reports" || kind === "homework_reports" ? "zip" : "xlsx"}`);
-      if (kind === "reports") toast.success(t("reportsDownloaded"));
-      else setDone(t("downloaded", { name: t(`items.${kind}`) }));
+      downloadBlob(blob, `${name}.xlsx`);
+      setDone(t("downloaded", { name: t(`items.${kind}`) }));
     } catch (error) {
       if (controller.signal.aborted) return;
-      const message = resolveError(error);
-      if (kind === "reports") toast.error(t("reportsFailed"), { description: message });
-      else setError(message);
+      setError(resolveError(error));
     }
     finally { if (!controller.signal.aborted) setPending(null); active.current = null; }
   };
   const summaryOptions: ClassroomExportRequest = { kind: "summary", adjustments, performanceRecordId: performanceRecordID, aiActivityStartDate, aiActivityEndDate, includeOngoing, filenameTemplate: "", courseID: course.id, weights: Object.fromEntries(EXPORT_ITEMS.filter((key) => selected[key]).map((key) => [key, Number(weights[key])])) };
-  return { reportProgress, adjustments, setAdjustments, profile, homeworks, homework, homeworkID, setHomeworkID, homeworkLoading, homeworkError, homeworkTemplate, setHomeworkTemplate, validHomeworkTemplate, homeworkPreview, summaryOptions, aiActivityStartDate, setAIActivityStartDate, aiActivityEndDate, setAIActivityEndDate, validAIDates, today, records, performanceRecordID, setPerformanceRecordID, recordsLoading, recordsError, classrooms, classroom, classroomID, setClassroomID: (id: string) => { setAdjustments([]); setClassroomID(id); }, loading, error, pending, done, includeOngoing, setIncludeOngoing, weights, setWeights, selected, setSelected, template, setTemplate, courseID, setCourseID, total, validWeights, validTemplate, preview, download, refresh: () => setRevision((value) => value + 1) };
+  return { adjustments, setAdjustments, profile, homeworks, homework, homeworkID, setHomeworkID, homeworkLoading, homeworkError, homeworkTemplate, setHomeworkTemplate, validHomeworkTemplate, homeworkPreview, summaryOptions, aiActivityStartDate, setAIActivityStartDate, aiActivityEndDate, setAIActivityEndDate, validAIDates, today, records, performanceRecordID, setPerformanceRecordID, recordsLoading, recordsError, classrooms, classroom, classroomID, setClassroomID: (id: string) => { setAdjustments([]); setClassroomID(id); }, loading, error, pending, done, includeOngoing, setIncludeOngoing, weights, setWeights, selected, setSelected, template, setTemplate, courseID, setCourseID, total, validWeights, validTemplate, preview, download, refresh: () => setRevision((value) => value + 1) };
 }

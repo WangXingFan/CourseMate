@@ -4,17 +4,18 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import type { ReportExportProgress as Progress } from "@/shared/api/exports";
 
-type Props = { homework: boolean; report?: Progress };
+type Props = { homework: boolean; report?: Progress; startedAt: number; label: string };
 
-export function ReportExportProgress({ homework, report }: Props) {
+export function ReportExportProgress({ homework, report, startedAt, label }: Props) {
   const t = useTranslations("classrooms.exports");
   const reducedMotion = useReducedMotion();
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
-    const start = Date.now();
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    const update = () => setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    update();
+    const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [startedAt]);
   const downloading = report?.status === "ready";
   const progress = report && report.total > 0 && !downloading ? report : undefined;
   const packing = progress && progress.completed === progress.total;
@@ -32,6 +33,7 @@ export function ReportExportProgress({ homework, report }: Props) {
             <Spinner className="size-4 text-primary" strokeWidth={1.6} />
             {title}
           </span>
+          <span>{label}</span>
           {progress && <span className="flex items-center gap-3 font-mono">
             {count}
             <span className="font-medium text-primary">{Math.floor(100 * progress.completed / progress.total)}%</span>
@@ -48,7 +50,7 @@ export function ReportExportProgress({ homework, report }: Props) {
           )}
         </div>
         <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-muted-foreground">
-          {!homework && !downloading && !packing && <p>{t("reportsPreparing")}</p>}
+          {!downloading && <p>{t("reportsPreparing")}</p>}
           <span className="font-mono">{t("reportsElapsed", { time })}</span>
         </div>
       </div>

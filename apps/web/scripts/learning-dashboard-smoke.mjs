@@ -17,7 +17,7 @@ const server = createServer(async (req, res) => {
     if (path !== root && !path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     try { await stat(`${path}.html`); path += ".html"; }
     catch { if ((await stat(path)).isDirectory()) path = join(path, "index.html"); }
-    res.setHeader("Content-Type", ({ ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" })[extname(path)] ?? "application/octet-stream");
+    res.setHeader("Content-Type", ({ ".html": "text/html", ".txt": "text/x-component", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" })[extname(path)] ?? "application/octet-stream");
     res.end(await readFile(path));
   } catch { res.writeHead(404).end("Not found"); }
 });
@@ -405,12 +405,23 @@ try {
     await filename.fill("{实验}");
     assert.equal(await downloadButton.isDisabled(), true);
     await filename.fill("{班级}_{学号}_{姓名}_{作业}");
-    const downloading = teacher.waitForEvent("download");
     await downloadButton.click();
     const progress = teacher.getByRole("progressbar", { name: "正在生成学生作业答卷" });
     await teacher.getByRole("status").filter({ hasText: "已生成 1 / 2 份" }).waitFor();
     assert.equal(await progress.getAttribute("aria-valuenow"), "1");
     assert.equal(await progress.getAttribute("aria-valuemax"), "2");
+    await teacher.setViewportSize({ width: 1440, height: 950 });
+    await teacher.locator('a[href="/learn"]').first().click();
+    await teacher.waitForURL(`${base}/learn`);
+    await progress.waitFor();
+    await teacher.locator('a[href="/exports"]').first().click();
+    await teacher.waitForURL(`${base}/exports`);
+    await section.getByText("已提交 2 份答卷", { exact: true }).waitFor();
+    assert.equal(await choice.inputValue(), "paper-2", "the running homework selection was lost");
+    assert.ok(await section.getByRole("button", { name: "正在生成" }).isDisabled());
+    await teacher.locator('a[href="/learn"]').first().click();
+    await teacher.waitForURL(`${base}/learn`);
+    const downloading = teacher.waitForEvent("download");
     homeworkReady = true;
     const download = await downloading;
     assert.ok(download.suggestedFilename().endsWith(".zip"));
@@ -419,6 +430,10 @@ try {
     assert.equal(homeworkExports.at(-1).kind, "homework_reports");
     assert.equal(homeworkExports.at(-1).homeworkId, "paper-2");
     assert.equal(homeworkExports.at(-1).includeOngoing, false);
+    assert.equal(homeworkExports.length, 1, "navigation started another homework export");
+    assert.equal(new URL(teacher.url()).pathname, "/learn");
+    await teacher.locator('a[href="/exports"]').first().click();
+    await teacher.waitForURL(`${base}/exports`);
     await teacher.getByRole("combobox", { name: "选择班级", exact: true }).selectOption("class-target");
     await choice.getByText("本班暂无已开始的作业", { exact: true }).waitFor({ state: "attached" });
     assert.equal(await downloadButton.isDisabled(), true);

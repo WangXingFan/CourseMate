@@ -15,7 +15,7 @@ const server = createServer(async (req, res) => {
     if (!path.startsWith(root + sep) && path !== root) { res.writeHead(403).end(); return; }
     try { await stat(`${path}.html`); path += ".html"; }
     catch { if ((await stat(path)).isDirectory()) path = join(path, "index.html"); }
-    res.setHeader("Content-Type", ({ ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" })[extname(path)] ?? "application/octet-stream");
+    res.setHeader("Content-Type", ({ ".html": "text/html", ".txt": "text/x-component", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" })[extname(path)] ?? "application/octet-stream");
     res.end(await readFile(path));
   } catch { res.writeHead(404).end(); }
 });
@@ -24,7 +24,7 @@ const base = `http://127.0.0.1:${server.address().port}`, now = new Date().toISO
 let role = "student", setting = "", fail = false, calls = 0, joined = true;
 const reports = [], errors = [], engine = createVirtualLabEngine();
 const exportZip = Buffer.from("PK-report-browser-fixture");
-let progressID, completedPDFs = 2, exportReady = false, polls = 0, downloads = 0;
+let progressID, completedPDFs = 2, exportReady = false, polls = 0, downloads = 0, exportStarts = 0;
 const gatewayPage = "<!DOCTYPE html><html><title>504: Gateway time-out</title></html>";
 const identity = (snapshot) => {
   const document = JSON.parse(snapshot.document);
@@ -60,8 +60,10 @@ try {
     else if (path.endsWith("/homeworks")) data = { items: [], serverTime: now };
     else if (path.endsWith("/performance/records") || path.endsWith("/grade-records")) data = { records: [] };
     else if (path.endsWith("/classrooms/class-a/exports")) {
+      exportStarts++;
       assert.equal(req.postDataJSON().kind, "reports");
-      assert.equal(req.postDataJSON().courseID, "L1");
+      assert.equal(req.postDataJSON().courseID, "L2");
+      assert.equal(req.postDataJSON().filenameTemplate, "{学号}_{姓名}_{实验}");
       assert.equal(req.postDataJSON().async, true);
       if (progressID) {
         assert.notEqual(req.postDataJSON().progressId, progressID);
@@ -228,8 +230,10 @@ try {
   await page.goto(`${base}/exports`);
   const exportSection = page.locator('section[aria-labelledby="export-reports"]');
   const exportButton = exportSection.getByRole("button", { name: "打包下载 PDF", exact: true });
+  await exportSection.getByRole("combobox").selectOption("L2");
+  await exportSection.getByRole("textbox").fill("{学号}_{姓名}_{实验}");
   await exportButton.click();
-  await page.getByText(/首次生成评语.*保持页面打开/).waitFor();
+  await page.getByText(/正在后台导出，可切换页面/).waitFor();
   assert.ok(await exportSection.getByRole("button", { name: "正在生成" }).isDisabled());
   const bar = page.getByRole("progressbar", { name: "正在生成学生实验报告" });
   await page.getByRole("status").filter({ hasText: "已生成 2 / 5 份" }).waitFor();
@@ -237,6 +241,17 @@ try {
   assert.equal(await bar.getAttribute("aria-valuenow"), "2");
   assert.equal(await bar.getAttribute("aria-valuemax"), "5");
   await page.getByText(/已用时 00:0[1-9]/).waitFor();
+  await page.locator('a[href="/learn"]').first().click();
+  await page.waitForURL(`${base}/learn`);
+  completedPDFs = 3;
+  await page.getByRole("status").filter({ hasText: "已生成 3 / 5 份" }).waitFor();
+  assert.equal(await bar.getAttribute("aria-valuenow"), "3", "polling stopped after leaving the export center");
+  await page.locator('a[href="/exports"]').first().click();
+  await page.waitForURL(`${base}/exports`);
+  assert.equal(await exportSection.getByRole("combobox").inputValue(), "L2");
+  assert.equal(await exportSection.getByRole("textbox").inputValue(), "{学号}_{姓名}_{实验}");
+  assert.ok(await exportSection.getByRole("button", { name: "正在生成" }).isDisabled());
+  assert.equal(exportStarts, 1, "returning to the export center started another task");
   for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
@@ -247,6 +262,16 @@ try {
   completedPDFs = 5;
   await page.getByRole("progressbar", { name: "正在打包实验报告 PDF" }).waitFor();
   assert.equal(downloads, 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('a[href="/learn"]').first().click();
+  await page.waitForURL(`${base}/learn`);
+  for (const width of [1440, 390]) for (const theme of ["light", "dark"]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate((value) => document.documentElement.classList.toggle("dark", value === "dark"), theme);
+    await page.getByRole("progressbar", { name: "正在打包实验报告 PDF" }).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.screenshot({ path: join(artifacts, `export-background-${width}-${theme}.png`), animations: "disabled" });
+  }
   const downloading = Promise.all([
     page.waitForEvent("download"),
     page.getByText("学生实验报告已打包，已开始下载。").waitFor(),
@@ -255,7 +280,14 @@ try {
   const [download] = await downloading;
   assert.equal(downloads, 1);
   assert.ok(download.suggestedFilename().endsWith(".zip"));
+  assert.ok(download.suggestedFilename().includes("实验二"));
   assert.deepEqual(await readFile(await download.path()), exportZip);
+  assert.equal(new URL(page.url()).pathname, "/learn", "completion navigated away from the current page");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('a[href="/exports"]').first().click();
+  await page.waitForURL(`${base}/exports`);
+  await exportSection.getByRole("combobox").selectOption("L2");
+  await exportSection.getByRole("textbox").fill("{学号}_{姓名}_{实验}");
   await exportButton.click();
   await page.getByText("学生实验报告导出失败").waitFor();
   await page.getByText("网关等待服务器响应超时，请稍后重试。").waitFor();
@@ -308,7 +340,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Report UI passed: teacher assessment trials without attempt or focus limits, failure/retry, full snapshot, teacher edit/reexport, export-center download and review, model setting, lab materials and downloads, 1440/390 light/dark.");
+  console.log("Report UI passed: teacher assessment trials without attempt or focus limits, failure/retry, full snapshot, teacher edit/reexport, background export across page navigation with preserved selections and automatic download, model setting, lab materials and downloads, 1440/390 light/dark.");
 } catch (error) {
   if (page) { await page.screenshot({ path: join(artifacts, "failure.png") }).catch(() => {}); console.error(errors, (await page.locator("body").innerText()).slice(-5000)); }
   throw error;

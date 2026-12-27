@@ -20,6 +20,7 @@ import { MobileHeaderActionProvider } from "@/features/shell/context/mobile-head
 import { AppearancePreferencesSync } from "@/features/settings";
 import { UserLocaleSync } from "@/i18n/user-locale-sync";
 import { UsageTracker } from "@/features/analytics";
+import { ExportReportProvider, ExportReportStatus } from "@/features/exports";
 
 const InitialSecurityGuard = dynamic(
   () => import("@/features/auth").then((mod) => mod.InitialSecurityGuard),
@@ -69,6 +70,7 @@ function ProjectLayoutShell({
         <div className="flex h-full min-h-0 flex-1 flex-col gap-4 overflow-hidden pb-2 md:p-4 md:pt-0">
           {children}
         </div>
+        <ExportReportStatus />
       </SidebarInset>
     </>
   );
@@ -84,7 +86,7 @@ export function ProjectLayout({
   const tRecent = useTranslations("recent");
 
   return (
-    <>
+    <ExportReportProvider>
       <UserLocaleSync />
       <UsageTracker />
       <AppearancePreferencesSync />
@@ -102,6 +104,6 @@ export function ProjectLayout({
           </SidebarConversationsProvider>
         </ShellConversationNavigationProvider>
       </SidebarProvider>
-    </>
+    </ExportReportProvider>
   );
 }
