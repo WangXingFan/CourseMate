@@ -377,6 +377,7 @@ try {
   await retestRow.getByText("1 人已提交", { exact: true }).waitFor();
   assert.equal(await retestRow.getByRole("button", { name: "撤回", exact: true }).count(), 0);
   await click(student.locator("main > header"), "刷新");
+  await retest.waitFor({ state: "hidden" });
   await student.getByRole("heading", { name: quiz.title, exact: true }).waitFor();
   assert.equal(await article.count(), 1);
   await click(retestRow, "删除");
