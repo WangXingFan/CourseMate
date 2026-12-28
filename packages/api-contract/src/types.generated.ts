@@ -12664,6 +12664,25 @@ export namespace PracticeAssignments {
 
 export namespace Quizzes {
   /**
+   * @description 教师删除自己创建的活动及全部答卷。有关联复测时须先删除复测。
+   * @tags classrooms
+   * @name QuizzesDelete
+   * @summary 删除课堂活动
+   * @request DELETE:/quizzes/{id}
+   * @secure
+   */
+  export namespace QuizzesDelete {
+    export type RequestParams = {
+      /** 小测公开 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
+  }
+
+  /**
    * @description 教师截止小测后，学生不能再提交答案。
    * @tags classrooms
    * @name CloseCreate
@@ -12813,6 +12832,25 @@ export namespace Quizzes {
     export type RequestBody = SubmitQuizRequest;
     export type RequestHeaders = {};
     export type ResponseBody = QuizSubmissionResultResponse;
+  }
+
+  /**
+   * @description 教师将已发布或已截止的活动退回草稿，保留已有答卷。有关联复测时须先删除复测。
+   * @tags classrooms
+   * @name WithdrawCreate
+   * @summary 撤回课堂活动
+   * @request POST:/quizzes/{id}/withdraw
+   * @secure
+   */
+  export namespace WithdrawCreate {
+    export type RequestParams = {
+      /** 小测公开 ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = never;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
   }
 }
 

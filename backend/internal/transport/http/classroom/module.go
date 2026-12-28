@@ -89,6 +89,8 @@ func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/classrooms/:id/quizzes", m.Handler.CreateQuiz)
 	group.POST("/quizzes/:id/open", m.Handler.OpenQuiz)
 	group.POST("/quizzes/:id/close", m.Handler.CloseQuiz)
+	group.POST("/quizzes/:id/withdraw", m.Handler.WithdrawQuiz)
+	group.DELETE("/quizzes/:id", m.Handler.DeleteQuiz)
 	group.GET("/quizzes/:id/submissions", m.Handler.QuizReport)
 	group.POST("/quizzes/:id/followup", m.Handler.CreateQuizFollowup)
 	group.POST("/quizzes/:id/submissions", m.Handler.SubmitQuiz)

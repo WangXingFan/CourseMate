@@ -432,30 +432,35 @@ func (r *Repo) UpdateQuizStatus(ctx context.Context, publicID string, teacherID 
 	updates := map[string]any{"status": status}
 	now := time.Now()
 	switch status {
+	case domain.QuizStatusDraft:
+		updates["opened_at"] = nil
+		updates["closed_at"] = nil
 	case domain.QuizStatusOpen:
 		updates["opened_at"] = now
 		updates["closed_at"] = nil
 	case domain.QuizStatusClosed:
 		updates["closed_at"] = now
+	default:
+		return repository.ErrInvalidInput
 	}
 	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var quiz models.ClassroomQuiz
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("public_id = ? AND teacher_id = ?", publicID, teacherID).First(&quiz).Error; err != nil {
 			return err
 		}
+		if quiz.Status == domain.QuizStatusDraft && status != domain.QuizStatusOpen {
+			return repository.ErrInvalidInput
+		}
+		if status != domain.QuizStatusClosed && quiz.SourceQuizID == nil {
+			if err := requireNoQuizFollowup(tx, publicID); err != nil {
+				return err
+			}
+		}
 		if status == domain.QuizStatusOpen {
 			if quiz.Deadline != nil && !now.Before(*quiz.Deadline) {
 				return repository.ErrInvalidInput
 			}
-			if quiz.SourceQuizID == nil {
-				var count int64
-				if err := tx.Model(&models.ClassroomQuiz{}).Where("source_quiz_id = ?", publicID).Count(&count).Error; err != nil {
-					return err
-				}
-				if count > 0 {
-					return repository.ErrInvalidInput
-				}
-			} else {
+			if quiz.SourceQuizID != nil {
 				var parent models.ClassroomQuiz
 				if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("public_id = ? AND teacher_id = ? AND classroom_id = ?", *quiz.SourceQuizID, teacherID, quiz.ClassroomID).First(&parent).Error; err != nil {
 					return err
@@ -466,6 +471,34 @@ func (r *Repo) UpdateQuizStatus(ctx context.Context, publicID string, teacherID 
 			}
 		}
 		return tx.Model(&models.ClassroomQuiz{}).Where("id = ?", quiz.ID).Updates(updates).Error
+	}))
+}
+
+// A linked retest needs its original quiz to remain closed for comparisons.
+func requireNoQuizFollowup(tx *gorm.DB, publicID string) error {
+	var count int64
+	if err := tx.Model(&models.ClassroomQuiz{}).Where("source_quiz_id = ?", publicID).Count(&count).Error; err != nil {
+		return err
+	}
+	if count > 0 {
+		return repository.ErrInvalidInput
+	}
+	return nil
+}
+
+func (r *Repo) DeleteQuiz(ctx context.Context, publicID string, teacherID uint) error {
+	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var quiz models.ClassroomQuiz
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("public_id = ? AND teacher_id = ?", publicID, teacherID).First(&quiz).Error; err != nil {
+			return err
+		}
+		if err := requireNoQuizFollowup(tx, publicID); err != nil {
+			return err
+		}
+		if err := tx.Where("quiz_id = ?", quiz.ID).Delete(&models.ClassroomQuizSubmission{}).Error; err != nil {
+			return err
+		}
+		return tx.Delete(&quiz).Error
 	}))
 }
 

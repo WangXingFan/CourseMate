@@ -201,14 +201,7 @@ func (s *Service) OpenQuiz(ctx context.Context, actor uint, publicID string) err
 			return ErrQuizInvalid
 		}
 	}
-	err = s.repo.UpdateQuizStatus(ctx, strings.TrimSpace(publicID), actor, domain.QuizStatusOpen)
-	if errors.Is(err, repository.ErrNotFound) {
-		return ErrQuizNotFound
-	}
-	if errors.Is(err, repository.ErrInvalidInput) {
-		return ErrQuizInvalid
-	}
-	return err
+	return quizMutationError(s.repo.UpdateQuizStatus(ctx, quiz.PublicID, actor, domain.QuizStatusOpen))
 }
 
 // CloseQuiz stops accepting submissions.
@@ -216,7 +209,25 @@ func (s *Service) CloseQuiz(ctx context.Context, actor uint, publicID string) er
 	if _, err := s.ownedQuiz(ctx, actor, publicID); err != nil {
 		return err
 	}
-	err := s.repo.UpdateQuizStatus(ctx, strings.TrimSpace(publicID), actor, domain.QuizStatusClosed)
+	return quizMutationError(s.repo.UpdateQuizStatus(ctx, strings.TrimSpace(publicID), actor, domain.QuizStatusClosed))
+}
+
+// WithdrawQuiz hides the quiz from students without discarding their answers.
+func (s *Service) WithdrawQuiz(ctx context.Context, actor uint, publicID string) error {
+	if err := s.teacher(ctx, actor); err != nil {
+		return err
+	}
+	return quizMutationError(s.repo.UpdateQuizStatus(ctx, strings.TrimSpace(publicID), actor, domain.QuizStatusDraft))
+}
+
+func (s *Service) DeleteQuiz(ctx context.Context, actor uint, publicID string) error {
+	if err := s.teacher(ctx, actor); err != nil {
+		return err
+	}
+	return quizMutationError(s.repo.DeleteQuiz(ctx, strings.TrimSpace(publicID), actor))
+}
+
+func quizMutationError(err error) error {
 	if errors.Is(err, repository.ErrNotFound) {
 		return ErrQuizNotFound
 	}

@@ -190,6 +190,22 @@ export async function closeClassroomQuiz(accessToken: string, quizID: string): P
   );
 }
 
+export async function withdrawClassroomQuiz(accessToken: string, quizID: string): Promise<ClassroomMutationData> {
+  return authedRequest<ClassroomMutationData>(
+    `/api/v1/quizzes/${pathParam(quizID)}/withdraw`,
+    { method: "POST", accessToken },
+    true,
+  );
+}
+
+export async function deleteClassroomQuiz(accessToken: string, quizID: string): Promise<ClassroomMutationData> {
+  return authedRequest<ClassroomMutationData>(
+    `/api/v1/quizzes/${pathParam(quizID)}`,
+    { method: "DELETE", accessToken },
+    true,
+  );
+}
+
 export async function getClassroomQuizReport(
   accessToken: string,
   quizID: string,

@@ -110,6 +110,9 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
         refresh();
       } catch (error) {
         toast.error(t("submitFailed"), { description: resolveErrorMessage(error) });
+        if (error instanceof ApiError && (error.errorCode === "classroom.quiz_closed" || error.errorCode === "classroom.quiz_not_found")) {
+          refresh();
+        }
       } finally {
         setSubmittingID("");
       }

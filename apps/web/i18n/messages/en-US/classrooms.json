@@ -426,6 +426,13 @@
     "questionCount": "{count} questions",
     "open": "Publish",
     "close": "Close",
+    "withdraw": "Withdraw",
+    "withdrawTitle": "Withdraw “{title}”?",
+    "withdrawEffect": "The activity will return to drafts and disappear from students’ lists. Existing answers will be saved. Students who already submitted can’t submit again when you republish it.",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{title}”?",
+    "deleteEffect": "This will permanently delete the activity and all submitted answers. You can’t undo this action.",
+    "linkedFollowup": "“{title}” is a retest for this activity. Delete the retest before withdrawing or deleting the original activity.",
     "report": "Statistics & pick",
     "createdAt": "Created {date}",
     "createDialog": {
@@ -453,6 +460,10 @@
       "openFailed": "Failed to publish",
       "closed": "Quiz closed",
       "closeFailed": "Failed to close",
+      "withdrawn": "Activity returned to drafts",
+      "withdrawFailed": "Could not withdraw the activity",
+      "deleted": "Activity deleted",
+      "deleteFailed": "Could not delete the activity",
       "followupCreated": "Retest draft ready. Review it before publishing.",
       "followupFailed": "Could not create retest. Check that the original activity is closed."
     },
@@ -505,6 +516,7 @@
       "title": "Publish preview → Close and discuss → Publish retest → Compare results"
     },
     "createFollowup": "Create matched retest",
+    "createFollowupShort": "Create retest",
     "viewFollowup": "View retest",
     "answerKey": "Correct answer: {answer}",
     "pairedPreview": "Preview matched retest (published separately)",

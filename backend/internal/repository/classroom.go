@@ -62,6 +62,7 @@ type ClassroomRepository interface {
 	GetQuiz(context.Context, string) (*domain.Quiz, error)
 	GetOwnedQuiz(context.Context, string, uint) (*domain.Quiz, error)
 	UpdateQuizStatus(context.Context, string, uint, string) error
+	DeleteQuiz(context.Context, string, uint) error
 	ListStudentQuizzes(context.Context, uint, uint) ([]domain.Quiz, error)
 	CreateQuizSubmission(context.Context, domain.QuizSubmission) error
 	ListQuizSubmissions(context.Context, uint) ([]domain.QuizSubmission, error)

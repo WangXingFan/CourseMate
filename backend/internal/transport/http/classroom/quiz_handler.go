@@ -1,6 +1,7 @@
 package classroom
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -132,15 +133,7 @@ func (h *Handler) CreateQuiz(c *gin.Context) {
 // @Failure 500 {object} response.Envelope
 // @Router /quizzes/{id}/open [post]
 func (h *Handler) OpenQuiz(c *gin.Context) {
-	quizID, ok := quizIDFromPath(c)
-	if !ok {
-		return
-	}
-	if err := h.service.OpenQuiz(c.Request.Context(), middleware.MustUserID(c), quizID); err != nil {
-		h.writeError(c, err)
-		return
-	}
-	response.Success(c, ClassroomMutationResponse{Updated: true})
+	h.mutateQuiz(c, h.service.OpenQuiz)
 }
 
 // CloseQuiz godoc
@@ -151,16 +144,55 @@ func (h *Handler) OpenQuiz(c *gin.Context) {
 // @Security BearerAuth
 // @Param id path string true "小测公开 ID"
 // @Success 200 {object} ClassroomMutationResponse
+// @Failure 400 {object} response.Envelope
 // @Failure 403 {object} response.Envelope
 // @Failure 404 {object} response.Envelope
 // @Failure 500 {object} response.Envelope
 // @Router /quizzes/{id}/close [post]
 func (h *Handler) CloseQuiz(c *gin.Context) {
+	h.mutateQuiz(c, h.service.CloseQuiz)
+}
+
+// WithdrawQuiz godoc
+// @Summary 撤回课堂活动
+// @Description 教师将已发布或已截止的活动退回草稿，保留已有答卷。有关联复测时须先删除复测。
+// @Tags classrooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "小测公开 ID"
+// @Success 200 {object} ClassroomMutationResponse
+// @Failure 400 {object} response.Envelope
+// @Failure 403 {object} response.Envelope
+// @Failure 404 {object} response.Envelope
+// @Failure 500 {object} response.Envelope
+// @Router /quizzes/{id}/withdraw [post]
+func (h *Handler) WithdrawQuiz(c *gin.Context) {
+	h.mutateQuiz(c, h.service.WithdrawQuiz)
+}
+
+// DeleteQuiz godoc
+// @Summary 删除课堂活动
+// @Description 教师删除自己创建的活动及全部答卷。有关联复测时须先删除复测。
+// @Tags classrooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "小测公开 ID"
+// @Success 200 {object} ClassroomMutationResponse
+// @Failure 400 {object} response.Envelope
+// @Failure 403 {object} response.Envelope
+// @Failure 404 {object} response.Envelope
+// @Failure 500 {object} response.Envelope
+// @Router /quizzes/{id} [delete]
+func (h *Handler) DeleteQuiz(c *gin.Context) {
+	h.mutateQuiz(c, h.service.DeleteQuiz)
+}
+
+func (h *Handler) mutateQuiz(c *gin.Context, mutate func(context.Context, uint, string) error) {
 	quizID, ok := quizIDFromPath(c)
 	if !ok {
 		return
 	}
-	if err := h.service.CloseQuiz(c.Request.Context(), middleware.MustUserID(c), quizID); err != nil {
+	if err := mutate(c.Request.Context(), middleware.MustUserID(c), quizID); err != nil {
 		h.writeError(c, err)
 		return
 	}

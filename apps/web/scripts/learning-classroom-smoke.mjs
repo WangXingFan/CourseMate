@@ -127,6 +127,18 @@ async function session(role, width) {
       data = {quiz:followup};
     } else if (path.endsWith("/quizzes/quiz_followup/open")) { followup.status="open";followup.openedAt=now;data={updated:true}; }
     else if (path.endsWith("/quizzes/quiz_followup/close")) { followup.status="closed";data={updated:true}; }
+    else if (path.endsWith("/quizzes/quiz_followup/withdraw")) {
+      assert.equal(request.method(), "POST");
+      followup.status = "draft";
+      data = { updated: true };
+    } else if (request.method() === "DELETE" && path.endsWith("/quizzes/quiz_followup")) {
+      followup = undefined;
+      data = { updated: true };
+    } else if (request.method() === "DELETE" && path.endsWith("/quizzes/quiz_one")) {
+      assert.equal(followup, undefined);
+      quiz = undefined;
+      data = { updated: true };
+    }
     else if (path.endsWith("/student/quizzes")) data = { classroom, quizzes:[quiz,followup].filter((q) => q && q.status!=="draft").map((q) => ({...q,questions:q.questions.map(({id,prompt,options,formula,fields})=>({id,prompt,options,formula,fields})), submitted:q===quiz?submitted:retestSubmitted,score:q===quiz?0:(retestSubmitted?1:0),answers:q===quiz?selectedAnswers:retestAnswers})) };
     else if (path.endsWith("/quizzes/quiz_followup/submissions") && request.method()==="POST") {
       assert.equal(followup.status,"open");retestAnswers=request.postDataJSON().answers;assert.deepEqual(retestAnswers,followup.questions.map((q)=>q.answer));retestSubmitted=true;followup.submissionCount=1;data={score:1,total:1,submitted:true};
@@ -161,6 +173,9 @@ async function session(role, width) {
   pages.push(page);
   page.setDefaultTimeout(20000);
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && !message.text().includes("Failed to load resource")) errors.push(message.text());
+  });
   return page;
 }
 
@@ -335,6 +350,47 @@ try {
   assert.ok(await teacher.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"comparison mobile overflow");
   await teacher.screenshot({path:join(artifacts,"paired-comparison-mobile.png"),animations:"disabled"});
   await report.getByRole("button",{name:"关闭",exact:true}).click();
+  await teacher.getByRole("button", { name: classroom.name }).click();
+  const originalRow = teacher.locator('[data-classroom-quiz="quiz_one"]');
+  const retestRow = teacher.locator('[data-classroom-quiz="quiz_followup"]');
+  const confirmation = teacher.getByRole("alertdialog");
+  const click = (scope, name) => scope.getByRole("button", { name, exact: true }).click();
+  await click(originalRow, "删除");
+  await confirmation.getByText(/请先删除复测/).waitFor();
+  await click(confirmation, "关闭");
+  for (const width of [1440, 390]) {
+    await teacher.setViewportSize({ width, height: 950 });
+    for (const dark of [false, true]) {
+      await teacher.evaluate((value) => document.documentElement.classList.toggle("dark", value), dark);
+      const suffix = `${width}-${dark ? "dark" : "light"}.png`;
+      await teacher.screenshot({ path: join(artifacts, `teacher-activities-${suffix}`), animations: "disabled" });
+      await click(retestRow, "删除");
+      await confirmation.getByText(/永久删除/).waitFor();
+      await teacher.screenshot({ path: join(artifacts, `teacher-delete-activity-${suffix}`), animations: "disabled" });
+      await click(confirmation, "取消");
+    }
+  }
+  await click(retestRow, "撤回");
+  await confirmation.getByText(/已有答卷会保留/).waitFor();
+  await click(confirmation, "撤回");
+  await retestRow.getByText("草稿", { exact: true }).waitFor();
+  await retestRow.getByText("1 人已提交", { exact: true }).waitFor();
+  assert.equal(await retestRow.getByRole("button", { name: "撤回", exact: true }).count(), 0);
+  await click(student.locator("main > header"), "刷新");
+  await student.getByRole("heading", { name: quiz.title, exact: true }).waitFor();
+  assert.equal(await article.count(), 1);
+  await click(retestRow, "删除");
+  await click(confirmation, "删除");
+  await retestRow.waitFor({ state: "hidden" });
+  await click(originalRow, "发布");
+  await originalRow.getByText("进行中", { exact: true }).waitFor();
+  await teacher.screenshot({ path: join(artifacts, "teacher-activity-published-mobile.png"), animations: "disabled" });
+  await click(originalRow, "删除");
+  await click(confirmation, "删除");
+  await originalRow.waitFor({ state: "hidden" });
+  await click(student.locator("main > header"), "刷新");
+  await student.getByText("暂时没有已发布的小测", { exact: true }).waitFor();
+  console.log("PASS: linked retest protection, cancel, withdraw with answers, delete draft and published activities, student visibility");
   await teacher.setViewportSize({width:1360,height:950});
   await verifyClassroomRollCall({ teacher, student, base, artifacts });
   assert.deepEqual(errors, []);

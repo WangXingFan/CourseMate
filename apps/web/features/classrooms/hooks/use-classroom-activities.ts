@@ -10,10 +10,12 @@ import {
   closeClassroomQuiz,
   createClassroomQuiz,
   createClassroomQuizFollowup,
+  deleteClassroomQuiz,
   getClassroomQuizReport,
   listClassroomQuizzes,
   listClassroomQuizLessons,
   openClassroomQuiz,
+  withdrawClassroomQuiz,
 } from "@/shared/api/classrooms";
 import type {
   ClassroomQuizDTO,
@@ -24,6 +26,14 @@ import type {
 
 const QUIZ_TITLE_MAX_LENGTH = 120;
 const QUIZ_MAX_QUESTIONS = 10;
+
+const quizActions = {
+  open: { request: openClassroomQuiz, success: "toast.opened" },
+  close: { request: closeClassroomQuiz, success: "toast.closed" },
+  withdraw: { request: withdrawClassroomQuiz, success: "toast.withdrawn" },
+  delete: { request: deleteClassroomQuiz, success: "toast.deleted" },
+} as const;
+export type QuizAction = keyof typeof quizActions;
 
 function emptyDraft(): QuizDraft {
   return {
@@ -156,27 +166,24 @@ export function useClassroomActivities(accessToken: string, classroomID: string,
     }
   }, [accessToken, classroomID, draft, lessons, lessonsError, lessonsLoading, refresh, resolveErrorMessage, saving, t]);
 
-  const setQuizStatus = React.useCallback(
-    async (quiz: ClassroomQuizDTO, status: "open" | "closed") => {
-      if (busyQuizID) return;
+  const runQuizAction = React.useCallback(
+    async (quiz: ClassroomQuizDTO, action: QuizAction) => {
+      if (busyQuizID) return false;
       const identity = scope.current;
       setBusyQuizID(quiz.id);
       try {
-        if (status === "open") {
-          await openClassroomQuiz(accessToken, quiz.id);
-          if (scope.current !== identity) return;
-          toast.success(t("toast.opened"));
-        } else {
-          await closeClassroomQuiz(accessToken, quiz.id);
-          if (scope.current !== identity) return;
-          toast.success(t("toast.closed"));
-        }
+        const { request, success } = quizActions[action];
+        await request(accessToken, quiz.id);
+        if (scope.current !== identity) return false;
+        toast.success(t(success));
         refresh();
+        return true;
       } catch (error) {
-        if (scope.current !== identity) return;
-        toast.error(status === "open" ? t("toast.openFailed") : t("toast.closeFailed"), {
+        if (scope.current !== identity) return false;
+        toast.error(t(`toast.${action}Failed`), {
           description: resolveErrorMessage(error),
         });
+        return false;
       } finally {
         if (scope.current === identity) setBusyQuizID("");
       }
@@ -260,8 +267,7 @@ export function useClassroomActivities(accessToken: string, classroomID: string,
     },
     actions: {
       busyQuizID,
-      publish: (quiz: ClassroomQuizDTO) => setQuizStatus(quiz, "open"),
-      close: (quiz: ClassroomQuizDTO) => setQuizStatus(quiz, "closed"),
+      runQuizAction,
       openReport,
       createFollowup,
     },

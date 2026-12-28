@@ -426,6 +426,13 @@
     "questionCount": "{count} 题",
     "open": "发布",
     "close": "截止",
+    "withdraw": "撤回",
+    "withdrawTitle": "撤回「{title}」？",
+    "withdrawEffect": "活动将退回草稿，学生将无法查看或提交。已有答卷会保留，重新发布后已提交的学生不能重复作答。",
+    "delete": "删除",
+    "deleteTitle": "删除「{title}」？",
+    "deleteEffect": "活动和全部答卷将永久删除，无法恢复。",
+    "linkedFollowup": "「{title}」是这项活动的复测。请先删除复测，再撤回或删除原活动。",
     "report": "统计与抽人",
     "createdAt": "创建于 {date}",
     "createDialog": {
@@ -453,6 +460,10 @@
       "openFailed": "发布失败",
       "closed": "小测已截止",
       "closeFailed": "截止失败",
+      "withdrawn": "活动已撤回到草稿",
+      "withdrawFailed": "撤回活动失败",
+      "deleted": "活动已删除",
+      "deleteFailed": "删除活动失败",
       "followupCreated": "复测草稿已就绪，请确认题目后发布",
       "followupFailed": "创建复测失败，请确认原活动已截止"
     },
@@ -505,6 +516,7 @@
       "title": "发布预习 → 截止并讲评 → 发布复测 → 对比结果"
     },
     "createFollowup": "创建同知识点复测",
+    "createFollowupShort": "创建复测",
     "viewFollowup": "查看复测",
     "answerKey": "正确答案：{answer}",
     "pairedPreview": "查看对应复测题（不会同时下发）",

@@ -4,6 +4,7 @@ import {
   BarChart3,
   CheckCircle2,
   Clock3,
+  Copy,
   Plus,
   RefreshCw,
   Shuffle,
@@ -14,6 +15,16 @@ import { useState } from "react";
 import { QuizDraftDialog } from "@/features/classrooms/components/shared/quiz-draft-dialog";
 import { CopyTaskDialog } from "@/features/classrooms/components/shared/copy-task-dialog";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +39,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner, SpinnerLabel } from "@/components/ui/spinner";
 import {
   type ClassroomActivitiesModel,
+  type QuizAction,
   useClassroomActivities,
 } from "@/features/classrooms/hooks/use-classroom-activities";
 import { QuizComparisonPanel } from "@/features/classrooms/components/sections/quiz-comparison-panel";
@@ -89,11 +101,10 @@ export function ClassroomActivities({ model }: { model: ClassroomActivitiesModel
               <QuizRow
                 key={quiz.id}
                 quiz={quiz}
-                busy={!!actions.busyQuizID}
+                busyQuizID={actions.busyQuizID}
                 followup={list.quizzes.find((item) => item.sourceQuizId === quiz.id)}
                 onFollowup={() => { const next = list.quizzes.find((item) => item.sourceQuizId === quiz.id); if (next) void actions.openReport(next); else void actions.createFollowup(quiz); }}
-                onPublish={() => actions.publish(quiz)}
-                onClose={() => actions.close(quiz)}
+                onAction={(action) => actions.runQuizAction(quiz, action)}
                 onReport={() => void actions.openReport(quiz)}
                 onCopy={() => setCopying(quiz)}
                 onEdit={() => setEditing(quiz)}
@@ -125,9 +136,8 @@ export function ClassroomActivities({ model }: { model: ClassroomActivitiesModel
 
 function QuizRow({
   quiz,
-  busy,
-  onPublish,
-  onClose,
+  busyQuizID,
+  onAction,
   onReport,
   onCopy,
   onEdit,
@@ -136,9 +146,8 @@ function QuizRow({
   locale,
 }: {
   quiz: ClassroomQuizDTO;
-  busy: boolean;
-  onPublish: () => void;
-  onClose: () => void;
+  busyQuizID: string;
+  onAction: (action: QuizAction) => Promise<boolean>;
   onReport: () => void;
   onCopy: () => void;
   onEdit: () => void;
@@ -149,13 +158,16 @@ function QuizRow({
   const t = useTranslations("classrooms.activities");
   const c = useTranslations("classrooms.continuity");
   const b = useTranslations("classrooms.batchCopy");
+  const busy = !!busyQuizID;
+  const [confirming, setConfirming] = useState<"withdraw" | "delete">();
 
   return (
     <div data-classroom-quiz={quiz.id} className="rounded-lg border border-border/50 bg-card px-3 py-2.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 grow basis-60">
           <div className="flex flex-wrap items-center gap-1.5">
             <p className="truncate text-sm font-medium text-foreground">{quiz.title}</p>
+            {busyQuizID === quiz.id && !confirming && <Spinner className="size-4" />}
             <Badge variant="outline" className="h-5 rounded-md px-1.5 text-xs font-normal">
               {quiz.purpose === "remediation" ? c("remediationLabel") : t(quiz.sourceQuizId ? "followupLabel" : `phase.${quiz.phase}`)}
             </Badge>
@@ -179,27 +191,75 @@ function QuizRow({
             </span>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1">
-          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onCopy}>{b("heading")}</Button>
+        <div className="flex max-w-full flex-wrap items-center gap-1 max-sm:w-full">
+          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onCopy} aria-label={b("heading")}>
+            <Copy className="size-4 sm:hidden" strokeWidth={1.6} aria-hidden />
+            <span className="hidden sm:inline">{b("heading")}</span>
+          </Button>
           {quiz.status === "draft" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onEdit}>{b("editDraft")}</Button>}
           {(quiz.status === "draft" || quiz.status === "closed") && !followup ? (
-            <Button type="button" size="sm" className="h-9 px-2" disabled={busy} onClick={onPublish}>
-              {busy ? <Spinner className="size-4" /> : null}
+            <Button type="button" size="sm" className="h-9 px-2" disabled={busy} onClick={() => void onAction("open")}>
               {t("open")}
             </Button>
           ) : quiz.status === "open" ? (
-            <Button type="button" size="sm" variant="outline" className="h-9 px-2" disabled={busy} onClick={onClose}>
-              {busy ? <Spinner className="size-4" /> : null}
+            <Button type="button" size="sm" variant="outline" className="h-9 px-2" disabled={busy} onClick={() => void onAction("close")}>
               {t("close")}
             </Button>
           ) : null}
-          {!quiz.sourceQuizId && quiz.phase !== "after_class" && quiz.status === "closed" && <Button type="button" variant="outline" size="sm" className="h-9 px-2" disabled={busy} onClick={onFollowup}>{t(followup ? "viewFollowup" : "createFollowup")}</Button>}
-          <Button type="button" variant="ghost" size="sm" className="h-9 px-2" aria-label={t("report")} onClick={onReport}>
-            <BarChart3 className="size-3.5" strokeWidth={1.6} />
+          {!quiz.sourceQuizId && quiz.phase !== "after_class" && quiz.status === "closed" && (
+            <Button type="button" variant="outline" size="sm" className="h-9 px-2" disabled={busy} onClick={onFollowup}>
+              {followup ? t("viewFollowup") : (
+                <>
+                  <span className="sm:hidden">{t("createFollowupShort")}</span>
+                  <span className="hidden sm:inline">{t("createFollowup")}</span>
+                </>
+              )}
+            </Button>
+          )}
+          <Button type="button" variant="ghost" size="sm" className="h-9 px-2" aria-label={t("report")} disabled={busy} onClick={onReport}>
+            <BarChart3 className="size-4" strokeWidth={1.6} aria-hidden />
             <span className="hidden sm:inline">{t("report")}</span>
           </Button>
+          <div className="ml-auto flex items-center gap-1">
+            {quiz.status !== "draft" && (
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming("withdraw")}>
+                {t("withdraw")}
+              </Button>
+            )}
+            <Button type="button" variant="ghost" size="sm" className="text-destructive" disabled={busy} onClick={() => setConfirming("delete")}>
+              {t("delete")}
+            </Button>
+          </div>
         </div>
       </div>
+      {confirming && (
+        <AlertDialog open onOpenChange={(open) => { if (!open && !busy) setConfirming(undefined); }}>
+          <AlertDialogContent size="compact">
+            <AlertDialogHeader className="min-w-0 wrap-anywhere">
+              <AlertDialogTitle>{t(`${confirming}Title`, { title: quiz.title })}</AlertDialogTitle>
+              <AlertDialogDescription className="text-sm">
+                {followup ? t("linkedFollowup", { title: followup.title }) : t(`${confirming}Effect`)}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={busy}>{t(followup ? "reportDialog.close" : "createDialog.cancel")}</AlertDialogCancel>
+              {!followup && (
+                <AlertDialogAction
+                  variant={confirming === "delete" ? "destructive" : "default"}
+                  disabled={busy}
+                  onClick={async (event) => {
+                    event.preventDefault();
+                    if (await onAction(confirming)) setConfirming(undefined);
+                  }}
+                >
+                  {busy && <Spinner className="size-4" />}
+                  {t(confirming)}
+                </AlertDialogAction>
+              )}
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 }
@@ -420,7 +480,7 @@ function QuizReportDialog({ model }: { model: ClassroomActivitiesModel }) {
           )}
           <DialogFooter className="shrink-0 flex-wrap px-4 py-3">
             {report && <Button type="button" variant="outline" disabled={loading} onClick={() => void model.actions.openReport(report.quiz)}>{t("refresh")}</Button>}
-            {report?.quiz.status === "draft" && <Button type="button" disabled={!!model.actions.busyQuizID} onClick={() => { void model.actions.publish(report.quiz); close(); }}>{t("open")}</Button>}
+            {report?.quiz.status === "draft" && <Button type="button" disabled={!!model.actions.busyQuizID} onClick={() => { void model.actions.runQuizAction(report.quiz, "open"); close(); }}>{t("open")}</Button>}
             {report && !report.quiz.sourceQuizId && report.quiz.phase !== "after_class" && report.quiz.status === "closed" && !report.comparison && <Button type="button" disabled={!!model.actions.busyQuizID} onClick={() => void model.actions.createFollowup(report.quiz)}>{t("createFollowup")}</Button>}
             <Button type="button" variant="ghost" onClick={close}>
               {t("reportDialog.close")}

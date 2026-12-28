@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/analytics"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -114,7 +115,8 @@ func (r *Repo) Report(ctx context.Context, f domain.Filter) (*domain.Report, err
 	if err := homework.Count(&result.Summary.HomeworkSubmissions).Error; err != nil {
 		return nil, fmt.Errorf("usage homework: %w", err)
 	}
-	quiz := r.period(r.db.WithContext(ctx).Table("classroom_quiz_submissions s").Joins("JOIN classroom_quizzes q ON q.id = s.quiz_id"), "s.created_at", f)
+	quiz := r.period(r.db.WithContext(ctx).Table("classroom_quiz_submissions s").Joins("JOIN classroom_quizzes q ON q.id = s.quiz_id"), "s.created_at", f).
+		Where("q.status IN ?", []string{classroom.QuizStatusOpen, classroom.QuizStatusClosed})
 	if f.TeacherID != 0 || f.ClassroomID != 0 {
 		quiz = quiz.Where("q.classroom_id IN (?)", r.classes(ctx, f))
 	}
