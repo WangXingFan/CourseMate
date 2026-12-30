@@ -30,7 +30,7 @@ const correct = new Map(bank.questions.map((q) => [q.id, q.answer]));
 const user = { id: 101, publicID: "quiz-qa-student", username: "qa101", displayName: "答题测试", role: "student", status: "active", locale: "zh-CN", timezone: "Asia/Shanghai", initialSecurityRequired: false, initialUsernameRequired: false, mustResetPassword: false, onboardingCompletedAt: new Date().toISOString(), appearancePreferences: "", profilePreferences: "", identityProviders: [], email: "", phone: "", passwordEnabled: true };
 let round;
 let failAnswer = true;
-let activityStatus = 500;
+let activityError = { status: 500, errorCode: "system.internal" };
 const answerRequests = [];
 const chapterRequests = [];
 const errors = [];
@@ -61,7 +61,10 @@ await context.route("**/api/v1/**", async (route) => {
     if (failAnswer) { failAnswer = false; await route.abort("connectionfailed"); return; }
     data = { round, serverTime: new Date().toISOString() };
   } else if (path.endsWith("/student/quizzes")) {
-    if (activityStatus !== 200) { await route.fulfill({ status: activityStatus, json: { errorMsg: "加载错误", errorCode: activityStatus === 403 ? "classroom.not_joined" : "system.internal", data: null } }); return; }
+    if (activityError) {
+      await route.fulfill({ status: activityError.status, json: { errorMsg: "加载错误", errorCode: activityError.errorCode, data: null } });
+      return;
+    }
     data = { classroom: { id: "joined-class", name: "导入名单测试班", teacherName: "任课老师" }, quizzes: [] };
   } else if (path.endsWith("/student/attendance") || path.endsWith("/student/practice-assignments")) data = { items: [] };
   else if (path.endsWith("/auth/refresh")) data = { accessToken: "quiz-qa", sessionID: "quiz-qa" };
@@ -128,13 +131,18 @@ try {
   await page.screenshot({ path: resolve(artifacts,"expanded-question-mobile.png") });
   await page.goto(`${base}/activities`);
   await page.getByRole("heading", { name: "课堂活动加载失败", exact: true }).waitFor();
-  assert.equal(await page.getByText("还没有加入班级", { exact: true }).count(), 0);
-  activityStatus = 200;
+  const noClassroom = page.getByText("当前没有教学中的班级。", { exact: true });
+  assert.equal(await noClassroom.count(), 0);
+  activityError = null;
   await page.getByRole("button", { name: "刷新", exact: true }).click();
   await page.getByText("导入名单测试班", { exact: true }).waitFor();
-  activityStatus = 403;
+  activityError = { status: 403, errorCode: "classroom.not_joined" };
   await page.reload();
-  await page.getByText("还没有加入班级", { exact: true }).waitFor();
+  await noClassroom.waitFor();
+  activityError = { status: 403, errorCode: "classroom.course_ended" };
+  await page.reload();
+  await page.getByText("已结课，课堂活动已关闭。", { exact: true }).waitFor();
+  assert.equal(await noClassroom.count(), 0);
   assert.deepEqual(errors, []);
   console.log("Chapter quiz UI passed: four chapters, scoped answers, retry dedupe, timed results, rankings, mobile and classroom error states.");
 } catch (e) {
