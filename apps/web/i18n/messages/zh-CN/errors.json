@@ -31,6 +31,8 @@
   "classroom": {
     "forbidden": "只有教师账号可以管理班级。",
     "invalid": "班级名称不能超过 80 个字符，说明不能超过 255 个字符。",
+    "archived": "班级已归档，请先恢复教学。",
+    "restoreConflict": "恢复失败。原班有学生已加入其他教学中的班级，请先处理班级冲突。",
     "archiveEmpty": "所选时段没有可留档的成绩。请调整日期并重新筛选。",
     "invalidId": "班级 ID 无效。",
     "invalidStudentId": "学生 ID 无效。",
@@ -44,7 +46,8 @@
     "quizInvalid": "小测内容不完整，请检查题干、选项和正确答案。",
     "quizClosed": "小测已截止，无法再提交。",
     "quizAlreadySubmitted": "你已经提交过这份小测。",
-    "notJoined": "你还没有加入班级，请联系任课教师。",
+    "courseEnded": "已结课，课堂活动已关闭。",
+    "notJoined": "当前没有教学中的班级。如需加入新班，请联系任课教师。",
     "invalidQuizId": "小测 ID 无效。",
     "homeworkNotFound": "作业不存在，或不属于你的班级。",
     "homeworkInvalid": "请检查作业与时间；延期时间须晚于原截止时间、开始时间和当前时间，并填写调整原因。",

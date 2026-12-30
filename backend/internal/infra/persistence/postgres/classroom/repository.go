@@ -51,10 +51,11 @@ func (r *Repo) classroomQuery(ctx context.Context) *gorm.DB {
 			classrooms.name,
 			classrooms.description,
 			classrooms.export_profile,
+			classrooms.archived_at,
 			classrooms.lab1_open, classrooms.lab2_open, classrooms.lab3_open,
 			(
 				SELECT COUNT(*)
-				FROM classroom_students AS members
+				FROM ` + models.ClassroomRosterSQL + ` AS members
 				JOIN identity_users AS students
 					ON students.id = members.student_id
 					AND students.deleted_at IS NULL
@@ -188,7 +189,7 @@ func (r *Repo) DeleteClassroom(ctx context.Context, publicID string, teacherID u
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var item models.Classroom
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("public_id = ? AND teacher_id = ?", publicID, teacherID).
+			Where("public_id = ? AND teacher_id = ? AND archived_at IS NULL", publicID, teacherID).
 			First(&item).Error; err != nil {
 			return err
 		}
@@ -278,6 +279,9 @@ func (r *Repo) GetStudentClassroom(ctx context.Context, studentID uint) (*domain
 	c, err := r.GetClassroom(ctx, membership.PublicID)
 	if err != nil {
 		return nil, err
+	}
+	if c.ArchivedAt != nil {
+		return nil, repository.ErrNotFound
 	}
 	c.JoinedAt = membership.JoinedAt
 	return c, nil
@@ -457,6 +461,10 @@ func (r *Repo) UpdateQuizStatus(ctx context.Context, publicID string, teacherID 
 			}
 		}
 		if status == domain.QuizStatusOpen {
+			var classroom models.Classroom
+			if err := tx.Where("id = ? AND archived_at IS NULL", quiz.ClassroomID).First(&classroom).Error; err != nil {
+				return err
+			}
 			if quiz.Deadline != nil && !now.Before(*quiz.Deadline) {
 				return repository.ErrInvalidInput
 			}
@@ -706,7 +714,7 @@ func (r *Repo) ListClassroomStudents(ctx context.Context, classroomID uint) ([]d
 	}
 	items := make([]domain.Student, 0)
 	err := r.db.WithContext(ctx).
-		Table("classroom_students AS members").
+		Table(models.ClassroomRosterSQL+" AS members").
 		Select("users.id, users.public_id, users.username, members.created_at AS joined_at, COALESCE(NULLIF(users.display_name, ''), users.username) AS display_name").
 		Joins("JOIN identity_users AS users ON users.id = members.student_id AND users.deleted_at IS NULL").
 		Where("members.classroom_id = ? AND users.role = ?", classroomID, domainuser.RoleStudent).
@@ -725,7 +733,7 @@ func (r *Repo) AddClassroomStudent(ctx context.Context, classroomID, teacherID u
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var classroom models.Classroom
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("id = ? AND teacher_id = ?", classroomID, teacherID).
+			Where("id = ? AND teacher_id = ? AND archived_at IS NULL", classroomID, teacherID).
 			First(&classroom).Error; err != nil {
 			if dberror.IsRecordNotFound(err) {
 				return repository.ErrNotFound
@@ -769,7 +777,7 @@ func (r *Repo) RemoveClassroomStudent(ctx context.Context, classroomID, teacherI
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var classroom models.Classroom
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("id = ? AND teacher_id = ?", classroomID, teacherID).
+			Where("id = ? AND teacher_id = ? AND archived_at IS NULL", classroomID, teacherID).
 			First(&classroom).Error; err != nil {
 			if dberror.IsRecordNotFound(err) {
 				return repository.ErrNotFound

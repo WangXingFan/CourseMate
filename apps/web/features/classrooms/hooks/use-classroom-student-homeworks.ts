@@ -30,7 +30,7 @@ export function useClassroomStudentHomeworks(accessToken: string, owner: string)
       offset.current = new Date(next.serverTime).getTime() - Date.now();
       setNow(Date.now() + offset.current); setData(next);
       hydrate(next.items, next.serverTime);
-    }).catch((cause: unknown) => { if (!controller.signal.aborted) setError(resolveError(cause)); })
+    }).catch((cause: unknown) => { if (!controller.signal.aborted) { setData(undefined); setError(resolveError(cause)); } })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [accessToken, revision, resolveError, hydrate]);

@@ -9,7 +9,6 @@ import (
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	domainlearning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
-	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"github.com/google/uuid"
 )
@@ -126,7 +125,7 @@ func (s *Service) CreateQuiz(
 	lessonIDs []string,
 	phase string,
 ) (*domain.Quiz, error) {
-	item, err := s.owned(ctx, actor, classroomPublicID)
+	item, err := s.active(ctx, actor, classroomPublicID)
 	if err != nil {
 		return nil, err
 	}
@@ -240,17 +239,7 @@ func quizMutationError(err error) error {
 // StudentQuizzes returns the open quizzes for the classroom the student joined.
 // Correct answers are stripped before the value leaves the application layer.
 func (s *Service) StudentQuizzes(ctx context.Context, actor uint) (*domain.Classroom, []domain.Quiz, error) {
-	user, err := s.actor(ctx, actor)
-	if err != nil {
-		return nil, nil, err
-	}
-	if user.Role != domainuser.RoleStudent {
-		return nil, nil, ErrForbidden
-	}
-	classroom, err := s.repo.GetStudentClassroom(ctx, actor)
-	if errors.Is(err, repository.ErrNotFound) {
-		return nil, nil, ErrNotInClassroom
-	}
+	classroom, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -287,17 +276,7 @@ func (s *Service) SubmitQuiz(
 	answers []int,
 	fieldAnswers map[string]map[string]string,
 ) (*QuizSubmissionResult, error) {
-	user, err := s.actor(ctx, actor)
-	if err != nil {
-		return nil, err
-	}
-	if user.Role != domainuser.RoleStudent {
-		return nil, ErrForbidden
-	}
-	classroom, err := s.repo.GetStudentClassroom(ctx, actor)
-	if errors.Is(err, repository.ErrNotFound) {
-		return nil, ErrNotInClassroom
-	}
+	classroom, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}

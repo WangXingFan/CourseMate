@@ -140,6 +140,10 @@ func (f *fakeClassroomRepository) RemoveClassroomStudent(_ context.Context, clas
 	return repository.ErrNotFound
 }
 
+func (*fakeClassroomRepository) IsArchivedStudent(context.Context, uint) (bool, error) {
+	return false, nil
+}
+
 func (f *fakeClassroomRepository) GetStudentClassroom(_ context.Context, studentID uint) (*domainmodel.Classroom, error) {
 	classroomID, ok := f.memberships[studentID]
 	if !ok {

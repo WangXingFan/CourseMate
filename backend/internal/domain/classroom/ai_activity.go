@@ -77,7 +77,7 @@ func aiActivityMonday(t time.Time) time.Time {
 // BuildAIActivity receives an inclusive start and exclusive end. Weeks ending
 // after the selected range or now are provisional and never dilute the average.
 func BuildAIActivity(id string, roster []Student, events []AIActivityEvent, start, end, now time.Time) *AIActivityReport {
-	r := &AIActivityReport{Version: AIActivityVersion, ClassroomID: id, StartDate: start.In(AIActivityLocation).Format(time.DateOnly), EndDate: end.In(AIActivityLocation).AddDate(0, 0, -1).Format(time.DateOnly), GeneratedAt: now, Students: []AIActivityStudent{}}
+	r := &AIActivityReport{Version: AIActivityVersion, ClassroomID: id, StartDate: start.In(AIActivityLocation).Format(time.DateOnly), EndDate: end.Add(-time.Nanosecond).In(AIActivityLocation).Format(time.DateOnly), GeneratedAt: now, Students: []AIActivityStudent{}}
 	// Deduplicate before filtering dates: retrying an old question in a new week
 	// or selecting a later reporting range must not award another round.
 	first := map[uint]AIActivityEvent{}

@@ -45,7 +45,7 @@ func (s *Service) CopyQuizzes(ctx context.Context, actor uint, sourceID, request
 			return nil, ErrQuizInvalid
 		}
 		seen[target.ClassroomID] = true
-		class, err := s.owned(ctx, actor, target.ClassroomID)
+		class, err := s.active(ctx, actor, target.ClassroomID)
 		if err != nil {
 			return nil, err
 		}

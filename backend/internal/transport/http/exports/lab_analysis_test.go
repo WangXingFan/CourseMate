@@ -33,7 +33,7 @@ func TestLabAnalysisMultipartPreviewAndEvidence(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = conn.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LabAssessment{}, &models.LabAssessmentState{}, &models.Message{}, &models.LabReport{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.LabAssessment{}, &models.LabAssessmentState{}, &models.Message{}, &models.LabReport{}); err != nil {
 		t.Fatal(err)
 	}
 

@@ -80,6 +80,9 @@ func (s *Service) Create(ctx context.Context, actor uint, classID, title string,
 	if err != nil {
 		return domain.Session{}, err
 	}
+	if c.ArchivedAt != nil {
+		return domain.Session{}, domain.ErrForbidden
+	}
 	title = strings.TrimSpace(title)
 	if title == "" || utf8.RuneCountInString(title) > 120 || minutes < 1 || minutes > 180 || lateAfter < 0 || lateAfter >= minutes {
 		return domain.Session{}, domain.ErrInvalid

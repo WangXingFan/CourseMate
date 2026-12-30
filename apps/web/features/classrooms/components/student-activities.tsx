@@ -80,10 +80,10 @@ function StudentActivities({ accessToken, owner }: { accessToken: string; owner:
     return <main className="flex h-full items-center justify-center bg-background px-6"><div role="alert" className="max-w-md text-center"><h1 className="font-medium">{t("loadFailed")}</h1><p className="mt-2 text-sm text-muted-foreground">{model.loadError}</p><Button className="mt-4" variant="outline" onClick={model.refresh}><RefreshCw className="size-4" />{t("refresh")}</Button></div></main>;
   }
 
-  if (model.notJoined || !model.data) {
+  if (!model.data) {
     return (
       <main className="h-full min-h-0 w-full flex-1 bg-background">
-        <CenteredEmptyState title={t("noClassroom")} />
+        <CenteredEmptyState title={t(model.courseEnded ? "courseEnded" : "noClassroom")} />
       </main>
     );
   }

@@ -27,6 +27,11 @@ const routeBookkeepingTimeout = 5 * time.Second
 
 // ResolveRoute 解析模型路由，应用权重随机负载均衡与两级熔断过滤。
 func (s *Service) ResolveRoute(ctx context.Context, input ResolveRouteInput) (*ResolvedRoute, error) {
+	if archived, err := s.archivedStudent(ctx, input.UserID); err != nil {
+		return nil, err
+	} else if archived {
+		return nil, ErrModelAccessDenied
+	}
 	breakerEnabled := s.cache != nil && s.loadBreakerDefaults(ctx).Enabled
 	platformModelName, err := normalizePlatformModelName(input.PlatformModelName)
 	if err != nil {

@@ -31,6 +31,8 @@
   "classroom": {
     "forbidden": "Only teacher accounts can manage classes.",
     "invalid": "Enter a class name of at most 80 characters and a description of at most 255 characters.",
+    "archived": "Restore this archived class before continuing.",
+    "restoreConflict": "Cannot restore this class. At least one student is already enrolled in another active class.",
     "archiveEmpty": "There are no grades to archive for this period. Adjust the dates and apply the filter again.",
     "invalidId": "Invalid class ID.",
     "invalidStudentId": "Invalid student ID.",
@@ -44,7 +46,8 @@
     "quizInvalid": "The quiz is incomplete. Check every prompt, option, and correct answer.",
     "quizClosed": "This quiz is closed and no longer accepts answers.",
     "quizAlreadySubmitted": "You have already submitted this quiz.",
-    "notJoined": "You have not joined a class yet. Ask your teacher to add you.",
+    "courseEnded": "The course has ended. Class activities are closed.",
+    "notJoined": "You have no active class. Contact your teacher to join a new class.",
     "invalidQuizId": "Invalid quiz ID.",
     "homeworkNotFound": "Homework not found in your class.",
     "homeworkInvalid": "Check the paper and schedule. Extensions need a reason and must be later than the current deadline, start time and now.",

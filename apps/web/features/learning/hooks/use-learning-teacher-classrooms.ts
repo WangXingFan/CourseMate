@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
-import { listClassrooms, setClassroomExperiment } from "@/shared/api/classrooms";
+import { listActiveClassrooms, setClassroomExperiment } from "@/shared/api/classrooms";
 import type { ClassroomDTO } from "@/shared/api/classroom-types";
 
 export function useLearningTeacherClassrooms(accessToken: string) {
@@ -20,7 +20,7 @@ export function useLearningTeacherClassrooms(accessToken: string) {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setError("");
-    void listClassrooms(accessToken, controller.signal)
+    void listActiveClassrooms(accessToken, controller.signal)
       .then(({ classrooms }) => { if (!controller.signal.aborted) { setItems(classrooms); setSelectedID((id) => [id, new URLSearchParams(window.location.search).get("classroom")].find((candidate) => classrooms.some((item) => item.id === candidate)) ?? classrooms[0]?.id ?? ""); } })
       .catch((cause: unknown) => { if (!controller.signal.aborted) setError(resolveError(cause)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });

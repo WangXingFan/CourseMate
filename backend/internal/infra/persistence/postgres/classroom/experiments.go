@@ -13,7 +13,7 @@ func (r *Repo) SetClassroomExperiment(ctx context.Context, publicID string, teac
 		return repository.ErrInvalidInput
 	}
 	result := r.db.WithContext(ctx).Model(&models.Classroom{}).
-		Where("public_id = ? AND teacher_id = ?", publicID, teacherID).Update(column, open)
+		Where("public_id = ? AND teacher_id = ? AND archived_at IS NULL", publicID, teacherID).Update(column, open)
 	if result.Error != nil {
 		return result.Error
 	}

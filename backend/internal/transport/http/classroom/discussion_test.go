@@ -23,7 +23,7 @@ func TestDiscussionLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomGroupPlan{}, &models.ClassroomDiscussion{}, &models.ClassroomDiscussionPost{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.ClassroomGroupPlan{}, &models.ClassroomDiscussion{}, &models.ClassroomDiscussionPost{}); err != nil {
 		t.Fatal(err)
 	}
 	users := handlerTestUsers{}

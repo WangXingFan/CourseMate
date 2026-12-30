@@ -130,7 +130,8 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
             </div>
             {model.errors.map((item) => <p key={item.kind} role="alert" className="my-4 text-sm text-destructive">{t(`kinds.${item.kind}`)}：{item.error}</p>)}
             {model.loading && <div role="status" className="py-5 text-sm"><SpinnerLabel>{t("loading")}</SpinnerLabel></div>}
-            {!model.loading && model.notJoined && <p className="my-5 border-l-2 border-primary pl-4 text-sm leading-7">{t("notJoined")} <Link prefetch={false} href="/activities" className="text-primary underline">{t("joinClass")}</Link></p>}
+            {!model.loading && model.courseEnded && <p className="my-5 border-l-2 border-primary pl-4 text-sm leading-7">{t("courseEnded")}</p>}
+            {!model.loading && model.notJoined && !model.courseEnded && <p className="my-5 border-l-2 border-primary pl-4 text-sm leading-7">{t("notJoined")} <Link prefetch={false} href="/activities" className="text-primary underline">{t("joinClass")}</Link></p>}
             {!model.loading && model.tasks.length === 0 && (
               <p className="flex flex-col items-center gap-4 py-12 text-center text-base text-muted-foreground">
                 <ListChecks className="size-9 text-primary" strokeWidth={1.5} aria-hidden />
@@ -194,7 +195,7 @@ function StudentDashboard({ accessToken, owner }: { accessToken: string; owner: 
             <nav aria-label={t("resources")} className={classic ? undefined : "rounded-lg border bg-card p-5 shadow-sm"}>
               <h2 className="font-display text-lg font-semibold classic:text-xl classic:font-normal">{t("resources")}</h2>
               <div className="mt-3 grid grid-cols-3 gap-2 classic:block">
-                {resources.map(({ key, href, icon: Icon }) => (
+                {resources.filter(({ key }) => !model.courseEnded || key === "knowledge" || key === "preview" || key === "mastery").map(({ key, href, icon: Icon }) => (
                   <Link key={key} prefetch={false} href={href} className="group flex flex-col items-center gap-2 rounded-md py-2 text-center text-sm font-medium wrap-anywhere transition-colors hover:bg-accent/60 hover:text-primary focus-visible:outline-ring classic:min-h-11 classic:flex-row classic:justify-between classic:rounded-none classic:border-b classic:py-3 classic:text-left classic:font-normal classic:hover:bg-transparent">
                     <span className="grid size-11 place-items-center rounded-lg bg-primary/9 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground classic:hidden">
                       <Icon className="size-6" strokeWidth={1.6} aria-hidden />

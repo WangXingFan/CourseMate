@@ -159,7 +159,7 @@ func (h *Handler) ListStudents(c *gin.Context) {
 
 // AddStudent godoc
 // @Summary 添加班级学生
-// @Description 教师按用户名添加学生。一名学生最多属于一个班级，已分班学生须先从原班级移出。
+// @Description 教师按用户名添加学生。一名学生最多属于一个教学中的班级，已归档的班级不占用名额。
 // @Tags classrooms
 // @Accept json
 // @Produce json
@@ -261,7 +261,7 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 		response.ErrorFrom(c, http.StatusConflict, err)
 	case errors.Is(err, appclassroom.ErrStudentNotFound):
 		response.ErrorFrom(c, http.StatusNotFound, err)
-	case errors.Is(err, appclassroom.ErrAssigned):
+	case errors.Is(err, appclassroom.ErrAssigned), errors.Is(err, appclassroom.ErrArchived), errors.Is(err, appclassroom.ErrRestoreConflict):
 		response.ErrorFrom(c, http.StatusConflict, err)
 	default:
 		response.InternalError(c)
@@ -271,6 +271,7 @@ func (h *Handler) writeError(c *gin.Context, err error) {
 func toClassroomResponse(item domainclassroom.Classroom) ClassroomResponse {
 	return ClassroomResponse{
 		ID:           item.PublicID,
+		Archived:     item.ArchivedAt != nil,
 		Name:         item.Name,
 		Description:  item.Description,
 		AcademicTerm: item.AcademicTerm,

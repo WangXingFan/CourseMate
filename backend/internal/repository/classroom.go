@@ -48,6 +48,8 @@ type ClassroomRepository interface {
 	GetOwnedClassroom(context.Context, string, uint) (*domain.Classroom, error)
 	UpdateClassroom(context.Context, string, uint, string, string, *string, *string) error
 	SetClassroomExperiment(context.Context, string, uint, string, bool) error
+	SetClassroomArchived(context.Context, string, uint, bool) error
+	IsArchivedStudent(context.Context, uint) (bool, error)
 	DeleteClassroom(context.Context, string, uint) error
 	ListClassroomStudents(context.Context, uint) ([]domain.Student, error)
 	AddClassroomStudent(context.Context, uint, uint, string) error

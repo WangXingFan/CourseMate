@@ -370,7 +370,7 @@ func (s *Service) analysisEvidence(ctx context.Context, d dataset, r *analysisRe
 		byID[st.ID] = i
 		r.learners[i].feedback = map[string]string{}
 	}
-	events, err := s.classes.ListAIActivityEvents(ctx, ids, d.now)
+	events, err := s.classes.ListAIActivityEvents(ctx, ids, d.class.ReportEnd(d.now))
 	if err != nil {
 		return err
 	}

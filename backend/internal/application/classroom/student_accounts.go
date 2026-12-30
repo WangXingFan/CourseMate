@@ -37,7 +37,7 @@ type StudentPasswordResetInput struct {
 }
 
 func (s *Service) ResetStudentPassword(ctx context.Context, actor uint, input StudentPasswordResetInput) error {
-	classroom, err := s.owned(ctx, actor, input.ClassroomID)
+	classroom, err := s.active(ctx, actor, input.ClassroomID)
 	if err != nil {
 		return err
 	}
@@ -106,7 +106,7 @@ func normalizeStudent(input StudentAccountInput) (StudentAccountInput, error) {
 }
 
 func (s *Service) CreateStudentAccount(ctx context.Context, actor uint, publicID string, input StudentAccountInput) (*StudentCredential, error) {
-	classroom, err := s.owned(ctx, actor, publicID)
+	classroom, err := s.active(ctx, actor, publicID)
 	if err != nil {
 		return nil, err
 	}
@@ -153,7 +153,7 @@ func (s *Service) createStudentAccount(ctx context.Context, actor, classroomID u
 // ImportStudentAccounts accepts an Excel attendance roster or UTF-8 CSV.
 // Invalid rows and existing accounts never change existing credentials.
 func (s *Service) ImportStudentAccounts(ctx context.Context, actor uint, publicID string, raw []byte) (*StudentImportResult, error) {
-	classroom, err := s.owned(ctx, actor, publicID)
+	classroom, err := s.active(ctx, actor, publicID)
 	if err != nil {
 		return nil, err
 	}

@@ -37,7 +37,7 @@ func masteryTestDB(t *testing.T) (*gorm.DB, func(any)) {
 	}
 	sqlDB, _ := db.DB()
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.TeachingDocument{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.LabAssessment{}, &models.LabAssessmentState{}, &models.QuestionBankEdit{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
+	if err := db.AutoMigrate(&models.TeachingDocument{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.LabAssessment{}, &models.LabAssessmentState{}, &models.QuestionBankEdit{}, &models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	save := func(item any) {

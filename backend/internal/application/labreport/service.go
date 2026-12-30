@@ -9,11 +9,13 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/application/channel"
+	class "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labreport"
 	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
 	user "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
@@ -84,14 +86,15 @@ func parseSnapshot(raw string) (snapshot, error) {
 // CreateExport reviews the exact text rendered by the server-side batch PDF
 // exporter. It has its own snapshot because it also contains formal results.
 func (s *Service) CreateExport(ctx context.Context, actor uint, classroom string, student uint, course, project, content string) (domain.Report, error) {
-	if err := s.owned(ctx, actor, classroom); err != nil {
-		return domain.Report{}, err
-	}
-	c, err := s.classes.GetStudentClassroom(ctx, student)
+	c, err := s.owned(ctx, actor, classroom)
 	if err != nil {
 		return domain.Report{}, err
 	}
-	if c == nil || c.PublicID != classroom {
+	roster, err := s.classes.ListClassroomStudents(ctx, c.ID)
+	if err != nil {
+		return domain.Report{}, err
+	}
+	if !slices.ContainsFunc(roster, func(member class.Student) bool { return member.ID == student }) {
 		return domain.Report{}, domain.ErrForbidden
 	}
 	u, err := s.users.GetByID(ctx, student)
@@ -138,6 +141,13 @@ func (s *Service) Create(ctx context.Context, actor uint, raw string) (domain.Re
 	if err != nil && !errors.Is(err, repository.ErrNotFound) {
 		return domain.Report{}, err
 	}
+	if c == nil {
+		if archived, err := s.classes.IsArchivedStudent(ctx, actor); err != nil {
+			return domain.Report{}, err
+		} else if archived {
+			return domain.Report{}, domain.ErrForbidden
+		}
+	}
 	classID := ""
 	if c != nil {
 		classID = c.PublicID
@@ -176,7 +186,7 @@ func (s *Service) Create(ctx context.Context, actor uint, raw string) (domain.Re
 
 func (s *Service) Read(ctx context.Context, actor uint, classroom, id string) (domain.Report, error) {
 	if classroom != "" {
-		if err := s.owned(ctx, actor, classroom); err != nil {
+		if _, err := s.owned(ctx, actor, classroom); err != nil {
 			return domain.Report{}, err
 		}
 	}
@@ -202,7 +212,7 @@ func (s *Service) Read(ctx context.Context, actor uint, classroom, id string) (d
 }
 func (s *Service) List(ctx context.Context, actor uint, classroom string, offset int, filter domain.ListFilter) ([]domain.Report, error) {
 	if classroom != "" {
-		if err := s.owned(ctx, actor, classroom); err != nil {
+		if _, err := s.owned(ctx, actor, classroom); err != nil {
 			return nil, err
 		}
 	}
@@ -212,19 +222,19 @@ func (s *Service) List(ctx context.Context, actor uint, classroom string, offset
 	}
 	return s.repo.List(ctx, classroom, actor, 30, offset, filter)
 }
-func (s *Service) owned(ctx context.Context, actor uint, classroom string) error {
+func (s *Service) owned(ctx context.Context, actor uint, classroom string) (*class.Classroom, error) {
 	u, err := s.users.GetByID(ctx, actor)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if u == nil || u.Role != user.RoleTeacher {
-		return domain.ErrForbidden
+		return nil, domain.ErrForbidden
 	}
-	_, err = s.classes.GetOwnedClassroom(ctx, classroom, actor)
+	c, err := s.classes.GetOwnedClassroom(ctx, classroom, actor)
 	if errors.Is(err, repository.ErrNotFound) {
-		return domain.ErrForbidden
+		return nil, domain.ErrForbidden
 	}
-	return err
+	return c, err
 }
 func (s *Service) Comment(ctx context.Context, actor uint, classroom, id string, revision uint64, text string) (domain.Report, error) {
 	r, err := s.Read(ctx, actor, classroom, id)

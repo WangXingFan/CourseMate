@@ -39,7 +39,7 @@ func (s *Service) EntrySurveyReport(ctx context.Context, actor uint, id string) 
 }
 
 func (s *Service) SetEntrySurveyOpen(ctx context.Context, actor uint, id, surveyID string, open bool) error {
-	class, err := s.owned(ctx, actor, id)
+	class, err := s.active(ctx, actor, id)
 	if err != nil {
 		return err
 	}
@@ -57,7 +57,7 @@ type StudentEntrySurvey struct {
 }
 
 func (s *Service) StudentEntrySurvey(ctx context.Context, actor uint) (*StudentEntrySurvey, error) {
-	class, err := s.homeworkStudent(ctx, actor)
+	class, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +78,7 @@ func (s *Service) StudentEntrySurvey(ctx context.Context, actor uint) (*StudentE
 }
 
 func (s *Service) SubmitEntrySurvey(ctx context.Context, actor uint, classroomID, surveyID string, answers map[string]domain.SurveyAnswer) (*domain.SurveySubmission, error) {
-	class, err := s.homeworkStudent(ctx, actor)
+	class, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}

@@ -1,4 +1,4 @@
-import type { ClassroomExperimentRequest, ResetClassroomStudentPasswordRequest } from "@deeix/api-contract";
+import type { ClassroomArchiveRequest, ClassroomExperimentRequest, ResetClassroomStudentPasswordRequest } from "@deeix/api-contract";
 import { authedRequest } from "@/shared/api/authed-client";
 import { pathParam } from "@/shared/api/http-client";
 import type {
@@ -28,6 +28,19 @@ const CLASSROOMS_PATH = "/api/v1/classrooms";
 
 export async function listClassrooms(accessToken: string, signal?: AbortSignal): Promise<ClassroomListData> {
   return authedRequest<ClassroomListData>(CLASSROOMS_PATH, { accessToken, signal }, true);
+}
+
+export async function listActiveClassrooms(accessToken: string, signal?: AbortSignal): Promise<ClassroomListData> {
+  const { classrooms } = await listClassrooms(accessToken, signal);
+  return { classrooms: classrooms.filter((item) => !item.archived) };
+}
+
+export async function setClassroomArchived(accessToken: string, classroomID: string, payload: ClassroomArchiveRequest): Promise<ClassroomMutationData> {
+  return authedRequest<ClassroomMutationData>(
+    `${CLASSROOMS_PATH}/${pathParam(classroomID)}/archive`,
+    { method: "PUT", accessToken, body: payload },
+    true,
+  );
 }
 
 export async function createClassroom(accessToken: string, payload: CreateClassroomPayload): Promise<ClassroomData> {

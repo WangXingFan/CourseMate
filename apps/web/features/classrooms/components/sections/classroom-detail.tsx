@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, BarChart3, FileUp, GraduationCap, Pencil, Trash2, UserPlus, UserRoundPlus, Users, X } from "lucide-react";
+import Link from "next/link";
+import { Archive, ArchiveRestore, ArrowLeft, BarChart3, FileUp, GraduationCap, Pencil, Trash2, UserPlus, UserRoundPlus, Users, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -36,6 +37,7 @@ type ClassroomDetailProps = {
   removingStudentID: string;
   onBack: () => void;
   onEdit: (item: ClassroomDTO) => void;
+  onArchive: (item: ClassroomDTO) => void;
   onDelete: (item: ClassroomDTO) => void;
   onAddStudent: () => void;
   onCreateStudent: () => void;
@@ -49,20 +51,23 @@ export function ClassroomDetail({
   students,
   studentsLoading,
   mobileView,
-  canManage,
+  canManage: isTeacher,
   removingStudentID,
   onBack,
   onEdit,
+  onArchive,
   onDelete,
   onAddStudent,
   onCreateStudent,
   onImportStudents,
   onRemoveStudent,
 }: ClassroomDetailProps) {
+  const canManage = isTeacher && !selected?.archived;
+  const archived = isTeacher && selected?.archived;
   const t = useTranslations("classrooms");
   const activitiesT = useTranslations("classrooms.activities");
   const locale = useLocale();
-  const [tab, setTab] = React.useState<ClassroomDetailTab>("overview");
+  const [tab, setTab] = React.useState<ClassroomDetailTab>(archived ? "students" : "overview");
   const [groupView, setGroupView] = React.useState(false);
   const [grades, setGrades] = React.useState(false);
   const [taskID, setTaskID] = React.useState("");
@@ -77,10 +82,10 @@ export function ClassroomDetail({
     const params = new URLSearchParams(window.location.search);
     const next = params.get("tab");
     setTaskID("");
-    if (params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "discussions" || next === "survey" || next === "attendance" || next === "practice" || next === "mastery")) {
+    if ((!archived || next === "mastery") && params.get("classroom") === selected?.id && (next === "homeworks" || next === "activities" || next === "discussions" || next === "survey" || next === "attendance" || next === "practice" || next === "mastery")) {
       setTab(next); setTaskID(params.get("task") ?? "");
     }
-  }, [selected?.id]);
+  }, [selected?.id, archived]);
 
   return (
     <section
@@ -91,7 +96,7 @@ export function ClassroomDetail({
     >
       {selected ? (
         <>
-          <header className="flex min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-5 md:px-8">
+          <header className="flex min-w-0 shrink-0 flex-col gap-3 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5 md:px-8">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <Button
                 type="button"
@@ -111,7 +116,7 @@ export function ClassroomDetail({
                   <h2 className="truncate font-display text-2xl font-normal leading-tight text-foreground">{selected.name}</h2>
                   {!canManage ? (
                     <Badge variant="outline" className="h-5 rounded-md px-1.5 text-2xs font-normal">
-                      {t("readOnly")}
+                      {t(selected.archived ? "archive.history" : "readOnly")}
                     </Badge>
                   ) : null}
                 </div>
@@ -120,28 +125,36 @@ export function ClassroomDetail({
                 ) : null}
               </div>
             </div>
-            {canManage ? (
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-3"
-                  onClick={() => onEdit(selected)}
-                >
-                  <Pencil className="size-4" strokeWidth={1.6} />
-                  <span className="hidden sm:inline">{t("edit")}</span>
+            {isTeacher ? (
+              <div className="flex shrink-0 items-center justify-end gap-1">
+                <Button type="button" variant="outline" size="sm" onClick={() => onArchive(selected)}>
+                  {archived ? <ArchiveRestore className="size-4" strokeWidth={1.6} aria-hidden /> : <Archive className="size-4" strokeWidth={1.6} aria-hidden />}
+                  {t(archived ? "archive.restore" : "archive.archive")}
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => onDelete(selected)}
-                >
-                  <Trash2 className="size-4" strokeWidth={1.6} />
-                  <span className="hidden sm:inline">{t("delete")}</span>
-                </Button>
+                {canManage && <>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-3"
+                    aria-label={t("edit")}
+                    onClick={() => onEdit(selected)}
+                  >
+                    <Pencil className="size-4" strokeWidth={1.6} />
+                    <span className="sm:hidden lg:inline">{t("edit")}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={t("delete")}
+                    onClick={() => onDelete(selected)}
+                  >
+                    <Trash2 className="size-4" strokeWidth={1.6} />
+                    <span className="sm:hidden lg:inline">{t("delete")}</span>
+                  </Button>
+                </>}
               </div>
             ) : null}
           </header>
@@ -192,11 +205,18 @@ export function ClassroomDetail({
               ) : null}
             </div>
           ) : (
-            <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-4 md:px-8">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-1 md:px-8">
+              {archived ? <>
+                <div className="flex flex-wrap items-center gap-1">
+                  <TabButton active={tab === "students"} onClick={() => navigate("students")}>{t("students")}</TabButton>
+                  <TabButton active={tab === "mastery"} onClick={() => navigate("mastery")}>{t("masteryTab")}</TabButton>
+                  <TabButton active={tab === "ai_activity"} onClick={() => navigate("ai_activity")}>{t("aiActivity.title")}</TabButton>
+                </div>
+                <Button asChild size="sm" variant="outline" className="sm:ml-auto"><Link href={`/exports?classroom=${encodeURIComponent(selected.id)}`}>{t("overview.exports")}</Link></Button>
+              </> : <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <Users className="size-4" strokeWidth={1.6} />
                 {t("students")}
-              </span>
+              </span>}
               <Dialog key={selected.id}>
                 <DialogTrigger asChild><Button variant="outline" size="sm"><BarChart3 aria-hidden className="size-4" />{t("gradeRecords.title")}</Button></DialogTrigger>
                 <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
@@ -215,7 +235,7 @@ export function ClassroomDetail({
           {canManage && tab !== "overview" && taskID && <div className="px-4 py-2 md:px-8"><Button variant="ghost" onClick={() => navigate("overview")}><ArrowLeft className="size-4" aria-hidden />{t("overview.back")}</Button></div>}
           {canManage && tab === "overview" ? null : canManage && tab === "practice" ? (
             <ClassroomPracticeAssignments taskID={taskID} accessToken={accessToken} classroomID={selected.id} onCreate={() => navigate("mastery")} />
-          ) : canManage && tab === "ai_activity" ? (
+          ) : isTeacher && tab === "ai_activity" ? (
             <ClassroomAIActivity key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "performance" ? (
             <ClassroomPerformance onDiscussions={() => { navigate("discussions"); setGrades(true); }} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
@@ -223,7 +243,7 @@ export function ClassroomDetail({
             <ClassroomAttendance taskID={taskID} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
           ) : canManage && tab === "homeworks" ? (
             <ClassroomHomeworks taskID={taskID} key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroomID={selected.id} />
-          ) : canManage && tab === "mastery" ? (
+          ) : isTeacher && tab === "mastery" ? (
             <ClassroomMastery key={`${accessToken}:${selected.id}`} accessToken={accessToken} classroom={selected} />
           ) : canManage && tab === "survey" ? (
             <ClassroomEntrySurvey key={selected.id} accessToken={accessToken} classroomID={selected.id} />

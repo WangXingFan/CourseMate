@@ -90,6 +90,7 @@ type Service struct {
 	cache               repository.ChannelCacheRepository
 	llmClient           llmGateway
 	permGroupRepo       permissionGroupRepo
+	isArchivedStudent   func(context.Context, uint) (bool, error)
 	logger              *zap.Logger
 	objectStoreProvider appstorage.Provider
 	localAPIKeyCounters sync.Map
@@ -214,6 +215,17 @@ func NewServiceWithRuntime(cfg *config.Runtime, repo repository.ChannelRepositor
 // SetPermissionGroupRepo 注入模型访问权限组仓储，用于按用户过滤模型访问。
 func (s *Service) SetPermissionGroupRepo(repo permissionGroupRepo) {
 	s.permGroupRepo = repo
+}
+
+func (s *Service) SetArchivedStudentCheck(check func(context.Context, uint) (bool, error)) {
+	s.isArchivedStudent = check
+}
+
+func (s *Service) archivedStudent(ctx context.Context, userID uint) (bool, error) {
+	if userID == 0 || s.isArchivedStudent == nil {
+		return false, nil
+	}
+	return s.isArchivedStudent(ctx, userID)
 }
 
 // SetLogger 注入结构化日志记录器。

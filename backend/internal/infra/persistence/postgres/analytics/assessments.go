@@ -8,11 +8,12 @@ import (
 	classroom "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
 	lab "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/labassessment"
 	learning "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/learning"
+	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/infra/persistence/models"
 	"gorm.io/gorm"
 	"time"
 )
 
-const studentCountSQL = "(SELECT COUNT(*) FROM classroom_students m JOIN identity_users u ON u.id = m.student_id AND u.deleted_at IS NULL AND u.role = 'student' WHERE m.classroom_id = c.id)"
+const studentCountSQL = "(SELECT COUNT(*) FROM " + models.ClassroomRosterSQL + " m JOIN identity_users u ON u.id = m.student_id AND u.deleted_at IS NULL AND u.role = 'student' WHERE m.classroom_id = c.id)"
 const currentStudentsSQL = "JOIN identity_users u ON u.id = m.student_id AND u.deleted_at IS NULL AND u.role = 'student'"
 
 func (r *Repo) timestampSQL(column string) string {
@@ -25,7 +26,7 @@ func (r *Repo) timestampSQL(column string) string {
 // Actual submissions remain evidence after re-enrollment; otherwise the task
 // must still have been available when the student joined the current roster.
 func (r *Repo) assessmentStudentsSQL(end, evidence string) string {
-	return "(SELECT COUNT(*) FROM classroom_students m JOIN identity_users u ON u.id = m.student_id AND u.deleted_at IS NULL AND u.role = 'student' WHERE m.classroom_id = c.id AND (" + end + " IS NULL OR " + r.timestampSQL("m.created_at") + " < " + r.timestampSQL(end) + " OR EXISTS (" + evidence + ")))"
+	return "(SELECT COUNT(*) FROM " + models.ClassroomRosterSQL + " m JOIN identity_users u ON u.id = m.student_id AND u.deleted_at IS NULL AND u.role = 'student' WHERE m.classroom_id = c.id AND (" + end + " IS NULL OR " + r.timestampSQL("m.created_at") + " < " + r.timestampSQL(end) + " OR EXISTS (" + evidence + ")))"
 }
 
 // SQLite stores timestamps as text; normalize offsets for existing assignments.
@@ -71,7 +72,7 @@ func (r *Repo) homeworkStats(ctx context.Context, f domain.Filter) ([]domain.Ass
 		totals[items[i].ID] = homework.Total()
 		byID[items[i].ID] = &items[i]
 	}
-	submissions := r.db.WithContext(ctx).Table("classroom_homework_submissions s").Select("h.public_id AS id, s.score").Joins("JOIN classroom_homeworks h ON h.id = s.homework_id").Joins("JOIN classroom_students m ON m.classroom_id = h.classroom_id AND m.student_id = s.student_id").Joins(currentStudentsSQL).Where("h.classroom_id IN (?)", r.classes(ctx, f))
+	submissions := r.db.WithContext(ctx).Table("classroom_homework_submissions s").Select("h.public_id AS id, s.score").Joins("JOIN classroom_homeworks h ON h.id = s.homework_id").Joins("JOIN "+models.ClassroomRosterSQL+" m ON m.classroom_id = h.classroom_id AND m.student_id = s.student_id").Joins(currentStudentsSQL).Where("h.classroom_id IN (?)", r.classes(ctx, f))
 	rows, err := r.started(submissions, "h.starts_at").Rows()
 	if err != nil {
 		return nil, err
@@ -112,7 +113,7 @@ func (r *Repo) labStats(ctx context.Context, f domain.Filter) ([]domain.Assessme
 	states := r.db.WithContext(ctx).Table("classroom_lab_assessments a").
 		Select("a.id AS assignment_id, a.open, a.deadline, a.closed_at, m.created_at AS joined_at, m.student_id AS user_id, COALESCE(s.payload, '') AS payload").
 		Joins("JOIN classrooms c ON c.public_id = a.classroom_id").
-		Joins("JOIN classroom_students m ON m.classroom_id = c.id").Joins(currentStudentsSQL).
+		Joins("JOIN "+models.ClassroomRosterSQL+" m ON m.classroom_id = c.id").Joins(currentStudentsSQL).
 		Joins("LEFT JOIN classroom_lab_assessment_states s ON s.assignment_id = a.id AND s.user_id = m.student_id").
 		Where("c.id IN (?)", r.classes(ctx, f))
 	rows, err := r.started(states, "a.starts_at").Rows()
@@ -194,7 +195,7 @@ func (r *Repo) lessonStats(ctx context.Context, f domain.Filter) ([]domain.Lesso
 			indexes[quiz.ID] = append(indexes[quiz.ID], index)
 		}
 	}
-	rows, err := r.db.WithContext(ctx).Table("classroom_quiz_submissions s").Select("s.quiz_id, s.student_id, s.answers").Joins("JOIN classroom_quizzes q ON q.id = s.quiz_id").Joins("JOIN classroom_students m ON m.classroom_id = q.classroom_id AND m.student_id = s.student_id").Joins(currentStudentsSQL).Where("q.classroom_id IN (?) AND q.phase = ? AND q.status IN ?", r.classes(ctx, f), classroom.QuizPhasePreClass, []string{classroom.QuizStatusOpen, classroom.QuizStatusClosed}).Rows()
+	rows, err := r.db.WithContext(ctx).Table("classroom_quiz_submissions s").Select("s.quiz_id, s.student_id, s.answers").Joins("JOIN classroom_quizzes q ON q.id = s.quiz_id").Joins("JOIN "+models.ClassroomRosterSQL+" m ON m.classroom_id = q.classroom_id AND m.student_id = s.student_id").Joins(currentStudentsSQL).Where("q.classroom_id IN (?) AND q.phase = ? AND q.status IN ?", r.classes(ctx, f), classroom.QuizPhasePreClass, []string{classroom.QuizStatusOpen, classroom.QuizStatusClosed}).Rows()
 	if err != nil {
 		return nil, err
 	}

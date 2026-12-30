@@ -21,7 +21,7 @@ func (r *Repo) CreateClassroomStudentAccount(ctx context.Context, classroomID, t
 	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var classroom models.Classroom
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("id = ? AND teacher_id = ?", classroomID, teacherID).First(&classroom).Error; err != nil {
+			Where("id = ? AND teacher_id = ? AND archived_at IS NULL", classroomID, teacherID).First(&classroom).Error; err != nil {
 			return err
 		}
 		if record.User.Email != "" {
@@ -48,7 +48,7 @@ func (r *Repo) ResetClassroomStudentPassword(ctx context.Context, classroomID, t
 	return dberror.Translate(r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var classroom models.Classroom
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("id = ? AND teacher_id = ?", classroomID, teacherID).First(&classroom).Error; err != nil {
+			Where("id = ? AND teacher_id = ? AND archived_at IS NULL", classroomID, teacherID).First(&classroom).Error; err != nil {
 			return err
 		}
 		var student models.User

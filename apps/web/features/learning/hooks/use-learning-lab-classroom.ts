@@ -19,7 +19,7 @@ export function useLearningLabClassroom() {
     void listStudentQuizzes(accessToken, controller.signal).then(({ classroom }) => {
       if (!controller.signal.aborted) setState({ key, id: classroom.id, name: classroom.name, teacher: classroom.teacherName, error: false });
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setState({ key, id: "", name: "", teacher: "", error: !(error instanceof ApiError && error.errorCode === "classroom.not_joined") });
+      if (!controller.signal.aborted) setState({ key, id: "", name: "", teacher: "", error: !(error instanceof ApiError && (error.errorCode === "classroom.not_joined" || error.errorCode === "classroom.course_ended")) });
     });
     return () => controller.abort();
   }, [accessToken, key, student, revision]);

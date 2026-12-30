@@ -19,6 +19,7 @@ func Models() []any {
 		&models.TeachingEvidence{},
 		&models.Classroom{},
 		&models.ClassroomStudent{},
+		&models.ArchivedClassroomStudent{},
 		&models.ClassroomSurvey{},
 		&models.ClassroomSurveySubmission{},
 		&models.ClassroomGroupPlan{},

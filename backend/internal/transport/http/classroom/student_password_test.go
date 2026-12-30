@@ -32,7 +32,7 @@ func studentPasswordHandler(t *testing.T) (*gin.Engine, *gorm.DB, string) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.UserCredential{}, &models.UserSession{}, &models.UserAuthEvent{}, &models.Classroom{}, &models.ClassroomStudent{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.UserCredential{}, &models.UserSession{}, &models.UserAuthEvent{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}); err != nil {
 		t.Fatal(err)
 	}
 	users := []models.User{

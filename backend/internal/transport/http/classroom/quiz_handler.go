@@ -422,7 +422,7 @@ func (h *Handler) writeQuizError(c *gin.Context, err error) bool {
 		response.ErrorFrom(c, http.StatusBadRequest, err)
 	case errors.Is(err, appclassroom.ErrQuizClosed), errors.Is(err, appclassroom.ErrQuizSubmitted):
 		response.ErrorFrom(c, http.StatusConflict, err)
-	case errors.Is(err, appclassroom.ErrNotInClassroom):
+	case errors.Is(err, appclassroom.ErrNotInClassroom), errors.Is(err, appclassroom.ErrCourseEnded):
 		response.ErrorFrom(c, http.StatusForbidden, err)
 	default:
 		return false

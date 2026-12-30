@@ -35,6 +35,11 @@ func (reviewUsers) GetByID(_ context.Context, id uint) (*user.User, error) {
 
 type reviewClasses struct{ repository.ClassroomRepository }
 
+func (reviewClasses) ListClassroomStudents(context.Context, uint) ([]classroom.Student, error) {
+	return []classroom.Student{{ID: 1}}, nil
+}
+func (reviewClasses) IsArchivedStudent(context.Context, uint) (bool, error) { return false, nil }
+
 func (reviewClasses) GetStudentClassroom(_ context.Context, id uint) (*classroom.Classroom, error) {
 	if id == 3 {
 		return nil, repository.ErrNotFound
@@ -45,7 +50,7 @@ func (reviewClasses) GetOwnedClassroom(_ context.Context, id string, actor uint)
 	if actor != 10 || id != "class-a" {
 		return nil, repository.ErrNotFound
 	}
-	return &classroom.Classroom{PublicID: id, TeacherID: actor}, nil
+	return &classroom.Classroom{PublicID: id, TeacherID: actor, Name: "Class A"}, nil
 }
 
 type reviewModel struct {

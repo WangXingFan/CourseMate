@@ -28,7 +28,7 @@ func (s *Service) RemediationBank(ctx context.Context, actor uint, classroomID, 
 }
 
 func (s *Service) CreateRemediation(ctx context.Context, actor uint, classroomID, title, conceptID, goal string, questionIDs, studentIDs []string, period learning.MasteryPeriod) (*domain.Quiz, error) {
-	class, err := s.owned(ctx, actor, classroomID)
+	class, err := s.active(ctx, actor, classroomID)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +127,7 @@ func (s *Service) CopyQuiz(ctx context.Context, actor uint, id, classroomID, tit
 	if err != nil {
 		return nil, err
 	}
-	class, err := s.owned(ctx, actor, classroomID)
+	class, err := s.active(ctx, actor, classroomID)
 	if err != nil {
 		return nil, err
 	}

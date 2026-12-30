@@ -1,4 +1,17 @@
 {
+  "archive": {
+    "status": "Class status",
+    "active": "Active",
+    "history": "Archived",
+    "empty": "No archived classes",
+    "archive": "Archive class",
+    "restore": "Restore class",
+    "archiveEffect": "Students in “{name}” can still sign in and study independently. Class activities and AI access will stop. Teachers can still view and export the roster, submissions and grades.",
+    "restoreEffect": "Restore “{name}” with its original roster, access settings, AI permissions and deadlines. If any student is in another active class, the class will stay archived.",
+    "cancel": "Cancel",
+    "archived": "“{name}” archived",
+    "restored": "“{name}” restored"
+  },
   "discussion": {
     "title": "Course discussions",
     "manage": "Manage groups",
@@ -492,7 +505,8 @@
     "student": {
       "title": "Class activities",
       "loading": "Loading class activities",
-      "noClassroom": "You have not joined a class yet",
+      "courseEnded": "The course has ended. Class activities are closed.",
+      "noClassroom": "You have no active class.",
       "noClassroomDescription": "Ask your teacher to add your account to the class, then come back.",
       "loadFailed": "Failed to load class activities",
       "empty": "No published quizzes yet",
@@ -1042,7 +1056,8 @@
       "review": "Spaced review",
       "practice": "Reinforcement practice"
     },
-    "notJoined": "You have not joined a class yet. Ask your teacher to add your account.",
+    "courseEnded": "The course has ended. Class activities and AI chat are paused. Access will follow the new class settings and your account permissions when you join another class.",
+    "notJoined": "You have no active class. Contact your teacher to join a new class.",
     "joinClass": "View class status",
     "selfStudy": "You can read lessons or practise independently.",
     "unassigned": "Your teacher has not assigned learning tasks yet. Explore the resources to get started.",

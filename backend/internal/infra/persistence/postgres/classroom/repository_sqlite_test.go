@@ -27,7 +27,7 @@ func TestClassroomRepositoryLifecycleAndGlobalStudentMembership(t *testing.T) {
 	if err = db.AutoMigrate(&models.HomeworkDraft{},
 		&models.User{},
 		&models.Classroom{},
-		&models.ClassroomStudent{},
+		&models.ClassroomStudent{}, &models.ArchivedClassroomStudent{},
 		&models.ClassroomSurvey{},
 		&models.ClassroomSurveySubmission{},
 		&models.ClassroomGroupPlan{},
@@ -228,7 +228,7 @@ func TestImportedStudentCanReadClassroomActivities(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err = db.AutoMigrate(&models.User{}, &models.UserCredential{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
+	if err = db.AutoMigrate(&models.User{}, &models.UserCredential{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	teacher := models.User{PublicID: "teacher_import", Username: "teacher_import", Role: domainuser.RoleTeacher, Status: domainuser.StatusActive}

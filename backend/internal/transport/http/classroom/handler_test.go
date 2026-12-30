@@ -126,6 +126,10 @@ func (r *handlerTestRepository) RemoveClassroomStudent(context.Context, uint, ui
 	return nil
 }
 
+func (*handlerTestRepository) IsArchivedStudent(context.Context, uint) (bool, error) {
+	return false, nil
+}
+
 func (r *handlerTestRepository) GetStudentClassroom(_ context.Context, studentID uint) (*domainclassroom.Classroom, error) {
 	classroomID, ok := r.memberships[studentID]
 	if !ok {

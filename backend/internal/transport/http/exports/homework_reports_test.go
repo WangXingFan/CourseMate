@@ -34,7 +34,7 @@ func TestHomeworkReportExportSelectionAndAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = connection.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	create := func(value any) {

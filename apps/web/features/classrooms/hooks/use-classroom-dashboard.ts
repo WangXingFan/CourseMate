@@ -98,8 +98,10 @@ export function useClassroomDashboard(accessToken: string, owner: string) {
         if (!signal.aborted) setSections((current) => current.map((section) => section.kind === kind ? { ...section, items, error: "", loading: false } : section));
       }).catch((cause: unknown) => {
         if (signal.aborted) return;
-        const error = cause instanceof ApiError && cause.errorCode === "classroom.not_joined" ? "" : resolveError(cause);
-        setSections((current) => current.map((section) => section.kind === kind ? { kind, items: [], error, errorCode: cause instanceof ApiError ? cause.errorCode : "", loading: false, notJoined: cause instanceof ApiError && cause.errorCode === "classroom.not_joined" } : section));
+        const errorCode = cause instanceof ApiError ? cause.errorCode : "";
+        const notJoined = errorCode === "classroom.not_joined" || errorCode === "classroom.course_ended";
+        const error = notJoined ? "" : resolveError(cause);
+        setSections((current) => current.map((section) => section.kind === kind ? { kind, items: [], error, errorCode, loading: false, notJoined } : section));
       });
     }
     return () => controller.abort();
@@ -109,5 +111,5 @@ export function useClassroomDashboard(accessToken: string, owner: string) {
     return priority(a) - priority(b) || (Date.parse(a.deadline ?? "") || Infinity) - (Date.parse(b.deadline ?? "") || Infinity) || a.title.localeCompare(b.title);
   });
   const notJoined = sections.some((section) => section.notJoined);
-  return { tasks, revision, notJoined, hasAssignments: sections.some((section) => (section.assigned ?? 0) > 0), errors: sections.filter((section) => section.error && !(notJoined && section.kind === "lab" && section.errorCode === "lab.forbidden")), loading: sections.length === 0 || sections.some((section) => section.loading), refresh: () => setRevision((value) => value + 1) };
+  return { tasks, revision, notJoined, courseEnded: sections.some((section) => section.errorCode === "classroom.course_ended"), hasAssignments: sections.some((section) => (section.assigned ?? 0) > 0), errors: sections.filter((section) => section.error && !(notJoined && section.kind === "lab" && section.errorCode === "lab.forbidden")), loading: sections.length === 0 || sections.some((section) => section.loading), refresh: () => setRevision((value) => value + 1) };
 }

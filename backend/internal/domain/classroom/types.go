@@ -15,8 +15,17 @@ type Classroom struct {
 	Lab2Open     bool
 	Lab3Open     bool
 	StudentCount int64
+	ArchivedAt   *time.Time
 	CreatedAt    time.Time
 	JoinedAt     time.Time // Only populated for GetStudentClassroom.
+}
+
+// ReportEnd bounds account-level activity so a new class cannot change the old class's reports.
+func (c Classroom) ReportEnd(end time.Time) time.Time {
+	if c.ArchivedAt != nil && (end.IsZero() || c.ArchivedAt.Before(end)) {
+		return *c.ArchivedAt
+	}
+	return end
 }
 
 type Student struct {

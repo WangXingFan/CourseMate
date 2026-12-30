@@ -8,7 +8,6 @@ import (
 	"time"
 
 	domain "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/classroom"
-	domainuser "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/domain/user"
 	"github.com/DEEIX-AI/DEEIX-Chat/backend/internal/repository"
 	"github.com/google/uuid"
 )
@@ -49,7 +48,7 @@ func (s *Service) homeworkPapers(ctx context.Context, actor uint) ([]domain.Home
 }
 
 func (s *Service) PublishHomework(ctx context.Context, actor uint, classroomID, bankID string, startsAt, deadline time.Time) (*domain.Homework, error) {
-	classroom, err := s.owned(ctx, actor, classroomID)
+	classroom, err := s.active(ctx, actor, classroomID)
 	if err != nil {
 		return nil, err
 	}
@@ -76,21 +75,6 @@ func (s *Service) Homeworks(ctx context.Context, actor uint, classroomID string)
 	return s.repo.ListHomeworks(ctx, classroom.ID)
 }
 
-func (s *Service) homeworkStudent(ctx context.Context, actor uint) (*domain.Classroom, error) {
-	user, err := s.actor(ctx, actor)
-	if err != nil {
-		return nil, err
-	}
-	if user.Role != domainuser.RoleStudent {
-		return nil, ErrForbidden
-	}
-	classroom, err := s.repo.GetStudentClassroom(ctx, actor)
-	if errors.Is(err, repository.ErrNotFound) {
-		return nil, ErrNotInClassroom
-	}
-	return classroom, err
-}
-
 type StudentHomework struct {
 	Draft      *domain.HomeworkDraft
 	Homework   domain.Homework
@@ -99,7 +83,7 @@ type StudentHomework struct {
 }
 
 func (s *Service) StudentHomeworks(ctx context.Context, actor uint) (*domain.Classroom, []StudentHomework, error) {
-	classroom, err := s.homeworkStudent(ctx, actor)
+	classroom, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -155,7 +139,7 @@ func studentHomeworkQuestions(item domain.Homework) []domain.HomeworkQuestion {
 }
 
 func (s *Service) studentHomework(ctx context.Context, actor uint, id string) (*domain.Homework, error) {
-	classroom, err := s.homeworkStudent(ctx, actor)
+	classroom, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}

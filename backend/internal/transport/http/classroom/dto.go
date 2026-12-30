@@ -4,6 +4,7 @@ import "time"
 
 // ClassroomResponse 是班级列表和详情共用的公开视图。
 type ClassroomResponse struct {
+	Archived     bool            `json:"archived"`
 	ID           string          `json:"id"`
 	Name         string          `json:"name"`
 	Description  string          `json:"description"`

@@ -7953,6 +7953,81 @@ const docTemplate = `{
                 }
             }
         },
+        "/classrooms/{id}/archive": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "summary": "Archive or restore a classroom and its roster",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Classroom ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Archive state",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ClassroomArchiveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ClassroomMutationResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/Envelope"
+                        }
+                    }
+                }
+            }
+        },
         "/classrooms/{id}/attendance": {
             "get": {
                 "security": [
@@ -11164,7 +11239,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "教师按用户名添加学生。一名学生最多属于一个班级，已分班学生须先从原班级移出。",
+                "description": "教师按用户名添加学生。一名学生最多属于一个教学中的班级，已归档的班级不占用名额。",
                 "consumes": [
                     "application/json"
                 ],
@@ -22879,6 +22954,17 @@ const docTemplate = `{
                 }
             }
         },
+        "ClassroomArchiveRequest": {
+            "type": "object",
+            "required": [
+                "archived"
+            ],
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                }
+            }
+        },
         "ClassroomDataResponse": {
             "type": "object",
             "required": [
@@ -23174,6 +23260,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "academicTerm",
+                "archived",
                 "courseName",
                 "createdAt",
                 "description",
@@ -23186,6 +23273,9 @@ const docTemplate = `{
             "properties": {
                 "academicTerm": {
                     "type": "string"
+                },
+                "archived": {
+                    "type": "boolean"
                 },
                 "courseName": {
                     "type": "string"

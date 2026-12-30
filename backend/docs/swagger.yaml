@@ -1332,6 +1332,13 @@ definitions:
     required:
     - reset
     type: object
+  ClassroomArchiveRequest:
+    properties:
+      archived:
+        type: boolean
+    required:
+    - archived
+    type: object
   ClassroomDataResponse:
     properties:
       classroom:
@@ -1542,6 +1549,8 @@ definitions:
     properties:
       academicTerm:
         type: string
+      archived:
+        type: boolean
       courseName:
         type: string
       createdAt:
@@ -1562,6 +1571,7 @@ definitions:
         type: string
     required:
     - academicTerm
+    - archived
     - courseName
     - createdAt
     - description
@@ -18803,6 +18813,54 @@ paths:
       summary: Read classroom AI usage activity scores and weekly counts
       tags:
       - classrooms
+  /classrooms/{id}/archive:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Classroom ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Archive state
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/ClassroomArchiveRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ClassroomMutationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/Envelope'
+      security:
+      - BearerAuth: []
+      summary: Archive or restore a classroom and its roster
+      tags:
+      - classrooms
   /classrooms/{id}/attendance:
     get:
       parameters:
@@ -20837,7 +20895,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: 教师按用户名添加学生。一名学生最多属于一个班级，已分班学生须先从原班级移出。
+      description: 教师按用户名添加学生。一名学生最多属于一个教学中的班级，已归档的班级不占用名额。
       parameters:
       - description: 班级公开 ID
         in: path

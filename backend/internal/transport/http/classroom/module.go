@@ -75,6 +75,7 @@ func (m *Module) RegisterRoutes(group *gin.RouterGroup) {
 	group.GET("/classrooms/:id/students/:student_id/mastery", m.Handler.StudentMastery)
 	group.POST("/classrooms", m.Handler.CreateClassroom)
 	group.PATCH("/classrooms/:id", m.Handler.UpdateClassroom)
+	group.PUT("/classrooms/:id/archive", m.Handler.SetArchived)
 	group.PUT("/classrooms/:id/experiments/:course_id", m.Handler.SetExperiment)
 	group.DELETE("/classrooms/:id", m.Handler.DeleteClassroom)
 	group.GET("/classrooms/:id/students", m.Handler.ListStudents)

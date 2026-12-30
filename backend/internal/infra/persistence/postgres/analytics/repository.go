@@ -25,7 +25,7 @@ func (r *Repo) RecordVisit(ctx context.Context, visit domain.Visit) error {
 
 func (r *Repo) Classrooms(ctx context.Context, teacher uint) ([]domain.Classroom, error) {
 	items := make([]domain.Classroom, 0)
-	query := r.db.WithContext(ctx).Model(&models.Classroom{}).Select("classrooms.id, classrooms.public_id, classrooms.name, (SELECT COUNT(*) FROM classroom_students s WHERE s.classroom_id = classrooms.id) AS students")
+	query := r.db.WithContext(ctx).Model(&models.Classroom{}).Select("classrooms.id, classrooms.public_id, classrooms.name, (SELECT COUNT(*) FROM " + models.ClassroomRosterSQL + " s WHERE s.classroom_id = classrooms.id) AS students")
 	if teacher != 0 {
 		query = query.Where("teacher_id = ?", teacher)
 	}
@@ -59,7 +59,7 @@ func (r *Repo) users(ctx context.Context, f domain.Filter, query *gorm.DB, colum
 	if f.TeacherID == 0 && f.ClassroomID == 0 {
 		return query
 	}
-	members := r.db.WithContext(ctx).Model(&models.ClassroomStudent{}).Select("student_id").Where("classroom_id IN (?)", r.classes(ctx, f))
+	members := r.db.WithContext(ctx).Table(models.ClassroomRosterSQL+" AS roster").Select("student_id").Where("classroom_id IN (?)", r.classes(ctx, f))
 	return query.Where(column+" IN (?)", members)
 }
 
@@ -100,10 +100,17 @@ func (r *Repo) Report(ctx context.Context, f domain.Filter) (*domain.Report, err
 		return nil, err
 	}
 	// Existing learning records contribute real usage before visit tracking was installed.
-	for _, model := range []any{&models.LearningAttempt{}, &models.LearningLessonAttempt{}} {
+	for _, table := range []string{models.LearningAttempt{}.TableName(), models.LearningLessonAttempt{}.TableName()} {
 		var count int64
-		query := r.period(r.db.WithContext(ctx).Model(model), "created_at", f)
-		if err := r.users(ctx, f, query, "user_id").Count(&count).Error; err != nil {
+		query := r.period(r.db.WithContext(ctx).Table(table+" AS practice"), "practice.created_at", f)
+		if f.TeacherID != 0 || f.ClassroomID != 0 {
+			members := r.db.WithContext(ctx).Table(models.ClassroomRosterSQL+" AS roster").Select("1").
+				Joins("JOIN classrooms c ON c.id = roster.classroom_id").
+				Where("c.id IN (?) AND roster.student_id = practice.user_id", r.classes(ctx, f)).
+				Where("c.archived_at IS NULL OR " + r.timestampSQL("practice.created_at") + " < " + r.timestampSQL("c.archived_at"))
+			query = query.Where("EXISTS (?)", members)
+		}
+		if err := query.Count(&count).Error; err != nil {
 			return nil, fmt.Errorf("usage practice: %w", err)
 		}
 		result.Summary.PracticeAnswers += count

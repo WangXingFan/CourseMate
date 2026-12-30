@@ -79,6 +79,7 @@ func (s *Service) MasteryReport(ctx context.Context, actor uint, id string, peri
 	for _, student := range students {
 		ids = append(ids, student.ID)
 	}
+	period.EndAt = classroom.ReportEnd(period.EndAt)
 	profiles, err := s.mastery.MasteryProfiles(ctx, ids, classroom.ID, period)
 	if err != nil {
 		return nil, err
@@ -150,6 +151,7 @@ func (s *Service) StudentMastery(ctx context.Context, actor uint, classroomID, s
 		if s.mastery == nil {
 			return domain.MasteryProfile{}, errors.New("mastery reader not configured")
 		}
+		period.EndAt = classroom.ReportEnd(period.EndAt)
 		profiles, err := s.mastery.MasteryProfiles(ctx, []uint{student.ID}, classroom.ID, period)
 		return profiles[student.ID], err
 	}

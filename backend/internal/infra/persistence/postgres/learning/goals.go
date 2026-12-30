@@ -20,7 +20,7 @@ func (r *Repo) GoalEvidence(ctx context.Context, users []uint, classID uint, now
 	}
 	db := r.db.WithContext(ctx)
 	var members []models.ClassroomStudent
-	if err := db.Where("classroom_id = ? AND student_id IN ?", classID, users).Find(&members).Error; err != nil {
+	if err := db.Table(models.ClassroomRosterSQL+" AS roster").Where("classroom_id = ? AND student_id IN ?", classID, users).Find(&members).Error; err != nil {
 		return nil, err
 	}
 	var rows []domain.GoalEvidence

@@ -46,7 +46,7 @@ func TestUsagePermissionsAndAggregation(t *testing.T) {
 	}
 	connection.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = connection.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.UsageVisit{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.LabAssessment{}, &models.LabAssessmentState{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.UsageVisit{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.LearningAttempt{}, &models.LearningLessonAttempt{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.ClassroomQuiz{}, &models.ClassroomQuizSubmission{}, &models.LabAssessment{}, &models.LabAssessmentState{}); err != nil {
 		t.Fatal(err)
 	}
 	create := func(value any) {

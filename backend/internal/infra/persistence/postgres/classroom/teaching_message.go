@@ -14,7 +14,8 @@ import (
 func (r *Repo) studentMessages(ctx context.Context, student uint) *gorm.DB {
 	// Exclude old grade and lab comment notifications before counting and paging.
 	return r.db.WithContext(ctx).Model(&models.TeachingMessage{}).Where("student_id = ?", student).
-		Where("kind NOT IN (?, ?)", "score_changed", "lab_comment_updated")
+		Where("kind NOT IN (?, ?)", "score_changed", "lab_comment_updated").
+		Where("target_kind <> 'homework' OR target_id NOT IN (SELECT public_id FROM classroom_homeworks h JOIN classroom_archived_students a ON a.classroom_id = h.classroom_id WHERE a.student_id = ?)", student)
 }
 
 func (r *Repo) ListTeachingMessages(ctx context.Context, student uint, unread bool, offset int) ([]domain.TeachingMessage, int64, error) {

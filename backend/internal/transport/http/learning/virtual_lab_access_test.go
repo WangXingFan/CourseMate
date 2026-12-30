@@ -25,7 +25,7 @@ func TestExperimentSwitchesEnforceClassroomOwnershipAndCourseAccess(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.LearningVirtualLab{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.LearningVirtualLab{}); err != nil {
 		t.Fatal(err)
 	}
 	for i, role := range []string{"teacher", "teacher", "student", "student", "student", "admin"} {

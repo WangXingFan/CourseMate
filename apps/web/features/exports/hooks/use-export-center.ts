@@ -85,7 +85,9 @@ export function useExportCenter(accessToken: string) {
     void listClassrooms(accessToken, controller.signal).then((data) => {
       if (controller.signal.aborted) return;
       setClassrooms(data.classrooms);
-      setClassroomID((current) => data.classrooms.some((item) => item.id === current) ? current : (data.classrooms[0]?.id ?? ""));
+      const linked = new URLSearchParams(window.location.search).get("classroom");
+      setClassroomID((current) => [current, linked].find((id) => data.classrooms.some((item) => item.id === id))
+        ?? data.classrooms.find((item) => !item.archived)?.id ?? data.classrooms[0]?.id ?? "");
     }).catch((error) => { if (!controller.signal.aborted) setError(resolveError(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();

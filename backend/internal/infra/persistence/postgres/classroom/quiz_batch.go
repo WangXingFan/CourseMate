@@ -24,7 +24,7 @@ func (r *Repo) CopyQuizzes(ctx context.Context, source string, teacher uint, inp
 		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 		for _, id := range ids {
 			var class models.Classroom
-			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ? AND teacher_id = ?", id, teacher).First(&class).Error; err != nil {
+			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ? AND teacher_id = ? AND archived_at IS NULL", id, teacher).First(&class).Error; err != nil {
 				return err
 			}
 		}

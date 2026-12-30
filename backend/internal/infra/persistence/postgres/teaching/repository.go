@@ -24,7 +24,7 @@ type Repo struct{ db *gorm.DB }
 func NewRepo(db *gorm.DB) *Repo { return &Repo{db: db} }
 
 func (r *Repo) Classrooms(ctx context.Context, teacher uint) ([]domain.TeachingClassroom, error) {
-	q := r.db.WithContext(ctx).Model(&models.Classroom{}).Select("id,name")
+	q := r.db.WithContext(ctx).Model(&models.Classroom{}).Select("id,name").Where("archived_at IS NULL")
 	if teacher != 0 {
 		q = q.Where("teacher_id = ?", teacher)
 	}

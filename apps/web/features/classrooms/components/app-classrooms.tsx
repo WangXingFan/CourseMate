@@ -4,6 +4,7 @@ import { ClassroomDetail } from "@/features/classrooms/components/sections/class
 import {
   AddClassroomStudentDialog,
   ClassroomEditorDialog,
+  ArchiveClassroomDialog,
   DeleteClassroomDialog,
 } from "@/features/classrooms/components/sections/classroom-dialogs";
 import {
@@ -29,6 +30,9 @@ export function AppClassrooms({
       <ClassroomSidebar
         items={list.items}
         total={list.total}
+        archived={list.archived}
+        archivedCount={list.archivedCount}
+        onArchiveViewChange={list.changeArchiveView}
         loading={list.loading}
         query={list.query}
         academicTerm={list.academicTerm}
@@ -46,7 +50,7 @@ export function AppClassrooms({
         onRefresh={list.refresh}
       />
       <ClassroomDetail
-        key={detail.selected?.id ?? ""}
+        key={`${detail.selected?.id}:${list.archived}`}
         accessToken={accessToken}
         selected={detail.selected}
         students={detail.students}
@@ -57,6 +61,7 @@ export function AppClassrooms({
         onBack={detail.back}
         onEdit={detail.edit}
         onDelete={detail.remove}
+        onArchive={detail.archive}
         onAddStudent={detail.addStudent}
         onCreateStudent={detail.openCreateStudent}
         onImportStudents={detail.openImportStudents}
@@ -98,6 +103,7 @@ export function AppClassrooms({
         result={credentialsDialog.result}
         onClose={credentialsDialog.close}
       />
+      <ArchiveClassroomDialog {...page.archiveDialog} />
       <DeleteClassroomDialog
         target={deleteDialog.target}
         deleting={deleteDialog.deleting}

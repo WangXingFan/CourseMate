@@ -22,7 +22,7 @@ func (s *Service) GroupPlans(ctx context.Context, actor uint, id string) ([]doma
 }
 
 func (s *Service) SaveGroupPlan(ctx context.Context, actor uint, id string, plan domain.GroupPlan) error {
-	class, err := s.owned(ctx, actor, id)
+	class, err := s.active(ctx, actor, id)
 	if err != nil {
 		return err
 	}
@@ -38,7 +38,7 @@ func (s *Service) SaveGroupPlan(ctx context.Context, actor uint, id string, plan
 }
 
 func (s *Service) PublishDiscussion(ctx context.Context, actor uint, id string, d domain.Discussion, groups [][]string) (string, error) {
-	class, err := s.owned(ctx, actor, id)
+	class, err := s.active(ctx, actor, id)
 	if err != nil {
 		return "", err
 	}
@@ -230,7 +230,7 @@ func (s *Service) PostDiscussion(ctx context.Context, actor uint, classID, id st
 }
 
 func (s *Service) UpdateDiscussion(ctx context.Context, actor uint, classID, id string, deadline *time.Time) error {
-	class, err := s.owned(ctx, actor, classID)
+	class, err := s.active(ctx, actor, classID)
 	if err != nil {
 		return err
 	}

@@ -551,6 +551,10 @@ export interface CircuitResetResponse {
   reset: boolean;
 }
 
+export interface ClassroomArchiveRequest {
+  archived: boolean;
+}
+
 export interface ClassroomDataResponse {
   classroom: ClassroomResponse;
 }
@@ -643,6 +647,7 @@ export interface ClassroomMutationResponse {
 
 export interface ClassroomResponse {
   academicTerm: string;
+  archived: boolean;
   courseName: string;
   createdAt: string;
   description: string;
@@ -8884,6 +8889,25 @@ export namespace Classrooms {
 
   /**
    * No description
+   * @tags classrooms
+   * @name ArchiveUpdate
+   * @summary Archive or restore a classroom and its roster
+   * @request PUT:/classrooms/{id}/archive
+   * @secure
+   */
+  export namespace ArchiveUpdate {
+    export type RequestParams = {
+      /** Classroom ID */
+      id: string;
+    };
+    export type RequestQuery = {};
+    export type RequestBody = ClassroomArchiveRequest;
+    export type RequestHeaders = {};
+    export type ResponseBody = ClassroomMutationResponse;
+  }
+
+  /**
+   * No description
    * @tags attendance
    * @name AttendanceList
    * @summary List attendance sessions in my classroom
@@ -9996,7 +10020,7 @@ export namespace Classrooms {
   }
 
   /**
-   * @description 教师按用户名添加学生。一名学生最多属于一个班级，已分班学生须先从原班级移出。
+   * @description 教师按用户名添加学生。一名学生最多属于一个教学中的班级，已归档的班级不占用名额。
    * @tags classrooms
    * @name StudentsCreate
    * @summary 添加班级学生

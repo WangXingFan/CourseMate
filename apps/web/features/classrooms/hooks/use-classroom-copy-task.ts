@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { listClassrooms, listClassroomStudents } from "@/shared/api/classrooms";
+import { listActiveClassrooms, listClassroomStudents } from "@/shared/api/classrooms";
 import { copyClassroomQuizzes, type QuizBatchCopyResponse } from "@/shared/api/remediation";
 import type { ClassroomDTO, ClassroomStudentDTO } from "@/shared/api/classroom-types";
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
@@ -20,7 +20,7 @@ export function useClassroomCopyTask(accessToken: string, id: string, remediatio
   const selection = targets.map((target) => target.classroomId).sort().join(",");
   useEffect(() => {
     const controller = new AbortController(); setLoading(true); setError("");
-    void listClassrooms(accessToken, controller.signal).then((data) => { if (!controller.signal.aborted) setClasses(data.classrooms); })
+    void listActiveClassrooms(accessToken, controller.signal).then((data) => { if (!controller.signal.aborted) setClasses(data.classrooms); })
       .catch((cause) => { if (!controller.signal.aborted) setError(resolveError(cause)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();

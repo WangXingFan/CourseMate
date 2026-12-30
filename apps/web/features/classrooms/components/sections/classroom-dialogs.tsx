@@ -201,6 +201,37 @@ export function AddClassroomStudentDialog({
   );
 }
 
+export function ArchiveClassroomDialog({ target, pending, error, close, confirm }: {
+  error: string;
+  target: ClassroomDTO | null;
+  pending: boolean;
+  close: () => void;
+  confirm: () => void;
+}) {
+  const t = useTranslations("classrooms.archive");
+  const action = target?.archived ? "restore" : "archive";
+  return (
+    <AlertDialog open={target !== null} onOpenChange={(open) => !open && close()}>
+      <AlertDialogContent size="compact">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t(action)}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t(target?.archived ? "restoreEffect" : "archiveEffect", { name: target?.name ?? "" })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>{t("cancel")}</AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={(event) => { event.preventDefault(); confirm(); }}>
+            {pending && <Spinner className="size-4" />}
+            {t(action)}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export function DeleteClassroomDialog({
   target,
   deleting,

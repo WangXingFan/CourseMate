@@ -16,6 +16,7 @@ import {
   listClassrooms,
   importClassroomStudentAccounts,
   removeClassroomStudent,
+  setClassroomArchived,
   updateClassroom,
 } from "@/shared/api/classrooms";
 import type { ClassroomDTO, ClassroomStudentDTO, StudentCredentialDTO, StudentImportResultDTO } from "@/shared/api/classroom-types";
@@ -32,6 +33,10 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
   const selectionKey = user?.publicID ? `coursemate.classroom.v1:${JSON.stringify([resolveApiBaseURL(), user.publicID])}` : "";
   const resolveErrorMessage = useLocalizedErrorMessage();
   const [items, setItems] = React.useState<ClassroomDTO[]>([]);
+  const [archived, setArchived] = React.useState(false);
+  const [archiveTarget, setArchiveTarget] = React.useState<ClassroomDTO | null>(null);
+  const [archiveError, setArchiveError] = React.useState("");
+  const [archiving, setArchiving] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [selectedID, setSelectedID] = React.useState("");
   const [query, setQuery] = React.useState("");
@@ -56,12 +61,13 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
   const [credentials, setCredentials] = React.useState<StudentCredentialDTO[]>([]);
   const [reloadVersion, setReloadVersion] = React.useState(0);
 
+  const scopedItems = React.useMemo(() => items.filter((item) => Boolean(item.archived) === archived), [items, archived]);
   const terms = React.useMemo(
-    () => [...new Set(items.map((item) => item.academicTerm ?? ""))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
-    [items],
+    () => [...new Set(scopedItems.map((item) => item.academicTerm ?? ""))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })),
+    [scopedItems],
   );
-  const courses = React.useMemo(() => classroomCourses(items, academicTerm), [items, academicTerm]);
-  const visibleItems = React.useMemo(() => filterClassrooms(items, academicTerm, courseName, query), [items, academicTerm, courseName, query]);
+  const courses = React.useMemo(() => classroomCourses(scopedItems, academicTerm), [scopedItems, academicTerm]);
+  const visibleItems = React.useMemo(() => filterClassrooms(scopedItems, academicTerm, courseName, query), [scopedItems, academicTerm, courseName, query]);
   const selected = visibleItems.find((item) => item.id === selectedID) ?? visibleItems[0] ?? null;
   const activeID = selected?.id ?? "";
 
@@ -75,10 +81,15 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
         if (cancelled) return;
         const nextItems = data.classrooms ?? [];
         setItems(nextItems);
-        if (new URLSearchParams(window.location.search).has("classroom")) setMobileView("detail");
+        const linkedID = new URLSearchParams(window.location.search).get("classroom");
+        const linked = nextItems.find((item) => item.id === linkedID);
+        if (linked && reloadVersion === 0) {
+          setArchived(Boolean(linked.archived));
+          setMobileView("detail");
+        }
         let remembered = "";
         try { if (selectionKey) remembered = localStorage.getItem(selectionKey) ?? ""; } catch { /* Classroom selection still works without browser storage. */ }
-        setSelectedID((current) => [current, new URLSearchParams(window.location.search).get("classroom"), remembered].find((id) => nextItems.some((item) => item.id === id)) ?? nextItems[0]?.id ?? "");
+        setSelectedID((current) => [current, linkedID, remembered].find((id) => nextItems.some((item) => item.id === id)) ?? nextItems[0]?.id ?? "");
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
         toast.error(t("loadFailed"), { description: resolveErrorMessage(error) });
@@ -152,6 +163,7 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
         toast.success(t("toast.updated"));
       } else {
         const data = await createClassroom(accessToken, { name, description, academicTerm: nextTerm, courseName: nextCourse });
+        setArchived(false);
         setSelectedID(data.classroom.id);
         setMobileView("detail");
         toast.success(t("toast.created"));
@@ -167,6 +179,33 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
       setSaving(false);
     }
   }, [accessToken, draft, refresh, resolveErrorMessage, saving, t]);
+
+  function changeArchiveView(value: boolean) {
+    setArchived(value);
+    setQuery("");
+    setAcademicTerm(null);
+    setCourseName(null);
+  }
+
+  async function confirmArchive() {
+    if (!archiveTarget || archiving) return;
+    const next = !archiveTarget.archived;
+    setArchiveError("");
+    setArchiving(true);
+    try {
+      await setClassroomArchived(accessToken, archiveTarget.id, { archived: next });
+      setItems((current) => current.map((item) => item.id === archiveTarget.id ? { ...item, archived: next } : item));
+      changeArchiveView(next);
+      setSelectedID(archiveTarget.id);
+      setArchiveTarget(null);
+      toast.success(t(next ? "archive.archived" : "archive.restored", { name: archiveTarget.name }));
+      refresh();
+    } catch (error) {
+      setArchiveError(resolveErrorMessage(error));
+    } finally {
+      setArchiving(false);
+    }
+  }
 
   const requestDelete = React.useCallback((item: ClassroomDTO) => {
     setDeleteTarget(item);
@@ -294,6 +333,9 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
     list: {
       items: visibleItems,
       total: items.length,
+      archived,
+      archivedCount: items.filter((item) => item.archived).length,
+      changeArchiveView,
       loading,
       query,
       changeQuery: setQuery,
@@ -316,11 +358,19 @@ export function useClassroomPage(accessToken: string, canManage: boolean) {
       back: () => setMobileView("list"),
       edit: openEdit,
       remove: requestDelete,
+      archive: (item: ClassroomDTO) => { setArchiveError(""); setArchiveTarget(item); },
       addStudent: openAddStudent,
       openCreateStudent,
       openImportStudents,
       removeStudent,
       removingStudentID,
+    },
+    archiveDialog: {
+      target: archiveTarget,
+      pending: archiving,
+      error: archiveError,
+      close: () => !archiving && setArchiveTarget(null),
+      confirm: confirmArchive,
     },
     editor: {
       draft,

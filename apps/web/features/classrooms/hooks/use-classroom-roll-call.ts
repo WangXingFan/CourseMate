@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { useLocalizedErrorMessage } from "@/i18n/use-localized-error";
 import type { ClassroomDTO, ClassroomStudentDTO } from "@/shared/api/classroom-types";
-import { listClassrooms, listClassroomStudents } from "@/shared/api/classrooms";
+import { listActiveClassrooms, listClassroomStudents } from "@/shared/api/classrooms";
 
 type RollCallRoster = {
   classroomID: string;
@@ -52,7 +52,7 @@ export function useClassroomRollCall(accessToken: string) {
     setClassroomsError("");
     void (async () => {
       try {
-        const data = await listClassrooms(accessToken, controller.signal);
+        const data = await listActiveClassrooms(accessToken, controller.signal);
         if (controller.signal.aborted) return;
         const items = data.classrooms ?? [];
         setClassrooms(items);

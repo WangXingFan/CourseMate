@@ -9,14 +9,15 @@ type Classroom struct {
 	Name          string `gorm:"size:80;not null"`
 	Description   string `gorm:"size:255;not null;default:''"`
 	ExportProfile string `gorm:"type:text;not null;default:'{}'"`
-	Lab1Open      bool   `gorm:"not null;default:false"`
-	Lab2Open      bool   `gorm:"not null;default:false"`
-	Lab3Open      bool   `gorm:"not null;default:false"`
+	ArchivedAt    *time.Time
+	Lab1Open      bool `gorm:"not null;default:false"`
+	Lab2Open      bool `gorm:"not null;default:false"`
+	Lab3Open      bool `gorm:"not null;default:false"`
 }
 
 func (Classroom) TableName() string { return "classrooms" }
 
-// StudentID is globally unique: a student belongs to at most one classroom.
+// A student may belong to at most one active classroom.
 type ClassroomStudent struct {
 	StudentID   uint `gorm:"primaryKey;autoIncrement:false"`
 	ClassroomID uint `gorm:"not null;index"`
@@ -24,6 +25,19 @@ type ClassroomStudent struct {
 }
 
 func (ClassroomStudent) TableName() string { return "classroom_students" }
+
+// Archived rosters keep the original join time for grading and restoration.
+type ArchivedClassroomStudent struct {
+	ClassroomID uint `gorm:"primaryKey;autoIncrement:false"`
+	StudentID   uint `gorm:"primaryKey;autoIncrement:false;index"`
+	CreatedAt   time.Time
+}
+
+func (ArchivedClassroomStudent) TableName() string { return "classroom_archived_students" }
+
+// ClassroomRosterSQL is for teacher reports only. Student access uses classroom_students.
+const ClassroomRosterSQL = `(SELECT classroom_id, student_id, created_at FROM classroom_students
+	UNION ALL SELECT classroom_id, student_id, created_at FROM classroom_archived_students)`
 
 type ClassroomSurvey struct {
 	ClassroomID uint   `gorm:"primaryKey;autoIncrement:false"`

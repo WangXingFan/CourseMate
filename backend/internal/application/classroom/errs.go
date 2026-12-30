@@ -3,6 +3,8 @@ package classroom
 import "github.com/DEEIX-AI/DEEIX-Chat/backend/internal/shared/apperr"
 
 var (
+	ErrArchived           = apperr.New("classroom.archived", "classroom is archived")
+	ErrRestoreConflict    = apperr.New("classroom.restore_conflict", "a student is already enrolled in another active classroom")
 	ErrDiscussionInvalid  = apperr.New("classroom.discussion_invalid", "invalid discussion, roster or post")
 	ErrDiscussionConflict = apperr.New("classroom.discussion_conflict", "discussion ended or submission already recorded")
 	ErrSurveyInvalid      = apperr.New("classroom.survey_invalid", "invalid survey or answers")
@@ -26,6 +28,7 @@ var (
 	ErrQuizInvalid        = apperr.New("classroom.quiz_invalid", "invalid quiz")
 	ErrQuizClosed         = apperr.New("classroom.quiz_closed", "quiz is not open")
 	ErrQuizSubmitted      = apperr.New("classroom.quiz_already_submitted", "quiz already submitted")
+	ErrCourseEnded        = apperr.New("classroom.course_ended", "the course has ended")
 	ErrNotInClassroom     = apperr.New("classroom.not_joined", "student has not joined a classroom")
 	ErrHomeworkNotFound   = apperr.New("classroom.homework_not_found", "homework not found")
 	ErrHomeworkInvalid    = apperr.New("classroom.homework_invalid", "invalid homework or schedule")

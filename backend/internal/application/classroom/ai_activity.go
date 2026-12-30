@@ -72,6 +72,8 @@ func (s *Service) buildAIActivity(ctx context.Context, c *domain.Classroom, rost
 		}
 		end = value.AddDate(0, 0, 1)
 	}
+	end = c.ReportEnd(end)
+	now = c.ReportEnd(now)
 	if !start.Before(end) {
 		return nil, ErrInvalid
 	}

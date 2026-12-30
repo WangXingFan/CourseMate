@@ -33,6 +33,7 @@ function ExportPanel({ value, children }: { value: typeof sections[number]; chil
 
 function ExportWorkspace({ accessToken }: { accessToken: string }) {
   const t = useTranslations("classrooms.exports");
+  const archivedLabel = useTranslations("classrooms.archive");
   const m = useExportCenter(accessToken);
   const [section, setSection] = useState(m.pending === "reports" || m.pending === "homework_reports" ? "reports" : "scores");
   const disabled = m.loading || !!m.pending || m.profile.saving || !m.classroom;
@@ -58,7 +59,7 @@ function ExportWorkspace({ accessToken }: { accessToken: string }) {
         <div className="flex items-end gap-5">
           <label className="grid min-w-0 flex-1 gap-2 text-sm"><span>{t("classroom")}</span><select className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-3" value={m.classroomID} disabled={m.loading || !!m.pending || m.profile.saving} onChange={(event) => m.setClassroomID(event.target.value)}>
             {!m.classrooms.length && <option value="">{t(m.loading ? "loading" : "noClasses")}</option>}
-            {m.classrooms.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            {m.classrooms.map((item) => <option key={item.id} value={item.id}>{item.name}{item.archived ? ` · ${archivedLabel("history")}` : ""}</option>)}
           </select></label>
           {m.classroom && <div className="shrink-0 border-l-2 border-primary px-4 py-1"><span className="font-mono text-xl">{m.classroom.studentCount}</span><span className="ml-2 text-sm">{t("students")}</span></div>}
         </div>

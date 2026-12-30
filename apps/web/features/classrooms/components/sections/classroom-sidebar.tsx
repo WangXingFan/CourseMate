@@ -15,6 +15,9 @@ import type { ClassroomDTO } from "@/shared/api/classroom-types";
 type ClassroomSidebarProps = {
   items: ClassroomDTO[];
   total: number;
+  archived: boolean;
+  archivedCount: number;
+  onArchiveViewChange: (archived: boolean) => void;
   loading: boolean;
   query: string;
   academicTerm: string | null;
@@ -35,6 +38,9 @@ type ClassroomSidebarProps = {
 export function ClassroomSidebar({
   items,
   total,
+  archived,
+  archivedCount,
+  onArchiveViewChange,
   loading,
   query,
   academicTerm,
@@ -93,6 +99,15 @@ export function ClassroomSidebar({
             ) : null}
           </div>
 
+          <div role="group" aria-label={t("archive.status")} className="mx-2 my-2 flex gap-1 rounded-lg bg-muted p-1">
+            {[false, true].map((value) => (
+              <Button key={String(value)} type="button" variant={archived === value ? "outline" : "ghost"}
+                className="min-w-0 flex-1 gap-2 px-2" aria-pressed={archived === value} onClick={() => onArchiveViewChange(value)}>
+                {t(value ? "archive.history" : "archive.active")}
+                <span className="font-mono text-xs">{value ? archivedCount : total - archivedCount}</span>
+              </Button>
+            ))}
+          </div>
           <div className="space-y-3 px-2 py-2">
             <div className="space-y-1">
               <label htmlFor="classroom-term-filter" className="text-xs text-muted-foreground">{t("filters.academicTerm")}</label>
@@ -170,7 +185,7 @@ export function ClassroomSidebar({
         ) : (
           <CenteredEmptyState
             className="pointer-events-none flex-1 px-4 pb-6"
-            title={query.trim() || academicTerm !== null || courseName !== null ? t("searchEmpty") : t("empty")}
+            title={query.trim() || academicTerm !== null || courseName !== null ? t("searchEmpty") : t(archived ? "archive.empty" : "empty")}
           />
         )}
       </div>

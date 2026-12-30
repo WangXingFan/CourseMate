@@ -28,7 +28,7 @@ func setup(t *testing.T) (*gorm.DB, *app.Service, *Repo, []models.User) {
 	}
 	sqlDB.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = sqlDB.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.UserCredential{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.AttendanceSession{}, &models.AttendanceRecord{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.UserCredential{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.AttendanceSession{}, &models.AttendanceRecord{}); err != nil {
 		t.Fatal(err)
 	}
 	users := []models.User{

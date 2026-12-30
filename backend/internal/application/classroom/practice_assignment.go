@@ -36,7 +36,7 @@ func (s *Service) PracticeCandidates(ctx context.Context, actor uint, classroomI
 }
 
 func (s *Service) PublishPractice(ctx context.Context, actor uint, classroomID, conceptID, title, locale string, questionIDs, studentIDs []string, deadline time.Time) (*domain.PracticeAssignment, error) {
-	class, err := s.owned(ctx, actor, classroomID)
+	class, err := s.active(ctx, actor, classroomID)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func (s *Service) PracticeAssignments(ctx context.Context, actor uint, classroom
 }
 
 func (s *Service) StudentPracticeAssignments(ctx context.Context, actor uint) ([]PracticeAssignmentView, error) {
-	class, err := s.homeworkStudent(ctx, actor)
+	class, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +160,7 @@ func (s *Service) practiceAssignments(ctx context.Context, classroomID, studentI
 }
 
 func (s *Service) SubmitAssignedPractice(ctx context.Context, actor uint, id string, answers map[string]map[string]string) (*domain.PracticeSubmission, error) {
-	class, err := s.homeworkStudent(ctx, actor)
+	class, err := s.studentClass(ctx, actor)
 	if err != nil {
 		return nil, err
 	}

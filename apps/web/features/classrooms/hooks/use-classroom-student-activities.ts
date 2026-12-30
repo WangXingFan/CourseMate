@@ -15,7 +15,7 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
   const resolveErrorMessage = useLocalizedErrorMessage();
   const [data, setData] = React.useState<StudentClassroomQuizListData | null>(null);
   const [loading, setLoading] = React.useState(true);
-  const [notJoined, setNotJoined] = React.useState(false);
+  const [courseEnded, setCourseEnded] = React.useState(false);
   const [loadError, setLoadError] = React.useState("");
   const [reloadVersion, setReloadVersion] = React.useState(0);
   const [answers, setAnswers] = React.useState<Record<string, number[]>>({});
@@ -27,7 +27,7 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
     const controller = new AbortController();
     let cancelled = false;
     setLoading(true);
-    setNotJoined(false);
+    setCourseEnded(false);
     setLoadError("");
     setData(null);
     void (async () => {
@@ -53,8 +53,8 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
         });
       } catch (error) {
         if (cancelled || controller.signal.aborted) return;
-        if (error instanceof ApiError && error.errorCode === "classroom.not_joined") {
-          setNotJoined(true);
+        if (error instanceof ApiError && (error.errorCode === "classroom.not_joined" || error.errorCode === "classroom.course_ended")) {
+          setCourseEnded(error.errorCode === "classroom.course_ended");
           setData(null);
           return;
         }
@@ -123,7 +123,7 @@ export function useClassroomStudentActivities(accessToken: string, owner: string
   return {
     data,
     loading,
-    notJoined,
+    courseEnded,
     loadError,
     submittingID,
     answers,

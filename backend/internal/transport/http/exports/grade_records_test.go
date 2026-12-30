@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -41,7 +42,7 @@ func TestGradeSnapshotHTTPStalenessEligibilityAndImmutability(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = connection.Close() })
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.ClassroomGradeRecord{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.ClassroomHomework{}, &models.ClassroomHomeworkSubmission{}, &models.ClassroomGradeRecord{}); err != nil {
 		t.Fatal(err)
 	}
 	create := func(value any) {
@@ -139,6 +140,16 @@ func TestGradeSnapshotHTTPStalenessEligibilityAndImmutability(t *testing.T) {
 	}
 	if preview().Fingerprint != first.Fingerprint {
 		t.Fatal("unchanged preview became stale")
+	}
+	if err := repo.SetClassroomArchived(t.Context(), "one", 1, true); err != nil {
+		t.Fatal(err)
+	}
+	archived := preview()
+	if !reflect.DeepEqual(archived.Students, first.Students) {
+		t.Fatalf("archive changed grade eligibility: %+v", archived.Students)
+	}
+	if err := repo.SetClassroomArchived(t.Context(), "one", 1, false); err != nil {
+		t.Fatal(err)
 	}
 	options.ProgressID = "deed01a7-0674-4cfa-bcee-1017c043ea00"
 	if preview().Fingerprint != first.Fingerprint {

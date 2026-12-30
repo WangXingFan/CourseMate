@@ -403,6 +403,7 @@ func NewAppWithOptions(opts Options) (*App, error) {
 	knowledgeBaseHandler := knowledgebasehttp.NewHandler(knowledgeBaseService, runtimeCfg)
 	knowledgeBaseModule := knowledgebasehttp.NewModule(knowledgeBaseHandler)
 	classroomRepo := classroomrepo.NewRepo(db)
+	channelService.SetArchivedStudentCheck(classroomRepo.IsArchivedStudent)
 	classroomService := appclassroom.NewService(classroomRepo, userRepo)
 	classroomHandler := classroomhttp.NewHandler(classroomService)
 	classroomModule := classroomhttp.NewModule(classroomHandler)

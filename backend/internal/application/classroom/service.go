@@ -129,6 +129,48 @@ func (s *Service) owned(ctx context.Context, actor uint, publicID string) (*doma
 	return item, err
 }
 
+func (s *Service) studentClass(ctx context.Context, actor uint) (*domain.Classroom, error) {
+	user, err := s.actor(ctx, actor)
+	if err != nil {
+		return nil, err
+	}
+	if user.Role != domainuser.RoleStudent {
+		return nil, ErrForbidden
+	}
+	classroom, err := s.repo.GetStudentClassroom(ctx, actor)
+	if errors.Is(err, repository.ErrNotFound) {
+		if archived, err := s.repo.IsArchivedStudent(ctx, actor); err != nil {
+			return nil, err
+		} else if archived {
+			return nil, ErrCourseEnded
+		}
+		return nil, ErrNotInClassroom
+	}
+	return classroom, err
+}
+
+func (s *Service) active(ctx context.Context, actor uint, publicID string) (*domain.Classroom, error) {
+	c, err := s.owned(ctx, actor, publicID)
+	if err != nil {
+		return nil, err
+	}
+	if c.ArchivedAt != nil {
+		return nil, ErrArchived
+	}
+	return c, nil
+}
+
+func (s *Service) SetArchived(ctx context.Context, actor uint, publicID string, archived bool) error {
+	if err := s.teacher(ctx, actor); err != nil {
+		return err
+	}
+	err := s.repo.SetClassroomArchived(ctx, strings.TrimSpace(publicID), actor, archived)
+	if !archived && errors.Is(err, repository.ErrDuplicate) {
+		return ErrRestoreConflict
+	}
+	return mapError(err)
+}
+
 func (s *Service) readable(ctx context.Context, actor uint, publicID string) (*domain.Classroom, error) {
 	user, err := s.actor(ctx, actor)
 	if err != nil {
@@ -164,7 +206,7 @@ func (s *Service) Update(ctx context.Context, actor uint, publicID, name, descri
 }
 
 func (s *Service) Delete(ctx context.Context, actor uint, publicID string) error {
-	if _, err := s.owned(ctx, actor, publicID); err != nil {
+	if _, err := s.active(ctx, actor, publicID); err != nil {
 		return err
 	}
 	return mapError(s.repo.DeleteClassroom(ctx, strings.TrimSpace(publicID), actor))
@@ -179,7 +221,7 @@ func (s *Service) Students(ctx context.Context, actor uint, publicID string) ([]
 }
 
 func (s *Service) AddStudent(ctx context.Context, actor uint, publicID, username string) error {
-	item, err := s.owned(ctx, actor, publicID)
+	item, err := s.active(ctx, actor, publicID)
 	if err != nil {
 		return err
 	}
@@ -196,7 +238,7 @@ func (s *Service) AddStudent(ctx context.Context, actor uint, publicID, username
 }
 
 func (s *Service) RemoveStudent(ctx context.Context, actor uint, publicID, studentPublicID string) error {
-	item, err := s.owned(ctx, actor, publicID)
+	item, err := s.active(ctx, actor, publicID)
 	if err != nil {
 		return err
 	}

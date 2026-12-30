@@ -89,13 +89,13 @@ func (s *Service) student(ctx context.Context, actor uint, id string) (domain.As
 	}
 	return a, c, nil
 }
-func (s *Service) teacher(ctx context.Context, actor uint, id string) (domain.Assignment, error) {
+func (s *Service) teacher(ctx context.Context, actor uint, id string) (domain.Assignment, *class.Classroom, error) {
 	a, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return a, err
+		return a, nil, err
 	}
-	_, err = s.owned(ctx, actor, a.ClassroomID)
-	return a, err
+	c, err := s.owned(ctx, actor, a.ClassroomID)
+	return a, c, err
 }
 func (s *Service) List(ctx context.Context, actor uint, classID string) ([]domain.Assignment, error) {
 	if _, err := s.owned(ctx, actor, classID); err != nil {
@@ -158,8 +158,10 @@ func pendingTask(a domain.Assignment, state domain.State) (string, bool) {
 }
 func (s *Service) Publish(ctx context.Context, actor uint, classID, course string, start time.Time, deadline *time.Time) (domain.Assignment, error) {
 	a := domain.Assignment{}
-	if _, err := s.owned(ctx, actor, classID); err != nil {
+	if c, err := s.owned(ctx, actor, classID); err != nil {
 		return a, err
+	} else if c.ArchivedAt != nil {
+		return a, domain.ErrForbidden
 	}
 	now := s.now().UTC()
 	if start.IsZero() {
@@ -172,8 +174,10 @@ func (s *Service) Publish(ctx context.Context, actor uint, classID, course strin
 	return a, s.repo.Create(ctx, a)
 }
 func (s *Service) SetOpen(ctx context.Context, actor uint, id string, open bool) error {
-	if _, err := s.teacher(ctx, actor, id); err != nil {
+	if _, c, err := s.teacher(ctx, actor, id); err != nil {
 		return err
+	} else if c.ArchivedAt != nil {
+		return domain.ErrForbidden
 	}
 	return s.repo.SetOpen(ctx, id, open)
 }
@@ -536,12 +540,8 @@ type Report struct {
 }
 
 func (s *Service) Report(ctx context.Context, actor uint, id string) (Report, error) {
-	a, err := s.teacher(ctx, actor, id)
+	a, c, err := s.teacher(ctx, actor, id)
 	r := Report{Assignment: a}
-	if err != nil {
-		return r, err
-	}
-	c, err := s.classes.GetClassroom(ctx, a.ClassroomID)
 	if err != nil {
 		return r, err
 	}
@@ -567,7 +567,7 @@ func (s *Service) Report(ctx context.Context, actor uint, id string) (Report, er
 	return r, err
 }
 func (s *Service) Preview(ctx context.Context, actor uint, id, task string) (domain.Paper, error) {
-	a, err := s.teacher(ctx, actor, id)
+	a, _, err := s.teacher(ctx, actor, id)
 	if err != nil {
 		return domain.Paper{}, err
 	}

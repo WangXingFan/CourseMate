@@ -1,4 +1,17 @@
 {
+  "archive": {
+    "status": "班级状态",
+    "active": "教学中",
+    "history": "已归档",
+    "empty": "暂无已归档的班级",
+    "archive": "结课归档",
+    "restore": "恢复教学",
+    "archiveEffect": "归档「{name}」后，学生仍可登录和自学，但无法再参加本班教学活动或使用 AI。班级名单、作答和成绩将保留，教师仍可查看和导出。",
+    "restoreEffect": "恢复「{name}」后，原班学生将按原有设置和截止时间重新获得教学与 AI 权限。如有学生已加入其他教学中的班级，本次恢复将取消。",
+    "cancel": "取消",
+    "archived": "「{name}」已归档",
+    "restored": "「{name}」已恢复教学"
+  },
   "discussion": {
     "title": "课程讨论",
     "manage": "小组管理",
@@ -492,7 +505,8 @@
     "student": {
       "title": "课堂活动",
       "loading": "正在加载课堂活动",
-      "noClassroom": "还没有加入班级",
+      "courseEnded": "已结课，课堂活动已关闭。",
+      "noClassroom": "当前没有教学中的班级。",
       "noClassroomDescription": "请联系任课教师，把你的账号加入班级后再回来。",
       "loadFailed": "课堂活动加载失败",
       "empty": "暂时没有已发布的小测",
@@ -1042,7 +1056,8 @@
       "review": "间隔复习",
       "practice": "巩固练习"
     },
-    "notJoined": "你还没有加入班级，请联系任课教师添加你的账号。",
+    "courseEnded": "已结课，班级活动和 AI 问答已暂停。加入新班后，将按新班设置和账号授权恢复使用。",
+    "notJoined": "当前没有教学中的班级。如需加入新班，请联系任课教师。",
     "joinClass": "查看班级状态",
     "selfStudy": "可以先阅读讲义或进行自主练习。",
     "unassigned": "老师暂时还没布置任务，可以先看看课程讲义。",

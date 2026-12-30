@@ -22,7 +22,7 @@ func TestEntrySurveyLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ClassroomSurvey{}, &models.ClassroomSurveySubmission{}); err != nil {
+	if err := db.AutoMigrate(&models.User{}, &models.Classroom{}, &models.ClassroomStudent{}, &models.ArchivedClassroomStudent{}, &models.ClassroomSurvey{}, &models.ClassroomSurveySubmission{}); err != nil {
 		t.Fatal(err)
 	}
 	users := handlerTestUsers{}

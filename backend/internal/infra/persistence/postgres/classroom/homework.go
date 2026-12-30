@@ -60,7 +60,7 @@ func (r *Repo) ListHomeworks(ctx context.Context, classroomID uint) ([]domain.Ho
 		SubmissionCount int64
 	}
 	err := r.db.WithContext(ctx).Model(&models.ClassroomHomework{}).
-		Select("classroom_homeworks.*, (SELECT COUNT(*) FROM classroom_homework_submissions s WHERE s.homework_id = classroom_homeworks.id) AS submission_count, (SELECT COUNT(*) FROM classroom_students cs WHERE cs.classroom_id = classroom_homeworks.classroom_id AND (cs.created_at < classroom_homeworks.deadline OR EXISTS (SELECT 1 FROM classroom_homework_submissions hs WHERE hs.homework_id = classroom_homeworks.id AND hs.student_id = cs.student_id))) AS expected_count").
+		Select("classroom_homeworks.*, (SELECT COUNT(*) FROM classroom_homework_submissions s WHERE s.homework_id = classroom_homeworks.id) AS submission_count, (SELECT COUNT(*) FROM "+models.ClassroomRosterSQL+" cs WHERE cs.classroom_id = classroom_homeworks.classroom_id AND (cs.created_at < classroom_homeworks.deadline OR EXISTS (SELECT 1 FROM classroom_homework_submissions hs WHERE hs.homework_id = classroom_homeworks.id AND hs.student_id = cs.student_id))) AS expected_count").
 		Where("classroom_id = ?", classroomID).Order("starts_at DESC, id DESC").Find(&rows).Error
 	if err != nil {
 		return nil, dberror.Translate(err)
